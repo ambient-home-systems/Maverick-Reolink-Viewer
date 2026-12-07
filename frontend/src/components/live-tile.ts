@@ -733,8 +733,8 @@ export class RvLiveTile extends LitElement {
             .cameraName=${name}
           ></rv-live-controls>`
         : nothing}
-      ${this.camera?.talk && (this._full || own)
-        ? html`<rv-talk .hass=${this.hass} .deviceId=${this.camera.id} .cameraName=${name}></rv-talk>`
+      ${this.camera && (this._full || own)
+        ? html`<rv-talk .hass=${this.hass} .camera=${this.camera} .cameraName=${name}></rv-talk>`
         : nothing}
       ${(this._full || own) && (playing || this.hdShown || this._pip) && pipSupported()
         ? html`<button

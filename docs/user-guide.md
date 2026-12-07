@@ -205,20 +205,22 @@ of Home Assistant see each change.
 
 ### Talk
 
-A battery doorbell on wired power has **Talk** at the bottom of its **Live** tab and of
-its full screen: you speak through the doorbell's speaker from your phone or computer.
+**Talk** at the bottom of a camera's **Live** tab, and of its full screen, lets you speak
+through the camera's speaker: it opens Home Assistant's own view of the camera, where
+you select **Start talking** (and **Stop talking** when done). It is shown for cameras
+Home Assistant can talk through:
 
-- **Hold Talk** to talk, and let go to stop; or **tap** it to start, and tap again to
-  stop. It shows how long you have been talking.
-- The first time, the browser (or the Home Assistant app) asks to use the microphone.
-- Live view keeps playing while you talk. What you said is played out at the door
-  before the talk ends.
-- Talk needs a secure page: Home Assistant over https (Nabu Casa, or your own
-  certificate), or its app. On a plain http page the button says so.
-- It ends by itself after 10 seconds without sound from the microphone, or after 5
-  minutes. One person talks through a camera at a time.
-- Administrators may talk. **Everyone may talk through cameras**, in Reolink
-  Viewer's options, lets every Home Assistant user.
+- Home Assistant 2026.11 or later, with the **Two-way audio** preview turned on in
+  **Settings** → **System** → **Labs**.
+- A camera that has two-way audio, whose Reolink integration entry uses the **RTSP**
+  protocol (its default; under the integration's **Configure**).
+- Home Assistant opened over https (Nabu Casa, or your own certificate), or in the
+  Home Assistant app (iPhone 2026.10.3, Android 2026.12.1 or later), which also allows
+  it over http. The first time, it asks to use the microphone.
+
+The battery doorbell on wired power works this way too. Home Assistant's
+[camera documentation](https://www.home-assistant.io/integrations/camera/#two-way-audio)
+explains its two-way audio and what to do when **Start talking** does not show.
 
 ### Keep warm
 
