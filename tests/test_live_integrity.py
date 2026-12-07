@@ -337,9 +337,12 @@ class FakeRegistry:
 
 
 class FakeCut:
+    """A cut paused at its span's end (the recording goes on past it)."""
+
     def __init__(self, at_ms: float, written: int) -> None:
-        self.running = False
+        self.running = True
         self.paused = True
+        self.complete = False
         self.error: str | None = None
         self.start_ms: float | None = at_ms
         self.written = written
@@ -366,8 +369,65 @@ class FakeBaichuan:
         make_video(path, self.seconds, offset=kwargs["at_ms"] / 1000)
         return FakeCut(kwargs["at_ms"], len(path.read_bytes()))  # noqa: ASYNC240
 
-    async def async_stop(self, cut: FakeCut) -> None:
+    async def async_stop(self, cut: Any) -> None:
+        """As the real stop: a cut still running is cancelled, marked "stopped"."""
         self.stopped += 1
+        task = getattr(cut, "task", None)
+        if task is not None:
+            if not task.done():
+                task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
+                cut.error = cut.error or "stopped"
+        elif cut.running:
+            cut.running = False
+            cut.error = cut.error or "stopped"
+
+
+class EndingCut:
+    """A cut that reaches its recording's end, in the real cut's order.
+
+    Its last write wakes the waiters, then it is marked complete, then its
+    file is closed and the waiters woken once more, and only then is its task
+    done (``BaichuanSource._pump`` and ``_run``).
+    """
+
+    def __init__(self, at_ms: float, written: int) -> None:
+        self.paused = False
+        self.complete = False
+        self.error: str | None = None
+        self.start_ms: float | None = at_ms
+        self.written = written
+        self.changed = asyncio.Condition()
+        self.task = asyncio.ensure_future(self._run())
+
+    @property
+    def running(self) -> bool:
+        return not self.task.done()
+
+    async def _run(self) -> None:
+        await asyncio.sleep(0.05)
+        async with self.changed:
+            self.changed.notify_all()
+        self.complete = True
+
+        async def close() -> None:
+            await asyncio.sleep(0)
+            async with self.changed:
+                self.changed.notify_all()
+
+        await asyncio.shield(asyncio.ensure_future(close()))
+
+
+class EndingBaichuan(FakeBaichuan):
+    """Cuts that end with their recording (a motion clip inside the minutes)."""
+
+    async def async_start(self, **kwargs: Any) -> Any:
+        self.asked = kwargs
+        path: Path = kwargs["path"]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        make_video(path, self.seconds, offset=kwargs["at_ms"] / 1000)
+        return EndingCut(kwargs["at_ms"], len(path.read_bytes()))  # noqa: ASYNC240
 
 
 class FakeTimeline:
@@ -570,6 +630,93 @@ async def test_a_motion_recording_is_cut_where_it_covers_the_minutes(
     # ...to the minutes' end (the cut ends with the clip).
     assert baichuan.asked["span_ms"] == 40_000 + 2 * integrity.CUT_LEAD_MS
     assert reference.start == pytest.approx(clip.start / 1000)
+
+
+async def test_a_cut_that_reaches_the_recordings_end_is_not_waited_out(
+    hass: HomeAssistant, tmp_path: Path
+) -> None:
+    """Its task ends just after its last wake-up: the check sees it complete.
+
+    The owner's second run waited the 300 s out on Back Yard's motion clip.
+    """
+    start = time.time()
+    start_ms = int(start * 1000)
+    clip = Segment(start_ms - 5_000, start_ms + 20_000, "m", 1, [])
+    baichuan = EndingBaichuan(seconds=3)
+    host = MagicMock()
+    host.timezone.return_value = None
+    check = IntegrityCheck(
+        hass,
+        registry=FakeRegistry(),  # type: ignore[arg-type]
+        server=MagicMock(),
+        timeline=FakeTimeline(clip),  # type: ignore[arg-type]
+        baichuan=baichuan,  # type: ignore[arg-type]
+        ffmpeg="ffmpeg",
+        directory=tmp_path,
+        source=SOURCE,
+        stream="sub",
+        reference_wait_s=0,
+    )
+    capture = integrity.Capture(tmp_path / "live.mp4", first_frame=start, seconds=60.0)
+    began = time.monotonic()
+    with (
+        patch.object(devices, "async_playback_source", return_value=PLAYBACK),
+        patch.object(integrity, "async_get_host", return_value=host),
+        patch.object(integrity, "REFERENCE_RETRY_S", 0),
+        patch.object(integrity, "CUT_TIMEOUT", 10),
+    ):
+        reference = await check._reference(capture, tmp_path / "recording.mp4")
+    assert reference.why_none is None
+    assert reference.path is not None
+    assert time.monotonic() - began < 5
+    assert baichuan.stopped == 1
+
+
+class FailingBaichuan(FakeBaichuan):
+    """A cut the device gave up on: its own reason, before any stop."""
+
+    async def async_start(self, **kwargs: Any) -> FakeCut:
+        self.asked = kwargs
+        cut = FakeCut(kwargs["at_ms"], 0)
+        cut.paused = False
+        cut.running = False
+        cut.error = "nothing from the device for 15 s"
+        return cut
+
+
+async def test_a_cut_that_failed_says_its_own_reason(
+    hass: HomeAssistant, tmp_path: Path
+) -> None:
+    start = time.time()
+    start_ms = int(start * 1000)
+    baichuan = FailingBaichuan()
+    host = MagicMock()
+    host.timezone.return_value = None
+    check = IntegrityCheck(
+        hass,
+        registry=FakeRegistry(),  # type: ignore[arg-type]
+        server=MagicMock(),
+        timeline=FakeTimeline(  # type: ignore[arg-type]
+            Segment(start_ms - 600_000, start_ms + 600_000, "c", 1, [])
+        ),
+        baichuan=baichuan,  # type: ignore[arg-type]
+        ffmpeg="ffmpeg",
+        directory=tmp_path,
+        source=SOURCE,
+        stream="main",
+        reference_wait_s=0,
+    )
+    capture = integrity.Capture(tmp_path / "live.mp4", first_frame=start, seconds=60.0)
+    with (
+        patch.object(devices, "async_playback_source", return_value=PLAYBACK),
+        patch.object(integrity, "async_get_host", return_value=host),
+    ):
+        reference = await check._reference(capture, tmp_path / "recording.mp4")
+    assert reference.path is None
+    assert reference.why_none == (
+        "the recording's cut failed: nothing from the device for 15 s (0 kB cut)"
+    )
+    assert baichuan.stopped == 1
 
 
 async def test_a_stream_that_sends_nothing_fails_the_check(

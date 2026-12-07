@@ -29,7 +29,7 @@ put on it:
 | 10 | Scrubbing that shows the picture while dragging | Very high | 2–4 wk | **Done** (2026-11-13, v0.63.15): the owner's playback checks passed on every device, Chrome and Safari on the Mac, the iPhone app and the wall tablet (v0.63.10 made MSE painting show a lone key frame, for Chrome on plain HTTP and the tablet). Started 2026-11-10. **Step 0 built** (v0.57.0): the gate's measurements, the probe's scrub cuts and key frames, and the playback check's K row (key frames decoded one at a time); the owner's runs passed it (2026-11-10). **Step 1 built** (v0.58.0): the picture at a moment, from the server: a scrub session (a signed websocket), answered from a store of key frames found, the disk cache or a 2-second cut the device sends, taking its channel's turn; the playback check's F row. **Step 2 built** (v0.59.0): dragging over what the video has not buffered shows the server's key frame at the pointer, over the video, until release plays from there. **Step 4 built** (v0.60.0, the owner's ask): the playback check's P row replaces the hand checklist. **Step 3 built** (v0.62.0): a drag pauses the video, the server answers each picture before its cut's drain, and a release plays from the picture shown; the P row drags slowly alone and beside a second viewer. The owner's runs of v0.62.0 passed it on Front Yard Right and Garage (alone, a picture every 0.05–0.06 s; beside a second viewer, no stall); v0.62.1 follows from them. See "Phase 10" |
 | 11 | Playback and settings extras: zoom, event clips, filters, copying settings | Standard | 1–2 wk | **Started** (2026-11-13). **Steps 1 to 4 built**: zoom into the picture (v0.64.0, Reset fixed in v0.64.1); save this event (v0.65.0, confirmed on the owner's NVR); filters that start useful (v0.66.0); copy settings to other cameras (v0.67.0). Step 5's research: the probe asks (v0.68.0), awaiting the owner's run. See "Phase 11" |
 | 12 | Optional R&D: the Doorbell's recordings and talk | Very high | 3–5 wk, gated | **Done** (2026-12-07): step d not needed. **Step c done** (v0.72.0): talk is Home Assistant's own two-way audio (2026.11's Labs preview); the panel's Talk button opens HA's camera dialog. The owner's test (2026-12-07): HA's talk and v0.71.0's own both worked through the Doorbell over HTTPS, so v0.71.0's own (which wrote through reolink-aio's private session) was removed. **Step b done** (2026-11-21, v0.70.5): the Doorbell's recordings play in Playback, each fetched as cuts over HA's session and muxed into the cache's original; in the owner's fifth try a second event picked started in 2.1 s. **Step a done** (v0.69.0): the gate reuses Home Assistant's own UDP session to the Doorbell (reolink-aio 0.23.0 streams a 143 cut over it), so no UDP client of our own; the probe's Doorbell test reads its talk format and times a 10 s cut. The owner's runs: talk go (2026-11-14; ADPCM 16 kHz mono, full duplex); playback go on HA 2026.11.2 (2026-11-20; first picture in 0.44 s, twice real time, the main stream in H.265). See "Phase 12" |
-| 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Started** (2026-12-07). **Step 1 built** (v0.73.0, fixed in v0.73.1): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, decoder errors per 10 s and six frame strips. The Duo 3's sub: no decoder errors in 3 min; awaiting its ext and main. See "Phase 13" |
+| 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Started** (2026-12-07). **Step 1 built** (v0.73.0, fixed in v0.73.1 and v0.73.2): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, decoder errors per 10 s and six frame strips. No decoder errors live in four 3-min runs (the Duo 3's sub twice, the CX410's ext and main); awaiting the Duo 3's ext and main with the recording. See "Phase 13" |
 | 14 | Copies of detection clips on a NAS or cloud | High | — | **TBD** (the owner, 2026-11-02): may be built here later; sketched, not scheduled. See "Phase 14" |
 
 Phases 1 and 2 can overlap once Phase 0 is done. Phase 5 can start any time after
@@ -9392,7 +9392,7 @@ a cleaner source.
 
 | Step | Status |
 | --- | --- |
-| 1. Check the Duo 3 | Built (v0.73.0, fixed in v0.73.1). Sub run: no decoder errors in 3 min (frames to confirm); awaits ext and main |
+| 1. Check the Duo 3 | Built (v0.73.0, fixed in v0.73.1 and v0.73.2). No decoder errors live in four 3-min runs: the Duo 3's sub twice, the CX410's ext and main (frames to confirm). Awaits the Duo 3's ext and main, with the recording (v0.73.2) |
 | 2. Outside live source per stream | Not started; only if step 1 finds corruption |
 
 #### Step 13.1: check the Duo 3
@@ -9493,6 +9493,48 @@ Fixes (v0.73.1):
      from archive.ubuntu.com. This was checked with real apt and a copy of
      the runner's 144-byte list; `tests/test_apt_install.py` drives the
      script with a stand-in apt-get that stalls.
+
+**Owner run 2 (2026-12-07, v0.73.1): Back Yard, sub over RTSP through the
+NVR, 3 min.**
+
+| Measure | Result |
+| --- | --- |
+| Live | 3608 frames in 180 s (20.0 fps), 2.8 MB (13.6 MB in run 1: the picture's bit rate varies with the scene) |
+| Decoder errors | **none**, in 19 windows (the output side's lines no longer counted) |
+| Recording | found, but "the recording's cut failed: timed out" (300 s): see the fix |
+| Frames | 6, live only; awaiting the owner's look |
+
+Fix (v0.73.2): **the check waited out every cut that reached its
+recording's end.** Its loop checked `running`, `paused` and `error`, then
+took the cut's lock to wait. A cut reaching the end (`final`) is marked
+`complete` after its last write's wake-up, and its task ends only after
+the file's close wakes the waiters once more. The loop woke on that last
+wake-up while the task was still finishing, so it waited again, with
+nothing left to wake it. Back Yard's motion clip ended inside the minutes,
+so its cut was final; a continuous camera's cut pauses at its span's end,
+which the loop did see. The loop now checks `complete`, `paused`, `error`
+and `running` under the lock, and again every second. The cache's own wait
+(`vodcache`) checks `complete` under the lock and was not affected. A
+failed cut's reason now gives the kB it cut. The test `EndingCut` follows
+the real cut's order and reproduced the owner's "timed out" before the fix.
+
+**Owner runs 3 and 4 (2026-12-07, v0.73.1): Front Yard Right (the CX410,
+continuous), through the NVR, 3 min each.**
+
+| Stream | Live | Decoder errors | Recording |
+| --- | --- | --- | --- |
+| ext over HTTP-FLV | 3603 frames in 180 s (20.0 fps), 28.8 MB | **none** in 19 windows | main: "the recording's cut failed: stopped" |
+| main over RTSP | 5407 frames in 180 s (30.0 fps), 119.1 MB | **none** in 19 windows | main: "the recording's cut failed: stopped" |
+
+Second fix (v0.73.2): **the check marked every paused cut as failed.** A
+continuous camera's cut pauses at its span's end with the minutes written.
+The check then stopped it and read its error afterwards. `async_stop`
+cancels a cut that has not ended, and a cancelled cut sets
+`error = "stopped"`. So the comparison never worked on a continuous camera
+(v0.73.0 too); the tests' fake stop set no error. The check now judges the
+cut before stopping it, and the fake stop marks a running cut as the real
+one does, which reproduced "stopped" first. A cut that really failed still
+reports its own reason (a new test).
 
 #### Step 13.2: outside live source per stream
 
