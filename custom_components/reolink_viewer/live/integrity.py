@@ -80,6 +80,9 @@ _ERROR_CHARS = 300
 
 _PROGRESS = re.compile(r"^[a-z0-9_]+=")
 _ADDRESS = re.compile(r" @ 0x[0-9a-f]+")
+# Lines from the decode's own output side (the null muxer and its encoder):
+# about our timestamps, never the picture.
+_OUTPUT = re.compile(r"^\[(?:null|out#\d|vost#\d|wrapped_avframe)")
 
 
 class IntegrityError(Exception):
@@ -117,6 +120,12 @@ def parse_decode_log(text: str, window_s: float = WINDOW_S) -> Decoded:
     Progress comes as ``key=value`` lines, a block every second, each ending
     with ``progress=``; any other line is the decoder's error, counted in the
     window of the last progress time before it.
+
+    Lines from the output side are skipped. A camera running a little faster
+    than its nominal rate (a Duo 3's sub: 20.03 fps for 20) has two frames
+    rounded to one tick of the null output's 1/20 s every few hundred frames,
+    and its muxer says "non monotonically increasing dts": our decode's
+    timestamps, not the picture.
     """
     decoded = Decoded()
     at = 0.0
@@ -134,6 +143,8 @@ def parse_decode_log(text: str, window_s: float = WINDOW_S) -> Decoded:
             elif key == "frame" and value.isdigit():
                 decoded.frames = max(decoded.frames, int(value))
             continue
+        if _OUTPUT.match(line):
+            continue
         decoded.errors += 1
         bad.add(int(at // window_s))
         message = _ADDRESS.sub("", line)[:200]
@@ -144,6 +155,21 @@ def parse_decode_log(text: str, window_s: float = WINDOW_S) -> Decoded:
     decoded.windows = max(1, int(-(-at // window_s))) if at else 0
     decoded.windows_with_errors = len(bad)
     return decoded
+
+
+def best_segment(segments: list[Any], start_ms: int, end_ms: int) -> Any:
+    """Return the recording covering most of ``start_ms`` to ``end_ms``, if any.
+
+    A camera that records on motion has short recordings: one that covers
+    part of the minutes is compared over that part. One holding the start
+    counts when the minutes ended at once.
+    """
+    best, most = None, 0
+    for segment in segments:
+        overlap = min(end_ms, segment.end) - max(start_ms, segment.start)
+        if overlap > most or (best is None and segment.start <= start_ms < segment.end):
+            best, most = segment, overlap
+    return best
 
 
 def strip_moments(
@@ -507,16 +533,25 @@ class IntegrityCheck:
         await asyncio.sleep(self._reference_wait_s)
         segment = None
         for attempt in range(REFERENCE_TRIES):
-            segment = await self._segment(playback, stream, start_ms)
-            if segment is not None and segment.end >= end_ms:
+            segment = await self._segment(playback, stream, start_ms, end_ms)
+            if (
+                segment is not None
+                and segment.start <= start_ms
+                and segment.end >= end_ms
+            ):
                 break
             if attempt + 1 < REFERENCE_TRIES:
                 await asyncio.sleep(REFERENCE_RETRY_S)
         if segment is None:
             reference.why_none = (
-                f"the recorder has no {stream} recording of those minutes"
+                f"the recorder recorded none of those minutes ({stream}); "
+                "a camera that records on motion needs movement during the check"
             )
             return reference
+        # From where the recording covers the minutes (their start, unless the
+        # camera records on motion) to their end: the cut stops sooner if the
+        # recording does (one still being written may be listed short).
+        cut_from = max(start_ms, segment.start)
         self._progress(f"cutting the recording's same minutes ({stream})")
         try:
             cut = await self._baichuan.async_start(
@@ -525,11 +560,11 @@ class IntegrityCheck:
                 stream=stream,
                 start_ms=segment.start,
                 end_ms=segment.end,
-                at_ms=max(0, start_ms - segment.start - CUT_LEAD_MS),
+                at_ms=max(0, cut_from - segment.start - CUT_LEAD_MS),
                 path=path,
                 reserve=_no_reserve,
                 size=0,
-                span_ms=(end_ms - start_ms) + 2 * CUT_LEAD_MS,
+                span_ms=(end_ms - cut_from) + 2 * CUT_LEAD_MS,
             )
         except CutError as err:
             reference.why_none = f"the recording could not be cut: {err}"
@@ -553,15 +588,14 @@ class IntegrityCheck:
         reference.start = (segment.start + cut.start_ms) / 1000
         return reference
 
-    async def _segment(self, playback: PlaybackSource, stream: str, at_ms: int) -> Any:
-        """Return the recording of the stream covering ``at_ms``, if any."""
+    async def _segment(
+        self, playback: PlaybackSource, stream: str, start_ms: int, end_ms: int
+    ) -> Any:
+        """Return the stream's recording covering most of the minutes, if any."""
         host = async_get_host(self._hass, playback.entry_id)
         day = local_now(host.timezone()).date()
         found, _timing = await self._timeline.async_day(playback, day, stream)
-        for segment in found.segments:
-            if segment.start <= at_ms < segment.end:
-                return segment
-        return None
+        return best_segment(found.segments, start_ms, end_ms)
 
     # ---- The frames ----
 

@@ -754,6 +754,10 @@ Look at the frames as well as the counts: smears, grey or green blocks, or froze
 parts in the live frame that the recording's lacks mean the live link damages the
 picture. The decoder can count no error on visibly broken video.
 
+A camera that records only on motion has a recording to compare with only if something
+moves during the check; the comparison then covers the part it recorded. Without one,
+the live picture's own errors and frames still tell whether it arrives intact.
+
 ### The playback check
 
 **A camera's Playback tab → Details and playback check → Run playback check.** How

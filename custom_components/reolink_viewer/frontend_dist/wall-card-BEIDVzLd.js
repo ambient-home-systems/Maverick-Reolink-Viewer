@@ -1,8 +1,8 @@
 import { a as e, r as t, t as n } from "./lit-DdRjbP0M.js";
 import { N as r, t as i } from "./live-B2MgJLFQ.js";
-import { Q as a } from "./home-C6FaxCEA.js";
+import { Q as a } from "./home-C0K0t9Vv.js";
 import { n as o } from "./panel-C_Oja-Tm.js";
-import "./wall-loMlFFUb.js";
+import "./wall-DCE7b1KR.js";
 //#region src/card/wall-card.ts
 var s = class extends n {
 	static properties = {
