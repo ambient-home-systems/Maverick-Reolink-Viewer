@@ -77,6 +77,8 @@ THUMB_CACHE_DIR: Final = "thumbs"
 SCRUB_CACHE_DIR: Final = "scrub"
 # Each camera's last picture (live tiles show it at once).
 LIVE_IMAGES_DIR: Final = "live_images"
+# Phase 13 step 1: the picture integrity check's files, deleted once measured.
+INTEGRITY_DIR: Final = "integrity"
 # Phase 11 step 2: saved events' clips, each kept for a quarter of an hour.
 EVENT_CLIPS_DIR: Final = "event_clips"
 VOD_CACHE_MAX_BYTES: Final = 8 * 1024**3

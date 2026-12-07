@@ -1,10 +1,10 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { Bt as i, C as a, G as o, J as s, K as c, Lt as l, O as u, P as d, Q as f, T as p, U as m, V as h, Vt as g, W as _, X as ee, Y as v, Z as y, _t as b, ct as x, et as S, g as te, ht as ne, k as C, mt as w, n as T, q as E, ut as D, v as O, vt as k, w as re, zt as ie } from "./live-B2MgJLFQ.js";
-import { $ as ae, st as oe } from "./home-DEUP8Fnz.js";
-import { a as A, i as se, n as ce, o as j, r as M, t as N } from "./findings-DYC1eBJJ.js";
-import { d as P, m as F, p as I, r as L } from "./check-BVUzayF9.js";
+import { Bt as i, C as a, G as o, J as s, K as c, Lt as l, O as u, P as d, Q as f, T as p, U as m, V as h, Vt as g, W as _, X as ee, Y as te, Z as v, _t as y, ct as ne, et as b, g as re, ht as x, k as S, m as C, mt as w, n as T, q as E, ut as ie, v as ae, vt as D, w as oe, zt as O } from "./live-B2MgJLFQ.js";
+import { $ as k, st as se } from "./home-C6FaxCEA.js";
+import { a as A, i as ce, n as le, o as j, r as M, t as N } from "./findings-DYC1eBJJ.js";
+import { d as ue, m as de, p as P, r as F } from "./check-DNRmEnXI.js";
 //#region src/live/check.ts
-var R = [
+var I = [
 	"Desktop Chrome, LAN",
 	"Desktop Chrome, Tailscale",
 	"Desktop Chrome, Nabu Casa",
@@ -12,7 +12,7 @@ var R = [
 	"iPhone app, Tailscale",
 	"iPhone app, Nabu Casa",
 	"Other"
-], z = 2e4, B = 12e3, V = 1e4, H = 2e3, U = 15e3, W = 1e3, le = 1e4, G = class extends Error {}, ue = 2e3, de = 4e3, K = (e) => new Promise((t) => setTimeout(t, e)), fe = class {
+], L = 2e4, R = 12e3, z = 1e4, B = 2e3, V = 15e3, H = 1e3, fe = 1e4, U = class extends Error {}, pe = 2e3, me = 4e3, W = (e) => new Promise((t) => setTimeout(t, e)), he = class {
 	_hass;
 	options;
 	_stage;
@@ -54,21 +54,21 @@ var R = [
 			}
 			this.options.capacity && (this.plainStatus = "Testing how many streams each NVR serves at once", await this._capacityTests()), this._summary(e);
 		} catch (e) {
-			this._log(e instanceof G ? "Stopped." : `Check failed: ${g(e).message}`);
+			this._log(e instanceof U ? "Stopped." : `Check failed: ${g(e).message}`);
 		} finally {
 			this._session?.close(), await this._go2rtcLog(), this.running = !1, this.status = "", this.plainStatus = "", this._log(`Done at ${(/* @__PURE__ */ new Date()).toLocaleTimeString()}.`), await this._save(!0);
 		}
 		return this.text;
 	}
 	async _go2rtcLog() {
-		let e = (await k(this._hass).catch(() => void 0))?.go2rtc.log;
+		let e = (await D(this._hass).catch(() => void 0))?.go2rtc.log;
 		if (e?.length) {
 			this._log(""), this._log(`go2rtc log (last ${String(e.length)} lines):`);
 			for (let t of e) this._log(`  ${t}`);
 		}
 	}
 	_log(e) {
-		this.lines.push(e), this._onChange(), performance.now() - this._lastSave > le && this._save(!1);
+		this.lines.push(e), this._onChange(), performance.now() - this._lastSave > fe && this._save(!1);
 	}
 	_status(e) {
 		this.status = e, this._onChange();
@@ -83,18 +83,18 @@ var R = [
 		})).then(() => void 0).catch(() => void 0), this._saving;
 	}
 	_checkStopped() {
-		if (this._stopped) throw new G();
+		if (this._stopped) throw new U();
 	}
 	async _header() {
 		let e = this._hass.user?.is_admin === !0;
-		this._log(`Reolink Viewer live check v${oe} · ${this.options.setup} · ${(/* @__PURE__ */ new Date()).toLocaleString()}`), this._log(`Browser: ${P(navigator.userAgent)} · page ${O(location.hostname)} over ${location.protocol.replace(":", "")} · screen ${screen.width}×${screen.height} @${window.devicePixelRatio}x`), this._log(`User agent: ${navigator.userAgent}`);
+		this._log(`Reolink Viewer live check v${se} · ${this.options.setup} · ${(/* @__PURE__ */ new Date()).toLocaleString()}`), this._log(`Browser: ${ue(navigator.userAgent)} · page ${ae(location.hostname)} over ${location.protocol.replace(":", "")} · screen ${screen.width}×${screen.height} @${window.devicePixelRatio}x`), this._log(`User agent: ${navigator.userAgent}`);
 		let t = u(), n = t ? window[t] : void 0;
-		this._log(`MSE: ${t ?? "none"}${n ? `, takes ${s((e) => n.isTypeSupported(e)) || "none of go2rtc's codecs"}` : ""}`), this._log(`WebRTC receives: ${he()}`);
-		let r = await D(this._hass).catch(() => []);
+		this._log(`MSE: ${t ?? "none"}${n ? `, takes ${s((e) => n.isTypeSupported(e)) || "none of go2rtc's codecs"}` : ""}`), this._log(`WebRTC receives: ${ve()}`);
+		let r = await ie(this._hass).catch(() => []);
 		this._ice = ee(r), this._log(`ICE servers (Home Assistant's): ${c(r)}`);
 		let i = this.options;
 		this._log(`Streams: ${i.streams.join(", ")} · warm: ${i.warm && e ? "yes" : e ? "no" : "no (not an admin)"} · Home Assistant's view: ${i.stock ? "yes" : "no"} · capacity test: ${i.capacity && e ? `yes${(i.capacityMains ?? 1) > 1 ? ` (${String(i.capacityMains)} mains)` : ""}` : "no"}`);
-		let a = performance.now(), o = (await k(this._hass)).go2rtc;
+		let a = performance.now(), o = (await D(this._hass)).go2rtc;
 		this._log(`go2rtc: ${o.state}${o.version ? ` ${o.version}` : ""}${o.binary ? ` (${o.binary === "system" ? "Home Assistant's binary" : "downloaded, checksum verified"})` : ""}${o.error ? ` · error: ${o.error}` : ""} · restarts ${o.restarts} · WebRTC port ${o.webrtc_port} · status in ${Math.round(performance.now() - a)} ms`);
 	}
 	async _cameras() {
@@ -119,23 +119,23 @@ var R = [
 			r = e, setTimeout(e, 100);
 		});
 		try {
-			let r = a + U;
+			let r = a + V;
 			for (; n === void 0 && performance.now() < r;) await s();
 			if (n === void 0) {
-				this._log(`First images (ours): no list in ${y(U)}`);
+				this._log(`First images (ours): no list in ${v(V)}`);
 				return;
 			}
 			this._log(`First images (ours, kept on the server): listed in ${Math.round(n)} ms`);
 			for (let r of e) {
 				this._checkStopped();
 				let e = performance.now();
-				for (; !t.has(r.id) && performance.now() < e + U;) await s();
+				for (; !t.has(r.id) && performance.now() < e + V;) await s();
 				let i = t.get(r.id);
 				if (!i) {
-					this._log(`  ${r.name}: none in ${y(U)}`);
+					this._log(`  ${r.name}: none in ${v(V)}`);
 					continue;
 				}
-				let a = performance.now() - e, o = await J(i.url);
+				let a = performance.now() - e, o = await K(i.url);
 				o.ms !== void 0 && this._posters.push({
 					kind: "ours",
 					ms: n + a + o.ms,
@@ -152,7 +152,7 @@ var R = [
 		this._log(""), this._log("Full screen (HD), in this browser:");
 		for (let t of e) {
 			let e = h(t);
-			e && this._log(`  ${t.name}: ${(await C(e)).reason}`);
+			e && this._log(`  ${t.name}: ${(await S(e)).reason}`);
 		}
 	}
 	async _measureStream(e, t, n) {
@@ -179,8 +179,8 @@ var R = [
 		}, c = [], u = (e.keep_warm_entity ? this._hass.states[e.keep_warm_entity]?.state === "on" : !1) && n === "sub" && h(e) === t, d = u ? "kept warm by its switch; turn it off to measure cold" : "a viewer kept it running";
 		for (let e of ["WebRTC", "MSE"]) {
 			this._status(`${o}: cold ${e}`);
-			let t = !u && await this._waitCold(r), n = await this._session_(e, r, z);
-			s("cold", e, n), c.push(`${e} ${q(n)}${t ? "" : ` (${d}: not cold)`}`), e === "MSE" && c.push(...await this._videoOnly(n, r, z, o));
+			let t = !u && await this._waitCold(r), n = await this._session_(e, r, L);
+			s("cold", e, n), c.push(`${e} ${G(n)}${t ? "" : ` (${d}: not cold)`}`), e === "MSE" && c.push(...await this._videoOnly(n, r, L, o));
 		}
 		if (this._log(`  cold: ${c.join(" · ")}`), this.options.stock) {
 			let e = i.entity_id;
@@ -188,7 +188,7 @@ var R = [
 			else {
 				this._status(`${o}: Home Assistant's view`);
 				let t = await this._stockPoster(e), n = await this._stock(e);
-				s("stock", "WebRTC", n), this._log(`  Home Assistant's view (${e}): snapshot ${t} · WebRTC ${q(n)}`);
+				s("stock", "WebRTC", n), this._log(`  Home Assistant's view (${e}): snapshot ${t} · WebRTC ${G(n)}`);
 			}
 		}
 		if (this.options.warm && this._hass.user?.is_admin) {
@@ -206,14 +206,14 @@ var R = [
 			}
 			let i = performance.now() - e;
 			try {
-				await this._pause(H);
+				await this._pause(B);
 				let e = await this._frame(r), t = [];
 				for (let e of ["WebRTC", "MSE"]) {
 					this._status(`${o}: warm ${e}`);
-					let n = await this._session_(e, r, B);
-					s("warm", e, n), t.push(`${e} ${q(n)}`), e === "MSE" && t.push(...await this._videoOnly(n, r, B, o));
+					let n = await this._session_(e, r, R);
+					s("warm", e, n), t.push(`${e} ${G(n)}`), e === "MSE" && t.push(...await this._videoOnly(n, r, R, o));
 				}
-				let a = (await b(this._hass, r).catch(() => void 0))?.cache, c = n ? `key frame cached in ${y(i)}` : `no key frame in ${y(i)}`;
+				let a = (await y(this._hass, r).catch(() => void 0))?.cache, c = n ? `key frame cached in ${v(i)}` : `no key frame in ${v(i)}`;
 				this._log(`  warm (${c}${_(a)}): frame ${e} · ${t.join(" · ")}`);
 			} finally {
 				await l(this._hass, r, !1).catch(() => void 0);
@@ -221,25 +221,25 @@ var R = [
 		}
 	}
 	async _waitCold(e) {
-		let t = performance.now() + V;
+		let t = performance.now() + z;
 		for (; performance.now() < t;) {
-			if (this._checkStopped(), !(await b(this._hass, e).catch(() => void 0))?.state?.active) return !0;
-			await K(250);
+			if (this._checkStopped(), !(await y(this._hass, e).catch(() => void 0))?.state?.active) return !0;
+			await W(250);
 		}
 		return !1;
 	}
 	async _pause(e) {
 		let t = performance.now() + e;
-		for (; performance.now() < t;) this._checkStopped(), await K(Math.min(250, t - performance.now()));
+		for (; performance.now() < t;) this._checkStopped(), await W(Math.min(250, t - performance.now()));
 	}
 	async _session_(e, t, n) {
-		return this._watch((r) => e === "WebRTC" ? new re(this._hass, r, t, this._ice, n) : new a(this._hass, r, t, n));
+		return this._watch((r) => e === "WebRTC" ? new oe(this._hass, r, t, this._ice, n) : new a(this._hass, r, t, n));
 	}
 	async _videoOnly(e, t, n, r) {
-		return !e.ok || e.firstFrameMs === void 0 || !("appended" in e.steps) || e.firstFrameMs - e.steps.appended <= W ? [] : (this._status(`${r}: MSE video only`), [`MSE video only ${q(await this._watch((e) => new a(this._hass, e, t, n, location.href, !0)))}`]);
+		return !e.ok || e.firstFrameMs === void 0 || !("appended" in e.steps) || e.firstFrameMs - e.steps.appended <= H ? [] : (this._status(`${r}: MSE video only`), [`MSE video only ${G(await this._watch((e) => new a(this._hass, e, t, n, location.href, !0)))}`]);
 	}
 	_stock(e) {
-		return this._watch((t) => new p(this._hass, t, e, z));
+		return this._watch((t) => new p(this._hass, t, e, L));
 	}
 	async _watch(e) {
 		this._checkStopped();
@@ -249,7 +249,7 @@ var R = [
 		this._session = n;
 		try {
 			let e = await n.done;
-			return e.ok && await K(this.afterFrameMs), e;
+			return e.ok && await W(this.afterFrameMs), e;
 		} finally {
 			n.close(), this._session = void 0, t.remove();
 		}
@@ -257,7 +257,7 @@ var R = [
 	async _stockPoster(e) {
 		let t = this._hass.states[e]?.attributes.entity_picture;
 		if (typeof t != "string") return "no picture";
-		let n = await J(`${t}${t.includes("?") ? "&" : "?"}_=${Date.now()}`);
+		let n = await K(`${t}${t.includes("?") ? "&" : "?"}_=${Date.now()}`);
 		return n.ms !== void 0 && this._posters.push({
 			kind: "HA snapshot",
 			ms: n.ms
@@ -265,7 +265,7 @@ var R = [
 	}
 	async _frame(e) {
 		try {
-			let { path: t } = await ne(this._hass, e), n = await J(t);
+			let { path: t } = await x(this._hass, e), n = await K(t);
 			return n.ms !== void 0 && this._posters.push({
 				kind: "go2rtc frame",
 				ms: n.ms
@@ -279,7 +279,7 @@ var R = [
 			this._log(""), this._log("Capacity test: not run (admins only).");
 			return;
 		}
-		let e = await x(this._hass);
+		let e = await ne(this._hass);
 		for (let t of e.hosts) {
 			this._checkStopped();
 			let e = t.name ?? t.id;
@@ -307,7 +307,7 @@ var R = [
 			let r, i = !1, a = (e) => {
 				i || (i = !0, r?.().catch(() => void 0), n(e));
 			}, o = this.options.capacityMains ?? 1;
-			ie(this._hass, e, (e) => {
+			O(this._hass, e, (e) => {
 				e.type === "progress" ? t(e.message) : e.type === "result" ? a(e.report) : a(e.advice ? {
 					message: e.message,
 					advice: e.advice
@@ -338,7 +338,7 @@ var R = [
 				continue;
 			}
 			n.push(d);
-			let f = u.length ? o(l.filter((e) => e.stream !== "sub")) : void 0, p = o(c.filter((e) => e.phase === "warm" && e.stream === "sub")), m = j(d, ue, de);
+			let f = u.length ? o(l.filter((e) => e.stream !== "sub")) : void 0, p = o(c.filter((e) => e.phase === "warm" && e.stream === "sub")), m = j(d, pe, me);
 			m === "slow" && r.push(e.name);
 			let g = [`live video starts in ${A(d)}`];
 			f !== void 0 && g.push(`full screen in HD in ${A(f)}`), p !== void 0 && g.push(`kept warm, in ${A(p)}`);
@@ -398,7 +398,7 @@ var R = [
 			let a = (n.main_left_out ?? []).map((e) => e.camera);
 			a.length && t.push({
 				grade: "note",
-				text: a.length === 1 ? `${e}'s capacity test left out ${a.join("")}'s full-resolution stream: it sent no video, even on its own.` : `${e}'s capacity test left out the full-resolution streams of ${pe(a)}: they sent no video, even on their own.`,
+				text: a.length === 1 ? `${e}'s capacity test left out ${a.join("")}'s full-resolution stream: it sent no video, even on its own.` : `${e}'s capacity test left out the full-resolution streams of ${ge(a)}: they sent no video, even on their own.`,
 				advice: `If ${a.length === 1 ? "its full picture does" : "their full pictures do"} not play in the Reolink app either, restart ${a.length === 1 ? "the camera" : "those cameras"}.`
 			});
 		}
@@ -416,13 +416,13 @@ var R = [
 	_summary(e) {
 		let t = this._measured;
 		this._log("");
-		for (let e of ce(this.inShort(!0))) this._log(e);
+		for (let e of le(this.inShort(!0))) this._log(e);
 		this._log(""), this._log("Summary:");
-		let n = t.filter((e) => e.transport === "WebRTC" && e.phase !== "stock"), r = n.filter((e) => "connected" in e.result.steps), i = me(r.map((e) => `${e.result.pair?.local ?? "?"} ↔ ${e.result.pair?.remote ?? "?"}`));
+		let n = t.filter((e) => e.transport === "WebRTC" && e.phase !== "stock"), r = n.filter((e) => "connected" in e.result.steps), i = _e(r.map((e) => `${e.result.pair?.local ?? "?"} ↔ ${e.result.pair?.remote ?? "?"}`));
 		this._log(`- WebRTC connected ${r.length} of ${n.length} sessions${i ? ` (${i})` : ""}`);
 		for (let e of ["cold", "warm"]) for (let n of ["WebRTC", "MSE"]) for (let r of [["sub"], ["main", "ext"]]) {
 			let i = t.filter((t) => t.phase === e && t.transport === n && r.includes(t.stream)).filter((e) => e.result.ok).map((e) => e.result.firstFrameMs ?? 0), a = t.filter((t) => t.phase === e && t.transport === n && r.includes(t.stream)).length;
-			a && this._log(`- ${e} ${n}, ${r.join("/")}: median ${y(E(i))}, ${i.length} of ${a} played` + (i.length ? ` (${y(Math.min(...i))}–${y(Math.max(...i))})` : ""));
+			a && this._log(`- ${e} ${n}, ${r.join("/")}: median ${v(E(i))}, ${i.length} of ${a} played` + (i.length ? ` (${v(Math.min(...i))}–${v(Math.max(...i))})` : ""));
 		}
 		let a = t.filter((e) => e.phase === "stock");
 		if (a.length) {
@@ -432,7 +432,7 @@ var R = [
 				a !== void 0 && r.result.ok && (n += 1, a < (r.result.firstFrameMs ?? Infinity) && (e += 1));
 			}
 			let r = a.filter((e) => e.result.ok).map((e) => e.result.firstFrameMs ?? 0);
-			this._log(`- Home Assistant's view: median ${y(E(r))}, ${r.length} of ${a.length} played; ours (best of cold/warm) faster on ${e} of ${n}`);
+			this._log(`- Home Assistant's view: median ${v(E(r))}, ${r.length} of ${a.length} played; ours (best of cold/warm) faster on ${e} of ${n}`);
 		}
 		for (let e of [
 			"ours",
@@ -440,12 +440,12 @@ var R = [
 			"go2rtc frame"
 		]) {
 			let t = this._posters.filter((t) => t.kind === e).map((e) => e.ms);
-			t.length && this._log(`- first image, ${e}: median ${y(E(t))} (${t.length}), slowest ${y(Math.max(...t))}`);
+			t.length && this._log(`- first image, ${e}: median ${v(E(t))} (${t.length}), slowest ${v(Math.max(...t))}`);
 		}
 		for (let n of e.filter((e) => e.connections.length > 1)) {
 			let e = n.connections.map((e) => {
 				let n = t.filter((t) => t.connection === e && t.stream === "sub" && t.phase === "cold" && t.result.ok), r = E(n.map((e) => e.result.firstFrameMs ?? 0));
-				return `${e.via === "nvr" ? "via NVR" : "direct"} cold sub ${y(r)}`;
+				return `${e.via === "nvr" ? "via NVR" : "direct"} cold sub ${v(r)}`;
 			});
 			this._log(`- ${n.name}: ${e.join(" vs ")}`);
 		}
@@ -455,7 +455,7 @@ var R = [
 		}
 	}
 };
-function q(e) {
+function G(e) {
 	let t = Object.entries(e.steps).filter(([e]) => [
 		"answer",
 		"connected",
@@ -469,25 +469,25 @@ function q(e) {
 		r,
 		i
 	].filter(Boolean).join("; ");
-	return e.ok ? `${y(e.firstFrameMs)}${a ? ` (${a})` : ""}` : `✗ ${e.error ?? "failed"}${a ? ` (${a})` : ""}`;
+	return e.ok ? `${v(e.firstFrameMs)}${a ? ` (${a})` : ""}` : `✗ ${e.error ?? "failed"}${a ? ` (${a})` : ""}`;
 }
-function pe(e) {
+function ge(e) {
 	return e.length < 2 ? e.join("") : `${e.slice(0, -1).join(", ")} and ${e.at(-1) ?? ""}`;
 }
-function me(e) {
+function _e(e) {
 	let t = /* @__PURE__ */ new Map();
 	for (let n of e) t.set(n, (t.get(n) ?? 0) + 1);
 	return [...t].map(([e, t]) => `${t}× ${e}`).join(", ");
 }
-function he() {
+function ve() {
 	let e = typeof RTCRtpReceiver < "u" ? RTCRtpReceiver.getCapabilities("video") : null;
 	return e ? [...new Set(e.codecs.map((e) => e.mimeType.replace(/^video\//, "")).filter((e) => !/rtx|red|ulpfec|flexfec/i.test(e)))].join(", ") : "unknown";
 }
-function J(e) {
+function K(e) {
 	return new Promise((t) => {
 		let n = performance.now(), r = new Image(), i = setTimeout(() => {
 			t({ text: "timed out" });
-		}, U);
+		}, V);
 		r.onload = () => {
 			clearTimeout(i);
 			let e = performance.now() - n;
@@ -502,11 +502,295 @@ function J(e) {
 }
 //#endregion
 //#region src/types.ts
-var Y = [
+var q = [
 	"sub",
 	"main",
 	"ext"
-], X = "reolink-viewer-live-check-setup", Z = {
+], ye = [
+	1,
+	3,
+	5,
+	10
+], be = `${m}Picture integrity`;
+function xe(e) {
+	return e === "ext" ? "HTTP-FLV" : "RTSP";
+}
+function J(e, t) {
+	return e.failed ? `not decoded (${e.failed})` : `${String(e.errors)} decoder error${e.errors === 1 ? "" : "s"} in ${String(e.windows_with_errors)} of ${String(e.windows)} ${String(t)}-second windows (${String(e.frames)} frames, ${e.seconds.toFixed(0)} s)`;
+}
+function Y(e) {
+	let t = [
+		`Picture integrity · ${e.camera} · ${e.stream} (${e.protocol.toUpperCase()}) via ${e.via} · ${String(e.minutes)} min · ${e.started}`,
+		`Verdict: ${e.verdict}`,
+		`Live: ${J(e.live.decoded, e.window_s)}; ${(e.live.bytes / 1e6).toFixed(1)} MB, ${e.live.fps === null ? "?" : e.live.fps.toFixed(1)} fps${e.live.error ? `; ended early: ${e.live.error}` : ""}`,
+		...e.live.decoded.lines.map((e) => `  ${e}`)
+	], n = e.reference;
+	n.decoded ? (t.push(`Recording (${n.stream}): ${J(n.decoded, e.window_s)}; ${(n.bytes / 1e6).toFixed(1)} MB`), t.push(...n.decoded.lines.map((e) => `  ${e}`))) : t.push(`Recording (${n.stream}): none (${n.why_none ?? "?"})`);
+	let r = e.strips.filter((e) => e.image).length, i = e.strips.filter((e) => e.error);
+	return t.push(`Frames: ${String(r)} compared${e.strips.some((e) => e.with_recording) ? " (live above the recording)" : " (live only)"}${i.length ? `; ${String(i.length)} not taken (${i[0]?.error ?? ""})` : ""}`), t.join("\n");
+}
+var Se = class {
+	hass;
+	progress;
+	_unsub;
+	_stopped = !1;
+	constructor(e, t) {
+		this.hass = e, this.progress = t;
+	}
+	run(e, t, n) {
+		return new Promise((r, i) => {
+			let a = () => {
+				let e = this._unsub;
+				this._unsub = void 0, e && e().catch(() => void 0);
+			};
+			this.hass.connection.subscribeMessage((e) => {
+				e.type === "progress" ? this.progress(e.message) : e.type === "result" ? (a(), r(e.report)) : (a(), i(Error(e.message)));
+			}, {
+				type: "reolink_viewer/live/integrity",
+				connection_id: e,
+				stream: t,
+				minutes: n
+			}).then((e) => {
+				this._unsub = e, this._stopped && a();
+			}, (e) => {
+				i(e instanceof Error ? e : Error(String(e.message ?? e)));
+			});
+		});
+	}
+	stop() {
+		this._stopped = !0;
+		let e = this._unsub;
+		this._unsub = void 0, e && e().catch(() => void 0);
+	}
+};
+function Ce(e, t) {
+	return e.callWS({
+		type: "reolink_viewer/playback/check_report",
+		report_id: `integrity-${t.started.replace(/[^0-9]/g, "").slice(0, 14)}`,
+		setup: be,
+		text: Y(t),
+		done: !0
+	});
+}
+//#endregion
+//#region src/components/integrity-check.ts
+var X = {
+	sub: "Low",
+	ext: "Medium",
+	main: "High"
+};
+function we(e) {
+	let t = [];
+	for (let n of e) for (let e of n.connections) {
+		let r = [
+			"sub",
+			"ext",
+			"main"
+		].filter((t) => e.streams[t]);
+		if (!r.length) continue;
+		let i = n.connections.length > 1 ? ` (${e.via === "nvr" ? "through the NVR" : "direct"})` : "";
+		t.push({
+			connectionId: e.connection_id,
+			label: `${n.name}${i}`,
+			streams: r
+		});
+	}
+	return t;
+}
+var Te = class extends r {
+	static properties = {
+		hass: { attribute: !1 },
+		cameras: { attribute: !1 },
+		_connection: { state: !0 },
+		_stream: { state: !0 },
+		_minutes: { state: !0 },
+		_running: { state: !0 },
+		_progress: { state: !0 },
+		_report: { state: !0 },
+		_error: { state: !0 },
+		_copied: { state: !0 }
+	};
+	_run;
+	constructor() {
+		super(), this._connection = "", this._stream = "sub", this._minutes = 3, this._running = !1, this._progress = "", this._copied = !1;
+	}
+	disconnectedCallback() {
+		super.disconnectedCallback(), this._run?.stop();
+	}
+	get _choices() {
+		return we(this.cameras ?? []);
+	}
+	get _choice() {
+		let e = this._choices;
+		return e.find((e) => e.connectionId === this._connection) ?? e[0];
+	}
+	async run() {
+		let e = this.hass, t = this._choice;
+		if (!e || !t || this._running) return;
+		let n = t.streams.includes(this._stream) ? this._stream : t.streams[0] ?? "sub", r = new Se(e, (e) => {
+			this._progress = e;
+		});
+		this._run = r, this._running = !0, this._report = void 0, this._error = void 0, this._copied = !1, this._progress = "starting";
+		try {
+			let i = await r.run(t.connectionId, n, this._minutes);
+			return this._report = i, await Ce(e, i).catch(() => void 0), this.dispatchEvent(new CustomEvent("rv-integrity-saved", {
+				bubbles: !0,
+				composed: !0
+			})), i;
+		} catch (e) {
+			this._error = g(e).message;
+			return;
+		} finally {
+			this._running = !1, this._run = void 0;
+		}
+	}
+	render() {
+		let e = this._choices, r = this._choice;
+		return n`<h3>Picture integrity</h3>
+      <p class="muted">
+        Whether a camera's live picture arrives intact: a few minutes of one of its streams, as live view plays it,
+        compared with the recorder's recording of the same minutes (decoder errors, and frames side by side). It takes
+        the minutes chosen and about two more.
+      </p>
+      <div class="form">
+        <span class="label" id="integrity-camera">Camera</span>
+        <div class="field">
+          <select
+            aria-labelledby="integrity-camera"
+            ?disabled=${this._running || !e.length}
+            @change=${(e) => {
+			this._connection = e.target.value;
+		}}
+          >
+            ${e.map((e) => n`<option value=${e.connectionId} ?selected=${e.connectionId === r?.connectionId}>
+                  ${e.label}
+                </option>`)}
+          </select>
+        </div>
+        <span class="label" id="integrity-stream">Stream</span>
+        <div class="field">
+          <select
+            aria-labelledby="integrity-stream"
+            ?disabled=${this._running || !r}
+            @change=${(e) => {
+			this._stream = e.target.value;
+		}}
+          >
+            ${(r?.streams ?? []).map((e) => n`<option value=${e} ?selected=${e === this._stream}>
+                  ${X[e]} (${e}, ${xe(e)})
+                </option>`)}
+          </select>
+        </div>
+        <span class="label" id="integrity-minutes">Minutes</span>
+        <div class="field">
+          <select
+            aria-labelledby="integrity-minutes"
+            ?disabled=${this._running}
+            @change=${(e) => {
+			this._minutes = Number(e.target.value);
+		}}
+          >
+            ${ye.map((e) => n`<option value=${String(e)} ?selected=${e === this._minutes}>${String(e)}</option>`)}
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        ${this._running ? n`<button @click=${() => this._run?.stop()}>Stop</button>` : n`<button
+              class="primary"
+              ?disabled=${!r}
+              @click=${() => {
+			this.run();
+		}}
+            >
+              Check the picture
+            </button>`}
+      </div>
+      ${this._running ? n`<p class="progress" aria-live="polite">${this._progress}…</p>` : t}
+      ${this._error ? n`<div class="banner error" role="alert">${this._error}</div>` : t}
+      ${this._report ? this._renderReport(this._report) : t}`;
+	}
+	_renderReport(e) {
+		let t = this.hass?.config?.time_zone, r = Y(e);
+		return n`<div class="result">
+      <p class="verdict">${e.verdict}</p>
+      <pre class="report">${r}</pre>
+      <div class="actions">
+        <button
+          @click=${async () => {
+			this._copied = await T(r);
+		}}
+        >
+          ${this._copied ? "Copied" : "Copy report"}
+        </button>
+      </div>
+      <div class="strips">
+        ${e.strips.map((r) => n`<figure>
+              ${r.image ? n`<img
+                    src=${r.image}
+                    alt=${`${e.camera} at ${C(Date.parse(r.at), t, !0)}: ${r.with_recording ? "live above, recording below" : "live"}`}
+                  />` : n`<p class="muted">${r.error ?? "no frame"}</p>`}
+              <figcaption class="small">
+                ${C(Date.parse(r.at), t, !0)}${r.with_recording ? " · live (top), recording (bottom)" : " · live"}
+              </figcaption>
+            </figure>`)}
+      </div>
+      <p class="muted small">
+        Look for smears, grey or green blocks, or frozen parts in the live frames that the recording's do not have.
+        ${b("info")} The decoder can count no error on visibly broken video.
+      </p>
+    </div>`;
+	}
+	static styles = [d, e`
+      :host {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        border-top: 2px solid var(--rv-rule-strong);
+        padding-top: 10px;
+      }
+      h3,
+      p {
+        margin: 0;
+      }
+      .progress {
+        font-family: var(--rv-font-cond);
+        font-size: 19px;
+        font-weight: 600;
+      }
+      .verdict {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .result {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .strips {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 10px;
+      }
+      figure {
+        margin: 0;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: var(--rv-board);
+      }
+      .small svg {
+        width: 14px;
+        height: 14px;
+        vertical-align: -2px;
+      }
+    `];
+};
+customElements.get("rv-integrity-check") || customElements.define("rv-integrity-check", Te);
+//#endregion
+//#region src/components/live-check.ts
+var Z = "reolink-viewer-live-check-setup", Ee = {
 	sub: "Low (the live board)",
 	ext: "Medium",
 	main: "High (full screen)"
@@ -536,7 +820,7 @@ var $ = class extends r {
 	};
 	_loaded = !1;
 	constructor() {
-		super(), this._setup = ge(), this._streams = [...Y], this._warm = !0, this._stock = !0, this._capacity = !0, this._mains = 1, this._camera = "", this._checkText = "", this._checkStatus = "";
+		super(), this._setup = De(), this._streams = [...q], this._warm = !0, this._stock = !0, this._capacity = !0, this._mains = 1, this._camera = "", this._checkText = "", this._checkStatus = "";
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), this._check?.stop();
@@ -548,7 +832,7 @@ var $ = class extends r {
 		let e = this.hass;
 		if (e) {
 			try {
-				let [t, n] = await Promise.all([k(e), w(e)]);
+				let [t, n] = await Promise.all([D(e), w(e)]);
 				this._status = t, this._cameras = n.cameras;
 			} catch (e) {
 				this._error = g(e).message;
@@ -558,7 +842,7 @@ var $ = class extends r {
 	}
 	async _loadReports() {
 		if (this.hass) try {
-			let { reports: e } = await L(this.hass);
+			let { reports: e } = await F(this.hass);
 			this._reports = e.filter((e) => e.setup.startsWith(m));
 		} catch {
 			this._reports = [];
@@ -571,7 +855,7 @@ var $ = class extends r {
 		let t = this.hass, n = this.renderRoot.querySelector(".stage");
 		if (!t || !n) throw Error("the page is not ready");
 		if (this._check?.running) throw Error("a check is running");
-		let r = new fe(t, {
+		let r = new he(t, {
 			setup: e.setup,
 			streams: e.streams ?? this._streams,
 			warm: e.warm ?? this._warm,
@@ -590,10 +874,10 @@ var $ = class extends r {
 		}
 	}
 	async _refreshStatus() {
-		this.hass && (this._status = await k(this.hass).catch(() => this._status));
+		this.hass && (this._status = await D(this.hass).catch(() => this._status));
 	}
 	async _copy(e, t) {
-		await T(e) ? this._copied = t : (this._copied = void 0, this._shown = t, ae(this, "Copying is blocked here: select the text instead, or copy it from Saved reports on a computer", "error"));
+		await T(e) ? this._copied = t : (this._copied = void 0, this._shown = t, k(this, "Copying is blocked here: select the text instead, or copy it from Saved reports on a computer", "error"));
 	}
 	render() {
 		let e = this._check?.running === !0;
@@ -615,10 +899,10 @@ var $ = class extends r {
             .value=${this._setup}
             ?disabled=${e}
             @change=${(e) => {
-			this._setup = e.target.value, _e(this._setup);
+			this._setup = e.target.value, Oe(this._setup);
 		}}
           >
-            ${R.map((e) => n`<option value=${e} ?selected=${e === this._setup}>${e}</option>`)}
+            ${I.map((e) => n`<option value=${e} ?selected=${e === this._setup}>${e}</option>`)}
           </select>
         </div>
         <span class="label" id="cameras">Cameras</span>
@@ -636,16 +920,16 @@ var $ = class extends r {
         </div>
         <span class="label">Video quality</span>
         <div class="field" role="group" aria-label="Video quality">
-          ${Y.map((t) => n`<label class="option"
+          ${q.map((t) => n`<label class="option"
               ><input
                 type="checkbox"
                 .checked=${this._streams.includes(t)}
                 ?disabled=${e}
                 @change=${(e) => {
 			let n = e.target.checked;
-			this._streams = Y.filter((e) => e === t ? n : this._streams.includes(e));
+			this._streams = q.filter((e) => e === t ? n : this._streams.includes(e));
 		}}
-              />${Z[t]}</label
+              />${Ee[t]}</label
             >`)}
         </div>
         <span class="label">Also</span>
@@ -696,7 +980,7 @@ var $ = class extends r {
                     >` : t}` : t}
         </div>
       </div>
-      ${F(this._setup, navigator.userAgent) ? n`<div class="banner warning" role="alert">
+      ${de(this._setup, navigator.userAgent) ? n`<div class="banner warning" role="alert">
             “${this._setup}” is for another kind of device: pick the one for this device, so the report is
             filed under it.
           </div>` : t}
@@ -718,7 +1002,7 @@ var $ = class extends r {
       <div class="stage" ?hidden=${!e} aria-label="Live video being measured"></div>
       ${this._check ? n`<rv-findings class="result" .summary=${this._check.inShort()}></rv-findings>` : t}
       ${this._checkText ? n`<details class="support">
-            <summary>Details for support${S("chevronDown")}</summary>
+            <summary>Details for support${b("chevronDown")}</summary>
             <p class="muted small">Every measurement, for a bug report or to compare devices.</p>
             <div class="actions">
               <button @click=${() => void this._copy(this._checkText, "current")}>
@@ -727,6 +1011,11 @@ var $ = class extends r {
             </div>
             <pre class="report">${this._checkText}</pre>
           </details>` : t}
+      ${this._admin ? n`<rv-integrity-check
+            .hass=${this.hass}
+            .cameras=${this._cameras}
+            @rv-integrity-saved=${() => void this._loadReports()}
+          ></rv-integrity-check>` : t}
       ${this._renderReports()}`;
 	}
 	_renderStatus() {
@@ -739,22 +1028,22 @@ var $ = class extends r {
         ${r.state === "stopped" ? n`<span class="muted">(it starts with the first live video)</span>` : t}
       </p>
       ${r.log?.length ? n`<details>
-            <summary class="small">Its log${S("chevronDown")}</summary>
+            <summary class="small">Its log${b("chevronDown")}</summary>
             <pre class="report">${r.log.join("\n")}</pre>
           </details>` : t}`;
 	}
 	_renderReports() {
 		let e = this._reports;
 		return e?.length ? n`<details class="saved">
-      <summary>Saved reports (${e.length})${S("chevronDown")}</summary>
+      <summary>Saved reports (${e.length})${b("chevronDown")}</summary>
       <ul class="reports">
         ${e.map((e) => n`<li>
             <div class="report-row">
               <span class="when"
                 >${[
-			te(Date.parse(e.updated), this.hass?.config?.time_zone),
+			re(Date.parse(e.updated), this.hass?.config?.time_zone),
 			e.setup.slice(m.length),
-			v(e.text)
+			te(e.text)
 		].filter(Boolean).join(" · ")}${e.done ? "" : " (not finished)"}</span
               >
               <button class="text" @click=${() => void this._copy(e.text, e.id)}>
@@ -776,10 +1065,10 @@ var $ = class extends r {
     </details>` : t;
 	}
 	_renderSaved(e) {
-		let t = se(e);
+		let t = ce(e);
 		return t ? n`<rv-findings .summary=${t}></rv-findings>
       <details>
-        <summary class="small">Details for support${S("chevronDown")}</summary>
+        <summary class="small">Details for support${b("chevronDown")}</summary>
         <pre class="report">${e}</pre>
       </details>` : n`<pre class="report">${e}</pre>`;
 	}
@@ -864,16 +1153,16 @@ var $ = class extends r {
       }
     `];
 };
-function ge() {
+function De() {
 	try {
-		let e = window.localStorage.getItem(X);
-		if (e && R.includes(e)) return e;
+		let e = window.localStorage.getItem(Z);
+		if (e && I.includes(e)) return e;
 	} catch {}
-	return I(navigator.userAgent);
+	return P(navigator.userAgent);
 }
-function _e(e) {
+function Oe(e) {
 	try {
-		window.localStorage.setItem(X, e);
+		window.localStorage.setItem(Z, e);
 	} catch {}
 }
 customElements.get("rv-live-check") || customElements.define("rv-live-check", $);

@@ -19,6 +19,8 @@
 - ``live/preload`` (admin): keep a stream warm (its feed open, a key frame
   cached), or stop.
 - ``live/capacity`` (admin): the capacity test of a host, as a subscription.
+- ``live/integrity`` (admin): the picture integrity check of one camera
+  stream (Phase 13 step 1, ``integrity.py``), as a subscription.
 - ``live/soak``: the soak run, the samples since it started (or a time;
   with no run, every sample kept), and one taken now once live view is up
   (``soak.py``).
@@ -31,17 +33,19 @@ import asyncio
 from datetime import timedelta
 import json
 import logging
+from pathlib import Path
 from typing import Any
 
 from aiohttp import WSMsgType
 import probatio
 
 from custom_components.reolink_viewer import devices
-from custom_components.reolink_viewer.const import DOMAIN
+from custom_components.reolink_viewer.const import DOMAIN, INTEGRITY_DIR
 from custom_components.reolink_viewer.models import ReolinkViewerConfigEntry
 from custom_components.reolink_viewer.unusual.events import SUBJECTS
 from custom_components.reolink_viewer.views import LiveGrant, LiveImageGrant, sign
 from homeassistant.components import websocket_api
+from homeassistant.components.ffmpeg import get_ffmpeg_manager
 from homeassistant.components.web_rtc import async_get_ice_servers
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
@@ -57,6 +61,13 @@ from .capacity import (
 )
 from .go2rtc import Go2rtcError, redact
 from .images import CameraImage
+from .integrity import (
+    DEFAULT_MINUTES,
+    MAX_MINUTES,
+    MIN_MINUTES,
+    IntegrityCheck,
+    IntegrityError,
+)
 from .service import MAX_EARLY_CANDIDATES, LiveService, WebRtcSession
 from .soak import KEEP, MAX_CAMERAS, SAMPLE_S, WARMUP_S
 from .streams import YIELDED, LiveError, LiveStream
@@ -88,6 +99,7 @@ def async_register_live_commands(hass: HomeAssistant) -> None:
         ws_live_state,
         ws_live_preload,
         ws_live_capacity,
+        ws_live_integrity,
         ws_live_soak,
         ws_live_soak_count,
         ws_live_soak_start,
@@ -774,4 +786,74 @@ async def ws_live_capacity(
 
     connection.send_result(msg["id"])
     task = hass.async_create_background_task(run(), "reolink_viewer live capacity")
+    connection.subscriptions[msg["id"]] = task.cancel
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): f"{DOMAIN}/live/integrity",
+        probatio.Required("connection_id"): str,
+        probatio.Required("stream"): STREAM,
+        probatio.Optional("minutes", default=DEFAULT_MINUTES): probatio.All(
+            int, probatio.Range(min=MIN_MINUTES, max=MAX_MINUTES)
+        ),
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_live_integrity(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Check one camera stream's live picture against its recording (Phase 13.1).
+
+    Events: progress, then result (the report) or error. Unsubscribing stops it.
+    """
+    if (resolved := _live(hass, connection, msg["id"])) is None:
+        return
+    entry, live = resolved
+    try:
+        source = devices.async_live_source(hass, msg["connection_id"])
+    except devices.DeviceNotFoundError:
+        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown camera")
+        return
+    if live.integrity_lock.locked():
+        connection.send_error(
+            msg["id"], ERR_LIVE, "A picture integrity check is running"
+        )
+        return
+
+    def send(event: dict[str, Any]) -> None:
+        connection.send_message(websocket_api.event_message(msg["id"], event))
+
+    data = entry.runtime_data
+    check = IntegrityCheck(
+        hass,
+        registry=live.registry,
+        server=live.async_server,
+        timeline=data.timeline,
+        baichuan=data.baichuan,
+        ffmpeg=get_ffmpeg_manager(hass).binary,
+        directory=Path(hass.config.cache_path(DOMAIN)) / INTEGRITY_DIR,
+        source=source,
+        stream=msg["stream"],
+        minutes=msg["minutes"],
+        progress=lambda text: send({"type": "progress", "message": text}),
+    )
+
+    async def run() -> None:
+        async with live.integrity_lock:
+            try:
+                send({"type": "result", "report": await check.async_run()})
+            except (IntegrityError, LiveError, Go2rtcError) as err:
+                send({"type": "error", "message": redact(str(err))})
+            except Exception as err:
+                _LOGGER.exception("Picture integrity check failed")
+                send(
+                    {"type": "error", "message": redact(str(err) or type(err).__name__)}
+                )
+
+    connection.send_result(msg["id"])
+    task = hass.async_create_background_task(run(), "reolink_viewer live integrity")
     connection.subscriptions[msg["id"]] = task.cancel

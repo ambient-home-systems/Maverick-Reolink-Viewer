@@ -59,7 +59,7 @@ function _(e, t) {
 }
 //#endregion
 //#region src/version.ts
-var v = "0.72.0", ce = "https://github.com/ambient-home-systems/Maverick-Reolink-Viewer", le = {
+var v = "0.73.0", ce = "https://github.com/ambient-home-systems/Maverick-Reolink-Viewer", le = {
 	guide: ["user-guide"],
 	troubleshooting: ["troubleshooting"],
 	cameras: ["cameras"],
@@ -1524,13 +1524,13 @@ function _t(e) {
 //#endregion
 //#region src/views.ts
 var vt = {
-	events: () => import("./events-view-BJYPdgsD.js"),
-	list: () => import("./device-list-CofO3Jyv.js"),
-	device: () => import("./device-page-Cec2U8zE.js"),
-	"live-check": () => import("./live-check-CkLGkKKK.js"),
-	soak: () => import("./live-soak-Cfmad5Iz.js"),
-	cards: () => import("./card-report-Cl_zo2Cc.js"),
-	wall: () => import("./wall-Dd2Ps8I2.js")
+	events: () => import("./events-view-Cp8dQ9Z1.js"),
+	list: () => import("./device-list-Crb2kHNg.js"),
+	device: () => import("./device-page-BRGbj7XL.js"),
+	"live-check": () => import("./live-check-DivG1J5i.js"),
+	soak: () => import("./live-soak-BG1C-4ur.js"),
+	cards: () => import("./card-report-Ck69Z_bf.js"),
+	wall: () => import("./wall-loMlFFUb.js")
 }, $ = /* @__PURE__ */ new Map();
 function yt(e) {
 	let t = vt[e];

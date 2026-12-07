@@ -1,0 +1,471 @@
+"""Tests for the picture integrity check (Phase 13 step 1)."""
+
+import asyncio
+from collections.abc import AsyncIterator
+import contextlib
+from pathlib import Path
+import shutil
+import struct
+import subprocess
+import time
+from typing import Any
+from unittest.mock import MagicMock, patch
+
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser
+from pytest_homeassistant_custom_component.typing import WebSocketGenerator
+
+from custom_components.reolink_viewer import devices
+from custom_components.reolink_viewer.bridge import LiveProtocol
+from custom_components.reolink_viewer.devices import LiveSource, PlaybackSource
+from custom_components.reolink_viewer.live import integrity
+from custom_components.reolink_viewer.live.integrity import (
+    Decoded,
+    IntegrityCheck,
+    async_decode,
+    async_strip,
+    parse_decode_log,
+    strip_moments,
+    verdict,
+)
+from custom_components.reolink_viewer.timeline import Day, Segment
+from homeassistant.core import HomeAssistant
+
+FFMPEG = shutil.which("ffmpeg")
+needs_ffmpeg = pytest.mark.skipif(FFMPEG is None, reason="ffmpeg is not installed")
+
+SOURCE = LiveSource(
+    camera_id="cam1",
+    connection_id="nvr1",
+    name="Duo 3",
+    entry_id="nvr",
+    channel=0,
+    via="nvr",
+)
+
+
+def make_video(path: Path, seconds: int, *, offset: float = 0.0) -> Path:
+    """Write a fragmented MP4 as go2rtc and the cut do (``offset``: its first time)."""
+    assert FFMPEG is not None
+    subprocess.run(
+        [
+            FFMPEG,
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            f"testsrc2=size=320x180:rate=10:duration={seconds}",
+            "-c:v",
+            "mpeg4",
+            "-g",
+            "10",
+            "-output_ts_offset",
+            str(offset),
+            "-movflags",
+            "+frag_keyframe+empty_moov+default_base_moof",
+            str(path),
+        ],
+        check=True,
+    )
+    return path
+
+
+def corrupt(path: Path) -> Path:
+    """Scramble the middle of every second ``mdat`` (a bitstream gone bad)."""
+    data = bytearray(path.read_bytes())
+    pos = 0
+    count = 0
+    while pos + 8 <= len(data):
+        size, kind = struct.unpack_from(">I4s", data, pos)
+        if size < 8:
+            break
+        if kind == b"mdat":
+            count += 1
+            if count % 2 == 0 and size > 200:
+                for i in range(pos + 60, pos + size - 20, 3):
+                    data[i] ^= 0x5A
+        pos += size
+    path.write_bytes(bytes(data))
+    return path
+
+
+def jpeg_size(image: bytes) -> tuple[int, int]:
+    """Return a JPEG's (width, height) from its SOF marker."""
+    pos = 2
+    while pos < len(image):
+        marker, length = struct.unpack_from(">HH", image, pos)
+        if marker in (0xFFC0, 0xFFC1, 0xFFC2):
+            height, width = struct.unpack_from(">HH", image, pos + 5)
+            return width, height
+        pos += 2 + length
+    raise AssertionError("no SOF")
+
+
+def test_the_decoders_errors_are_counted_per_window() -> None:
+    """Each error falls in the window of the last progress time before it."""
+    log = "\n".join(
+        [
+            "frame=10",
+            "out_time_us=1000000",
+            "progress=continue",
+            "[hevc @ 0x55d0] Could not find ref with POC 12",
+            "frame=120",
+            "out_time_us=12500000",
+            "progress=continue",
+            "[hevc @ 0x55e0] Could not find ref with POC 12",
+            "[hevc @ 0x55e0] PPS id out of range: 3",
+            "frame=300",
+            "out_time_ms=30000000",
+            "speed=   1.2x",
+            "progress=end",
+        ]
+    )
+    decoded = parse_decode_log(log)
+    assert decoded.errors == 3
+    assert decoded.frames == 300
+    assert decoded.seconds == 30.0
+    assert decoded.windows == 3
+    # Window 0 (at 1 s) and window 1 (at 12.5 s).
+    assert decoded.windows_with_errors == 2
+    # Each kind once, without the decoder's address.
+    assert decoded.lines == [
+        "[hevc] Could not find ref with POC 12",
+        "[hevc] PPS id out of range: 3",
+    ]
+    assert parse_decode_log("").windows == 0
+
+
+def test_frames_are_compared_where_both_cover() -> None:
+    assert strip_moments((100.0, 160.0), (90.0, 130.0), 3) == [105.0, 115.0, 125.0]
+    assert strip_moments((100.0, 160.0), None, 2) == [115.0, 145.0]
+    assert strip_moments((100.0, 160.0), (200.0, 260.0)) == []
+
+
+def test_the_verdict_says_what_the_counts_suggest() -> None:
+    clean, broken = Decoded(), Decoded(errors=4)
+    assert "suspected" in verdict(broken, clean)
+    assert "both" in verdict(broken, broken)
+    assert "no recording" in verdict(broken, None)
+    assert "look at the frames" in verdict(clean, clean)
+    assert "recording had some" in verdict(clean, broken)
+    assert "could not be decoded" in verdict(Decoded(failed="x"), None)
+
+
+@needs_ffmpeg
+async def test_ffmpeg_counts_a_broken_picture(tmp_path: Path) -> None:
+    """A clean file decodes with no error; a scrambled one with errors."""
+    assert FFMPEG is not None
+    clean = await async_decode(FFMPEG, make_video(tmp_path / "clean.mp4", 3))
+    assert clean.failed is None
+    assert clean.errors == 0
+    assert clean.frames == 30
+    assert clean.seconds == pytest.approx(3.0, abs=0.2)
+    broken = await async_decode(FFMPEG, corrupt(make_video(tmp_path / "broken.mp4", 3)))
+    assert broken.errors > 0
+    assert broken.windows_with_errors >= 1
+    assert broken.lines
+    missing = await async_decode(FFMPEG, tmp_path / "nothing.mp4")
+    assert missing.failed
+
+
+@needs_ffmpeg
+async def test_a_strip_stacks_the_live_frame_above_the_recordings(
+    tmp_path: Path,
+) -> None:
+    assert FFMPEG is not None
+    live = make_video(tmp_path / "live.mp4", 3)
+    ref = make_video(tmp_path / "ref.mp4", 6, offset=40.0)
+    alone = await async_strip(FFMPEG, (live, 1.0), None, width=320)
+    assert alone[:2] == b"\xff\xd8"
+    assert jpeg_size(alone) == (320, 180)
+    stacked = await async_strip(FFMPEG, (live, 1.0), (ref, 2.5), width=320)
+    assert jpeg_size(stacked) == (320, 360)
+
+
+class FakeResponse:
+    """go2rtc's stream.mp4 answer: a file's bytes in chunks."""
+
+    def __init__(self, data: bytes) -> None:
+        self.status = 200
+        self.content = self
+        self._data = data
+
+    async def iter_chunked(self, size: int) -> AsyncIterator[bytes]:
+        for pos in range(0, len(self._data), size):
+            await asyncio.sleep(0)
+            yield self._data[pos : pos + size]
+
+
+class FakeServer:
+    def __init__(self, data: bytes) -> None:
+        self.data = data
+        self.asked: list[list[tuple[str, str]]] = []
+
+    @contextlib.asynccontextmanager
+    async def request(
+        self, method: str, path: str, params: list[tuple[str, str]], timeout: Any
+    ) -> AsyncIterator[FakeResponse]:
+        assert (method, path) == ("GET", "/api/stream.mp4")
+        self.asked.append(params)
+        yield FakeResponse(self.data)
+
+
+class FakeRegistry:
+    def __init__(self) -> None:
+        self.held: list[str] = []
+        self.released = 0
+
+    async def async_hold(self, stream: Any) -> Any:
+        self.held.append(stream.name)
+        hold = MagicMock()
+
+        def release() -> None:
+            self.released += 1
+
+        hold.release = release
+        return hold
+
+
+class FakeCut:
+    def __init__(self, at_ms: float, written: int) -> None:
+        self.running = False
+        self.paused = True
+        self.error: str | None = None
+        self.start_ms: float | None = at_ms
+        self.written = written
+        self.changed = asyncio.Condition()
+
+
+class FakeBaichuan:
+    """Phase 5's cut: writes the recording's minutes (a video with its times)."""
+
+    enabled = True
+
+    def __init__(self, seconds: int = 9) -> None:
+        self.seconds = seconds
+        self.asked: dict[str, Any] = {}
+        self.stopped = 0
+
+    def usable(self, entry_id: str) -> bool:
+        return True
+
+    async def async_start(self, **kwargs: Any) -> FakeCut:
+        self.asked = kwargs
+        path: Path = kwargs["path"]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        make_video(path, self.seconds, offset=kwargs["at_ms"] / 1000)
+        return FakeCut(kwargs["at_ms"], len(path.read_bytes()))  # noqa: ASYNC240
+
+    async def async_stop(self, cut: FakeCut) -> None:
+        self.stopped += 1
+
+
+class FakeTimeline:
+    def __init__(self, segment: Segment) -> None:
+        self.segment = segment
+        self.asked: list[tuple[str, str]] = []
+
+    async def async_day(
+        self, source: PlaybackSource, day: Any, stream: str = "sub"
+    ) -> tuple[Day, dict[str, Any]]:
+        self.asked.append((source.key, stream))
+        return Day(day.isoformat(), 0, 0, [self.segment]), {}
+
+
+PLAYBACK = PlaybackSource(camera_id="cam1", name="Duo 3", entry_id="nvr", channel=0)
+
+
+@needs_ffmpeg
+async def test_the_check_compares_the_live_picture_with_the_recording(
+    hass: HomeAssistant, tmp_path: Path
+) -> None:
+    """Recorded through go2rtc, cut from the recorder, decoded, framed, deleted."""
+    assert FFMPEG is not None
+    live = make_video(tmp_path / "source.mp4", 3).read_bytes()
+    server = FakeServer(live)
+    registry = FakeRegistry()
+    baichuan = FakeBaichuan()
+    now_ms = int(time.time() * 1000)
+    timeline = FakeTimeline(Segment(now_ms - 600_000, now_ms + 600_000, "f", 1, []))
+    progress: list[str] = []
+    work = tmp_path / "integrity"
+    host = MagicMock()
+    host.timezone.return_value = None
+
+    async def get_server() -> Any:
+        return server
+
+    check = IntegrityCheck(
+        hass,
+        registry=registry,  # type: ignore[arg-type]
+        server=get_server,
+        timeline=timeline,  # type: ignore[arg-type]
+        baichuan=baichuan,  # type: ignore[arg-type]
+        ffmpeg=FFMPEG,
+        directory=work,
+        source=SOURCE,
+        stream="sub",
+        minutes=1,
+        progress=progress.append,
+        reference_wait_s=0,
+    )
+    with (
+        patch.object(devices, "async_playback_source", return_value=PLAYBACK),
+        patch.object(integrity, "async_get_host", return_value=host),
+    ):
+        report = await check.async_run()
+    # Read as a viewer would, held, then let go.
+    assert server.asked == [[("src", "rv_" + SOURCE.key + "_sub"), ("video", "")]]
+    assert registry.held == [f"rv_{SOURCE.key}_sub"]
+    assert registry.released == 1
+    assert report["protocol"] == LiveProtocol.RTSP.value
+    assert report["live"]["frames"] == 30
+    # The test's stream ends before the minute: said.
+    assert report["live"]["error"] == "the stream ended"
+    assert report["live"]["decoded"]["errors"] == 0
+    # The recording's same minutes, cut from a little before them.
+    assert timeline.asked == [(PLAYBACK.key, "sub")]
+    assert baichuan.asked["stream"] == "sub"
+    assert baichuan.asked["at_ms"] > 590_000
+    assert baichuan.stopped == 1
+    assert report["reference"]["decoded"]["errors"] == 0
+    assert report["reference"]["why_none"] is None
+    strips = report["strips"]
+    assert len(strips) == integrity.STRIPS
+    assert all(s["with_recording"] for s in strips)
+    assert strips[0]["image"].startswith("data:image/jpeg;base64,")
+    assert "look at the frames" in report["verdict"]
+    assert progress[0].startswith("recording 1.0 min of the live picture (RTSP)")
+    # Nothing is left on disk.
+    assert not list(work.iterdir())
+
+
+@needs_ffmpeg
+async def test_a_camera_that_records_nowhere_is_checked_alone(
+    hass: HomeAssistant, tmp_path: Path
+) -> None:
+    """No recording to compare with: the live picture's frames alone, and why."""
+    assert FFMPEG is not None
+    server = FakeServer(make_video(tmp_path / "source.mp4", 3).read_bytes())
+
+    async def get_server() -> Any:
+        return server
+
+    check = IntegrityCheck(
+        hass,
+        registry=FakeRegistry(),  # type: ignore[arg-type]
+        server=get_server,
+        timeline=MagicMock(),
+        baichuan=None,
+        ffmpeg=FFMPEG,
+        directory=tmp_path / "integrity",
+        source=SOURCE,
+        stream="ext",
+        reference_wait_s=0,
+    )
+    with patch.object(
+        devices, "async_playback_source", side_effect=devices.NoPlaybackError("cam1")
+    ):
+        report = await check.async_run()
+    assert report["reference"]["stream"] == "main"
+    assert "records nowhere" in report["reference"]["why_none"]
+    assert report["reference"]["decoded"] is None
+    assert len(report["strips"]) == integrity.STRIPS
+    assert not any(s["with_recording"] for s in report["strips"])
+    # ext is read over HTTP-FLV.
+    assert report["protocol"] == LiveProtocol.FLV.value
+
+
+async def test_a_stream_that_sends_nothing_fails_the_check(
+    hass: HomeAssistant, tmp_path: Path
+) -> None:
+    server = FakeServer(b"")
+    registry = FakeRegistry()
+
+    async def get_server() -> Any:
+        return server
+
+    check = IntegrityCheck(
+        hass,
+        registry=registry,  # type: ignore[arg-type]
+        server=get_server,
+        timeline=MagicMock(),
+        baichuan=None,
+        ffmpeg="ffmpeg",
+        directory=tmp_path / "integrity",
+        source=SOURCE,
+        stream="sub",
+        reference_wait_s=0,
+    )
+    with pytest.raises(integrity.IntegrityError, match="sent no frame"):
+        await check.async_run()
+    assert registry.released == 1
+
+
+async def test_only_administrators_check_the_picture(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    hass_admin_user: MockUser,
+    loaded_viewer: MockConfigEntry,
+) -> None:
+    hass_admin_user.groups = []
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {"type": "reolink_viewer/live/integrity", "connection_id": "x", "stream": "sub"}
+    )
+    reply = await client.receive_json()
+    assert reply["error"]["code"] == "unauthorized"
+
+
+async def test_the_check_runs_as_a_subscription(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    loaded_viewer: MockConfigEntry,
+) -> None:
+    """Progress, then the report; an unknown camera is refused."""
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {"type": "reolink_viewer/live/integrity", "connection_id": "x", "stream": "sub"}
+    )
+    assert (await client.receive_json())["error"]["code"] == "not_found"
+
+    async def run(self: IntegrityCheck) -> dict[str, Any]:
+        self._progress("recording 3 min of the live picture (RTSP)")
+        return {"verdict": "no decoder errors live"}
+
+    with (
+        patch.object(devices, "async_live_source", return_value=SOURCE),
+        patch.object(IntegrityCheck, "async_run", run),
+    ):
+        await client.send_json_auto_id(
+            {
+                "type": "reolink_viewer/live/integrity",
+                "connection_id": "nvr1",
+                "stream": "sub",
+                "minutes": 3,
+            }
+        )
+        assert (await client.receive_json())["success"] is True
+        progress = await client.receive_json()
+        assert progress["event"] == {
+            "type": "progress",
+            "message": "recording 3 min of the live picture (RTSP)",
+        }
+        result = await client.receive_json()
+    assert result["event"] == {
+        "type": "result",
+        "report": {"verdict": "no decoder errors live"},
+    }
+    # Minutes outside 1-10 are refused.
+    await client.send_json_auto_id(
+        {
+            "type": "reolink_viewer/live/integrity",
+            "connection_id": "nvr1",
+            "stream": "sub",
+            "minutes": 30,
+        }
+    )
+    assert (await client.receive_json())["error"]["code"] == "invalid_format"

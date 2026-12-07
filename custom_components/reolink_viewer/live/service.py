@@ -74,6 +74,8 @@ class LiveService:
         self.sessions: dict[str, WebRtcSession] = {}
         # One capacity test at a time (it holds a host for itself).
         self.capacity_lock = asyncio.Lock()
+        # Phase 13 step 1: one picture integrity check at a time.
+        self.integrity_lock = asyncio.Lock()
 
     async def async_server(self) -> Go2rtcServer:
         """Start go2rtc if needed and wait until it answers."""

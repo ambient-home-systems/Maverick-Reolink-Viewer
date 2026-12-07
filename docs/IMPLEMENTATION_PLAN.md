@@ -29,7 +29,7 @@ put on it:
 | 10 | Scrubbing that shows the picture while dragging | Very high | 2–4 wk | **Done** (2026-11-13, v0.63.15): the owner's playback checks passed on every device, Chrome and Safari on the Mac, the iPhone app and the wall tablet (v0.63.10 made MSE painting show a lone key frame, for Chrome on plain HTTP and the tablet). Started 2026-11-10. **Step 0 built** (v0.57.0): the gate's measurements, the probe's scrub cuts and key frames, and the playback check's K row (key frames decoded one at a time); the owner's runs passed it (2026-11-10). **Step 1 built** (v0.58.0): the picture at a moment, from the server: a scrub session (a signed websocket), answered from a store of key frames found, the disk cache or a 2-second cut the device sends, taking its channel's turn; the playback check's F row. **Step 2 built** (v0.59.0): dragging over what the video has not buffered shows the server's key frame at the pointer, over the video, until release plays from there. **Step 4 built** (v0.60.0, the owner's ask): the playback check's P row replaces the hand checklist. **Step 3 built** (v0.62.0): a drag pauses the video, the server answers each picture before its cut's drain, and a release plays from the picture shown; the P row drags slowly alone and beside a second viewer. The owner's runs of v0.62.0 passed it on Front Yard Right and Garage (alone, a picture every 0.05–0.06 s; beside a second viewer, no stall); v0.62.1 follows from them. See "Phase 10" |
 | 11 | Playback and settings extras: zoom, event clips, filters, copying settings | Standard | 1–2 wk | **Started** (2026-11-13). **Steps 1 to 4 built**: zoom into the picture (v0.64.0, Reset fixed in v0.64.1); save this event (v0.65.0, confirmed on the owner's NVR); filters that start useful (v0.66.0); copy settings to other cameras (v0.67.0). Step 5's research: the probe asks (v0.68.0), awaiting the owner's run. See "Phase 11" |
 | 12 | Optional R&D: the Doorbell's recordings and talk | Very high | 3–5 wk, gated | **Done** (2026-12-07): step d not needed. **Step c done** (v0.72.0): talk is Home Assistant's own two-way audio (2026.11's Labs preview); the panel's Talk button opens HA's camera dialog. The owner's test (2026-12-07): HA's talk and v0.71.0's own both worked through the Doorbell over HTTPS, so v0.71.0's own (which wrote through reolink-aio's private session) was removed. **Step b done** (2026-11-21, v0.70.5): the Doorbell's recordings play in Playback, each fetched as cuts over HA's session and muxed into the cache's original; in the owner's fifth try a second event picked started in 2.1 s. **Step a done** (v0.69.0): the gate reuses Home Assistant's own UDP session to the Doorbell (reolink-aio 0.23.0 streams a 143 cut over it), so no UDP client of our own; the probe's Doorbell test reads its talk format and times a 10 s cut. The owner's runs: talk go (2026-11-14; ADPCM 16 kHz mono, full duplex); playback go on HA 2026.11.2 (2026-11-20; first picture in 0.44 s, twice real time, the main stream in H.265). See "Phase 12" |
-| 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | Planned. See "Phase 13" |
+| 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Started** (2026-12-07). **Step 1 built** (v0.73.0): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, decoder errors per 10 s and six frame strips; awaiting the owner's run on the Duo 3. See "Phase 13" |
 | 14 | Copies of detection clips on a NAS or cloud | High | — | **TBD** (the owner, 2026-11-02): may be built here later; sketched, not scheduled. See "Phase 14" |
 
 Phases 1 and 2 can overlap once Phase 0 is done. Phase 5 can start any time after
@@ -9392,7 +9392,7 @@ a cleaner source.
 
 | Step | Status |
 | --- | --- |
-| 1. Check the Duo 3 | Not started |
+| 1. Check the Duo 3 | Built (v0.73.0); awaits the owner's run on the Duo 3's sub, ext and main |
 | 2. Outside live source per stream | Not started; only if step 1 finds corruption |
 
 #### Step 13.1: check the Duo 3
@@ -9408,6 +9408,46 @@ a cleaner source.
 - **First on the Duo 3's sub and ext**, then on any camera the owner suspects.
 
 **Gate:** visible corruption on any stream → step 2.
+
+**As built (v0.73.0), `live/integrity.py`, `live/integrity` (admin):**
+
+- **The live picture:**
+  - Recorded through our go2rtc's `stream.mp4` (video), as the capacity
+    test reads streams: what a viewer gets, RTSP for main and sub, HTTP-FLV
+    for ext.
+  - Held by the stream registry like any live stream (a stream slot).
+  - Written to a file under HA's cache for the minutes asked (1-10, 3 by
+    default), timed by its first frame (HA's clock).
+- **The reference:**
+  - A minute later (the NVR writes the minutes; today's day search is kept
+    60 s), the recording covering the minutes is found by the day search,
+    and searched again twice 30 s apart if it does not reach them yet.
+  - Those minutes are cut over the Reolink protocol: Phase 5's download
+    cut, from 3 s before the minutes for their length (`span_ms`), then
+    stopped.
+  - The NVR keeps no ext: ext is compared with the main recording.
+  - None is made (and the report says why) for a camera that records
+    nowhere here, with deep starts off, or a recorder that refuses the cut.
+- **The measures:**
+  - `ffmpeg -v error -progress pipe:2` decodes each file. Every line that is
+    not progress is an error, counted in the 10 s window of the last
+    progress time before it; the kinds are kept, the decoder's addresses
+    removed.
+  - Six frames of each, evenly over the minutes both cover, are scaled to
+    960 px and stacked (`vstack`, the live one on top). They are sent as
+    JPEG data URLs, and the files are deleted.
+- **The verdict:** suspected live corruption when the live picture has
+  errors and the recording none. Errors in both point to the camera's
+  encoding. No errors anywhere still says to look at the frames.
+- **The panel:**
+  - `rv-integrity-check`, at the bottom of the live check for admins:
+    camera (each connection), stream (with its protocol), minutes.
+  - Progress as it runs, then the verdict, the report and the strips.
+  - The report is saved with the live check's ("Live check · Picture
+    integrity").
+- **The owner's run:** the Duo 3's sub (the board's), then ext and main
+  (main sent no video in the capacity test, run 20). Any other camera
+  suspected after that.
 
 #### Step 13.2: outside live source per stream
 
