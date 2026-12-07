@@ -3,6 +3,18 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.73.2
+
+**Picture integrity compares the live picture with the recording.** The comparison
+failed on every camera, two ways:
+
+- **A camera that records continuously:** "the recording's cut failed: stopped". The
+  recording was cut, but the check let the cut go before reading its result, and letting
+  it go marks it stopped. It now reads the result first.
+- **A camera that records on motion:** "the recording's cut failed: timed out", after
+  five minutes, whenever the recording ended within the minutes checked. The check now
+  sees the cut finish.
+
 ## 0.73.1
 
 **Picture integrity counts only the picture's errors.**

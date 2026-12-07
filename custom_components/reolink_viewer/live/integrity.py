@@ -26,6 +26,7 @@ import asyncio
 from asyncio.subprocess import DEVNULL, PIPE
 import base64
 from collections.abc import Awaitable, Callable
+import contextlib
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 import logging
@@ -357,6 +358,11 @@ def _open(path: Path) -> int:
     return os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
 
 
+def _cut_done(cut: Any) -> bool:
+    """Return whether a cut has given all it will (or failed)."""
+    return cut.complete or cut.paused or cut.error is not None or not cut.running
+
+
 def _remove(paths: list[Path]) -> None:
     for path in paths:
         path.unlink(missing_ok=True)
@@ -569,18 +575,27 @@ class IntegrityCheck:
         except CutError as err:
             reference.why_none = f"the recording could not be cut: {err}"
             return reference
+        failed: str | None = None
         try:
-            async with asyncio.timeout(CUT_TIMEOUT):
-                while cut.running and not cut.paused and cut.error is None:
-                    async with cut.changed:
-                        await cut.changed.wait()
+            async with asyncio.timeout(CUT_TIMEOUT), cut.changed:
+                # Checked under the lock: a cut reaching the recording's end is
+                # marked complete after its last write's wake-up, and its task
+                # ends just after the last one; the second's wait covers that.
+                while not _cut_done(cut):
+                    with contextlib.suppress(TimeoutError):
+                        async with asyncio.timeout(1.0):
+                            await cut.changed.wait()
         except TimeoutError:
-            cut.error = cut.error or "timed out"
+            failed = "timed out"
         finally:
+            # Judged before the stop: stopping a cut that is paused at its
+            # span's end, or still closing, marks it "stopped".
+            failed = cut.error or failed
             await self._baichuan.async_stop(cut)
-        if cut.error is not None or cut.start_ms is None:
+        if failed is not None or cut.start_ms is None:
             reference.why_none = (
-                f"the recording's cut failed: {cut.error or 'no frame'}"
+                f"the recording's cut failed: {failed or 'no frame'} "
+                f"({cut.written // 1000} kB cut)"
             )
             return reference
         reference.path = path
