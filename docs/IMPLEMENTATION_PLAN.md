@@ -29,7 +29,7 @@ put on it:
 | 10 | Scrubbing that shows the picture while dragging | Very high | 2–4 wk | **Done** (2026-11-13, v0.63.15): the owner's playback checks passed on every device, Chrome and Safari on the Mac, the iPhone app and the wall tablet (v0.63.10 made MSE painting show a lone key frame, for Chrome on plain HTTP and the tablet). Started 2026-11-10. **Step 0 built** (v0.57.0): the gate's measurements, the probe's scrub cuts and key frames, and the playback check's K row (key frames decoded one at a time); the owner's runs passed it (2026-11-10). **Step 1 built** (v0.58.0): the picture at a moment, from the server: a scrub session (a signed websocket), answered from a store of key frames found, the disk cache or a 2-second cut the device sends, taking its channel's turn; the playback check's F row. **Step 2 built** (v0.59.0): dragging over what the video has not buffered shows the server's key frame at the pointer, over the video, until release plays from there. **Step 4 built** (v0.60.0, the owner's ask): the playback check's P row replaces the hand checklist. **Step 3 built** (v0.62.0): a drag pauses the video, the server answers each picture before its cut's drain, and a release plays from the picture shown; the P row drags slowly alone and beside a second viewer. The owner's runs of v0.62.0 passed it on Front Yard Right and Garage (alone, a picture every 0.05–0.06 s; beside a second viewer, no stall); v0.62.1 follows from them. See "Phase 10" |
 | 11 | Playback and settings extras: zoom, event clips, filters, copying settings | Standard | 1–2 wk | **Started** (2026-11-13). **Steps 1 to 4 built**: zoom into the picture (v0.64.0, Reset fixed in v0.64.1); save this event (v0.65.0, confirmed on the owner's NVR); filters that start useful (v0.66.0); copy settings to other cameras (v0.67.0). Step 5's research: the probe asks (v0.68.0), awaiting the owner's run. See "Phase 11" |
 | 12 | Optional R&D: the Doorbell's recordings and talk | Very high | 3–5 wk, gated | **Done** (2026-12-07): step d not needed. **Step c done** (v0.72.0): talk is Home Assistant's own two-way audio (2026.11's Labs preview); the panel's Talk button opens HA's camera dialog. The owner's test (2026-12-07): HA's talk and v0.71.0's own both worked through the Doorbell over HTTPS, so v0.71.0's own (which wrote through reolink-aio's private session) was removed. **Step b done** (2026-11-21, v0.70.5): the Doorbell's recordings play in Playback, each fetched as cuts over HA's session and muxed into the cache's original; in the owner's fifth try a second event picked started in 2.1 s. **Step a done** (v0.69.0): the gate reuses Home Assistant's own UDP session to the Doorbell (reolink-aio 0.23.0 streams a 143 cut over it), so no UDP client of our own; the probe's Doorbell test reads its talk format and times a 10 s cut. The owner's runs: talk go (2026-11-14; ADPCM 16 kHz mono, full duplex); playback go on HA 2026.11.2 (2026-11-20; first picture in 0.44 s, twice real time, the main stream in H.265). See "Phase 12" |
-| 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Started** (2026-12-07). **Step 1 built** (v0.73.0): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, decoder errors per 10 s and six frame strips; awaiting the owner's run on the Duo 3. See "Phase 13" |
+| 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Started** (2026-12-07). **Step 1 built** (v0.73.0, fixed in v0.73.1): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, decoder errors per 10 s and six frame strips. The Duo 3's sub: no decoder errors in 3 min; awaiting its ext and main. See "Phase 13" |
 | 14 | Copies of detection clips on a NAS or cloud | High | — | **TBD** (the owner, 2026-11-02): may be built here later; sketched, not scheduled. See "Phase 14" |
 
 Phases 1 and 2 can overlap once Phase 0 is done. Phase 5 can start any time after
@@ -9392,7 +9392,7 @@ a cleaner source.
 
 | Step | Status |
 | --- | --- |
-| 1. Check the Duo 3 | Built (v0.73.0); awaits the owner's run on the Duo 3's sub, ext and main |
+| 1. Check the Duo 3 | Built (v0.73.0, fixed in v0.73.1). Sub run: no decoder errors in 3 min (frames to confirm); awaits ext and main |
 | 2. Outside live source per stream | Not started; only if step 1 finds corruption |
 
 #### Step 13.1: check the Duo 3
@@ -9420,8 +9420,10 @@ a cleaner source.
     default), timed by its first frame (HA's clock).
 - **The reference:**
   - A minute later (the NVR writes the minutes; today's day search is kept
-    60 s), the recording covering the minutes is found by the day search,
-    and searched again twice 30 s apart if it does not reach them yet.
+    60 s), the recording covering most of the minutes is found by the day
+    search (v0.73.1: a motion recording covering part of them is compared
+    over that part), and searched again twice 30 s apart while none covers
+    them all.
   - Those minutes are cut over the Reolink protocol: Phase 5's download
     cut, from 3 s before the minutes for their length (`span_ms`), then
     stopped.
@@ -9432,7 +9434,8 @@ a cleaner source.
   - `ffmpeg -v error -progress pipe:2` decodes each file. Every line that is
     not progress is an error, counted in the 10 s window of the last
     progress time before it; the kinds are kept, the decoder's addresses
-    removed.
+    removed. Lines from the output side (`[null`, `[out#`, `[vost#`,
+    `[wrapped_avframe`) are skipped (v0.73.1).
   - Six frames of each, evenly over the minutes both cover, are scaled to
     960 px and stacked (`vstack`, the live one on top). They are sent as
     JPEG data URLs, and the files are deleted.
@@ -9448,6 +9451,38 @@ a cleaner source.
 - **The owner's run:** the Duo 3's sub (the board's), then ext and main
   (main sent no video in the capacity test, run 20). Any other camera
   suspected after that.
+
+**Owner run 1 (2026-12-07, v0.73.0): Back Yard (the Duo 3), sub over RTSP
+through the NVR, 3 min.**
+
+| Measure | Result |
+| --- | --- |
+| Live | 3611 frames in 180 s (20.1 fps), 13.6 MB |
+| Decoder errors | **none**. The report counted 5, in 3 of 19 windows, all `[null] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 361 >= 361` (then 1082, 1803, 2524, 3245): see the fix |
+| Recording | none: Back Yard records on motion, and nothing moved |
+| Frames | 6, live only; awaiting the owner's look |
+
+Fixes (v0.73.1):
+
+1. **The null output's timestamp lines were counted as the picture's
+   errors.** The frames come at about 20.03 fps; ffmpeg takes 20 fps for the
+   rate and gives the null output a 1/20 s time base, so every 721 frames
+   two frames round to one tick and its muxer complains. Reproduced with a
+   generated 20.03 fps file (90 kHz times with jitter): the same line, and
+   no other. Lines from the output side are now skipped; the decoders'
+   (`[h264`, `[hevc`) and the input's are still counted.
+2. **A camera that records on motion had no reference** unless a recording
+   covered the minutes' start. The recording covering most of the minutes
+   is now cut from where it covers them to their end (the cut stops with
+   the recording, as it did for one still being written), and when none
+   covers any, the report says a camera that records on motion needs
+   movement during the check.
+3. **CI:** the Ubuntu mirror sent the release's ffmpeg at 52 kB/s (66 MB in
+   21 min), and the step had no limit (the job's 6 h). `scripts/install_ffmpeg.sh`
+   fetches the packages in four-minute tries (apt resumes them), then
+   installs, within a 25-minute step limit. The runners now have ffmpeg
+   8.0.1 (Ubuntu 26.04); the new real-ffmpeg test checks that whatever it
+   says of a 20.03 fps file comes from the output side.
 
 #### Step 13.2: outside live source per stream
 

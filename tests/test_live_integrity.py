@@ -24,6 +24,7 @@ from custom_components.reolink_viewer.live.integrity import (
     IntegrityCheck,
     async_decode,
     async_strip,
+    best_segment,
     parse_decode_log,
     strip_moments,
     verdict,
@@ -71,6 +72,57 @@ def make_video(path: Path, seconds: int, *, offset: float = 0.0) -> Path:
         check=True,
     )
     return path
+
+
+def make_fast_video(path: Path, seconds: int) -> Path:
+    """Write a "20 fps" stream whose frames come a little faster (20.03 fps).
+
+    A Duo 3's sub as go2rtc serves it: 90 kHz times with jitter, so ffmpeg
+    takes 20 fps for its rate.
+    """
+    assert FFMPEG is not None
+    subprocess.run(
+        [
+            FFMPEG,
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            f"testsrc2=size=160x90:rate=20:duration={seconds}",
+            "-vf",
+            "settb=1/90000,setpts=N*4493.8+floor(80*random(0))",
+            "-fps_mode",
+            "passthrough",
+            "-enc_time_base",
+            "1/1000",
+            "-c:v",
+            "mpeg4",
+            "-g",
+            "20",
+            "-video_track_timescale",
+            "90000",
+            "-movflags",
+            "+frag_keyframe+empty_moov+default_base_moof",
+            str(path),
+        ],
+        check=True,
+    )
+    return path
+
+
+def null_decode_log(path: Path) -> str:
+    """Return what ffmpeg says decoding ``path`` as the check does."""
+    assert FFMPEG is not None
+    command = [FFMPEG, "-hide_banner", "-nostdin", "-v", "error", "-i", str(path)]
+    return subprocess.run(
+        [*command, "-map", "0:v:0", "-f", "null", "-"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stderr
 
 
 def corrupt(path: Path) -> Path:
@@ -138,6 +190,42 @@ def test_the_decoders_errors_are_counted_per_window() -> None:
     assert parse_decode_log("").windows == 0
 
 
+def test_the_decodes_own_output_lines_are_not_the_pictures_errors() -> None:
+    """The null muxer's and encoder's lines are about our timestamps."""
+    log = "\n".join(
+        [
+            "frame=361",
+            "out_time_us=18000000",
+            "progress=continue",
+            "[null @ 0x55d0] Application provided invalid, non monotonically "
+            "increasing dts to muxer in stream 0: 361 >= 361",
+            "[out#0/null @ 0x55d1] video:1kB audio:0kB",
+            "[vost#0:0/wrapped_avframe @ 0x55d2] More than 1000 frames duplicated",
+            "[h264 @ 0x55d3] error while decoding MB 10 4",
+            "frame=400",
+            "out_time_us=20000000",
+            "progress=end",
+        ]
+    )
+    decoded = parse_decode_log(log)
+    assert decoded.errors == 1
+    assert decoded.lines == ["[h264] error while decoding MB 10 4"]
+
+
+def test_the_recording_covering_most_of_the_minutes_is_the_reference() -> None:
+    """A camera that records on motion is compared where it recorded."""
+    early = Segment(0, 1_000, "a", 1, [])
+    clip = Segment(5_000, 9_000, "b", 1, [])
+    short = Segment(9_500, 10_500, "c", 1, [])
+    assert best_segment([early, clip, short], 4_000, 10_000) is clip
+    whole = Segment(3_000, 20_000, "d", 1, [])
+    assert best_segment([clip, whole], 4_000, 10_000) is whole
+    assert best_segment([early], 4_000, 10_000) is None
+    # Minutes that ended at once: the recording holding their start.
+    assert best_segment([early, whole], 4_000, 4_000) is whole
+    assert best_segment([], 4_000, 10_000) is None
+
+
 def test_frames_are_compared_where_both_cover() -> None:
     assert strip_moments((100.0, 160.0), (90.0, 130.0), 3) == [105.0, 115.0, 125.0]
     assert strip_moments((100.0, 160.0), None, 2) == [115.0, 145.0]
@@ -169,6 +257,25 @@ async def test_ffmpeg_counts_a_broken_picture(tmp_path: Path) -> None:
     assert broken.lines
     missing = await async_decode(FFMPEG, tmp_path / "nothing.mp4")
     assert missing.failed
+
+
+@needs_ffmpeg
+async def test_a_camera_a_little_faster_than_its_rate_decodes_clean(
+    tmp_path: Path,
+) -> None:
+    """Two frames rounded to one tick of the null output are not an error."""
+    assert FFMPEG is not None
+    path = make_fast_video(tmp_path / "fast.mp4", 30)
+    # ffmpeg 6.1 says "non monotonically increasing dts" here, as the Duo 3's
+    # sub made it say (the owner's first run): whatever it says comes from
+    # the output side.
+    said = null_decode_log(path).splitlines()
+    assert all(integrity._OUTPUT.match(line) for line in said), said
+    decoded = await async_decode(FFMPEG, path)
+    assert decoded.failed is None
+    assert decoded.frames == 600
+    assert decoded.errors == 0
+    assert decoded.lines == []
 
 
 @needs_ffmpeg
@@ -377,6 +484,92 @@ async def test_a_camera_that_records_nowhere_is_checked_alone(
     assert not any(s["with_recording"] for s in report["strips"])
     # ext is read over HTTP-FLV.
     assert report["protocol"] == LiveProtocol.FLV.value
+
+
+@needs_ffmpeg
+async def test_a_camera_that_recorded_none_of_the_minutes_says_so(
+    hass: HomeAssistant, tmp_path: Path
+) -> None:
+    """A camera that records on motion, still during the check: no reference."""
+    assert FFMPEG is not None
+    server = FakeServer(make_video(tmp_path / "source.mp4", 3).read_bytes())
+    now_ms = int(time.time() * 1000)
+    # Its last recording ended ten minutes before.
+    timeline = FakeTimeline(Segment(now_ms - 900_000, now_ms - 600_000, "m", 1, []))
+    baichuan = FakeBaichuan()
+    host = MagicMock()
+    host.timezone.return_value = None
+
+    async def get_server() -> Any:
+        return server
+
+    check = IntegrityCheck(
+        hass,
+        registry=FakeRegistry(),  # type: ignore[arg-type]
+        server=get_server,
+        timeline=timeline,  # type: ignore[arg-type]
+        baichuan=baichuan,  # type: ignore[arg-type]
+        ffmpeg=FFMPEG,
+        directory=tmp_path / "integrity",
+        source=SOURCE,
+        stream="sub",
+        reference_wait_s=0,
+    )
+    with (
+        patch.object(devices, "async_playback_source", return_value=PLAYBACK),
+        patch.object(integrity, "async_get_host", return_value=host),
+        patch.object(integrity, "REFERENCE_RETRY_S", 0),
+    ):
+        report = await check.async_run()
+    # Searched again, then said why.
+    assert len(timeline.asked) == integrity.REFERENCE_TRIES
+    assert baichuan.asked == {}
+    why = report["reference"]["why_none"]
+    assert why.startswith("the recorder recorded none of those minutes (sub)")
+    assert "records on motion" in why
+    assert not any(s["with_recording"] for s in report["strips"])
+
+
+@needs_ffmpeg
+async def test_a_motion_recording_is_cut_where_it_covers_the_minutes(
+    hass: HomeAssistant, tmp_path: Path
+) -> None:
+    """A clip 20 s into a minute's check: cut from its start, up to the minute's end."""
+    start = time.time()
+    start_ms = int(start * 1000)
+    clip = Segment(start_ms + 20_000, start_ms + 35_000, "m", 1, [])
+    timeline = FakeTimeline(clip)
+    baichuan = FakeBaichuan(seconds=3)
+    host = MagicMock()
+    host.timezone.return_value = None
+    check = IntegrityCheck(
+        hass,
+        registry=FakeRegistry(),  # type: ignore[arg-type]
+        server=MagicMock(),
+        timeline=timeline,  # type: ignore[arg-type]
+        baichuan=baichuan,  # type: ignore[arg-type]
+        ffmpeg="ffmpeg",
+        directory=tmp_path,
+        source=SOURCE,
+        stream="sub",
+        reference_wait_s=0,
+    )
+    capture = integrity.Capture(tmp_path / "live.mp4", first_frame=start, seconds=60.0)
+    with (
+        patch.object(devices, "async_playback_source", return_value=PLAYBACK),
+        patch.object(integrity, "async_get_host", return_value=host),
+        patch.object(integrity, "REFERENCE_RETRY_S", 0),
+    ):
+        reference = await check._reference(capture, tmp_path / "recording.mp4")
+    # Searched again for one covering them all, then the clip was cut.
+    assert len(timeline.asked) == integrity.REFERENCE_TRIES
+    assert reference.why_none is None
+    # From 3 s before the clip's part of the minutes (its start)...
+    assert baichuan.asked["at_ms"] == 0
+    assert baichuan.asked["start_ms"] == clip.start
+    # ...to the minutes' end (the cut ends with the clip).
+    assert baichuan.asked["span_ms"] == 40_000 + 2 * integrity.CUT_LEAD_MS
+    assert reference.start == pytest.approx(clip.start / 1000)
 
 
 async def test_a_stream_that_sends_nothing_fails_the_check(

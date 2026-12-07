@@ -3,6 +3,18 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.73.1
+
+**Picture integrity counts only the picture's errors.**
+
+- A camera whose frames come a little faster than its nominal rate (the Duo 3's sub:
+  20.03 fps for 20) made ffmpeg report "non monotonically increasing dts" every few
+  hundred frames. Those lines are about the check's own decoding, not the picture, and
+  are no longer counted as errors.
+- A camera that records on motion is compared with any recording made during the
+  minutes, over the part it covers. When there is none, the report says that something
+  needs to move in front of the camera during the check.
+
 ## 0.73.0
 
 **Picture integrity**, a new check for administrators at the bottom of the live check:
