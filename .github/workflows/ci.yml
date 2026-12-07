@@ -70,8 +70,8 @@ jobs:
           cache: pip
           cache-dependency-path: requirements_test.txt
       - name: Install ffmpeg (real-ffmpeg media tests)
-        run: scripts/install_ffmpeg.sh
-        timeout-minutes: 25
+        run: scripts/apt_install.sh ffmpeg
+        timeout-minutes: 45
       - run: pip install -r requirements_test.txt
       - name: Install Home Assistant ${{ matrix.ha }}
         if: matrix.harness
@@ -108,8 +108,8 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Install ffmpeg (VP9, Opus, x264 and AAC test media)
-        run: scripts/install_ffmpeg.sh
-        timeout-minutes: 25
+        run: scripts/apt_install.sh ffmpeg
+        timeout-minutes: 45
       - run: pip install -r requirements_test.txt
       # 1.57+ ships Chrome for Testing, which plays H.264 and AAC through MSE
       # (the device's cut, Phase 5b); older builds have neither.

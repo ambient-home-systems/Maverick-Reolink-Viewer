@@ -9478,11 +9478,21 @@ Fixes (v0.73.1):
    covers any, the report says a camera that records on motion needs
    movement during the check.
 3. **CI:** the Ubuntu mirror sent the release's ffmpeg at 52 kB/s (66 MB in
-   21 min), and the step had no limit (the job's 6 h). `scripts/install_ffmpeg.sh`
-   fetches the packages in four-minute tries (apt resumes them), then
-   installs, within a 25-minute step limit. The runners now have ffmpeg
-   8.0.1 (Ubuntu 26.04); the new real-ffmpeg test checks that whatever it
-   says of a 20.03 fps file comes from the output side.
+   21 min), and the step had no limit (the job's 6 h). The runners now have
+   ffmpeg 8.0.1 (Ubuntu 26.04); the new real-ffmpeg test checks that
+   whatever it says of a 20.03 fps file comes from the output side.
+   - v0.73.1's `scripts/install_ffmpeg.sh` fetched in four-minute tries
+     (apt resumes them) and gave up after four. The v0.73.1 release run met
+     the mirror at 45 kB/s again and failed with 36 of 66 MB, where the
+     plain install would have finished in about 25 min. The one re-run
+     passed.
+   - Since then, `scripts/apt_install.sh PACKAGE...` tries until a 35-minute
+     deadline (45-minute step limit). After the first try that does not
+     finish, it drops `azure.archive.ubuntu.com` from the runner's mirror
+     list (`/etc/apt/apt-mirrors.txt`, priority lines), so the rest comes
+     from archive.ubuntu.com. This was checked with real apt and a copy of
+     the runner's 144-byte list; `tests/test_apt_install.py` drives the
+     script with a stand-in apt-get that stalls.
 
 #### Step 13.2: outside live source per stream
 
