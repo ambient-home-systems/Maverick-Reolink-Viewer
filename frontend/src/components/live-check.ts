@@ -12,6 +12,7 @@ import { parseInShort } from "../plain";
 import { sharedStyles } from "../styles";
 import { LIVE_STREAMS, type HomeAssistant, type LiveCamera, type LiveStatus, type LiveStreamKind } from "../types";
 import "./findings";
+import "./integrity-check";
 import { toast } from "./navigation";
 
 const SETUP_KEY = "reolink-viewer-live-check-setup";
@@ -322,6 +323,13 @@ export class RvLiveCheck extends LitElement {
             </div>
             <pre class="report">${this._checkText}</pre>
           </details>`
+        : nothing}
+      ${this._admin
+        ? html`<rv-integrity-check
+            .hass=${this.hass}
+            .cameras=${this._cameras}
+            @rv-integrity-saved=${() => void this._loadReports()}
+          ></rv-integrity-check>`
         : nothing}
       ${this._renderReports()}`;
   }

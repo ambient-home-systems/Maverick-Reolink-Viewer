@@ -3,6 +3,20 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.73.0
+
+**Picture integrity**, a new check for administrators at the bottom of the live check:
+whether a camera's live picture arrives intact.
+
+- It records a few minutes of one stream as live view plays it (RTSP for the main and
+  sub streams, HTTP-FLV for the medium one), then cuts the recorder's recording of the
+  same minutes as the reference.
+- Both are decoded, the decoder's errors counted per 10-second window, and frames of
+  both are shown at six moments, the live one above the recording's.
+- The report is saved with the live check's; the video files are deleted once measured.
+
+Another project measured RTSP damaging a Reolink Duo 3's picture; this checks yours.
+
 ## 0.72.0
 
 **Talk now uses Home Assistant's own two-way audio.** Home Assistant 2026.11 added

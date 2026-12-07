@@ -740,6 +740,20 @@ the **NVR capacity test**, which finds how many videos each NVR serves at once (
 home only). **Full-resolution streams in it** opens 2 or 3 HD videos at once instead
 of 1: whether an NVR could play more than one HD tile on the Wall.
 
+**Picture integrity** (administrators, at the bottom of the live check) checks whether
+a camera's live picture arrives intact. Choose a camera, a stream and the minutes (3 by
+default), and press **Check the picture**. Home Assistant records those minutes of the
+live picture as live view plays it, then cuts the recorder's recording of the same
+minutes (the recorder writes over its own link to the camera, so its copy is the
+reference). It decodes both, counting the decoder's errors in each 10-second window,
+and shows frames of both at six moments, the live one above the recording's. It takes
+the minutes chosen and about two more; nothing is kept but the report, saved with the
+live check's.
+
+Look at the frames as well as the counts: smears, grey or green blocks, or frozen
+parts in the live frame that the recording's lacks mean the live link damages the
+picture. The decoder can count no error on visibly broken video.
+
 ### The playback check
 
 **A camera's Playback tab → Details and playback check → Run playback check.** How

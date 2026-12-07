@@ -1,4 +1,5 @@
 // Shared fixtures for the Vitest suites.
+import type { IntegrityReport } from "./live/integrity";
 import { VERSION } from "./version";
 import type {
   CameraNode,
@@ -478,3 +479,35 @@ export function fakePip(): {
     },
   };
 }
+
+const CLEAN_DECODE = { seconds: 180, frames: 1800, errors: 0, windows: 18, windows_with_errors: 0, lines: [], failed: null };
+
+/** A picture integrity report (Phase 13 step 1): live errors, a clean recording. */
+export const INTEGRITY_REPORT: IntegrityReport = {
+  camera: "Duo 3",
+  via: "nvr",
+  stream: "sub",
+  protocol: "rtsp",
+  minutes: 3,
+  window_s: 10,
+  started: "2026-12-07T17:40:00+00:00",
+  live: {
+    bytes: 12_300_000,
+    frames: 1800,
+    seconds: 180,
+    fps: 10,
+    error: null,
+    decoded: {
+      ...CLEAN_DECODE,
+      errors: 3,
+      windows_with_errors: 2,
+      lines: ["[hevc] Could not find ref with POC 12"],
+    },
+  },
+  reference: { stream: "sub", bytes: 11_900_000, why_none: null, decoded: CLEAN_DECODE },
+  strips: [
+    { at: "2026-12-07T17:40:15+00:00", image: "data:image/jpeg;base64,AA==", with_recording: true },
+    { at: "2026-12-07T17:40:45+00:00", error: "a frame took too long" },
+  ],
+  verdict: "decoder errors live, none in the recording: live corruption suspected",
+};
