@@ -155,16 +155,16 @@ var de = (e, t) => e.callWS({
 }), Se = (e) => e.callWS({ type: "reolink_viewer/live/card_log" }), Ce = (e) => e.callWS({ type: "reolink_viewer/live/card_log/clear" }), we = (e) => e.callWS({ type: "reolink_viewer/live/cameras" }), p = (e) => ({
 	connection_id: e.connectionId,
 	stream: e.stream
-}), Te = (e) => ({
+}), m = (e) => ({
 	...p(e),
 	...e.spare ? { spare: !0 } : {}
-}), Ee = (e, t) => e.callWS({
+}), Te = (e, t) => e.callWS({
 	type: "reolink_viewer/live/mse",
-	...Te(t)
-}), De = (e, t) => e.callWS({
+	...m(t)
+}), Ee = (e, t) => e.callWS({
 	type: "reolink_viewer/live/frame",
 	...p(t)
-}), m = (e, t) => e.callWS({
+}), De = (e, t) => e.callWS({
 	type: "reolink_viewer/live/state",
 	...p(t)
 }), Oe = (e) => e.callWS({ type: "reolink_viewer/live/soak" }), ke = (e, t, n) => e.callWS({
@@ -179,32 +179,32 @@ var de = (e, t) => e.callWS({
 	type: "reolink_viewer/live/preload",
 	...p(t),
 	enabled: n
-}), h = (e) => e.callWS({ type: "web_rtc/ice_servers" }), Me = (e, t, n, r) => e.connection.subscribeMessage(r, {
+}), Me = (e) => e.callWS({ type: "web_rtc/ice_servers" }), Ne = (e, t, n, r) => e.connection.subscribeMessage(r, {
 	type: "reolink_viewer/live/webrtc",
-	...Te(t),
+	...m(t),
 	offer: n
-}), Ne = (e, t, n) => e.callWS({
+}), Pe = (e, t, n) => e.callWS({
 	type: "reolink_viewer/live/candidate",
 	session_id: t,
 	candidate: n
-}), g = (e, t, n) => e.connection.subscribeMessage(t, {
+}), Fe = (e, t, n) => e.connection.subscribeMessage(t, {
 	type: "reolink_viewer/live/images",
 	...n ? { camera_ids: [...n] } : {}
-}), Pe = (e, t, n, r = {}) => e.connection.subscribeMessage(n, {
+}), Ie = (e, t, n, r = {}) => e.connection.subscribeMessage(n, {
 	type: "reolink_viewer/live/capacity",
 	host_id: t,
 	...r
-}), Fe = (e) => e.callWS({ type: "reolink_viewer/wall/layouts" }), Ie = (e, t) => {
+}), Le = (e) => e.callWS({ type: "reolink_viewer/wall/layouts" }), Re = (e, t) => {
 	let { id: n, ...r } = t;
 	return e.callWS({
 		type: "reolink_viewer/wall/layouts/save",
 		...r,
 		...n ? { layout_id: n } : {}
 	});
-}, Le = (e, t) => e.callWS({
+}, ze = (e, t) => e.callWS({
 	type: "reolink_viewer/wall/layouts/delete",
 	layout_id: t
-}), Re = {
+}), Be = {
 	person: t`<circle cx="12" cy="7" r="3.2" /><path d="M5.5 20.5v-1.8a6.5 6.5 0 0 1 13 0v1.8" />`,
 	visitor: t`<path d="M6.2 16.5v-5.3a5.8 5.8 0 0 1 11.6 0v5.3l1.7 1.8H4.5z" /><path d="M10 21a2.1 2.1 0 0 0 4 0" />`,
 	vehicle: t`<path d="M3.5 16.5v-3.8l2.1-5a1.6 1.6 0 0 1 1.5-1h9.8a1.6 1.6 0 0 1 1.5 1l2.1 5v3.8z" /><path d="M3.8 12.5h16.4" /><circle cx="7.6" cy="16.6" r="1.9" /><circle cx="16.4" cy="16.6" r="1.9" />`,
@@ -232,12 +232,12 @@ var de = (e, t) => e.callWS({
 	external: t`<path d="M13.5 4.5h6v6M19.5 4.5l-8 8" /><path d="M17.5 13.5v5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1h5" />`,
 	mic: t`<rect x="9" y="3.5" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5" />`
 };
-function _(e) {
-	return r`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${Re[e]}</svg>`;
+function h(e) {
+	return r`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${Be[e]}</svg>`;
 }
 //#endregion
 //#region src/live/check-util.ts
-var ze = "Live check · ", v = [
+var Ve = "Live check · ", He = [
 	"avc1.640029",
 	"avc1.64002A",
 	"avc1.640033",
@@ -247,25 +247,25 @@ var ze = "Live check · ", v = [
 	"flac",
 	"opus"
 ];
-function y(e, t = !1) {
-	return v.filter((n) => (!t || /^(avc1|hvc1)\./.test(n)) && e(`video/mp4; codecs="${n}"`)).join(",");
+function Ue(e, t = !1) {
+	return He.filter((n) => (!t || /^(avc1|hvc1)\./.test(n)) && e(`video/mp4; codecs="${n}"`)).join(",");
 }
-function Be(e) {
+function We(e) {
 	return [/live check (v[\w.-]+)/.exec(e)?.[1], /^Browser: (.+?)(?: · |$)/m.exec(e)?.[1]].filter((e) => e !== void 0).join(" · ");
 }
-function Ve(e) {
+function Ge(e) {
 	let t = 0, n = 0, r = !1;
 	for (let i of e) for (let e of Array.isArray(i.urls) ? i.urls : [i.urls]) /^turns?:/i.test(e) ? n += 1 : /^stun:/i.test(e) && (t += 1), /nabucasa|nabu\.casa/i.test(e) && (r = !0);
 	return [`${t} STUN`, `${n} TURN${r && n ? " (Nabu Casa)" : ""}`].join(", ");
 }
-function b(e) {
+function g(e) {
 	return e.map((e) => ({
 		urls: e.urls,
 		...e.username ? { username: e.username } : {},
 		...e.credential ? { credential: e.credential } : {}
 	}));
 }
-function He(e) {
+function Ke(e) {
 	let t = /* @__PURE__ */ new Map();
 	e.forEach((e) => {
 		t.set(String(e.id), e);
@@ -287,26 +287,26 @@ function He(e) {
 	}
 	return r;
 }
-function x(e) {
+function _(e) {
 	return e === void 0 ? "–" : `${(e / 1e3).toFixed(2)} s`;
 }
-function Ue(e) {
+function qe(e) {
 	if (!e.length) return;
 	let t = [...e].sort((e, t) => e - t), n = Math.floor(t.length / 2);
 	return t.length % 2 ? t[n] : ((t[n - 1] ?? 0) + (t[n] ?? 0)) / 2;
 }
-function We(e) {
+function Je(e) {
 	if (!e) return "";
 	let t = [
-		e.key_interval_ms === null ? void 0 : `key frames every ${x(e.key_interval_ms)}`,
+		e.key_interval_ms === null ? void 0 : `key frames every ${_(e.key_interval_ms)}`,
 		e.parameter_sets === null ? void 0 : `parameter sets: ${e.parameter_sets}`,
 		e.frame_order ? `frame order: ${e.frame_order}` : void 0,
 		e.ends ? `feed ended ${String(e.ends)}× (${e.last_end ?? "?"})` : void 0,
-		`feed opened ${x(e.age_ms)} before`
+		`feed opened ${_(e.age_ms)} before`
 	].filter(Boolean);
 	return t.length ? `; ${t.join("; ")}` : "";
 }
-function Ge(e, t) {
+function Ye(e, t) {
 	if (!t) return e;
 	let n = [
 		t.codec,
@@ -316,7 +316,7 @@ function Ge(e, t) {
 	].filter(Boolean);
 	return n.length ? `${e} (${n.join(", ")})` : e;
 }
-function Ke(e) {
+function Xe(e) {
 	let t = [], n = typeof e.fill == "string" ? e.fill : e.fill ? `ch${e.fill.channel + 1}, ${Math.round(e.fill.duration_s / 60)} min recording` : "not run";
 	e.warm_set_aside && t.push(`  cameras kept warm, set aside while it ran: ${String(e.warm_set_aside)}`), t.push(`  logged-in clients (GetOnline) before: ${e.online_users_before}, after: ${e.online_users_after}`), t.push(`  download: ${n}${e.fill_alone_mbit_s == null ? "" : `, alone ${e.fill_alone_mbit_s} Mbit/s`}`);
 	for (let { camera: n, why: r } of e.main_left_out ?? []) t.push(`  main left out: ${n} main (${r}, on its own)`);
@@ -332,13 +332,13 @@ function Ke(e) {
 	let r = e.verdict;
 	return t.push(r.first_failing_level === null ? "  verdict: every level kept up" : `  verdict: level ${r.first_failing_level} fails or slows down: ${r.reasons.join("; ")}`), t;
 }
-function S(e, t) {
+function v(e, t) {
 	let n = new URL(e, t);
 	return n.protocol = n.protocol === "https:" ? "wss:" : "ws:", n.toString();
 }
 //#endregion
 //#region src/live/data.ts
-var qe = class {
+var Ze = class {
 	_host;
 	cameraIds;
 	cameras;
@@ -372,12 +372,12 @@ var qe = class {
 		this._hass && this._connected && !this._started && (this._started = !0, this._load(this._hass, this._run));
 	}
 	async _load(e, t) {
-		let n = g(e, (e) => {
+		let n = Fe(e, (e) => {
 			t === this._run && (this.images = {
 				...this.images,
 				...e.images
 			}, this._host.requestUpdate());
-		}, this.cameraIds), r = h(e).then(b, () => []);
+		}, this.cameraIds), r = Me(e).then(g, () => []);
 		try {
 			let [i, { cameras: a }, o] = await Promise.all([
 				n,
@@ -396,25 +396,25 @@ var qe = class {
 		this._host.requestUpdate();
 	}
 };
-function Je(e, t) {
+function Qe(e, t) {
 	let n = t.keep_warm_entity;
-	return n && e?.states[n]?.state === "on" ? !0 : w(t)?.streams.sub?.warm === !0;
+	return n && e?.states[n]?.state === "on" ? !0 : $e(t)?.streams.sub?.warm === !0;
 }
-function C(e, t) {
+function y(e, t) {
 	let n = t?.status_entity, r = n ? e?.states[n] : void 0;
 	if (r?.state !== "unavailable") return;
 	let i = Date.parse(r.last_changed);
 	return Number.isNaN(i) ? Date.now() : i;
 }
-function w(e) {
+function $e(e) {
 	return e.connections.find((e) => e.via === "nvr") ?? e.connections[0];
 }
-function Ye(e, t) {
+function et(e, t) {
 	return e.find((e) => e.id === t || e.connections.some((e) => e.connection_id === t));
 }
 //#endregion
 //#region src/live/soak-tally.ts
-var Xe = 6e4, Ze = new class {
+var tt = 6e4, nt = new class {
 	_device;
 	_now;
 	_opens = 0;
@@ -425,7 +425,7 @@ var Xe = 6e4, Ze = new class {
 	_visibleSince;
 	_timer;
 	_sending = Promise.resolve();
-	constructor(e = () => T(navigator.userAgent), t = () => Date.now()) {
+	constructor(e = () => rt(navigator.userAgent), t = () => Date.now()) {
 		this._device = e, this._now = t;
 	}
 	get open() {
@@ -436,7 +436,7 @@ var Xe = 6e4, Ze = new class {
 		this._opens += 1, this._openSince = n, this._visibleSince = t ? n : void 0, clearInterval(this._timer), this._timer = setInterval(() => {
 			let t = e();
 			t && this.flush(t);
-		}, Xe);
+		}, tt);
 	}
 	closed() {
 		this._accrue(), this._openSince = void 0, this._visibleSince = void 0, clearInterval(this._timer), this._timer = void 0;
@@ -499,13 +499,13 @@ var Xe = 6e4, Ze = new class {
 		}
 	}
 }();
-function T(e) {
+function rt(e) {
 	let t = /iPhone/.test(e) ? "iPhone" : /iPad/.test(e) ? "iPad" : /Android/.test(e) ? "Android" : /Macintosh|Mac OS X/.test(e) ? "Mac" : /Windows/.test(e) ? "Windows" : /Linux|X11/.test(e) ? "Linux" : "Browser", n = /Home ?Assistant\//.test(e) ? "Home Assistant app" : /Edg(A|iOS)?\//.test(e) ? "Edge" : /Firefox\/|FxiOS\//.test(e) ? "Firefox" : /Chrome\/|CriOS\//.test(e) ? "Chrome" : /Safari\//.test(e) ? "Safari" : void 0;
 	return n ? `${t} · ${n}` : t;
 }
 //#endregion
 //#region src/styles.ts
-var E = e`
+var it = e`
   :host {
     --rv-rail: #1b2a6e;
     --rv-on-rail: #f4f4f1;
@@ -549,8 +549,8 @@ var E = e`
     --rv-recording: #5a6cb4;
     color-scheme: dark;
   }
-`, Qe = e`
-  ${E}
+`, at = e`
+  ${it}
   :host {
     --primary-color: var(--rv-action);
     --accent-color: var(--rv-action);
@@ -570,7 +570,7 @@ var E = e`
     --switch-checked-track-color: var(--rv-action);
     --switch-checked-button-color: var(--rv-action);
   }
-`, D = e`
+`, b = e`
   :host {
     color: var(--rv-text);
     font-family: var(--rv-font);
@@ -887,47 +887,47 @@ var E = e`
     scrollbar-width: thin;
     scrollbar-color: var(--rv-rule) transparent;
   }
-`, $e = {
+`, ot = {
 	text: "Too many cameras are streaming from this recorder at once.",
 	advice: "Close live view on another screen, or keep fewer cameras warm."
-}, et = {
+}, st = {
 	text: "Live view's video service is not running.",
 	advice: "Restart Home Assistant. If it stays, run the live check."
-}, tt = {
+}, ct = {
 	text: "This browser cannot play this camera's video.",
 	advice: "Try Chrome or Safari, or set the camera's video to H.264 in the Reolink app."
-}, nt = {
+}, lt = {
 	text: "The camera refused Home Assistant's login.",
 	advice: "Check its password in the Reolink integration."
-}, rt = {
+}, ut = {
 	text: "It could not be woken.",
 	advice: "It may be out of Wi-Fi range or low on battery. Try again in a moment."
-}, it = {
+}, dt = {
 	text: "The camera did not answer.",
 	advice: "Check that it is powered and connected. It tries again by itself."
-}, at = {
+}, ft = {
 	text: "No connection for live video could be made from here.",
 	advice: "It tries again by itself. If it stays, run the live check on this device."
-}, ot = {
+}, pt = {
 	text: "The camera sent no picture in time.",
 	advice: "It may be busy, or far from its Wi-Fi. It tries again by itself."
-}, st = {
+}, mt = {
 	text: "The camera's video stopped.",
 	advice: "It starts again by itself."
-}, O = /did not give its stream address|i\/o timeout|timed? ?out|connection refused|no route to host|unreachable|dial tcp|\bEOF\b/i;
-function k(e, t = !1) {
-	return /every stream slot|slots? .*in use/i.test(e) ? $e : /go2rtc (is not running|is not installed|did not start)|did not start within|exited with code/i.test(e) ? et : /refused (video|audio)|MSE refused|codec|no MediaSource|append failed|not supported/i.test(e) ? tt : /\b401\b|unauthori[sz]ed|wrong (user|password)|password/i.test(e) ? nt : t && (O.test(e) || /no frame|closed the stream/i.test(e)) ? rt : O.test(e) ? it : /ICE failed|no path/i.test(e) ? at : /no frame within|no new frame/i.test(e) ? ot : /closed the stream|stream ended/i.test(e) ? st : {
+}, ht = /did not give its stream address|i\/o timeout|timed? ?out|connection refused|no route to host|unreachable|dial tcp|\bEOF\b/i;
+function x(e, t = !1) {
+	return /every stream slot|slots? .*in use/i.test(e) ? ot : /go2rtc (is not running|is not installed|did not start)|did not start within|exited with code/i.test(e) ? st : /refused (video|audio)|MSE refused|codec|no MediaSource|append failed|not supported/i.test(e) ? ct : /\b401\b|unauthori[sz]ed|wrong (user|password)|password/i.test(e) ? lt : t && (ht.test(e) || /no frame|closed the stream/i.test(e)) ? ut : ht.test(e) ? dt : /ICE failed|no path/i.test(e) ? ft : /no frame within|no new frame/i.test(e) ? pt : /closed the stream|stream ended/i.test(e) ? mt : {
 		text: "Live video stopped.",
 		advice: "It tries again by itself. The ⓘ view has the details."
 	};
 }
 //#endregion
 //#region src/playback/codec.ts
-function A() {
+function gt() {
 	let e = navigator.mediaCapabilities, t = e?.decodingInfo;
 	return t ? t.bind(e) : void 0;
 }
-async function ct(e, t = A()) {
+async function _t(e, t = gt()) {
 	if (!e) return {
 		main: !0,
 		reason: "not tried yet: falls back to SD if this browser cannot play it"
@@ -969,13 +969,13 @@ async function ct(e, t = A()) {
 		};
 	}
 }
-function lt(e = navigator.userAgent) {
+function vt(e = navigator.userAgent) {
 	return !(/AppleWebKit/.test(e) && !/Chrome|Chromium|CriOS|Edg|Android|FxiOS/.test(e));
 }
 //#endregion
 //#region src/live/hd.ts
-var ut = 4096, dt = v.find((e) => e.startsWith("hvc1.")) ?? "hvc1.1.6.L153.B0";
-async function ft(e, t = A()) {
+var yt = 4096, bt = He.find((e) => e.startsWith("hvc1.")) ?? "hvc1.1.6.L153.B0";
+async function xt(e, t = gt()) {
 	let n = (t) => e.streams.ext ? {
 		stream: "ext",
 		reason: `ext: ${t}`
@@ -985,7 +985,7 @@ async function ft(e, t = A()) {
 	}, r = e.streams.main;
 	if (!r) return n("no main stream");
 	let i = r.encoding, a = i?.width ?? void 0, o = i?.height ?? void 0, s = a && o ? `${a}×${o}` : void 0;
-	if (a && a > 4096) return n(`the main stream's ${s ?? `${a} pixels`} is wider than ${ut} pixels`);
+	if (a && a > 4096) return n(`the main stream's ${s ?? `${a} pixels`} is wider than ${yt} pixels`);
 	let c = i?.codec?.toLowerCase();
 	if (c === "h264") return {
 		stream: "main",
@@ -998,7 +998,7 @@ async function ft(e, t = A()) {
 		let e = await t({
 			type: "media-source",
 			video: {
-				contentType: `video/mp4; codecs="${dt}"`,
+				contentType: `video/mp4; codecs="${bt}"`,
 				width: a,
 				height: o,
 				bitrate: (i?.bit_rate ?? 8e3) * 1e3,
@@ -1015,16 +1015,16 @@ async function ft(e, t = A()) {
 }
 //#endregion
 //#region src/playback/mse-feeder.ts
-var j = class extends Error {}, M = 4e3, pt = 2e4, mt = 12e4, ht = 16777216, gt = 50331648, _t = 1e3, vt = 500, yt = .1;
-function N() {
+var S = class extends Error {}, C = 4e3, St = 2e4, Ct = 12e4, wt = 16777216, Tt = 50331648, Et = 1e3, Dt = 500, Ot = .1;
+function w() {
 	let e = window;
 	if (typeof e.ManagedMediaSource == "function") return "ManagedMediaSource";
 	if (typeof e.MediaSource == "function") return "MediaSource";
 }
-function bt(e) {
+function kt(e) {
 	return window[e];
 }
-function P(e) {
+function T(e) {
 	let t = [];
 	for (let n = 0; n < e.length; n += 1) {
 		let r = {
@@ -1035,17 +1035,17 @@ function P(e) {
 	}
 	return t;
 }
-function xt(e, t) {
+function At(e, t) {
 	let n = Math.min(30 * Math.max(1, e), 240);
-	return t > 0 ? Math.max(4, Math.min(n, gt / t)) : n;
+	return t > 0 ? Math.max(4, Math.min(n, Tt / t)) : n;
 }
-function St(e) {
+function jt(e) {
 	return e.aborted;
 }
-function Ct(e) {
+function Mt(e) {
 	return e instanceof DOMException && e.name === "QuotaExceededError";
 }
-var wt = class {
+var Nt = class {
 	_video;
 	_src;
 	_onError;
@@ -1100,10 +1100,10 @@ var wt = class {
 		};
 	}
 	async start(e) {
-		let t = N();
-		if (!t) throw new j("this browser has no MediaSource");
+		let t = w();
+		if (!t) throw new S("this browser has no MediaSource");
 		this.stats.api = t;
-		let n = bt(t), r = this._get(`init?at=${Math.round(e)}`), i = new AbortController(), a = this._ask({ at: e }, M, i);
+		let n = kt(t), r = this._get(`init?at=${Math.round(e)}`), i = new AbortController(), a = this._ask({ at: e }, C, i);
 		r.catch(() => void 0), a.catch(() => void 0);
 		let o = !1;
 		try {
@@ -1116,7 +1116,7 @@ var wt = class {
 			});
 			if (this._video.src = this._url, await s, this._gone()) return;
 			let c = await r, l = c.headers.get("X-RV-Mime") ?? "";
-			if (this.stats.mime = l, this.stats.source = c.headers.get("X-RV-Source") ?? "file", !l || !n.isTypeSupported(l)) throw new j(`MSE cannot play ${l || "this recording"}`);
+			if (this.stats.mime = l, this.stats.source = c.headers.get("X-RV-Source") ?? "file", !l || !n.isTypeSupported(l)) throw new S(`MSE cannot play ${l || "this recording"}`);
 			let u = new Uint8Array(await c.arrayBuffer());
 			if (this._gone()) return;
 			this._buffer = t.addSourceBuffer(l), this._src.durationMs > 0 && (t.duration = this._src.durationMs / 1e3);
@@ -1126,14 +1126,14 @@ var wt = class {
 				"ratechange",
 				"progress"
 			]) this._listen(this._video, e, this._pump);
-			this._listen(this._video, "waiting", this._jumpGap), this._listen(t, "startstreaming", this._pump), this._listen(this._buffer, "updateend", this._pump), this._listen(this._buffer, "bufferedchange", this._pump), await this._append(u), o = !0, await this._fetch({ at: e }, M, !0, {
+			this._listen(this._video, "waiting", this._jumpGap), this._listen(t, "startstreaming", this._pump), this._listen(this._buffer, "updateend", this._pump), this._listen(this._buffer, "bufferedchange", this._pump), await this._append(u), o = !0, await this._fetch({ at: e }, C, !0, {
 				asked: a,
 				controller: i
 			});
 		} finally {
 			o || i.abort();
 		}
-		e > 0 && this._video.currentTime === 0 && (this._video.currentTime = e / 1e3), this._ready = !0, this._pump(), this._closed || (this._stallTimer = setInterval(this._watchStall, vt));
+		e > 0 && this._video.currentTime === 0 && (this._video.currentTime = e / 1e3), this._ready = !0, this._pump(), this._closed || (this._stallTimer = setInterval(this._watchStall, Dt));
 	}
 	destroy() {
 		this._closed = !0, clearInterval(this._stallTimer), this._pending?.controller.abort(), this._pending = void 0;
@@ -1157,7 +1157,7 @@ var wt = class {
 		let n = await this._src.fetch(`${this._src.base}/${e}`, t ? { signal: t } : {});
 		if (!n.ok) {
 			let e = await n.text().catch(() => "");
-			throw e.startsWith("not playable as fragments") ? new j(e) : Error(`HTTP ${n.status}${e ? `: ${e}` : ""}`);
+			throw e.startsWith("not playable as fragments") ? new S(e) : Error(`HTTP ${n.status}${e ? `: ${e}` : ""}`);
 		}
 		return n;
 	}
@@ -1174,7 +1174,7 @@ var wt = class {
 		if (e.updating) return;
 		if (!n) {
 			let e = this._next, n = this._runStartS;
-			e && n !== void 0 && t >= e.atS - .5 && t < e.atS + .5 ? this._fetch({ first: e.index }, M, !1) : this._fetch({ at: t * 1e3 }, M, !1);
+			e && n !== void 0 && t >= e.atS - .5 && t < e.atS + .5 ? this._fetch({ first: e.index }, C, !1) : this._fetch({ at: t * 1e3 }, C, !1);
 			return;
 		}
 		if (this._trim(t, n)) return;
@@ -1182,12 +1182,12 @@ var wt = class {
 			this._endOfStream();
 			return;
 		}
-		if (this._source?.streaming === !1 || n.end - t >= xt(this._video.playbackRate, this._bytesPerSecond)) return;
-		let i = this._next, a = i && Math.abs(i.atS - n.end) < .5 ? { first: i.index } : { at: n.end * 1e3 }, o = Math.min(pt * Math.max(1, this._video.playbackRate), mt);
+		if (this._source?.streaming === !1 || n.end - t >= At(this._video.playbackRate, this._bytesPerSecond)) return;
+		let i = this._next, a = i && Math.abs(i.atS - n.end) < .5 ? { first: i.index } : { at: n.end * 1e3 }, o = Math.min(St * Math.max(1, this._video.playbackRate), Ct);
 		this._fetch(a, o, !1);
 	};
 	async _ask(e, t, n) {
-		let r = performance.now(), i = e.first === void 0 ? `at=${Math.round(e.at ?? 0)}` : `first=${e.first}`, a = this._buffer ? `&have=${encodeURIComponent(this.stats.source)}` : "", o = await this._get(`frags?${i}&ms=${Math.round(t)}&bytes=${ht}${a}`, n.signal);
+		let r = performance.now(), i = e.first === void 0 ? `at=${Math.round(e.at ?? 0)}` : `first=${e.first}`, a = this._buffer ? `&have=${encodeURIComponent(this.stats.source)}` : "", o = await this._get(`frags?${i}&ms=${Math.round(t)}&bytes=${wt}${a}`, n.signal);
 		return {
 			response: o,
 			data: new Uint8Array(await o.arrayBuffer()),
@@ -1215,7 +1215,7 @@ var wt = class {
 					mime: n.headers.get("X-RV-Mime") ?? "",
 					data: a.subarray(0, r)
 				} : void 0, f = o ? a.subarray(r) : a;
-				if (t !== this.stats.source && (await this._switch(t, i.signal, o), this._gone() || St(i.signal))) return;
+				if (t !== this.stats.source && (await this._switch(t, i.signal, o), this._gone() || jt(i.signal))) return;
 				await this._append(f), e.at !== void 0 && this._onTarget(e.at / 1e3), this.stats.firstSource ??= t, e.at !== void 0 && (this.stats.atSource = t), (e.first === void 0 || this._runStartS === void 0) && (this._runStartS = u / 1e3), this._next = {
 					index: c + l,
 					atS: d / 1e3
@@ -1226,7 +1226,7 @@ var wt = class {
 				this._endS = l > 0 ? d / 1e3 : t ?? this._video.duration, this._endOfStream();
 			}
 			if (l === 0) {
-				this._settle(i), setTimeout(this._pump, _t);
+				this._settle(i), setTimeout(this._pump, Et);
 				return;
 			}
 		} catch (e) {
@@ -1249,7 +1249,7 @@ var wt = class {
 			};
 		}
 		let { mime: i, data: a } = r;
-		if (this._gone() || St(t)) return;
+		if (this._gone() || jt(t)) return;
 		let o = this._buffer;
 		i && i !== this.stats.mime && o && typeof o.changeType == "function" && (o.changeType(i), this.stats.mime = i), await this._append(a), this.stats.source = e, this.stats.switches += 1;
 	}
@@ -1260,7 +1260,7 @@ var wt = class {
 			try {
 				t.appendBuffer(e);
 			} catch (n) {
-				if (!Ct(n)) throw n;
+				if (!Mt(n)) throw n;
 				await this._removeAllBut(t, 2), t.appendBuffer(e);
 			}
 			await this._idle(t);
@@ -1271,14 +1271,14 @@ var wt = class {
 			let r = () => {
 				e.removeEventListener("error", i), t();
 			}, i = () => {
-				e.removeEventListener("updateend", r), n(new j("append error"));
+				e.removeEventListener("updateend", r), n(new S("append error"));
 			};
 			e.addEventListener("updateend", r, { once: !0 }), e.addEventListener("error", i, { once: !0 });
 		}) : Promise.resolve();
 	}
 	async _removeAllBut(e, t) {
 		let n = this._video.currentTime;
-		for (let r of P(e.buffered)) {
+		for (let r of T(e.buffered)) {
 			let i = Math.max(r.start, n - t), a = Math.min(r.end, n + t);
 			a <= i ? (this._remove(e, r.start, r.end), await this._idle(e)) : (i > r.start && (this._remove(e, r.start, i), await this._idle(e)), r.end > a && (this._remove(e, a, r.end), await this._idle(e)));
 		}
@@ -1287,7 +1287,7 @@ var wt = class {
 	_trim(e, t) {
 		let n = this._buffer;
 		if (!n) return !1;
-		for (let r of P(n.buffered)) if (r.start !== t.start && (r.end < e - 30 || r.start > e + 240)) return this._remove(n, r.start, r.end), this.stats.trims += 1, !0;
+		for (let r of T(n.buffered)) if (r.start !== t.start && (r.end < e - 30 || r.start > e + 240)) return this._remove(n, r.start, r.end), this.stats.trims += 1, !0;
 		return e - t.start > 40 && (this._remove(n, t.start, e - 30), this.stats.trims += 1, !0);
 	}
 	_remove(e, t, n) {
@@ -1308,11 +1308,11 @@ var wt = class {
 	}
 	_rangeAt(e) {
 		let t = this._buffer;
-		if (t) return P(t.buffered).find((t) => e >= t.start - .05 && e < t.end);
+		if (t) return T(t.buffered).find((t) => e >= t.start - .05 && e < t.end);
 	}
 	_onTarget(e) {
 		let t = this._buffer;
-		if (!t || P(t.buffered).some((t) => e >= t.start - .5 && e < t.end)) this._offTarget = 0;
+		if (!t || T(t.buffered).some((t) => e >= t.start - .5 && e < t.end)) this._offTarget = 0;
 		else if (this._offTarget += 1, this._offTarget >= 3) throw Error(`the recording's fragments do not hold the time asked (${e.toFixed(1)} s), 3 windows in a row`);
 	}
 	_watchStall = () => {
@@ -1341,7 +1341,7 @@ var wt = class {
 			this._leftAt = t, this._nudgedTo = void 0;
 			return;
 		}
-		let a = Math.min(t + yt * this._nudgesHere, n.end - .05);
+		let a = Math.min(t + Ot * this._nudgesHere, n.end - .05);
 		this._nudgedTo = a, this.stats.nudges += 1, e.currentTime = a, e.dispatchEvent(new CustomEvent("rv-nudge", { detail: {
 			from: t,
 			to: a
@@ -1359,8 +1359,8 @@ var wt = class {
 			}
 		}
 	};
-}, Tt = 10, Et = 2, Dt = .5, Ot = 1e4;
-function kt(e) {
+}, Pt = 10, Ft = 2, It = .5, Lt = 1e4;
+function Rt(e) {
 	return new Promise((t) => {
 		let n = !1, r = () => {
 			n || (n = !0, t(performance.now()));
@@ -1370,7 +1370,7 @@ function kt(e) {
 		}) : e.addEventListener("playing", r, { once: !0 });
 	});
 }
-var At = class {
+var zt = class {
 	video;
 	done;
 	onEnd;
@@ -1388,7 +1388,7 @@ var At = class {
 			this._resolve = e;
 		}), this._timer = setTimeout(() => {
 			this.fail(`no frame within ${Math.round(t / 1e3)} s`);
-		}, t), e.muted = !0, e.playsInline = !0, e.autoplay = !0, kt(e).then(async (t) => {
+		}, t), e.muted = !0, e.playsInline = !0, e.autoplay = !0, Rt(e).then(async (t) => {
 			if (this.closed) return;
 			clearTimeout(this._timer), this._playing = !0, this._watchFrames();
 			let n = await this.describe().catch(() => ({}));
@@ -1439,7 +1439,7 @@ var At = class {
 			e.requestVideoFrameCallback(n);
 		} else e.addEventListener("timeupdate", t);
 		this._stallTimer = setInterval(() => {
-			performance.now() - this._lastFrame > 1e4 && this.fail(`no new frame for ${Math.round(Ot / 1e3)} s`);
+			performance.now() - this._lastFrame > 1e4 && this.fail(`no new frame for ${Math.round(Lt / 1e3)} s`);
 		}, 1e3);
 	}
 	close() {
@@ -1447,7 +1447,7 @@ var At = class {
 		let e = this.video;
 		e.pause(), e.srcObject = null, e.removeAttribute("src"), e.load();
 	}
-}, F = class extends At {
+}, Bt = class extends zt {
 	pc;
 	async connect(e) {
 		let t = new RTCPeerConnection({ iceServers: e });
@@ -1463,12 +1463,12 @@ var At = class {
 		return await t.setLocalDescription(n), this.step("offer"), n;
 	}
 	async describe() {
-		return this.pc ? { pair: He(await this.pc.getStats()) } : {};
+		return this.pc ? { pair: Ke(await this.pc.getStats()) } : {};
 	}
 	close() {
 		super.close(), this.pc?.close();
 	}
-}, jt = class extends F {
+}, Vt = class extends Bt {
 	_hass;
 	_unsubscribe;
 	_session;
@@ -1482,7 +1482,7 @@ var At = class {
 			this.pc?.addEventListener("icecandidate", (e) => {
 				let t = e.candidate?.candidate;
 				t && (this._session ? this._send(t) : this._early.push(t));
-			}), this._unsubscribe = await Me(this._hass, e, n.sdp ?? "", (e) => {
+			}), this._unsubscribe = await Ne(this._hass, e, n.sdp ?? "", (e) => {
 				this._signal(e);
 			}), this.closed && this._unsubscribe();
 		} catch (e) {
@@ -1490,7 +1490,7 @@ var At = class {
 		}
 	}
 	async _send(e) {
-		this._session && !this.closed && await Ne(this._hass, this._session, e).catch(() => void 0);
+		this._session && !this.closed && await Pe(this._hass, this._session, e).catch(() => void 0);
 	}
 	async _signal(e) {
 		let t = this.pc;
@@ -1526,7 +1526,7 @@ var At = class {
 	close() {
 		super.close(), this._unsubscribe?.().catch(() => void 0);
 	}
-}, Mt = class extends F {
+}, Ht = class extends Bt {
 	_hass;
 	_entityId;
 	_unsubscribe;
@@ -1594,7 +1594,7 @@ var At = class {
 	close() {
 		super.close(), this._unsubscribe?.().catch(() => void 0);
 	}
-}, Nt = class extends At {
+}, E = class extends zt {
 	_hass;
 	_base;
 	_videoOnly;
@@ -1609,7 +1609,7 @@ var At = class {
 		super(t, r), this._hass = e, this._base = i, this._videoOnly = a, this._start(n);
 	}
 	async _start(e) {
-		let t = N();
+		let t = w();
 		if (!t) {
 			this.fail("this browser has no MediaSource");
 			return;
@@ -1617,12 +1617,12 @@ var At = class {
 		this._api = t;
 		let n = window[t];
 		try {
-			let { path: t } = await Ee(this._hass, e);
+			let { path: t } = await Te(this._hass, e);
 			if (this.step("url"), this.closed) return;
-			let r = new WebSocket(S(t, this._base));
+			let r = new WebSocket(v(t, this._base));
 			r.binaryType = "arraybuffer", this._ws = r, r.addEventListener("open", () => {
 				this.step("open");
-				let e = y((e) => n.isTypeSupported(e), this._videoOnly);
+				let e = Ue((e) => n.isTypeSupported(e), this._videoOnly);
 				r.send(JSON.stringify({
 					type: "mse",
 					value: e
@@ -1679,8 +1679,8 @@ var At = class {
 		let n = e.buffered;
 		if (n.length) {
 			let r = n.start(0), i = n.end(n.length - 1);
-			if (!this._started && i > r ? (this._started = !0, this.step("appended"), t.currentTime = Math.max(r, i - Dt), this.play()) : i - t.currentTime > Et && (t.currentTime = i - .3), t.currentTime - r > 20 && !e.updating) {
-				e.remove(r, t.currentTime - Tt);
+			if (!this._started && i > r ? (this._started = !0, this.step("appended"), t.currentTime = Math.max(r, i - It), this.play()) : i - t.currentTime > Ft && (t.currentTime = i - .3), t.currentTime - r > 20 && !e.updating) {
+				e.remove(r, t.currentTime - Pt);
 				return;
 			}
 		}
@@ -1695,21 +1695,21 @@ var At = class {
 	close() {
 		this._ws?.close(), super.close(), this._url && URL.revokeObjectURL(this._url);
 	}
-}, Pt = {
+}, Ut = {
 	WebRTC: 15e3,
 	MSE: 12e3
-}, I = [
+}, D = [
 	1,
 	2,
 	5,
 	10,
 	30
-], Ft = 12e5, It = 36e5, L = new class {
+], O = 12e5, k = 36e5, A = new class {
 	_cuts = [];
 	until = 0;
 	note(e = Date.now()) {
 		let t = this._cuts.at(-1);
-		return t !== void 0 && e - t < 1e4 || (this._cuts = [...this._cuts.filter((t) => e - t < Ft), e], this._cuts.length < 2 || this.preferWebRtc(e)) ? !1 : (this.until = e + It, this._cuts = [], !0);
+		return t !== void 0 && e - t < 1e4 || (this._cuts = [...this._cuts.filter((t) => e - t < O), e], this._cuts.length < 2 || this.preferWebRtc(e)) ? !1 : (this.until = e + k, this._cuts = [], !0);
 	}
 	preferWebRtc(e = Date.now()) {
 		return e < this.until;
@@ -1717,7 +1717,7 @@ var At = class {
 	giveUp() {
 		this.until = 0;
 	}
-}(), Lt = 6048e5, Rt = "reolink-viewer.webrtc-blocked", R = new class {
+}(), j = 6048e5, M = "reolink-viewer.webrtc-blocked", N = new class {
 	_host;
 	_storage;
 	_until = 0;
@@ -1732,7 +1732,7 @@ var At = class {
 		return e < this.until;
 	}
 	note(e = Date.now()) {
-		return !this.preferMse(e) && (this._keep(e + Lt), !0);
+		return !this.preferMse(e) && (this._keep(e + j), !0);
 	}
 	works() {
 		this.until && this._keep(0);
@@ -1741,18 +1741,18 @@ var At = class {
 		this._until = e;
 		try {
 			let t = Object.fromEntries(Object.entries(this._read()).filter(([e]) => e !== this._host));
-			e && (t[this._host] = e), this._storage()?.setItem(Rt, JSON.stringify(t));
+			e && (t[this._host] = e), this._storage()?.setItem(M, JSON.stringify(t));
 		} catch {}
 	}
 	_read() {
 		try {
-			let e = JSON.parse(this._storage()?.getItem(Rt) ?? "{}");
+			let e = JSON.parse(this._storage()?.getItem(M) ?? "{}");
 			return e && typeof e == "object" ? e : {};
 		} catch {
 			return {};
 		}
 	}
-}(), zt = (e, t, n, r, i, a) => e === "MSE" ? new Nt(t, n, r, a) : new jt(t, n, r, i, a), Bt = class {
+}(), Wt = (e, t, n, r, i, a) => e === "MSE" ? new E(t, n, r, a) : new Vt(t, n, r, i, a), P = class {
 	_hass;
 	_video;
 	ref;
@@ -1770,7 +1770,7 @@ var At = class {
 	_switchNoted = !1;
 	_blockedNoted = !1;
 	_run = 0;
-	constructor(e, t, n, r, i = () => void 0, a = zt, o = L, s = R) {
+	constructor(e, t, n, r, i = () => void 0, a = Wt, o = A, s = N) {
 		this._hass = e, this._video = t, this.ref = n, this.options = r, this._onState = i, this._factory = a, this._cuts = o, this._webRtc = s;
 	}
 	get running() {
@@ -1797,7 +1797,7 @@ var At = class {
 				transport: t,
 				...c ? { after: c } : {}
 			});
-			let n = this._factory(t, this._hass, this._video, this.ref, this.options.iceServers, Pt[t]);
+			let n = this._factory(t, this._hass, this._video, this.ref, this.options.iceServers, Ut[t]);
 			this._session = n;
 			let i = Date.now();
 			n.onEnd = (r, a) => {
@@ -1807,7 +1807,7 @@ var At = class {
 			if (e !== this._run || this._session !== n) return;
 			if (a.ok) {
 				let e = a.firstFrameMs;
-				this._note(`${t}: playing${e === void 0 ? "" : `, first frame in ${(e / 1e3).toFixed(2)} s`}`), this.onCount("plays"), t === "WebRTC" ? this._webRtc.works() : s && this._webRtc.note() && this._note(`WebRTC could not connect but MSE played: MSE goes first from here for ${Lt / 864e5} days`), this._set({
+				this._note(`${t}: playing${e === void 0 ? "" : `, first frame in ${(e / 1e3).toFixed(2)} s`}`), this.onCount("plays"), t === "WebRTC" ? this._webRtc.works() : s && this._webRtc.note() && this._note(`WebRTC could not connect but MSE played: MSE goes first from here for ${j / 864e5} days`), this._set({
 					kind: "playing",
 					transport: t,
 					result: a
@@ -1822,10 +1822,10 @@ var At = class {
 		if (e !== this._run || this._session !== t) return;
 		t.close(), this._session = void 0;
 		let a = Date.now() - n;
-		this._note(`ended after ${Math.round(a / 1e3)} s: ${r}`), this.onCount("drops"), i && a >= 6e4 && this._cuts.note() && this._note(`this page's MSE connections were cut twice within ${Ft / 6e4} min: WebRTC goes first for ${It / 6e4} min`), a >= 3e4 ? (this._failures = 0, this._attempt(e)) : (this._failures += 1, this._wait(e, r));
+		this._note(`ended after ${Math.round(a / 1e3)} s: ${r}`), this.onCount("drops"), i && a >= 6e4 && this._cuts.note() && this._note(`this page's MSE connections were cut twice within ${O / 6e4} min: WebRTC goes first for ${k / 6e4} min`), a >= 3e4 ? (this._failures = 0, this._attempt(e)) : (this._failures += 1, this._wait(e, r));
 	}
 	_wait(e, t) {
-		let n = I[Math.min(this._failures, I.length) - 1] ?? I[0];
+		let n = D[Math.min(this._failures, D.length) - 1] ?? D[0];
 		this._note(`next try in ${n} s`), this._set({
 			kind: "waiting",
 			error: t,
@@ -1846,7 +1846,7 @@ var At = class {
 };
 //#endregion
 //#region src/network.ts
-function Vt(e) {
+function F(e) {
 	let t = e.toLowerCase();
 	if (t.endsWith(".ui.nabu.casa")) return "Nabu Casa";
 	if (t.endsWith(".ts.net")) return "Tailscale";
@@ -1857,8 +1857,8 @@ function Vt(e) {
 	}
 	return t === "localhost" || t.endsWith(".local") || t.endsWith(".lan") || !t.includes(".") ? "local" : "own domain";
 }
-var Ht = () => navigator.connection;
-function Ut(e = location.hostname, t = Ht()) {
+var Gt = () => navigator.connection;
+function I(e = location.hostname, t = Gt()) {
 	if (t?.saveData) return {
 		where: "away",
 		why: "with data saver on"
@@ -1871,7 +1871,7 @@ function Ut(e = location.hostname, t = Ht()) {
 		where: "away",
 		why: "on a slow connection"
 	};
-	switch (Vt(e)) {
+	switch (F(e)) {
 		case "Nabu Casa": return {
 			where: "away",
 			why: "through Nabu Casa"
@@ -1890,17 +1890,17 @@ function Ut(e = location.hostname, t = Ht()) {
 		};
 	}
 }
-var Wt = "reolink-viewer.full-screen-hd";
-function Gt() {
+var L = "reolink-viewer.full-screen-hd";
+function R() {
 	try {
-		let e = JSON.parse(localStorage.getItem(Wt) ?? "{}");
+		let e = JSON.parse(localStorage.getItem(L) ?? "{}");
 		return e && typeof e == "object" ? e : {};
 	} catch {
 		return {};
 	}
 }
 function z(e) {
-	let t = Gt()[e.where];
+	let t = R()[e.where];
 	return typeof t == "boolean" ? {
 		hd: t,
 		chosen: !0
@@ -1911,8 +1911,8 @@ function z(e) {
 }
 function Kt(e, t) {
 	try {
-		localStorage.setItem(Wt, JSON.stringify({
-			...Gt(),
+		localStorage.setItem(L, JSON.stringify({
+			...R(),
 			[e]: t
 		}));
 	} catch {}
@@ -2510,7 +2510,7 @@ var yn = 5e3, bn = [
 			this._step(e, -1, t);
 		}}
         >
-          ${_("minus")}
+          ${h("minus")}
         </button>
         <span class="small">${n}</span>
         <button
@@ -2520,13 +2520,13 @@ var yn = 5e3, bn = [
 			this._step(e, 1, t);
 		}}
         >
-          ${_("plus")}
+          ${h("plus")}
         </button>
       </span>`;
 		return r`<div class="zoom">
       ${o ? s(o, "focus", "Focus") : n}
       ${i ? r`<span class="stepper" role="group" aria-label="Zoom">
-            ${this._holdButton("zoom_out", _("minus"))}<span class="small">Zoom</span>${this._holdButton("zoom_in", _("plus"))}
+            ${this._holdButton("zoom_out", h("minus"))}<span class="small">Zoom</span>${this._holdButton("zoom_in", h("plus"))}
           </span>` : a ? s(a, "zoom", "Zoom") : n}
     </div>`;
 	}
@@ -2568,7 +2568,7 @@ var yn = 5e3, bn = [
       ${t}
     </button>`;
 	}
-	static styles = [D, e`
+	static styles = [b, e`
       :host {
         position: absolute;
         inset: 0;
@@ -2701,299 +2701,72 @@ var yn = 5e3, bn = [
 customElements.get("rv-live-controls") || customElements.define("rv-live-controls", Cn);
 //#endregion
 //#region src/live/talk.ts
-var wn = 15e3, Tn = .064;
-function En(e = window) {
-	if (!e.isSecureContext) return "Talk needs a secure page: open Home Assistant over https (Nabu Casa, or a certificate) or in its app.";
-	if (!("mediaDevices" in e.navigator) || typeof e.navigator.mediaDevices.getUserMedia != "function") return "This browser does not let pages use the microphone.";
-	if (typeof e.AudioContext != "function") return "This browser cannot capture audio.";
+var wn = /* @__PURE__ */ new Map();
+function Tn(e, t) {
+	let n = wn.get(t);
+	return n || (n = e.callWS({
+		type: "camera/capabilities",
+		entity_id: t
+	}).then((e) => e.two_way_audio === !0).catch(() => !1), wn.set(t, n)), n;
 }
-var Dn = class {
-	inRate;
-	outRate;
-	_step;
-	_alpha;
-	_low1 = 0;
-	_low2 = 0;
-	_pending = [];
-	_position = 0;
-	constructor(e, t) {
-		this.inRate = e, this.outRate = t, this._step = e / t, this._alpha = e > t ? 1 - Math.exp(-2 * Math.PI * .45 * t / e) : 1;
+async function En(e, t) {
+	let n = [], r = [...t.connections].sort((e, t) => Number(e.via !== "direct") - Number(t.via !== "direct"));
+	for (let e of r) for (let t of ["sub", "main"]) {
+		let r = e.streams[t]?.entity_id;
+		r && !n.includes(r) && n.push(r);
 	}
-	push(e) {
-		for (let t of e) this._low1 += this._alpha * (t - this._low1), this._low2 += this._alpha * (this._low1 - this._low2), this._pending.push(this._low2);
-		let t = [];
-		for (; this._position + 1 < this._pending.length;) {
-			let e = Math.floor(this._position), n = this._position - e, r = (this._pending[e] ?? 0) * (1 - n) + (this._pending[e + 1] ?? 0) * n;
-			t.push(Math.max(-32768, Math.min(32767, Math.round(r * 32767)))), this._position += this._step;
-		}
-		let n = Math.floor(this._position);
-		return this._pending = this._pending.slice(n), this._position -= n, Int16Array.from(t);
-	}
-}, On = 16e3, kn = "class RvTalkCapture extends AudioWorkletProcessor {\n  constructor(options) {\n    super();\n    this.piece = new Float32Array(options.processorOptions.size);\n    this.filled = 0;\n  }\n  process(inputs) {\n    const channel = inputs[0] && inputs[0][0];\n    if (channel) {\n      for (let i = 0; i < channel.length; i++) {\n        this.piece[this.filled++] = channel[i];\n        if (this.filled === this.piece.length) {\n          this.port.postMessage(this.piece.slice(0));\n          this.filled = 0;\n        }\n      }\n    }\n    return true;\n  }\n}\nregisterProcessor(\"rv-talk-capture\", RvTalkCapture);\n";
-async function An(e, t, n) {
-	e.state === "suspended" && await e.resume();
-	let r = e.createMediaStreamSource(t), i = e.createGain();
-	i.gain.value = 0, i.connect(e.destination);
-	let a = Math.max(128, Math.round(e.sampleRate * Tn)), o;
-	if (typeof AudioWorkletNode == "function" && "audioWorklet" in e) {
-		let t = URL.createObjectURL(new Blob([kn], { type: "text/javascript" }));
-		try {
-			await e.audioWorklet.addModule(t);
-		} finally {
-			URL.revokeObjectURL(t);
-		}
-		let r = new AudioWorkletNode(e, "rv-talk-capture", { processorOptions: { size: a } });
-		r.port.onmessage = (e) => {
-			n(e.data);
-		}, o = r;
-	} else {
-		let t = e.createScriptProcessor(2048, 1, 1);
-		t.onaudioprocess = (e) => {
-			n(new Float32Array(e.inputBuffer.getChannelData(0)));
-		}, o = t;
-	}
-	return r.connect(o), o.connect(i), {
-		rate: e.sampleRate,
-		stop: () => {
-			r.disconnect(), o.disconnect(), e.close().catch(() => void 0);
-		}
-	};
+	for (let t of n) if (await Tn(e, t)) return t;
 }
-var jn = (e) => {
-	let t, n = !1;
-	try {
-		t = new AudioContext({ sampleRate: e });
-	} catch {
-		t = new AudioContext(), n = !0;
-	}
-	return t.resume().catch(() => void 0), {
-		start: async (e, r) => {
-			try {
-				return await An(t, e, r);
-			} catch (i) {
-				if (t.close().catch(() => void 0), n) throw i;
-				t = new AudioContext();
-				try {
-					return await An(t, e, r);
-				} catch (e) {
-					throw t.close().catch(() => void 0), e;
-				}
-			}
-		},
-		close: () => {
-			t.close().catch(() => void 0);
-		}
-	};
-}, Mn = () => navigator.mediaDevices.getUserMedia({ audio: {
-	channelCount: 1,
-	echoCancellation: !0,
-	noiseSuppression: !0,
-	autoGainControl: !0
-} });
-function Nn(e, t, n) {
-	if (!e || e.readyState !== 1 || n.length === 0) return !1;
-	let r = new Uint8Array(1 + n.byteLength);
-	return r[0] = t, r.set(new Uint8Array(n.buffer, n.byteOffset, n.byteLength), 1), e.send(r), !0;
+function Dn(e, t) {
+	e.dispatchEvent(new CustomEvent("hass-more-info", {
+		detail: { entityId: t },
+		bubbles: !0,
+		composed: !0
+	}));
 }
-var Pn = class {
-	hass;
-	deviceId;
-	ended;
-	openCapture;
-	getMicrophone;
-	started;
-	sentS = 0;
-	_mic;
-	_unsub;
-	_audio;
-	_stopCapture;
-	_over = !1;
-	constructor(e, t, n, r = jn, i = Mn) {
-		this.hass = e, this.deviceId = t, this.ended = n, this.openCapture = r, this.getMicrophone = i;
-	}
-	async start() {
-		let e = this.openCapture(On);
-		this._audio = e;
-		try {
-			this._mic = await this.getMicrophone();
-		} catch (e) {
-			throw this._release(), e;
-		}
-		try {
-			let t = await new Promise((e, t) => {
-				let n = setTimeout(() => {
-					t(/* @__PURE__ */ Error("The camera did not start the talk in time."));
-				}, wn);
-				this.hass.connection.subscribeMessage((r) => {
-					r.type === "started" ? (clearTimeout(n), e(r)) : (clearTimeout(n), t(Error(r.error ?? "The talk ended.")), this._serverEnded(r));
-				}, {
-					type: "reolink_viewer/talk/start",
-					device_id: this.deviceId
-				}).then((e) => {
-					this._unsub = e, this._over && e().catch(() => void 0);
-				}, (e) => {
-					clearTimeout(n), t(e instanceof Error ? e : Error(String(e.message ?? e)));
-				});
-			});
-			this.started = t;
-			let n = this.hass.connection.socket, r = this._mic, i = {}, a = await e.start(r, (e) => {
-				if (!i.to || this._over) return;
-				let r = i.to.push(e);
-				Nn(n, t.handler_id, r) && (this.sentS += r.length / t.sample_rate);
-			});
-			return this._audio = void 0, i.to = new Dn(a.rate, t.sample_rate), this._stopCapture = a.stop, this._over && this._release(), t;
-		} catch (e) {
-			throw await this.stop(), e;
-		}
-	}
-	async stop() {
-		let e = this.started !== void 0 && !this._over;
-		this._over = !0, this._release();
-		let t = null;
-		if (e) try {
-			t = (await this.hass.callWS({
-				type: "reolink_viewer/talk/stop",
-				device_id: this.deviceId
-			})).stats;
-		} catch {}
-		let n = this._unsub;
-		return this._unsub = void 0, n && await n().catch(() => void 0), t;
-	}
-	_serverEnded(e) {
-		if (this._over) return;
-		this._over = !0, this._release();
-		let t = this._unsub;
-		this._unsub = void 0, t && t().catch(() => void 0), this.ended(e);
-	}
-	_release() {
-		this._audio?.close(), this._audio = void 0, this._stopCapture?.(), this._stopCapture = void 0;
-		for (let e of this._mic?.getTracks() ?? []) e.stop();
-		this._mic = void 0;
-	}
-}, Fn = 6e3;
-function In(e) {
-	if (e) {
-		if (e.ended === "idle") return "Talk ended: no sound from the microphone for a while.";
-		if (e.ended === "limit") return "Talk ended: it lasts 5 minutes at most.";
-		if (e.ended === "error") return `Talk ended: the camera could not be sent the sound (${e.error ?? "?"}).`;
-	}
-}
-var Ln = class extends i {
+//#endregion
+//#region src/components/talk-button.ts
+var On = class extends i {
 	static properties = {
 		hass: { attribute: !1 },
-		deviceId: { attribute: !1 },
+		camera: { attribute: !1 },
 		cameraName: { attribute: !1 },
-		_state: { state: !0 },
-		_message: { state: !0 },
-		_seconds: { state: !0 }
+		_entityId: { state: !0 }
 	};
-	client;
-	makeClient = (e, t, n) => new Pn(e, t, n);
-	lastStats = null;
-	_pressAt = 0;
-	_stopOnRelease = !1;
-	_stopWhenStarted = !1;
-	_timer;
-	_messageTimer;
-	_since = 0;
+	_askedFor;
 	constructor() {
-		super(), this.deviceId = "", this.cameraName = "Camera", this._state = "idle", this._seconds = 0;
+		super(), this.cameraName = "Camera";
 	}
-	disconnectedCallback() {
-		super.disconnectedCallback(), this.stop(), clearTimeout(this._messageTimer);
-	}
-	async start() {
-		let e = this.hass;
-		if (!e || this._state !== "idle") return;
-		let t = En();
-		if (t) {
-			this._say(t);
-			return;
-		}
-		this._state = "starting", this._say(void 0);
-		let n = this.makeClient(e, this.deviceId, (e) => {
-			this.client === n && this._ended(e);
-		});
-		this.client = n;
-		try {
-			await n.start();
-		} catch (e) {
-			this.client === n && (this.client = void 0, this._state = "idle", this._say(Rn(e)));
-			return;
-		}
-		this.client === n && (this._state = "talking", this._since = performance.now(), this._seconds = 0, this._timer = setInterval(() => {
-			this._seconds = Math.floor((performance.now() - this._since) / 1e3);
-		}, 500), this._stopWhenStarted && this.stop());
-	}
-	async stop() {
-		let e = this.client;
-		if (this._stopWhenStarted = !1, !e) return;
-		if (this._state === "starting") {
-			this._stopWhenStarted = !0;
-			return;
-		}
-		this.client = void 0, clearInterval(this._timer), this._state = "stopping";
-		let t = await e.stop();
-		this.lastStats = t, this._state = "idle", this._say(In(t));
-	}
-	_ended(e) {
-		this.client = void 0, clearInterval(this._timer), this.lastStats = e, this._state = "idle", this._say(In(e) ?? "Talk ended.");
-	}
-	_say(e) {
-		clearTimeout(this._messageTimer), this._message = e, e && (this._messageTimer = setTimeout(() => {
-			this._message = void 0;
-		}, Fn));
-	}
-	_down() {
-		this._pressAt = performance.now(), this._state === "talking" ? this._stopOnRelease = !0 : this._state === "idle" && this.start();
-	}
-	_up() {
-		let e = performance.now() - this._pressAt >= 400;
-		this._stopOnRelease ? (this._stopOnRelease = !1, this.stop()) : e && (this._state === "talking" || this._state === "starting") && this.stop();
+	willUpdate(e) {
+		let t = this.camera, n = this.hass;
+		n && t && (e.has("camera") || e.has("hass")) && this._askedFor !== t.id && (this._askedFor = t.id, this._entityId = void 0, En(n, t).then((e) => {
+			this.camera?.id === t.id && (this._entityId = e);
+		}));
 	}
 	render() {
-		let e = this._state === "talking", t = this._state === "starting" ? "Starting…" : this._state === "stopping" ? "Ending…" : e ? `Talking ${String(Math.floor(this._seconds / 60))}:${String(this._seconds % 60).padStart(2, "0")}` : "Talk";
-		return r`<button
-        class="talk ${e ? "on" : ""}"
-        aria-pressed=${e || this._state === "starting" ? "true" : "false"}
-        aria-label=${e ? `Stop talking through ${this.cameraName}` : `Talk through ${this.cameraName}`}
-        title="Talk through the camera: hold to talk, or tap to start and tap again to stop"
-        ?disabled=${this._state === "stopping"}
-        @pointerdown=${(e) => {
-			e.button === 0 && this._down();
+		let e = this._entityId;
+		return e ? r`<button
+      class="talk"
+      aria-label=${`Talk through ${this.cameraName}`}
+      title="Talk through the camera: opens Home Assistant's view of it, with Start talking"
+      @click=${() => {
+			Dn(this, e);
 		}}
-        @pointerup=${() => {
-			this._up();
-		}}
-        @keydown=${(e) => {
-			e.repeat || e.key !== "Enter" && e.key !== " " || (e.preventDefault(), this._state === "idle" ? this.start() : this.stop());
-		}}
-        @contextmenu=${(e) => {
-			e.preventDefault();
-		}}
-      >
-        ${_("mic")}<span>${t}</span>
-      </button>
-      ${this._message ? r`<div class="message" role="alert">${this._message}</div>` : n}`;
+    >
+      ${h("mic")}<span>Talk</span>
+    </button>` : n;
 	}
-	static styles = [D, e`
+	static styles = [b, e`
       :host {
         position: absolute;
         left: 50%;
         bottom: 8px;
         transform: translateX(-50%);
-        display: flex;
-        flex-direction: column-reverse;
-        align-items: center;
-        gap: 6px;
         pointer-events: none;
         color: var(--rv-on-board);
       }
-      .talk,
-      .message {
-        pointer-events: auto;
-      }
       .talk {
+        pointer-events: auto;
         display: flex;
         gap: 6px;
         align-items: center;
@@ -3003,39 +2776,17 @@ var Ln = class extends i {
         border-radius: 20px;
         background: rgba(17, 20, 24, 0.72);
         color: var(--rv-on-board);
-        touch-action: none;
-        user-select: none;
-        -webkit-user-select: none;
-        -webkit-touch-callout: none;
-      }
-      .talk.on {
-        background: var(--rv-fault);
-        color: var(--rv-on-fault);
       }
       .talk svg {
         width: 20px;
         height: 20px;
       }
-      .talk:disabled {
-        opacity: 0.6;
-      }
-      .message {
-        max-width: min(360px, 90vw);
-        padding: 6px 12px;
-        font-size: 13px;
-        background: var(--rv-board);
-        border-top: 2px solid var(--rv-fault);
-      }
     `];
 };
-function Rn(e) {
-	let t = d(e);
-	return t.name === "NotAllowedError" || /permission|denied/i.test(t.message) ? "The microphone is blocked for this page: allow it in the browser's (or the app's) settings." : t.name === "NotFoundError" ? "No microphone found." : /already talking/i.test(t.message) ? "Someone is already talking through this camera." : /only administrators/i.test(t.message) ? "Only administrators may talk through cameras here." : `Talk did not start: ${t.message}`;
-}
-customElements.get("rv-talk") || customElements.define("rv-talk", Ln);
+customElements.get("rv-talk") || customElements.define("rv-talk", On);
 //#endregion
 //#region src/clipboard.ts
-async function zn(e) {
+async function kn(e) {
 	let t = navigator.clipboard;
 	try {
 		if (window.isSecureContext && t) return await t.writeText(e), !0;
@@ -3053,27 +2804,27 @@ async function zn(e) {
 //#endregion
 //#region src/live/debug.ts
 var Z = (e) => `${(e / 1e3).toFixed(e < 1e4 ? 2 : 0)} s`;
-function Bn(e, t, n = Date.now()) {
+function An(e, t, n = Date.now()) {
 	let r = e.connection, i = [`${e.camera}${r ? ` · ${r.via === "nvr" ? "through the NVR" : "direct"} (${r.entry_title})${r.is_battery ? " · on battery" : ""}` : ""}`];
 	for (let r of e.players) {
-		if (i.push(`${r.label} (${r.stream}, ${r.warm ? "kept warm" : "cold"}): ${Vn(r.state, n)}`), r.state.kind === "playing") {
+		if (i.push(`${r.label} (${r.stream}, ${r.warm ? "kept warm" : "cold"}): ${jn(r.state, n)}`), r.state.kind === "playing") {
 			let e = r.state.result.pair;
 			e?.local && i.push(`  path: ${e.local} ↔ ${e.remote ?? "?"}${e.rttMs === void 0 ? "" : `, rtt ${e.rttMs} ms`}`);
 		}
-		i.push(`  server: ${Hn(t[r.label])}`);
+		i.push(`  server: ${Mn(t[r.label])}`);
 	}
 	if (e.hd && i.push(`HD choice: ${e.hd}`), e.tile?.length) {
 		i.push(`Wall tile: ${e.tile[0] ?? ""}`);
 		for (let t of e.tile.slice(1)) i.push(`  ${t}`);
 	}
-	e.webRtcFirstUntil !== void 0 && e.webRtcFirstUntil > n && i.push(`Network: it cut MSE's connections twice, so WebRTC goes first until ${Un(e.webRtcFirstUntil)}`), e.mseFirstUntil !== void 0 && e.mseFirstUntil > n && i.push(`Network: WebRTC does not connect from here, so MSE goes first until ${Wn(e.mseFirstUntil)}`);
+	e.webRtcFirstUntil !== void 0 && e.webRtcFirstUntil > n && i.push(`Network: it cut MSE's connections twice, so WebRTC goes first until ${Nn(e.webRtcFirstUntil)}`), e.mseFirstUntil !== void 0 && e.mseFirstUntil > n && i.push(`Network: WebRTC does not connect from here, so MSE goes first until ${Pn(e.mseFirstUntil)}`);
 	for (let t of e.players) if (t.events.length) {
 		i.push(`Events (${t.label}):`);
-		for (let e of t.events) i.push(`  ${Un(e.at)} ${e.text}`);
+		for (let e of t.events) i.push(`  ${Nn(e.at)} ${e.text}`);
 	}
 	return i.join("\n");
 }
-function Vn(e, t) {
+function jn(e, t) {
 	switch (e.kind) {
 		case "idle": return "stopped";
 		case "starting": return `starting over ${e.transport}`;
@@ -3089,20 +2840,20 @@ function Vn(e, t) {
 		}
 	}
 }
-function Hn(e) {
+function Mn(e) {
 	if (e === void 0) return "…";
 	if (typeof e == "string") return `cannot read: ${e}`;
 	let t = [e.state ? `go2rtc ${e.state.active ? "streaming" : "idle"}, ${e.state.consumers} consumer${e.state.consumers === 1 ? "" : "s"}` : "not in go2rtc", `held ${e.holds}×`], n = e.cache;
 	return n ? (t.push(`${n.warm ? "warm feed" : "feed"} ${Z(n.age_ms)} old, ${n.viewers} viewer${n.viewers === 1 ? "" : "s"}`), n.key_frame_age_ms !== null && t.push(`key frame ${Z(n.key_frame_age_ms)} ago${n.key_interval_ms === null ? "" : `, every ${Z(n.key_interval_ms)}`}`), n.parameter_sets && t.push(`parameter sets ${n.parameter_sets}`), n.ends && t.push(`${n.ends} feed${n.ends === 1 ? "" : "s"} dropped (last: ${n.last_end ?? "?"})`)) : t.push("no MSE feed"), t.join(", ");
 }
-function Un(e) {
+function Nn(e) {
 	return new Date(e).toLocaleTimeString([], {
 		hour: "2-digit",
 		minute: "2-digit",
 		second: "2-digit"
 	});
 }
-function Wn(e) {
+function Pn(e) {
 	return new Date(e).toLocaleString([], {
 		weekday: "short",
 		hour: "2-digit",
@@ -3111,7 +2862,7 @@ function Wn(e) {
 }
 //#endregion
 //#region src/components/live-debug.ts
-var Gn = 2e3, Kn = "rv-live-debug-close", qn = class extends i {
+var Fn = 2e3, In = "rv-live-debug-close", Ln = class extends i {
 	static properties = {
 		hass: { attribute: !1 },
 		info: { attribute: !1 },
@@ -3125,7 +2876,7 @@ var Gn = 2e3, Kn = "rv-live-debug-close", qn = class extends i {
 	connectedCallback() {
 		super.connectedCallback(), this._poll(), this._timer = setInterval(() => {
 			this._poll();
-		}, Gn);
+		}, Fn);
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), clearInterval(this._timer);
@@ -3135,7 +2886,7 @@ var Gn = 2e3, Kn = "rv-live-debug-close", qn = class extends i {
 		if (!e || !t || !n) return;
 		let r = async (t) => {
 			try {
-				return await m(e, {
+				return await De(e, {
 					connectionId: n.connection_id,
 					stream: t
 				});
@@ -3149,13 +2900,13 @@ var Gn = 2e3, Kn = "rv-live-debug-close", qn = class extends i {
 		this.renderRoot.querySelector(".panel")?.focus();
 	}
 	_close() {
-		this.dispatchEvent(new CustomEvent(Kn, {
+		this.dispatchEvent(new CustomEvent(In, {
 			bubbles: !0,
 			composed: !0
 		}));
 	}
 	render() {
-		let e = this.info, t = e ? Bn(e, this._states) : "";
+		let e = this.info, t = e ? An(e, this._states) : "";
 		return r`<div
       class="panel"
       role="dialog"
@@ -3169,7 +2920,7 @@ var Gn = 2e3, Kn = "rv-live-debug-close", qn = class extends i {
       <div class="actions">
         <button
           @click=${() => {
-			zn(t).then((e) => {
+			kn(t).then((e) => {
 				this._copied = e;
 			});
 		}}
@@ -3186,7 +2937,7 @@ var Gn = 2e3, Kn = "rv-live-debug-close", qn = class extends i {
       </div>
     </div>`;
 	}
-	static styles = [D, e`
+	static styles = [b, e`
       :host {
         position: absolute;
         inset: 0;
@@ -3221,10 +2972,10 @@ var Gn = 2e3, Kn = "rv-live-debug-close", qn = class extends i {
       }
     `];
 };
-customElements.get("rv-live-debug") || customElements.define("rv-live-debug", qn);
+customElements.get("rv-live-debug") || customElements.define("rv-live-debug", Ln);
 //#endregion
 //#region src/components/live-tile.ts
-var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-count", $n = "rv-live-state", er = "rv-live-player", tr = class extends i {
+var Rn = 3e3, Q = 6e4, zn = "rv-live-open", Bn = "rv-live-full", Vn = "rv-live-count", Hn = "rv-live-state", Un = "rv-live-player", Wn = class extends i {
 	static properties = {
 		hass: { attribute: !1 },
 		camera: { attribute: !1 },
@@ -3315,7 +3066,7 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
 		this._pageVisible = document.visibilityState !== "hidden";
 	};
 	_count = (e) => {
-		this.dispatchEvent(new CustomEvent(Qn, {
+		this.dispatchEvent(new CustomEvent(Vn, {
 			detail: {
 				camera: this.camera?.name ?? "Camera",
 				kind: e
@@ -3343,7 +3094,7 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
 		return this.isConnected && this._wanted && !this.suspended && this._pageVisible && this._onScreen && this.offlineSince === void 0 && this.connection?.streams[this.stream] !== void 0;
 	}
 	get offlineSince() {
-		return C(this.hass, this.connection);
+		return y(this.hass, this.connection);
 	}
 	get waitsForTap() {
 		return this.connection?.is_battery === !0 || this.camera?.records === !1;
@@ -3362,7 +3113,7 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
 	}
 	enterFull() {
 		if (this._full) return;
-		let e = Ut(), t = z(e);
+		let e = I(), t = z(e);
 		this._link = {
 			...e,
 			chosen: t.chosen
@@ -3392,7 +3143,7 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
 		this._full && (this._zoom.reset(), this._full = !1, this._native && document.fullscreenElement && document.exitFullscreen().catch(() => void 0), this._native = !1, this._leaveTopLayer(), this._fullChanged());
 	}
 	_fullChanged() {
-		this.dispatchEvent(new CustomEvent(Zn, {
+		this.dispatchEvent(new CustomEvent(Bn, {
 			detail: {
 				cameraId: this.camera?.id,
 				full: this._full
@@ -3403,7 +3154,7 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
 	}
 	willUpdate(e) {
 		if ((e.has("connection") || e.has("stream")) && (this._player?.stop(), this._player = void 0, this._hdPlayer?.stop(), this._hdPlayer = void 0, this._hd = void 0, this._hdChoosing = void 0, this._wanted = this._full || !this.waitsForTap, this._tileHdUntil = 0, this._tileHdError = void 0), e.has("tileHd") && this.tileHd?.hd) {
-			let e = Ut(), t = z(e);
+			let e = I(), t = z(e);
 			this._tileLink = {
 				hd: t.hd,
 				why: t.chosen ? `${t.hd ? "HD" : "SD"}, as chosen on this device` : e.why
@@ -3418,7 +3169,7 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
 		let e = this._ensurePlayer();
 		e && (e.options.warm = this.warm ?? this.connection?.streams[this.stream]?.warm === !0, this.shouldPlay && !this.hdShown || this._pip === "sub" ? (clearTimeout(this._offscreenTimer), this._offscreenTimer = void 0, this._start(e)) : e.running && (!this._pageVisible || !this._wanted || this.suspended || this.hdShown ? e.stop() : this._offscreenTimer ??= setTimeout(() => {
 			this._offscreenTimer = void 0, this.shouldPlay || (this._pip !== "sub" && this._player?.stop(), this._pip !== "hd" && this._hdPlayer?.stop());
-		}, Jn)));
+		}, Rn)));
 	}
 	_toggleHd() {
 		this._hdWanted = !this._hdWanted, this._link = {
@@ -3429,7 +3180,7 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
 	_driveHd() {
 		if (this.playsHd) return;
 		let e = this.connection, t = this._full && this.shouldPlay, n = this._hdInTile, r = t && this._hdWanted || this._pip === "hd" || n;
-		(t || n) && e && !this._hd && this._hdChoosing !== e && (this._hdChoosing = e, ft(e).then((t) => {
+		(t || n) && e && !this._hd && this._hdChoosing !== e && (this._hdChoosing = e, xt(e).then((t) => {
 			this.connection === e && (this._hd = t);
 		}));
 		let i = this._ensureHdPlayer();
@@ -3446,7 +3197,7 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
 	_ensurePlayer() {
 		if (this._player) return this._player;
 		let e = this.renderRoot.querySelector("video.sub"), t = this.connection;
-		if (this.hass && e && t) return this._player = new Bt(this.hass, e, {
+		if (this.hass && e && t) return this._player = new P(this.hass, e, {
 			connectionId: t.connection_id,
 			stream: this.stream
 		}, {
@@ -3454,17 +3205,17 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
 			iceServers: []
 		}, (e) => {
 			let t = e.kind === "playing";
-			t !== (this._state.kind === "playing") && this.dispatchEvent(new CustomEvent($n, {
+			t !== (this._state.kind === "playing") && this.dispatchEvent(new CustomEvent(Hn, {
 				detail: {
 					cameraId: this.camera?.id ?? "",
 					live: t
 				},
 				bubbles: !0
-			})), nr(this._state, e) && this._playerChanged(this.playsHd ? "HD" : "SD", this.stream, e), this._state = e;
+			})), Gn(this._state, e) && this._playerChanged(this.playsHd ? "HD" : "SD", this.stream, e), this._state = e;
 		}), this._player.onCount = this._count, this._player;
 	}
 	_playerChanged(e, t, n) {
-		this.dispatchEvent(new CustomEvent(er, { detail: {
+		this.dispatchEvent(new CustomEvent(Un, { detail: {
 			which: e,
 			stream: t,
 			state: n
@@ -3478,11 +3229,11 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
 			connectionId: n.connection_id,
 			stream: e
 		};
-		return this._hdPlayer = new Bt(this.hass, t, r, {
+		return this._hdPlayer = new P(this.hass, t, r, {
 			warm: n.streams[e]?.warm === !0,
 			iceServers: []
 		}, (t) => {
-			if (nr(this._hdState, t) && this._playerChanged("HD", e, t), this._hdState = t, t.kind === "playing" && (this._tileHdError = void 0), t.kind === "waiting") {
+			if (Gn(this._hdState, t) && this._playerChanged("HD", e, t), this._hdState = t, t.kind === "playing" && (this._tileHdError = void 0), t.kind === "waiting") {
 				if (this._full || this._pip === "hd") delete r.spare;
 				else if (r.spare) {
 					let e = t.error;
@@ -3494,12 +3245,12 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
 		}), this._hdPlayer.onCount = this._count, this._hdPlayer;
 	}
 	_holdTileHd(e) {
-		this._full || this._pip === "hd" || (this._hdPlayer?.stop(), this._tileHdError = e, this._tileHdUntil = Date.now() + Yn, clearTimeout(this._tileHdTimer), this._tileHdTimer = setTimeout(() => {
+		this._full || this._pip === "hd" || (this._hdPlayer?.stop(), this._tileHdError = e, this._tileHdUntil = Date.now() + Q, clearTimeout(this._tileHdTimer), this._tileHdTimer = setTimeout(() => {
 			this.requestUpdate();
-		}, Yn), this.requestUpdate());
+		}, Q), this.requestUpdate());
 	}
 	_activate() {
-		this._full || (this._wanted ? this.openable && this.camera && this.dispatchEvent(new CustomEvent(Xn, {
+		this._full || (this._wanted ? this.openable && this.camera && this.dispatchEvent(new CustomEvent(zn, {
 			detail: { cameraId: this.camera.id },
 			bubbles: !0,
 			composed: !0
@@ -3553,7 +3304,7 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
             ></button>` : n}
         ${this.number !== void 0 && !this._full ? r`<span class="num" aria-hidden="true">${this.number}</span>` : n}
         <div class="label">
-          ${this.detecting ? r`<span class="detecting">${_(this.detecting.icon)}${this.detecting.label}</span>` : n}
+          ${this.detecting ? r`<span class="detecting">${h(this.detecting.icon)}${this.detecting.label}</span>` : n}
           ${this.hideName ? n : r`<span class="name">${i}</span>`}
           ${this._wanted ? n : r`<span class="hint">
                 ${this.connection?.is_battery ? "Tap to wake it and watch" : "Tap to watch live"}
@@ -3580,14 +3331,14 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
 			this._debug = !this._debug;
 		}}
       >
-        ${_("info")}
+        ${h("info")}
       </button>
       ${this.controls && (this._full || o) ? r`<rv-live-controls
             .hass=${this.hass}
             .controls=${this.controls}
             .cameraName=${i}
           ></rv-live-controls>` : n}
-      ${this.camera?.talk && (this._full || o) ? r`<rv-talk .hass=${this.hass} .deviceId=${this.camera.id} .cameraName=${i}></rv-talk>` : n}
+      ${this.camera && (this._full || o) ? r`<rv-talk .hass=${this.hass} .camera=${this.camera} .cameraName=${i}></rv-talk>` : n}
       ${(this._full || o) && (t || this.hdShown || this._pip) && _n() ? r`<button
             class="corner-button pip"
             aria-label=${this._pip ? "Leave picture in picture" : `${i} in picture in picture`}
@@ -3595,7 +3346,7 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
             title=${this._pip ? "Leave picture in picture" : "Picture in picture: keep watching in a small window"}
             @click=${() => void this._togglePip()}
           >
-            ${_("pip")}
+            ${h("pip")}
           </button>` : n}
       <button
         class="corner-button full"
@@ -3605,7 +3356,7 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
 			this._full ? this.exitFull() : this.enterFull();
 		}}
       >
-        ${_(this._full ? "exitFull" : "enterFull")}
+        ${h(this._full ? "exitFull" : "enterFull")}
       </button>
     </div>`;
 	}
@@ -3625,8 +3376,8 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
 			players: t,
 			hd: this._hd?.reason,
 			tile: this._tileDebug(),
-			webRtcFirstUntil: L.preferWebRtc() ? L.until : void 0,
-			mseFirstUntil: R.preferMse() ? R.until : void 0
+			webRtcFirstUntil: A.preferWebRtc() ? A.until : void 0,
+			mseFirstUntil: N.preferMse() ? N.until : void 0
 		};
 	}
 	_tileDebug() {
@@ -3644,7 +3395,7 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
         ${this.compact || this._zoom.zoomed ? n : r`<span class="small">${e ? e.reason : "Choosing the HD stream…"}</span>`}
       </div>`;
 		let t = this._hdState, i;
-		return i = this._hdWanted ? this.hdShown ? void 0 : t.kind === "waiting" ? `HD cannot play: ${k(t.error).text}` : "HD starting…" : this._link.chosen ? "SD, as chosen on this device. Tap HD for full quality." : `Lighter SD ${this._link.why}. Tap HD for full quality.`, r`<div class="hd-status" title=${e.reason}>
+		return i = this._hdWanted ? this.hdShown ? void 0 : t.kind === "waiting" ? `HD cannot play: ${x(t.error).text}` : "HD starting…" : this._link.chosen ? "SD, as chosen on this device. Tap HD for full quality." : `Lighter SD ${this._link.why}. Tap HD for full quality.`, r`<div class="hd-status" title=${e.reason}>
       <button
         class="hd-toggle"
         aria-pressed=${this._hdWanted ? "true" : "false"}
@@ -3662,24 +3413,24 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
 		let t = this.offlineSince;
 		if (t !== void 0) {
 			let e = this.hass?.config?.time_zone, n = Date.now() - t < 432e5 ? V(t, e) : Zt(t, e);
-			return r`${Q("Offline", r`<i class="dot fault"></i>`)}
+			return r`${$("Offline", r`<i class="dot fault"></i>`)}
         <div class="status center offline" id="status" role="status">
           <span class="what">Offline since ${n}</span>
           <span class="small">Home Assistant cannot reach this camera. It plays again when it is back.</span>
         </div>`;
 		}
 		if (!this._wanted) {
-			if (this.connection?.is_battery) return Q("Asleep");
+			if (this.connection?.is_battery) return $("Asleep");
 			let e = this.image ? V(this.image.taken, this.hass?.config?.time_zone) : void 0;
-			return Q(e ? `Picture ${e}` : "No picture yet", _("picture"));
+			return $(e ? `Picture ${e}` : "No picture yet", h("picture"));
 		}
-		if (!this.connection?.streams[this.stream]) return Q(`No ${this.stream} stream`);
+		if (!this.connection?.streams[this.stream]) return $(`No ${this.stream} stream`);
 		switch (e.kind) {
-			case "playing": return this.hdShown ? Q("Live HD", r`<i class="dot"></i>`) : Q("Live", r`<i class="dot"></i>`);
-			case "starting": return Q("Starting");
+			case "playing": return this.hdShown ? $("Live HD", r`<i class="dot"></i>`) : $("Live", r`<i class="dot"></i>`);
+			case "starting": return $("Starting");
 			case "waiting": {
-				let t = k(e.error, this.connection.is_battery);
-				return r`${Q("Retrying")}
+				let t = x(e.error, this.connection.is_battery);
+				return r`${$("Retrying")}
           <div class="status center" id="status" role="status">
             <span class="what">${t.text}</span>
             ${t.advice ? r`<span class="small">${t.advice}</span>` : n}
@@ -3697,7 +3448,7 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
 		}
 	}
 	static styles = [
-		D,
+		b,
 		fn,
 		e`
       :host {
@@ -4135,16 +3886,16 @@ var Jn = 3e3, Yn = 6e4, Xn = "rv-live-open", Zn = "rv-live-full", Qn = "rv-live-
     `
 	];
 };
-function nr(e, t) {
+function Gn(e, t) {
 	return e.kind !== t.kind || e.kind === "starting" && t.kind === "starting" && e.transport !== t.transport;
 }
-function Q(e, t) {
+function $(e, t) {
 	return r`<span class="state" id="state">${t ?? n}${e}</span>`;
 }
-customElements.get("rv-live-tile") || customElements.define("rv-live-tile", tr);
+customElements.get("rv-live-tile") || customElements.define("rv-live-tile", Wn);
 //#endregion
 //#region src/fonts.ts
-var rr = [
+var Kn = [
 	[
 		"Barlow",
 		400,
@@ -4170,11 +3921,11 @@ var rr = [
 		600,
 		"barlow-semi-condensed-600.woff2"
 	]
-], $ = "reolink-viewer-fonts";
-function ir(e, t = document) {
-	if (t.getElementById($)) return;
+], qn = "reolink-viewer-fonts";
+function Jn(e, t = document) {
+	if (t.getElementById(qn)) return;
 	let n = t.createElement("style");
-	n.id = $, n.textContent = rr.map(([t, n, r]) => `@font-face{font-family:"${t}";font-style:normal;font-weight:${n};font-display:swap;src:url("${new URL(`fonts/${r}`, e).href}") format("woff2");}`).join("\n"), t.head.appendChild(n);
+	n.id = qn, n.textContent = Kn.map(([t, n, r]) => `@font-face{font-family:"${t}";font-style:normal;font-weight:${n};font-display:swap;src:url("${new URL(`fonts/${r}`, e).href}") format("woff2");}`).join("\n"), t.head.appendChild(n);
 }
 //#endregion
-export { S as $, ct as A, ie as At, Je as B, g as Bt, Nt as C, me as Ct, j as D, be as Dt, wt as E, ye as Et, Qe as F, le as Ft, Ke as G, C as H, ue as Ht, T as I, Ie as It, y as J, Ve as K, Ze as L, je as Lt, k as M, pe as Mt, E as N, de as Nt, N as O, Fe as Ot, D as P, u as Pt, Ge as Q, qe as R, Ae as Rt, Yt as S, te as St, Mt as T, f as Tt, ze as U, oe as Ut, w as V, d as Vt, We as W, b as X, Be as Y, x as Z, H as _, m as _t, J as a, Se as at, Jt as b, ce as bt, dn as c, a as ct, $t as d, ve as dt, _ as et, en as f, ne as ft, Zt as g, Oe as gt, Qt as h, De as ht, X as i, fe as it, lt as j, ge as jt, ft as k, ae as kt, hn as l, re as lt, V as m, we as mt, zn as n, Le as nt, vn as o, c as ot, tn as p, xe as pt, Ue as q, Y as r, l as rt, _n as s, o as st, ir as t, Ce as tt, fn as u, h as ut, Vt as v, _e as vt, jt as w, ee as wt, Kt as x, se as xt, z as y, he as yt, Ye as z, Pe as zt };
+export { v as $, _t as A, ie as At, Qe as B, Fe as Bt, E as C, me as Ct, S as D, be as Dt, Nt as E, ye as Et, at as F, le as Ft, Xe as G, y as H, ue as Ht, rt as I, Re as It, Ue as J, Ge as K, nt as L, je as Lt, x as M, pe as Mt, it as N, de as Nt, w as O, Le as Ot, b as P, u as Pt, Ye as Q, Ze as R, Ae as Rt, Yt as S, te as St, Ht as T, f as Tt, Ve as U, oe as Ut, $e as V, d as Vt, Je as W, g as X, We as Y, _ as Z, H as _, De as _t, J as a, Se as at, Jt as b, ce as bt, dn as c, a as ct, $t as d, ve as dt, h as et, en as f, ne as ft, Zt as g, Oe as gt, Qt as h, Ee as ht, X as i, fe as it, vt as j, ge as jt, xt as k, ae as kt, hn as l, re as lt, V as m, we as mt, kn as n, ze as nt, vn as o, c as ot, tn as p, xe as pt, qe as q, Y as r, l as rt, _n as s, o as st, Jn as t, Ce as tt, fn as u, Me as ut, F as v, _e as vt, Vt as w, ee as wt, Kt as x, se as xt, z as y, he as yt, et as z, Ie as zt };

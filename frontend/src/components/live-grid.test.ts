@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PlayerOptions, PlayerState } from "../live/player";
 import { rememberFullScreenHd } from "../network";
+import { forgetTalk } from "../live/talk";
 import { formatClock } from "../playback/time";
 import { fakePip } from "../test-fixtures";
 import type { HomeAssistant, LiveCamera, LiveImagesEvent } from "../types";
@@ -101,11 +102,10 @@ const CAMERAS: LiveCamera[] = [
         via: "direct",
         entry_title: "Doorbell",
         is_battery: true,
-        streams: { sub: { encoding, entity_id: null } },
+        // Home Assistant offers talk on its camera (Phase 12c): fakeHass says so.
+        streams: { sub: { encoding, entity_id: "camera.doorbell_fluent" } },
       },
     ],
-    // It takes talk, and this user may (Phase 12c).
-    talk: true,
   },
   {
     // The E1 Zoom: records nowhere, so it is watched for its picture.
@@ -145,6 +145,12 @@ function fakeHass(fail = false) {
         return fail ? Promise.reject(new Error("not loaded")) : Promise.resolve({ cameras: CAMERAS });
       }
       if (message.type === "web_rtc/ice_servers") return Promise.resolve([{ urls: ["stun:s"] }]);
+      if (message.type === "camera/capabilities") {
+        return Promise.resolve({
+          frontend_stream_types: ["hls", "web_rtc"],
+          two_way_audio: message.entity_id === "camera.doorbell_fluent",
+        });
+      }
       if (message.type === "reolink_viewer/live/state") {
         return Promise.resolve({ state: null, holds: 1, preloaded: false, cache: null });
       }
@@ -737,18 +743,33 @@ describe("full screen", () => {
     expect(controls(doorbell)).toBeNull();
   });
 
-  it("offers talk in full screen for a camera that takes it, not on its grid tile", async () => {
+  it("offers Home Assistant's talk in full screen for a camera it talks through, not on its grid tile", async () => {
+    forgetTalk();
     const { garage, doorbell } = await garageAndBell();
-    const talk = (tile: Element) => tile.shadowRoot?.querySelector("rv-talk");
-    expect(talk(doorbell)).toBeNull();
+    const talkButton = (tile: Element) =>
+      tile.shadowRoot?.querySelector("rv-talk")?.shadowRoot?.querySelector<HTMLButtonElement>("button.talk");
+    expect(doorbell.shadowRoot?.querySelector("rv-talk")).toBeNull();
     fullButton(garage).click();
     await settle(garage);
-    // The garage takes no talk.
-    expect(talk(garage)).toBeNull();
+    await settle(garage);
+    // Home Assistant offers no talk on the garage.
+    expect(talkButton(garage)).toBeFalsy();
     fullButton(doorbell).click();
     await settle(doorbell);
-    expect(talk(doorbell)?.deviceId).toBe("cam2");
-    expect(talk(doorbell)?.cameraName).toBe("Doorbell");
+    await settle(doorbell);
+    const button = talkButton(doorbell);
+    expect(button?.getAttribute("aria-label")).toBe("Talk through Doorbell");
+    // It opens Home Assistant's dialog of the camera (its live view has Start talking).
+    const opened = vi.fn();
+    document.addEventListener(
+      "hass-more-info",
+      (e) => {
+        opened((e as CustomEvent<{ entityId: string }>).detail);
+      },
+      { once: true },
+    );
+    button?.click();
+    expect(opened).toHaveBeenCalledWith({ entityId: "camera.doorbell_fluent" });
   });
 
   it("keeps watching in picture-in-picture: in HD, hidden, behind another camera, off screen", async () => {

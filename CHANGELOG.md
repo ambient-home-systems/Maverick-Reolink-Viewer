@@ -3,6 +3,22 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.72.0
+
+**Talk now uses Home Assistant's own two-way audio.** Home Assistant 2026.11 added
+talking through cameras, and it works through the doorbell as well as Reolink Viewer's
+own talk did. **Talk** in a camera's live view now opens Home Assistant's view of the
+camera, where **Start talking** is, so there is one way to talk, kept up to date by Home
+Assistant and the Reolink integration.
+
+- **Talk shows for every camera Home Assistant can talk through**, not only the battery
+  doorbell: two-way audio on in **Settings** → **System** → **Labs**, the camera's
+  Reolink entry on the RTSP protocol, and its stream over WebRTC.
+- **The option "Everyone may talk through cameras" is gone**: who may talk is up to Home
+  Assistant now.
+- The Home Assistant apps also let you talk over http (iPhone 2026.10.3, Android
+  2026.12.1 or later).
+
 ## 0.71.0
 
 **Talk through the doorbell.** A battery doorbell on wired power has **Talk** in its
