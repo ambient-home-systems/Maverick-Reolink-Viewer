@@ -412,6 +412,7 @@ class FakeHost:
         self, channel: int, protocol: LiveProtocol, stream: str
     ) -> CameraUrl | None:
         self.calls.append((channel, protocol, stream))
+        await asyncio.sleep(0)  # as a camera's answer: others may ask meanwhile
         if stream == "none":
             return None
         return CameraUrl(f"{protocol.value}://u:{TEST_PASSWORD}@cam/{stream}")
@@ -480,6 +481,32 @@ async def test_a_running_stream_holds_one_slot(
     with pytest.raises(LiveError, match="no none stream"):
         await reg.async_hold(LiveStream(SOURCE, "none"))
     assert budget.stats()["streams"] == 0
+
+
+async def test_a_stream_read_over_another_protocol_is_its_own(
+    registry: tuple[StreamRegistry, FakeServer, FakeHost, Scheduler],
+) -> None:
+    """sub over RTSP and over HTTP-FLV at once: two streams, two slots."""
+    reg, server, host, scheduler = registry
+    rtsp = LiveStream(SOURCE, "sub")
+    flv = LiveStream(SOURCE, "sub", LiveProtocol.FLV)
+    # Asked for the kind's own protocol, it is the same stream.
+    assert LiveStream(SOURCE, "sub", LiveProtocol.RTSP).name == rtsp.name
+    assert LiveStream(SOURCE, "ext", LiveProtocol.FLV).name == f"rv_{SOURCE.key}_ext"
+    assert flv.name == f"{rtsp.name}_flv"
+    assert flv.protocol is LiveProtocol.FLV
+    # Asked for at once: each its own address (not one lookup shared).
+    holds = await asyncio.gather(reg.async_hold(rtsp), reg.async_hold(flv))
+    assert sorted(host.calls) == [
+        (0, LiveProtocol.FLV, "sub"),
+        (0, LiveProtocol.RTSP, "sub"),
+    ]
+    assert server.streams[rtsp.name].startswith("rtsp://")
+    assert server.streams[flv.name] == f"flv://u:{TEST_PASSWORD}@cam/sub"
+    assert scheduler.host("entry1").streams.stats()["streams"] == 2
+    for hold in holds:
+        hold.release()
+    assert scheduler.host("entry1").streams.stats()["streams"] == 0
 
 
 async def test_registered_again_after_a_restart(

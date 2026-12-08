@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { INTEGRITY_REPORT as REPORT } from "../test-fixtures";
+import { INTEGRITY_FLV_REPORT, INTEGRITY_REPORT as REPORT } from "../test-fixtures";
 import type { HomeAssistant, LiveCamera } from "../types";
 import { integrityChoices, type RvIntegrityCheck } from "./integrity-check";
 import "./integrity-check";
@@ -80,9 +80,9 @@ afterEach(() => {
 describe("rv-integrity-check", () => {
   it("offers each camera connection with its streams", () => {
     expect(integrityChoices(CAMERAS)).toEqual([
-      { connectionId: "nvr1", label: "Duo 3 (through the NVR)", streams: ["sub", "ext", "main"] },
-      { connectionId: "duo-direct", label: "Duo 3 (direct)", streams: ["sub"] },
-      { connectionId: "g", label: "Garage", streams: ["sub"] },
+      { connectionId: "nvr1", label: "Duo 3 (through the NVR)", streams: ["sub", "ext", "main"], flv: true },
+      { connectionId: "duo-direct", label: "Duo 3 (direct)", streams: ["sub"], flv: false },
+      { connectionId: "g", label: "Garage", streams: ["sub"], flv: false },
     ]);
   });
 
@@ -96,6 +96,13 @@ describe("rv-integrity-check", () => {
       el.shadowRoot?.querySelector<HTMLSelectElement>(`select[aria-labelledby="${label}"]`);
     expect(select("integrity-stream")?.options.length).toBe(3);
     expect(select("integrity-stream")?.options[1]?.textContent).toContain("Medium (ext, HTTP-FLV)");
+    // HTTP-FLV first; the recording asked for here.
+    const against = select("integrity-against");
+    expect([...(against?.options ?? [])].map((o) => o.value)).toEqual(["flv", "recording"]);
+    if (against) {
+      against.value = "recording";
+      against.dispatchEvent(new Event("change"));
+    }
     const saved = vi.fn();
     el.addEventListener("rv-integrity-saved", saved);
     const report = await el.run();
@@ -106,6 +113,7 @@ describe("rv-integrity-check", () => {
       connection_id: "nvr1",
       stream: "sub",
       minutes: 3,
+      against: "recording",
     });
     expect(el.shadowRoot?.querySelector(".verdict")?.textContent).toContain("live corruption suspected");
     const images = el.shadowRoot?.querySelectorAll("figure img");
@@ -114,6 +122,35 @@ describe("rv-integrity-check", () => {
     expect(el.shadowRoot?.querySelector("figure p")?.textContent).toContain("a frame took too long");
     expect(callWS).toHaveBeenCalledWith(expect.objectContaining({ type: "reolink_viewer/playback/check_report" }));
     expect(saved).toHaveBeenCalled();
+  });
+
+  it("compares with HTTP-FLV where the connection serves it", async () => {
+    const { el, subscribeMessage } = mount([{ type: "result", report: INTEGRITY_FLV_REPORT }]);
+    await el.updateComplete;
+    await el.run();
+    await settle(el);
+    expect(subscribeMessage.mock.calls[0]?.[1]).toMatchObject({ connection_id: "nvr1", stream: "sub", against: "flv" });
+    expect(el.shadowRoot?.querySelector("figure img")?.getAttribute("alt")).toContain("RTSP above, HTTP-FLV below");
+    expect(el.shadowRoot?.querySelector("figcaption")?.textContent).toContain("RTSP (top), HTTP-FLV (bottom)");
+    // ext is read over HTTP-FLV already; a connection without it has only the recording.
+    const select = (label: string) =>
+      el.shadowRoot?.querySelector<HTMLSelectElement>(`select[aria-labelledby="${label}"]`);
+    const stream = select("integrity-stream");
+    if (stream) {
+      stream.value = "ext";
+      stream.dispatchEvent(new Event("change"));
+    }
+    await el.updateComplete;
+    expect([...(select("integrity-against")?.options ?? [])].map((o) => o.value)).toEqual(["recording"]);
+    const camera = select("integrity-camera");
+    if (camera) {
+      camera.value = "duo-direct";
+      camera.dispatchEvent(new Event("change"));
+    }
+    await el.updateComplete;
+    expect([...(select("integrity-against")?.options ?? [])].map((o) => o.value)).toEqual(["recording"]);
+    await el.run();
+    expect(subscribeMessage.mock.calls[1]?.[1]).toMatchObject({ connection_id: "duo-direct", against: "recording" });
   });
 
   it("says why the check failed", async () => {

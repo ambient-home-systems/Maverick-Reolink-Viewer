@@ -3,6 +3,19 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.74.0
+
+**Picture integrity can compare RTSP with HTTP-FLV.** Under **Compare with**, choose
+**The same stream over HTTP-FLV, at the same time** (low and high streams): the check
+reads the stream both ways at once and compares them. It needs no recording, so it
+works on a camera that records on motion with nothing moving.
+
+- Errors over RTSP but none over HTTP-FLV mean that reading the stream over RTSP breaks
+  it. Errors over both mean the picture is broken before it leaves the recorder.
+- The report now says when the errors came, for each side, so you can see whether both
+  broke at the same moments.
+- Comparing with the recording works as before; HTTP-FLV is offered first.
+
 ## 0.73.2
 
 **Picture integrity compares the live picture with the recording.** The comparison

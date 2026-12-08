@@ -62,6 +62,8 @@ from .capacity import (
 from .go2rtc import Go2rtcError, redact
 from .images import CameraImage
 from .integrity import (
+    AGAINST,
+    AGAINST_RECORDING,
     DEFAULT_MINUTES,
     MAX_MINUTES,
     MIN_MINUTES,
@@ -797,6 +799,8 @@ async def ws_live_capacity(
         probatio.Optional("minutes", default=DEFAULT_MINUTES): probatio.All(
             int, probatio.Range(min=MIN_MINUTES, max=MAX_MINUTES)
         ),
+        # The recording of the same minutes, or the stream over HTTP-FLV too.
+        probatio.Optional("against", default=AGAINST_RECORDING): probatio.In(AGAINST),
     }
 )
 @websocket_api.require_admin
@@ -806,7 +810,9 @@ async def ws_live_integrity(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Check one camera stream's live picture against its recording (Phase 13.1).
+    """Check one camera stream's live picture (Phase 13.1).
+
+    Against its recording, or against the same stream read over HTTP-FLV.
 
     Events: progress, then result (the report) or error. Unsubscribing stops it.
     """
@@ -840,6 +846,7 @@ async def ws_live_integrity(
         stream=msg["stream"],
         minutes=msg["minutes"],
         progress=lambda text: send({"type": "progress", "message": text}),
+        against=msg["against"],
     )
 
     async def run() -> None:

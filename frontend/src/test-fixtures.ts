@@ -488,6 +488,7 @@ export const INTEGRITY_REPORT: IntegrityReport = {
   via: "nvr",
   stream: "sub",
   protocol: "rtsp",
+  against: "recording",
   minutes: 3,
   window_s: 10,
   started: "2026-12-07T17:40:00+00:00",
@@ -503,11 +504,27 @@ export const INTEGRITY_REPORT: IntegrityReport = {
       windows_with_errors: 2,
       lines: ["[hevc] Could not find ref with POC 12"],
     },
+    error_at: ["2026-12-07T17:40:10+00:00", "2026-12-07T17:41:30+00:00"],
   },
-  reference: { stream: "sub", bytes: 11_900_000, why_none: null, decoded: CLEAN_DECODE },
+  reference: { stream: "sub", bytes: 11_900_000, why_none: null, decoded: CLEAN_DECODE, error_at: [], capture: null },
   strips: [
-    { at: "2026-12-07T17:40:15+00:00", image: "data:image/jpeg;base64,AA==", with_recording: true },
+    { at: "2026-12-07T17:40:15+00:00", image: "data:image/jpeg;base64,AA==", with_reference: true },
     { at: "2026-12-07T17:40:45+00:00", error: "a frame took too long" },
   ],
   verdict: "decoder errors live, none in the recording: live corruption suspected",
+};
+
+/** The same stream over RTSP against HTTP-FLV: errors over RTSP only. */
+export const INTEGRITY_FLV_REPORT: IntegrityReport = {
+  ...INTEGRITY_REPORT,
+  against: "flv",
+  reference: {
+    stream: "sub",
+    bytes: 12_200_000,
+    why_none: null,
+    decoded: CLEAN_DECODE,
+    error_at: [],
+    capture: { bytes: 12_200_000, frames: 1800, seconds: 180, fps: 10, error: null },
+  },
+  verdict: "decoder errors over RTSP, none over HTTP-FLV: reading this stream over RTSP breaks it; HTTP-FLV would not",
 };
