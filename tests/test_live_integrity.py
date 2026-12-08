@@ -327,11 +327,20 @@ class FakeResponse:
 
 
 class FakeServer:
-    """go2rtc: every stream sends ``data``; those in ``hang`` send nothing, ever."""
+    """go2rtc: every stream sends ``data``; those in ``hang`` send nothing, ever.
 
-    def __init__(self, data: bytes, hang: frozenset[str] = frozenset()) -> None:
+    A stream in ``gate`` answers once its event is set.
+    """
+
+    def __init__(
+        self,
+        data: bytes,
+        hang: frozenset[str] = frozenset(),
+        gate: dict[str, asyncio.Event] | None = None,
+    ) -> None:
         self.data = data
         self.hang = hang
+        self.gate = gate or {}
         self.asked: list[list[tuple[str, str]]] = []
 
     @contextlib.asynccontextmanager
@@ -342,6 +351,8 @@ class FakeServer:
         self.asked.append(params)
         if params[0][1] in self.hang:
             await asyncio.Event().wait()
+        if (gate := self.gate.get(params[0][1])) is not None:
+            await gate.wait()
         yield FakeResponse(self.data)
 
 
@@ -880,10 +891,22 @@ async def test_rtsp_that_sends_nothing_stops_the_http_flv_reading(
     hass: HomeAssistant, tmp_path: Path
 ) -> None:
     """The check fails at once, and the other reading lets its slot go."""
-    server = FakeServer(b"", hang=frozenset({FLV_NAME}))
     registry = FakeRegistry()
+    flv_held = asyncio.Event()
+    hold = registry.async_hold
+
+    async def hold_and_tell(stream: Any) -> Any:
+        held = await hold(stream)
+        if stream.name == FLV_NAME:
+            flv_held.set()
+        return held
+
+    # RTSP ends once HTTP-FLV holds its stream (whichever task the loop runs
+    # first), so the reading stopped is one that holds a slot.
+    server = FakeServer(b"", hang=frozenset({FLV_NAME}), gate={RTSP_NAME: flv_held})
     check = flv_check(hass, tmp_path, server, registry)
     with (
+        patch.object(registry, "async_hold", hold_and_tell),
         patch.object(integrity, "async_get_host", return_value=flv_host()),
         pytest.raises(integrity.IntegrityError, match="sent no frame"),
     ):
