@@ -96,9 +96,15 @@ def test_a_slow_mirror_is_dropped_and_the_download_resumed(tmp_path: Path) -> No
 
 
 def test_it_gives_up_at_the_deadline_without_installing(tmp_path: Path) -> None:
-    code, said, calls = run(tmp_path, slow_tries=99, deadline_s=2)
+    """Tried again until the deadline, then stopped.
+
+    Bash's SECONDS counts whole seconds, so a 1 s try can read as 2 (the
+    release run of v0.73.2 met that with a 2 s deadline). With 4, a second
+    try comes even on a runner slow enough to take nearly 3 s over the first.
+    """
+    code, said, calls = run(tmp_path, slow_tries=99, deadline_s=4)
     assert code == 1
-    assert "were not downloaded in 2 s" in said
+    assert "were not downloaded in 4 s" in said
     assert INSTALL not in calls
     assert calls.count(DOWNLOAD) >= 2
 

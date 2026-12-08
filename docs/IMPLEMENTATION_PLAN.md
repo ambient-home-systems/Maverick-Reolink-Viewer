@@ -9493,6 +9493,11 @@ Fixes (v0.73.1):
      from archive.ubuntu.com. This was checked with real apt and a copy of
      the runner's 144-byte list; `tests/test_apt_install.py` drives the
      script with a stand-in apt-get that stalls.
+   - The v0.73.2 release run failed that test's deadline case (one try, not
+     two). Bash's `SECONDS` counts whole seconds, so a 1 s try reads as 2
+     about one time in ten (measured: 2 of 20 after 1.1 s), and the test's
+     2 s deadline was then already met. The test now uses 4 s. The script
+     was unaffected (its tries are 240 s); the one re-run shipped v0.73.2.
 
 **Owner run 2 (2026-12-07, v0.73.1): Back Yard, sub over RTSP through the
 NVR, 3 min.**
