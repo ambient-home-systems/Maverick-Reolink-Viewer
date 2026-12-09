@@ -8,6 +8,7 @@ import {
   makeDevice,
   makeEntity,
   makeHass,
+  makeHostNode,
   makeState,
   okDevices,
   withStates,
@@ -361,6 +362,189 @@ describe("rv-settings", () => {
     expect(formatState(makeState("sensor.x", "unavailable"), "sensor")).toBe("Unavailable");
     expect(formatState(makeState("sensor.x", "unknown"), "sensor")).toBe("Unknown");
     expect(formatState(makeState("camera.x", "idle"), "camera")).toBe("idle");
+  });
+});
+
+describe("Changed from factory (Phase 11.5)", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  const FACTORY = "reolink_viewer/settings/factory";
+
+  function factoryHass(values: Record<string, number | string>, skipped: string | null = null): FakeHass {
+    const hass = makeHass(okDevices());
+    hass.responses[FACTORY] = { values, skipped };
+    return hass;
+  }
+
+  async function mountLoaded(hass: FakeHass, device?: DeviceResponse): Promise<RvSettings> {
+    const el = await mount(hass, device);
+    await flush();
+    await el.updateComplete;
+    return el;
+  }
+
+  const factoryRow = (el: RvSettings, entityId: string) => row(el, entityId)?.querySelector(".factory");
+  const backButton = (el: RvSettings, entityId: string) =>
+    factoryRow(el, entityId)?.querySelector<HTMLButtonElement>("button");
+
+  it("marks each setting that differs from factory, with its factory value", async () => {
+    const hass = factoryHass({
+      "number.motion_sensitivity": 41,
+      "select.day_night_mode": "color",
+      "switch.record": "on",
+    });
+    const el = await mountLoaded(hass);
+    expect(hass.sent).toContainEqual({ type: FACTORY, device_id: "dev-cam" });
+    expect(factoryRow(el, "number.motion_sensitivity")?.textContent).toContain("Changed from factory");
+    expect(factoryRow(el, "number.motion_sensitivity")?.textContent).toContain("Factory value: 41");
+    expect(factoryRow(el, "select.day_night_mode")?.textContent).toContain("Factory value: Color");
+    // At its factory value: no mark.
+    expect(factoryRow(el, "switch.record")).toBeNull();
+    expect(backButton(el, "number.motion_sensitivity")?.getAttribute("aria-label")).toBe(
+      "Back to factory: Motion sensitivity",
+    );
+  });
+
+  it("sets a setting back to factory through Home Assistant, and the mark goes with the state", async () => {
+    const hass = factoryHass({ "number.motion_sensitivity": 41 });
+    const el = await mountLoaded(hass);
+    backButton(el, "number.motion_sensitivity")?.click();
+    await el.updateComplete;
+    expect(hass.calls).toEqual([
+      {
+        domain: "number",
+        service: "set_value",
+        data: { value: 41 },
+        target: { entity_id: "number.motion_sensitivity" },
+      },
+    ]);
+    // Asked, waiting for Home Assistant: the button waits too.
+    expect(backButton(el, "number.motion_sensitivity")?.disabled).toBe(true);
+    el.hass = withStates(hass, {
+      "number.motion_sensitivity": makeState("number.motion_sensitivity", "41", { min: 1, max: 50 }),
+    });
+    await el.updateComplete;
+    expect(factoryRow(el, "number.motion_sensitivity")).toBeNull();
+  });
+
+  it("asks first when the factory value is a disruptive one", async () => {
+    const hass = factoryHass({ "select.day_night_mode": "blackwhite" });
+    const el = await mountLoaded(hass);
+    backButton(el, "select.day_night_mode")?.click();
+    await el.updateComplete;
+    expect(deepText(el)).toContain("Forced black and white.");
+    buttonByText(el, "Continue")?.click();
+    await flush();
+    expect(hass.calls).toEqual([
+      {
+        domain: "select",
+        service: "select_option",
+        data: { option: "blackwhite" },
+        target: { entity_id: "select.day_night_mode" },
+      },
+    ]);
+  });
+
+  it("shows the mark without a way back for a value the control does not offer", async () => {
+    const hass = factoryHass({ "select.day_night_mode": "sepia", "number.motion_sensitivity": 60 });
+    const el = await mountLoaded(hass);
+    expect(factoryRow(el, "select.day_night_mode")?.textContent).toContain("Factory value: Sepia");
+    expect(backButton(el, "select.day_night_mode")).toBeNull();
+    expect(backButton(el, "number.motion_sensitivity")).toBeNull();
+  });
+
+  it("shows only the settings changed from factory when asked", async () => {
+    const hass = factoryHass({
+      "number.motion_sensitivity": 41,
+      "select.day_night_mode": "color",
+      "switch.record": "on",
+    });
+    const el = await mountLoaded(hass);
+    const only = [...root(el).querySelectorAll("label")].find((l) =>
+      l.textContent.includes("Only changed from factory"),
+    );
+    expect(only?.textContent).toContain("(2)");
+    const box = only?.querySelector("input");
+    if (!box) throw new Error("no checkbox");
+    box.checked = true;
+    box.dispatchEvent(new Event("change"));
+    await el.updateComplete;
+    const shown = [...root(el).querySelectorAll<HTMLElement>("li.row")].map((li) => li.dataset.entityId);
+    expect(shown.sort()).toEqual(["number.motion_sensitivity", "select.day_night_mode"]);
+    // Both set back: nothing left, said in words, and the box stays to turn off.
+    el.hass = withStates(hass, {
+      "number.motion_sensitivity": makeState("number.motion_sensitivity", "41"),
+      "select.day_night_mode": makeState("select.day_night_mode", "color", {
+        options: ["auto", "color", "blackwhite"],
+      }),
+    });
+    await el.updateComplete;
+    expect(deepText(el)).toContain("No setting differs from factory.");
+    expect(deepText(el)).toContain("Only changed from factory (0)");
+  });
+
+  it("says why the camera was not asked, and offers no filter without marks", async () => {
+    const el = await mountLoaded(factoryHass({}, "a battery camera: asking would wake it"));
+    expect(deepText(el)).toContain("Factory values not asked: a battery camera: asking would wake it.");
+    expect(deepText(el)).not.toContain("Only changed from factory");
+  });
+
+  it("asks nothing for an NVR's own settings", async () => {
+    const hass = factoryHass({});
+    await mountLoaded(hass, makeDevice({ node: makeHostNode() }));
+    expect(hass.sent.some((m) => m.type === FACTORY)).toBe(false);
+  });
+
+  it("asks for each connection's own values and keeps a late answer off the other", async () => {
+    const direct = makeConnection({
+      device_id: "dev-direct",
+      via: "direct",
+      host_name: null,
+      entities: [makeEntity("number.motion_sensitivity", { category: "detection" })],
+    });
+    const hass = factoryHass({});
+    let answerFirst: (value: unknown) => void = () => undefined;
+    hass.callWS = <T>(message: Record<string, unknown>): Promise<T> => {
+      hass.sent.push(message);
+      if (message.type === FACTORY && message.device_id === "dev-cam") {
+        return new Promise<T>((resolve) => {
+          answerFirst = resolve as (value: unknown) => void;
+        });
+      }
+      return Promise.resolve(hass.responses[String(message.type)] as T);
+    };
+    hass.responses[FACTORY] = { values: { "number.motion_sensitivity": 20 }, skipped: null };
+    const el = await mountLoaded(hass, makeDevice({ connections: [makeConnection(), direct] }));
+    buttonByText(el, "Added directly · 1 settings")?.click();
+    await flush();
+    await el.updateComplete;
+    expect(hass.sent.filter((m) => m.type === FACTORY).map((m) => m.device_id)).toEqual([
+      "dev-cam",
+      "dev-direct",
+    ]);
+    expect(factoryRow(el, "number.motion_sensitivity")?.textContent).toContain("Factory value: 20");
+    answerFirst({ values: { "number.motion_sensitivity": 45 }, skipped: null });
+    await flush();
+    await el.updateComplete;
+    expect(factoryRow(el, "number.motion_sensitivity")?.textContent).toContain("Factory value: 20");
+  });
+
+  it("works as before when the factory values cannot be had", async () => {
+    const hass = makeHass(okDevices());
+    hass.callWS = <T>(message: Record<string, unknown>): Promise<T> => {
+      hass.sent.push(message);
+      return Promise.reject(new Error("unknown command"));
+    };
+    const debug = vi.spyOn(console, "debug").mockImplementation(() => undefined);
+    const el = await mountLoaded(hass);
+    const toasts = captureToasts(el);
+    await flush();
+    expect(root(el).querySelector(".factory")).toBeNull();
+    expect(toasts).toEqual([]);
+    expect(row(el, "number.motion_sensitivity")).not.toBeNull();
+    debug.mockRestore();
   });
 });
 

@@ -348,6 +348,23 @@ const SETTING_KEYS: [string, string, string][] = [
   ["camera", "main", "streaming"],
 ];
 
+/** Phase 11.5: a camera connection's factory values; volume and push differ. */
+function factoryValues(deviceId: string): { values: Record<string, number | string>; skipped: string | null } {
+  const cam = CAMS.find((c) => deviceId === `${c.id}-nvr` || deviceId === `${c.id}-direct`);
+  if (!cam) return { values: {}, skipped: null };
+  if (cam.doorbell) return { values: {}, skipped: "it answers only over the Reolink protocol" };
+  const prefix = cam.media.replace(/-/g, "_");
+  return {
+    values: {
+      [`number.${prefix}_motion_sensitivity`]: 41,
+      [`number.${prefix}_volume`]: 50,
+      [`switch.${prefix}_push_notifications`]: "off",
+      [`select.${prefix}_day_night_mode`]: "auto",
+    },
+    skipped: null,
+  };
+}
+
 const categoryOf = (domain: string, key: string): string =>
   (categories.entities as Record<string, Record<string, string> | undefined>)[
     domain
@@ -1133,6 +1150,7 @@ export function fakeHass(options: {
     "reolink_viewer/devices": devices,
     "reolink_viewer/device": (m) => device(String(m.device_id)),
     "reolink_viewer/catalog": () => catalog,
+    "reolink_viewer/settings/factory": (m) => factoryValues(String(m.device_id)),
     "reolink_viewer/live/cameras": () => ({ cameras: CAMS.map(liveCamera) }),
     "reolink_viewer/live/card_log": () => ({ devices: CARD_LOG }),
     "reolink_viewer/journal/status": () => JOURNAL,

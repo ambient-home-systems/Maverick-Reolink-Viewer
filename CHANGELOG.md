@@ -3,6 +3,20 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.75.0
+
+**Settings marks what you changed from factory.** Reolink cameras keep each setting's
+factory value. A camera's Settings now asks for them and marks each setting whose
+value differs: **Changed from factory**, with the factory value, and **Back to
+factory**, which sets it back through Home Assistant. **Only changed from factory**
+lists just those.
+
+- Marked: the image, day and night, streams, motion and AI sensitivity, infrared, the
+  floodlight, post-recording time, recording audio and volume. Through an NVR,
+  recording and push notifications too.
+- A mark shows only where the camera's answer agrees with what Home Assistant shows.
+- Battery cameras are not asked (it would wake them), nor the Doorbell.
+
 ## 0.74.0
 
 **Picture integrity can compare RTSP with HTTP-FLV.** Under **Compare with**, choose

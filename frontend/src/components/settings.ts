@@ -1,6 +1,6 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 
-import { enableEntity, toError } from "../api";
+import { enableEntity, fetchFactoryValues, toError } from "../api";
 import {
   catalogEntry,
   confirmationFor,
@@ -10,6 +10,7 @@ import {
   relatedEntry,
   type Action,
 } from "../catalog";
+import { differsFromFactory, factoryText, factoryWrite, type FactoryValue } from "../factory";
 import { icon } from "../icons";
 import { connectionLabel, optionLabel } from "../format";
 
@@ -23,6 +24,7 @@ import type {
   DeviceConnection,
   DeviceResponse,
   EntityInfo,
+  FactoryValues,
   HassEntity,
   HomeAssistant,
 } from "../types";
@@ -59,6 +61,8 @@ export class RvSettings extends LitElement {
     _open: { state: true },
     _confirm: { state: true },
     _enabling: { state: true },
+    _factory: { state: true },
+    _onlyChanged: { state: true },
   };
 
   declare hass: HomeAssistant | undefined;
@@ -73,6 +77,9 @@ export class RvSettings extends LitElement {
   declare _open: ReadonlySet<string>;
   declare _confirm: ConfirmState | undefined;
   declare _enabling: ReadonlySet<string>;
+  /** The shown connection's factory values (Phase 11.5); undefined until known. */
+  declare _factory: FactoryValues | undefined;
+  declare _onlyChanged: boolean;
 
   /** Optimistic values of writes in flight. */
   readonly writes = new PendingWrites();
@@ -81,6 +88,8 @@ export class RvSettings extends LitElement {
 
   private readonly _created = performance.now();
   private _settleTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The connection device whose factory values were asked for last. */
+  private _factoryFor: string | undefined;
 
   constructor() {
     super();
@@ -88,6 +97,7 @@ export class RvSettings extends LitElement {
     this.cameras = [];
     this._copying = false;
     this._showDisabled = false;
+    this._onlyChanged = false;
     this._open = new Set();
     this._enabling = new Set();
   }
@@ -101,6 +111,31 @@ export class RvSettings extends LitElement {
 
   protected override willUpdate(changed: PropertyValues<this>): void {
     if (changed.has("hass") && this.hass) this.writes.settle(this.hass.states);
+    const deviceId = this.device?.node.kind === "camera" ? this.connection?.device_id : undefined;
+    if (this.hass && deviceId !== undefined && deviceId !== this._factoryFor) {
+      this._factoryFor = deviceId;
+      this._factory = undefined;
+      void this._loadFactory(this.hass, deviceId);
+    }
+  }
+
+  /** Ask for the connection's factory values; the marks are a hint, so a failure is quiet. */
+  private async _loadFactory(hass: HomeAssistant, deviceId: string): Promise<void> {
+    let result: FactoryValues | undefined;
+    try {
+      result = await fetchFactoryValues(hass, deviceId);
+    } catch (err) {
+      console.debug("Reolink Viewer: no factory values", err);
+    }
+    if (this._factoryFor === deviceId) this._factory = result ?? undefined;
+  }
+
+  /** The factory value of an entity whose state is not it, if known. */
+  private _changedFrom(entity: EntityInfo): FactoryValue | undefined {
+    const factory = this._factory?.values[entity.entity_id];
+    const state = this.hass?.states[entity.entity_id];
+    if (factory === undefined || !state || entity.disabled_by !== null) return undefined;
+    return differsFromFactory(entity.domain, state, factory) ? factory : undefined;
   }
 
   protected override firstUpdated(): void {
@@ -125,6 +160,7 @@ export class RvSettings extends LitElement {
       if (entity.disabled_by !== null && !this._showDisabled) continue;
       const entry = catalogEntry(this.catalog, entity.domain, entity.key);
       if (!matchesSearch(entity, entry, this._search)) continue;
+      if (this._onlyChanged && this._changedFrom(entity) === undefined) continue;
       const list = rows.get(entity.category) ?? [];
       list.push({ entity, entry, label: entityLabel(entity, entry) });
       rows.set(entity.category, list);
@@ -140,6 +176,7 @@ export class RvSettings extends LitElement {
     if (!this.device || !conn) return html`<p class="muted">No settings.</p>`;
     const rows = this._rows(conn);
     const disabled = conn.entities.filter((e) => e.disabled_by !== null).length;
+    const changed = conn.entities.filter((e) => this._changedFrom(e) !== undefined).length;
     const categories = orderedCategories(this.catalog).filter((c) => rows.has(c.id));
     return html`
       <div class="toolbar">
@@ -163,6 +200,21 @@ export class RvSettings extends LitElement {
           />
           Show disabled entities (${disabled})
         </label>
+        ${changed || this._onlyChanged
+          ? html`<label class="small">
+              <input
+                type="checkbox"
+                .checked=${this._onlyChanged}
+                @change=${(e: Event) => {
+                  this._onlyChanged = (e.target as HTMLInputElement).checked;
+                }}
+              />
+              Only changed from factory (${changed})
+            </label>`
+          : nothing}
+        ${this._factory?.skipped
+          ? html`<span class="small muted">Factory values not asked: ${this._factory.skipped}.</span>`
+          : nothing}
         ${this._canCopy()
           ? html`<button class="copy" @click=${() => {
               this._copying = true;
@@ -188,7 +240,11 @@ export class RvSettings extends LitElement {
               </ul>
             </section>`,
           )
-        : html`<p class="muted">No settings match “${this._search}”.</p>`}
+        : html`<p class="muted">
+            ${this._onlyChanged && !this._search
+              ? "No setting differs from factory."
+              : `No settings match “${this._search}”.`}
+          </p>`}
       ${this._renderConfirm()}
       ${this._copying && this.device.node.kind === "camera"
         ? html`<rv-copy-settings
@@ -255,6 +311,7 @@ export class RvSettings extends LitElement {
             : nothing}
         </div>
         ${entry ? html`<div class="muted small">${entry.summary}</div>` : nothing}
+        ${this._renderFactory(entity, label)}
       </div>
       <div class="control">${this._renderControl(entity, label)}</div>
       ${entry
@@ -270,6 +327,28 @@ export class RvSettings extends LitElement {
           </details>`
         : nothing}
     </li>`;
+  }
+
+  /** "Changed from factory", with the value and a way back (Phase 11.5). */
+  private _renderFactory(entity: EntityInfo, label: string): TemplateResult | typeof nothing {
+    const factory = this._changedFrom(entity);
+    const state = this.hass?.states[entity.entity_id];
+    if (factory === undefined || !state) return nothing;
+    const back = factoryWrite(entity.domain, state, factory);
+    return html`<div class="factory small">
+      <span class="badge">Changed from factory</span>
+      <span class="muted">Factory value: ${factoryText(entity.domain, state, factory)}</span>
+      ${back
+        ? html`<button
+            class="link"
+            aria-label=${`Back to factory: ${label}`}
+            ?disabled=${this.writes.isPending(entity.entity_id)}
+            @click=${() => void this._write(entity, label, back.value, back.action)}
+          >
+            Back to factory
+          </button>`
+        : nothing}
+    </div>`;
   }
 
   private _setOpen(entityId: string, open: boolean): void {
@@ -719,6 +798,16 @@ export class RvSettings extends LitElement {
       }
       .control {
         justify-self: end;
+      }
+      .factory {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 8px;
+        margin-top: 4px;
+      }
+      .factory button {
+        min-height: 28px;
       }
       .about {
         grid-column: 1 / -1;

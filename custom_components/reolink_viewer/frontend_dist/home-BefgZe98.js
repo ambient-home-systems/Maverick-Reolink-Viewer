@@ -1,7 +1,7 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { At as i, B as a, Ct as o, Dt as s, H as c, L as l, P as u, R as d, St as ee, V as f, Vt as p, d as m, et as h, f as te, kt as ne, m as g, z as re } from "./live-B2MgJLFQ.js";
+import { At as i, B as a, Ct as o, H as s, Ht as c, L as l, Ot as u, P as d, R as ee, V as f, d as p, et as m, f as te, jt as ne, m as h, wt as re, z as ie } from "./live-gOWIgM1B.js";
 //#region src/integration.ts
-function ie(e) {
+function ae(e) {
 	if (e?.degraded) return e.compat.ok ? !e.hosts.length && !e.cameras.length ? {
 		kind: "none",
 		title: "No Reolink devices yet",
@@ -17,10 +17,10 @@ function ie(e) {
 		title: "Reolink Viewer needs an update",
 		text: "A Home Assistant update changed its Reolink integration, and this version of Reolink Viewer cannot work with it.",
 		advice: "Update Reolink Viewer in HACS when a new version is out. Until then, live view, recordings and events are off here. Your cameras keep recording, the Reolink app still works, and your devices and their settings are still here.",
-		technical: se(e.compat)
+		technical: ce(e.compat)
 	};
 }
-function ae(e, t) {
+function oe(e, t) {
 	let n = (e) => e.split(".").map((e) => Number.parseInt(e, 10) || 0), [r, i] = [n(e), n(t)];
 	for (let e = 0; e < Math.max(r.length, i.length); e += 1) {
 		let t = (r[e] ?? 0) - (i[e] ?? 0);
@@ -28,10 +28,10 @@ function ae(e, t) {
 	}
 	return !1;
 }
-function oe(e, t) {
+function se(e, t) {
 	if (!e) return;
 	let n = e.version;
-	if (n !== t) return n === void 0 || ae(t, n) ? {
+	if (n !== t) return n === void 0 || oe(t, n) ? {
 		text: `This page is Reolink Viewer ${t}, but Home Assistant is still running ${n ?? "an older version"}: it has not restarted since the update.`,
 		advice: "Restart Home Assistant (Settings → System → Restart), then reload this page."
 	} : {
@@ -39,10 +39,10 @@ function oe(e, t) {
 		advice: "Reload this page: Ctrl+F5 on a computer; in the Home Assistant app, pull down on the page."
 	};
 }
-function se(e) {
+function ce(e) {
 	return [...e.errors, ...e.reolink_aio_version ? [`reolink-aio ${e.reolink_aio_version}`] : []].join("\n");
 }
-function _(e, t) {
+function g(e, t) {
 	return /not loaded/i.test(e) ? {
 		text: `${t} could not load: Reolink Viewer is not running.`,
 		advice: "Check it under Settings → Devices & services, then try again."
@@ -59,7 +59,7 @@ function _(e, t) {
 }
 //#endregion
 //#region src/version.ts
-var v = "0.74.0", ce = "https://github.com/ambient-home-systems/Maverick-Reolink-Viewer", le = {
+var _ = "0.75.0", le = "https://github.com/ambient-home-systems/Maverick-Reolink-Viewer", ue = {
 	guide: ["user-guide"],
 	troubleshooting: ["troubleshooting"],
 	cameras: ["cameras"],
@@ -70,30 +70,30 @@ var v = "0.74.0", ce = "https://github.com/ambient-home-systems/Maverick-Reolink
 	updated: ["troubleshooting", "after-an-update"],
 	recordings: ["troubleshooting", "recordings-and-events"]
 };
-function y(e) {
-	let [t, n] = le[e];
-	return `${ce}/blob/v${v}/docs/${t}.md${n ? `#${n}` : ""}`;
+function de(e) {
+	let [t, n] = ue[e];
+	return `${le}/blob/v${_}/docs/${t}.md${n ? `#${n}` : ""}`;
 }
 //#endregion
 //#region src/problem.ts
-function b(e, r, i = {}) {
+function v(e, r, i = {}) {
 	return n`<div class="banner ${i.kind ?? "error"} problem" role="alert">
     <strong>${e.text}</strong>${e.advice ? n` ${e.advice}` : t}
-    ${i.action ?? t} ${i.help ? ue(i.help) : t}
+    ${i.action ?? t} ${i.help ? fe(i.help) : t}
     ${r ? n`<details>
           <summary>Details</summary>
           <span class="technical">${r}</span>
         </details>` : t}
   </div>`;
 }
-function ue(e, t = "More help") {
-	return n`<a class="help-link" href=${y(e)} target="_blank" rel="noopener noreferrer"
-    >${t}${h("external")}</a
+function fe(e, t = "More help") {
+	return n`<a class="help-link" href=${de(e)} target="_blank" rel="noopener noreferrer"
+    >${t}${m("external")}</a
   >`;
 }
 //#endregion
 //#region src/wall/remember.ts
-var de = "rv-live-mode", fe = "rv-wall-layout";
+var y = "rv-live-mode", b = "rv-wall-layout";
 function x(e) {
 	try {
 		return window.localStorage.getItem(e);
@@ -107,16 +107,16 @@ function S(e, t) {
 	} catch {}
 }
 function pe() {
-	return x(de) === "wall" ? "wall" : "board";
+	return x(y) === "wall" ? "wall" : "board";
 }
 function C(e) {
-	S(de, e);
+	S(y, e);
 }
 function me() {
-	return x(fe) ?? void 0;
+	return x(b) ?? void 0;
 }
 function he(e) {
-	S(fe, e);
+	S(b, e);
 }
 //#endregion
 //#region src/components/navigation.ts
@@ -190,7 +190,7 @@ var D = 8, ye = "rv-board", be = class extends r {
 		_width: { state: !0 },
 		_live: { state: !0 }
 	};
-	_data = new d(this);
+	_data = new ee(this);
 	_resize;
 	_announced;
 	constructor() {
@@ -238,7 +238,7 @@ var D = 8, ye = "rv-board", be = class extends r {
 		return n`<div class="head">
         <h1>Live</h1>
         ${r?.length ? n`<p class="count">
-              ${xe(r, this._live, r.filter((e) => c(this.hass, f(e)) !== void 0).length)}
+              ${xe(r, this._live, r.filter((e) => s(this.hass, f(e)) !== void 0).length)}
             </p>` : t}
         ${r?.length ? n`<button
               class="text with-icon wall"
@@ -246,15 +246,15 @@ var D = 8, ye = "rv-board", be = class extends r {
 			C("wall"), E(this, { view: "wall" });
 		}}
             >
-              ${h("enterFull")}Wall
+              ${m("enterFull")}Wall
             </button>` : t}
         ${i && r?.length ? n`<button class="text with-icon full" @click=${() => {
 			this._toggleBoardFull();
 		}}>
-              ${h(this._boardFull ? "exitFull" : "enterFull")}${this._boardFull ? "Exit full screen" : "Full screen"}
+              ${m(this._boardFull ? "exitFull" : "enterFull")}${this._boardFull ? "Exit full screen" : "Full screen"}
             </button>` : t}
       </div>
-      ${e.error ? b(_(e.error, "Live view"), e.error, {
+      ${e.error ? v(g(e.error, "Live view"), e.error, {
 			action: n`<button
               @click=${() => {
 				e.reload();
@@ -306,7 +306,7 @@ var D = 8, ye = "rv-board", be = class extends r {
           ></rv-live-tile>`)}
     </div>`;
 	}
-	static styles = [u, e`
+	static styles = [d, e`
       :host {
         display: block;
         padding: 16px 24px 28px;
@@ -403,7 +403,7 @@ var Ce = class extends r {
 		deviceId: { attribute: !1 },
 		_error: { state: !0 }
 	};
-	_data = new d(this);
+	_data = new ee(this);
 	willUpdate() {
 		this._data.hass = this.hass;
 	}
@@ -420,7 +420,7 @@ var Ce = class extends r {
         </button>
       </div>`;
 		if (!e.cameras) return n`<p class="muted">Loading…</p>`;
-		let t = re(e.cameras, this.deviceId);
+		let t = ie(e.cameras, this.deviceId);
 		return t ? n`<div class="board">
         <rv-live-tile
           .hass=${this.hass}
@@ -448,7 +448,7 @@ var Ce = class extends r {
         @change=${(e) => {
 			let t = e.target.checked;
 			this.hass?.callService("switch", t ? "turn_on" : "turn_off", { entity_id: r }).catch((e) => {
-				this._error = p(e).message;
+				this._error = c(e).message;
 			});
 		}}
       />
@@ -462,7 +462,7 @@ var Ce = class extends r {
     </label>
     ${this._error ? n`<div class="banner error" role="alert">Could not change it: ${this._error}</div>` : t}`;
 	}
-	static styles = [u, e`
+	static styles = [d, e`
       :host {
         display: flex;
         flex-direction: column;
@@ -817,7 +817,7 @@ var Qe = 4, $e = class extends r {
 		})}
       </ul>` : t;
 	}
-	static styles = [u, e`
+	static styles = [d, e`
       :host {
         display: block;
       }
@@ -936,7 +936,7 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
 		}, 6e4 - this._now % 6e4 + 50);
 	}
 	get _isToday() {
-		return this.date === void 0 || this.date === m(this._now, this.hass?.config?.time_zone);
+		return this.date === void 0 || this.date === p(this._now, this.hass?.config?.time_zone);
 	}
 	willUpdate(e) {
 		e.has("date") && e.get("date") !== void 0 && (this._feed = void 0, this._marks = void 0, this._error = void 0, this._all = !1, this._newestBefore = void 0);
@@ -950,19 +950,19 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
 		if (!t) return;
 		let n = ++this._seq, r = this.date;
 		try {
-			let i = await ee(t, {
+			let i = await o(t, {
 				...r === void 0 ? {} : { date: r },
 				...e ? { background: e } : { maxAge: tt }
 			});
 			if (n !== this._seq || r !== this.date) return;
 			this._newestBefore = e ? this._feed?.events[0]?.start : void 0, this._feed = i, this._error = void 0, this.dispatchEvent(new CustomEvent(rt, { detail: { feed: i } })), this._loadMarks(t, i, n), this._loadThumbs();
 		} catch (e) {
-			n === this._seq && (this._error = p(e).message);
+			n === this._seq && (this._error = c(e).message);
 		}
 	}
 	async _loadMarks(e, t, n) {
 		try {
-			let r = e.config?.time_zone, [i, a] = te(this.date ?? m(t.now, r), r), o = await s(e, i, a);
+			let r = e.config?.time_zone, [i, a] = te(this.date ?? p(t.now, r), r), o = await u(e, i, a);
 			if (n !== this._seq) return;
 			this._marks = Y(t.events, o.marks, i, a), this.dispatchEvent(new CustomEvent(it, { detail: { marks: o } }));
 		} catch {}
@@ -992,14 +992,14 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
 		}
 		await Promise.all([...t].map(async ([t, n]) => {
 			try {
-				let { urls: r } = await o(e, t, n, nt), i = new Map(this._thumbs);
+				let { urls: r } = await re(e, t, n, nt), i = new Map(this._thumbs);
 				r.forEach((e, r) => i.set(`${t}:${String(n[r] ?? e.time)}`, e.url)), this._thumbs = i;
 			} catch {}
 		}));
 	}
 	_open(e) {
 		let t = this.hass;
-		t && e.new && (this._markOpened(e), i(t, e.camera_id, e.start).catch(() => void 0)), E(this, {
+		t && e.new && (this._markOpened(e), ne(t, e.camera_id, e.start).catch(() => void 0)), E(this, {
 			view: "device",
 			id: e.camera_id,
 			tab: "playback",
@@ -1027,9 +1027,9 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
 				}))
 			};
 			try {
-				await ne(e);
+				await i(e);
 			} catch (e) {
-				this._error = p(e).message;
+				this._error = c(e).message;
 			}
 		}
 	}
@@ -1052,11 +1052,11 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
 			E(this, { view: "events" });
 		}}
             >
-              All events${h("chevron")}
+              All events${m("chevron")}
             </button>` : t}
       </div>
       ${this.filters && e ? this._renderPick(e) : t}
-      ${this._error ? b(_(this._error, this._isToday ? "Today's events" : "This day's events"), this._error, {
+      ${this._error ? v(g(this._error, this._isToday ? "Today's events" : "This day's events"), this._error, {
 			action: n`<button @click=${() => void this._load(!1)}>
                 Try again
               </button>`,
@@ -1086,7 +1086,7 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
         ><span class="right">Length</span><span></span>
       </div>
       ${s ? n`<div class="now">
-            <b>${g(this._now, r)} now</b>
+            <b>${h(this._now, r)} now</b>
           </div>` : t}
       ${i.length ? n`<ol class="rows">
             ${this._shown.map((e) => this._renderRow(e, a.get(e.camera_id), r))}
@@ -1104,7 +1104,7 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
           </p>` : t}`;
 	}
 	_renderRow(e, r, i) {
-		let a = st(e.types), o = g(e.start, i), s = r?.name ?? "Camera", c = this._thumbs.get(X(e)), l = this._newestBefore !== void 0 && e.start > this._newestBefore, u = this._markOf(e);
+		let a = st(e.types), o = h(e.start, i), s = r?.name ?? "Camera", c = this._thumbs.get(X(e)), l = this._newestBefore !== void 0 && e.start > this._newestBefore, u = this._markOf(e);
 		return n`<li class=${l ? "arrived" : ""}>
       <button
         class="row ${e.new ? "new" : ""}"
@@ -1114,7 +1114,7 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
       >
         <span class="t">${o}</span>
         <span class="ev">
-          ${h(ct(e.types))}<span>${a}</span>${e.new ? n`<span class="tag">New</span>` : t}${u ? n`<span class="badge unusual">Unusual</span>` : t}
+          ${m(ct(e.types))}<span>${a}</span>${e.new ? n`<span class="tag">New</span>` : t}${u ? n`<span class="badge unusual">Unusual</span>` : t}
         </span>
         <span class="cam"
           >${Z(r)}<span class="name">${s}</span></span
@@ -1129,7 +1129,7 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
         >
       </button>
       ${u ? n`<details class="why">
-            <summary>Why it is unusual${h("chevronDown")}</summary>
+            <summary>Why it is unusual${m("chevronDown")}</summary>
             <rv-unusual-reason .mark=${u}></rv-unusual-reason>
             ${e.journal ? n`<p class="muted small">
                   Seen by Home Assistant's sensors; the camera's own events do
@@ -1138,7 +1138,7 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
           </details>` : t}
     </li>`;
 	}
-	static styles = [u, e`
+	static styles = [d, e`
       :host {
         display: block;
         padding: 18px 24px 40px;
@@ -1524,13 +1524,13 @@ function _t(e) {
 //#endregion
 //#region src/views.ts
 var vt = {
-	events: () => import("./events-view-D2ANB8vf.js"),
-	list: () => import("./device-list-C1ZEy36N.js"),
-	device: () => import("./device-page-DHWI63oR.js"),
-	"live-check": () => import("./live-check-DZDc3Qgn.js"),
-	soak: () => import("./live-soak-DS-PaNLm.js"),
-	cards: () => import("./card-report-BXAlrGU7.js"),
-	wall: () => import("./wall-B2Z8SGBu.js")
+	events: () => import("./events-view-VXLmWNeq.js"),
+	list: () => import("./device-list-Cwlpvz9n.js"),
+	device: () => import("./device-page-BCX4Bzr2.js"),
+	"live-check": () => import("./live-check-Bsf8ZFr2.js"),
+	soak: () => import("./live-soak-Bnv0lpZP.js"),
+	cards: () => import("./card-report-BD7tMrTf.js"),
+	wall: () => import("./wall-Bo51r2wh.js")
 }, $ = /* @__PURE__ */ new Map();
 function yt(e) {
 	let t = vt[e];
@@ -1541,4 +1541,4 @@ function yt(e) {
 	}), $.set(e, n)), n;
 }
 //#endregion
-export { ge as $, Ve as A, we as B, I as C, B as D, Ue as E, G as F, O as G, Pe as H, De as I, w as J, k as K, He as L, Fe as M, z as N, Ie as O, K as P, _e as Q, R, Oe as S, Ge as T, Te as U, W as V, Ee as W, E as X, T as Y, ve as Z, N as _, _t as a, b as at, We as b, lt as c, _ as ct, ct as d, he as et, q as f, P as g, V as h, ft as i, ue as it, Le as j, Me as k, st as l, ie as lt, J as m, gt as n, me as nt, mt as o, y as ot, Y as p, A as q, dt as r, pe as rt, ht as s, v as st, yt as t, C as tt, Q as u, oe as ut, M as v, Re as w, Ae as x, F as y, ke as z };
+export { ge as $, Ve as A, we as B, I as C, B as D, Ue as E, G as F, O as G, Pe as H, De as I, w as J, k as K, He as L, Fe as M, z as N, Ie as O, K as P, _e as Q, R, Oe as S, Ge as T, Te as U, W as V, Ee as W, E as X, T as Y, ve as Z, N as _, _t as a, v as at, We as b, lt as c, g as ct, ct as d, he as et, q as f, P as g, V as h, ft as i, fe as it, Le as j, Me as k, st as l, ae as lt, J as m, gt as n, me as nt, mt as o, de as ot, Y as p, A as q, dt as r, pe as rt, ht as s, _ as st, yt as t, C as tt, Q as u, se as ut, M as v, Re as w, Ae as x, F as y, ke as z };

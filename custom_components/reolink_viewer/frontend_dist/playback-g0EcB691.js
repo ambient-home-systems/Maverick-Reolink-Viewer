@@ -1,9 +1,9 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { $ as i, A as a, Ct as o, D as s, E as c, Ft as l, Ht as u, Mt as d, Nt as f, O as p, P as m, Tt as ee, U as te, Vt as h, _ as ne, a as g, bt as _, c as re, d as v, et as y, g as ie, i as b, it as x, j as ae, jt as oe, l as se, m as S, n as ce, o as le, p as ue, r as de, s as fe, u as pe, wt as me, xt as C, yt as he } from "./live-B2MgJLFQ.js";
-import { $ as w, A as ge, B as _e, C as T, D as ve, H as ye, I as E, L as be, M as D, N as O, O as xe, P as k, R as Se, S as A, U as Ce, V as j, W as M, _ as we, at as N, d as P, g as Te, j as Ee, k as F, l as De, u as Oe, v as I, w as ke, x as Ae, y as L, z as je } from "./home-DJmx9iC9.js";
-import { dayLabel as Me, shortDay as Ne } from "./events-view-D2ANB8vf.js";
-import { i as Pe } from "./findings-DYC1eBJJ.js";
-import { a as Fe, c as Ie, f as Le, i as R, l as Re, n as z, o as ze, r as Be, s as B, t as Ve, u as He } from "./check-C-mDZBRU.js";
+import { $ as i, A as a, D as o, E as s, Et as c, Ht as l, It as u, Mt as d, Nt as f, O as p, P as m, Pt as ee, St as h, Tt as te, U as ne, Ut as g, _ as re, a as _, bt as ie, c as ae, d as v, et as y, g as oe, i as b, it as se, j as ce, l as le, m as x, n as ue, o as de, p as fe, r as pe, s as me, u as he, wt as S, xt as C } from "./live-gOWIgM1B.js";
+import { $ as w, A as ge, B as _e, C as T, D as ve, H as ye, I as E, L as be, M as D, N as O, O as xe, P as k, R as Se, S as A, U as Ce, V as j, W as M, _ as we, at as N, d as P, g as Te, j as Ee, k as F, l as De, u as Oe, v as I, w as ke, x as Ae, y as L, z as je } from "./home-BefgZe98.js";
+import { dayLabel as Me, shortDay as Ne } from "./events-view-VXLmWNeq.js";
+import { i as Pe } from "./findings-Boh1MIbT.js";
+import { a as Fe, c as Ie, f as Le, i as R, l as Re, n as z, o as ze, r as Be, s as B, t as Ve, u as He } from "./check-B1NNWtud.js";
 var Ue = class extends r {
 	static properties = {
 		events: { attribute: !1 },
@@ -36,7 +36,7 @@ var Ue = class extends r {
 		}));
 	}
 	_row(e) {
-		let r = this.thumbs.get(e.start), i = this.current !== void 0 && this.current >= e.start && this.current < e.end, a = De(e.types), o = S(e.start, this.timeZone, !0);
+		let r = this.thumbs.get(e.start), i = this.current !== void 0 && this.current >= e.start && this.current < e.end, a = De(e.types), o = x(e.start, this.timeZone, !0);
 		return n`<li>
       <button
         class="row ${i ? "active" : ""}"
@@ -244,7 +244,7 @@ var qe = [
 	_endedAt;
 	_pendingOffset = [0, 0];
 	_refusal;
-	_zoom = new re(this, {
+	_zoom = new ae(this, {
 		enabled: () => this._started,
 		content: () => {
 			let e = this._video(this._active);
@@ -273,15 +273,15 @@ var qe = [
 		let e = this._video(this._active);
 		if (e) try {
 			if (this._pip) for (let e of [0, 1]) await b(this._video(e));
-			else await de(e);
+			else await pe(e);
 		} catch {}
 	}
 	_onPipChange = () => {
-		let e = g(this._video(0)) || g(this._video(1));
+		let e = _(this._video(0)) || _(this._video(1));
 		e !== this._pip && (this._pip = e, this._emit("rv-pip", { pip: e }));
 	};
 	_carryPip(e, t) {
-		e && t && g(e) && le(e, t);
+		e && t && _(e) && de(e, t);
 	}
 	updated(e) {
 		if (e.has("rate")) for (let e of [0, 1]) this._applyRate(this._video(e));
@@ -402,7 +402,7 @@ var qe = [
 	}
 	_load(e, t, n, r) {
 		if (this._feeders[e]?.destroy(), this._feeders[e] = void 0, this._keys[e] = n.key, n.mse) {
-			let i = new c(t, n.mse, (t) => {
+			let i = new s(t, n.mse, (t) => {
 				this._feederFailed(e, n, t);
 			});
 			this._feeders[e] = i, i.start(r).catch((t) => {
@@ -426,7 +426,7 @@ var qe = [
 			return;
 		}
 		let r = this._video(e);
-		r && this._fail(n.message, r, n instanceof s);
+		r && this._fail(n.message, r, n instanceof o);
 	}
 	_seekTo(e, t) {
 		let n = Math.max(0, t / 1e3);
@@ -580,7 +580,7 @@ var qe = [
       <div class="zoom">${this._renderVideo(0)}${this._renderVideo(1)}</div>
       <slot name="over"></slot>
       ${r ? n`<div class="zoom-pill" role="status">
-            ${se(this._zoom.zoom)}
+            ${le(this._zoom.zoom)}
             <button
               aria-label="Reset zoom"
               @click=${() => {
@@ -594,7 +594,7 @@ var qe = [
       ${this._started ? t : n`<p class="empty">Pick an event or a time on the timeline to play it.</p>`}
     </div>`;
 	}
-	static styles = [pe, e`
+	static styles = [he, e`
       :host {
         display: block;
       }
@@ -1047,7 +1047,7 @@ var rt = class extends r {
       <canvas class=${e?.how === "canvas" ? "on" : ""}></canvas>
       <video class=${e?.how === "video" ? "on" : ""} muted playsinline></video>
       ${e?.how === "jpeg" && this._jpeg ? n`<img class="on" src=${this._jpeg} alt="" />` : t}
-      ${e ? n`<span class="time">${S(e.time, this.timeZone, !0)}</span>` : t}
+      ${e ? n`<span class="time">${x(e.time, this.timeZone, !0)}</span>` : t}
     </div>`;
 	}
 	static styles = e`
@@ -1456,10 +1456,10 @@ var gt = class extends r {
 		let c = this._shown, l = (e) => _e(e, c, t);
 		r.font = `500 12px ${a("--rv-font", "sans-serif")}`, r.textBaseline = "top", r.fillStyle = s, r.strokeStyle = a("--rv-rule", "#e0e0e0"), r.lineWidth = 1;
 		let u = this.timeZone, d = Se(c, t) < I;
-		for (let e of je(c, t, (e) => ne(e, u))) {
+		for (let e of je(c, t, (e) => re(e, u))) {
 			let n = Math.round(l(e)) + .5;
 			r.beginPath(), r.moveTo(n, 14), r.lineTo(n, J), r.stroke();
-			let i = S(e, u, d);
+			let i = x(e, u, d);
 			n + 3 + r.measureText(i).width <= t && r.fillText(i, n + 3, 2);
 		}
 		let f = this.day;
@@ -1542,7 +1542,7 @@ var gt = class extends r {
 		let e = this._keyTime ?? this.cursor;
 		if (e === void 0) return "no time chosen";
 		let t = this.day?.segments.some((t) => t.start <= e && e < t.end) ?? !1;
-		return `${S(e, this.timeZone, this._keyTime !== void 0)}, ${t ? "recorded" : "nothing recorded"}`;
+		return `${x(e, this.timeZone, this._keyTime !== void 0)}, ${t ? "recorded" : "nothing recorded"}`;
 	}
 	static styles = e`
     :host {
@@ -1697,7 +1697,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 	_eventsRetries = 0;
 	_refreshTimer;
 	_lastCursorPaint = 0;
-	_progressive = ae();
+	_progressive = ce();
 	_check;
 	_starting;
 	_preloadPending;
@@ -1783,7 +1783,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 		let r = ++this._daySeq, i = performance.now(), a = !1;
 		t.quiet || (this._loading = !0);
 		try {
-			let o = await me(n, this.deviceId, e, t.quiet ? 0 : Ct);
+			let o = await te(n, this.deviceId, e, t.quiet ? 0 : Ct);
 			if (r !== this._daySeq) return;
 			let s = !this._day || this._day.date !== o.date;
 			if (this._day = o, this._error = void 0, this._refreshError = void 0, this._firstFilters(o), s || !t.keepView) {
@@ -1802,7 +1802,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 				timelineServer: o.timing
 			}), this._warmLongRecording(o), this._warmHdDay(o), a = !t.quiet && o.timing.cache === "stale", this._retryEventsSoon(o);
 		} catch (n) {
-			r !== this._daySeq || (t.quiet && this._day?.date === e ? this._refreshError = h(n).message : this._error = h(n).message);
+			r !== this._daySeq || (t.quiet && this._day?.date === e ? this._refreshError = l(n).message : this._error = l(n).message);
 		} finally {
 			r === this._daySeq && (this._loading = !1);
 		}
@@ -1844,7 +1844,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 			month: t
 		}, this._monthLoading = !0;
 		try {
-			let i = await ee(n, this.deviceId, e, t);
+			let i = await c(n, this.deviceId, e, t);
 			r === this._monthSeq && (this._monthDays = new Set(i.days));
 		} catch {
 			r === this._monthSeq && (this._monthDays = /* @__PURE__ */ new Set());
@@ -1855,7 +1855,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 	async _checkHd() {
 		let e = this.hass;
 		if (e) try {
-			let t = await he(e, this.deviceId);
+			let t = await ie(e, this.deviceId);
 			this._hd = await a(t.main), this._metrics = {
 				...this._metrics,
 				hd: this._hd.reason
@@ -1869,7 +1869,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 	}
 	_warmHdDay(e) {
 		let t = this.hass, n = `${this.deviceId}|${e.date}`;
-		t && this._hd.main && e.segments.length && !this._hdWarmed.has(n) && (this._hdWarmed.add(n), me(t, this.deviceId, e.date, 0, {
+		t && this._hd.main && e.segments.length && !this._hdWarmed.has(n) && (this._hdWarmed.add(n), te(t, this.deviceId, e.date, 0, {
 			stream: "main",
 			background: !0
 		}).catch(() => {
@@ -1878,7 +1878,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 	}
 	_warmLongRecording(e) {
 		let t = this.hass, n = this._cursor === void 0 ? e.segments.at(-1) : O(e.segments, this._cursor);
-		!t || !n || n.end - n.start < 6e5 || d(t, this._ref(n)).catch(() => void 0);
+		!t || !n || n.end - n.start < 6e5 || f(t, this._ref(n)).catch(() => void 0);
 	}
 	_ref(e, t = this._stream) {
 		return {
@@ -1906,7 +1906,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 		this._starting = a;
 		let s = performance.now();
 		try {
-			let e = this._useMse(this._stream), r = this._progressive && i.offset < 3e3, c = this._ref(i.segment), l = e ? await _(n, c, o) : await C(n, c, r, o);
+			let e = this._useMse(this._stream), r = this._progressive && i.offset < 3e3, c = this._ref(i.segment), l = e ? await C(n, c, o) : await h(n, c, r, o);
 			if (a !== this._playSeq) {
 				this._release(l);
 				return;
@@ -1924,7 +1924,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 			let u = Math.max(0, o - l.start);
 			await this._player?.play(this._toItem(l, i.segment), u, t), this._showDownload(l, a), this._preloadAfterStart(i.segment, a, o);
 		} catch (e) {
-			a === this._playSeq && this._playError(h(e).message);
+			a === this._playSeq && this._playError(l(e).message);
 		} finally {
 			this._starting === a && (this._starting = void 0);
 		}
@@ -1950,8 +1950,8 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 		return this._mode === "auto" && p() !== void 0 && typeof this.hass?.fetchWithAuth == "function" && !this._mseFailed.has(e);
 	}
 	_release(e) {
-		let t = this.hass, n = u(e.base ?? e.url ?? "");
-		t && n && f(t, [n]).catch(() => void 0);
+		let t = this.hass, n = g(e.base ?? e.url ?? "");
+		t && n && ee(t, [n]).catch(() => void 0);
 	}
 	_toItem(e, t) {
 		let n = {
@@ -1983,11 +1983,11 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 		};
 	}
 	async _showDownload(e, t) {
-		let n = this.hass, r = u(e.base ?? e.url ?? "");
+		let n = this.hass, r = g(e.base ?? e.url ?? "");
 		if (!n || !r || e.cache.complete) return;
 		let i = () => t === this._playSeq && this._metrics.firstFrameMs === void 0 && !this._playFailure;
 		for (; i() && (await Lt(Ot), i());) try {
-			let t = await x(n, r);
+			let t = await se(n, r);
 			if (!i() || !t.cache || t.cache.complete || t.cache.error) break;
 			let a = e.stream === "main" ? "HD " : "", o = t.cache.cut, s = Wt(t.cache);
 			s && (this._metrics = {
@@ -1999,7 +1999,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 		}
 		t === this._playSeq && (this._note = void 0);
 		try {
-			let e = await x(n, r);
+			let e = await se(n, r);
 			t === this._playSeq && (e.cache?.cut || e.cache?.sd_cut || e.cache?.cut_waiting) && (this._metrics = {
 				...this._metrics,
 				cache: e.cache
@@ -2022,7 +2022,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 	_schedulePreload(e, t, n) {
 		this._preloadPending = void 0;
 		let r = this.hass, i = this._nextSegment(e);
-		!r || !i || e.end - n <= Z ? this._preloadAfter(e, t) : (this._player?.preload(void 0), d(r, this._ref(i)).catch(() => void 0), this._preloadPending = {
+		!r || !i || e.end - n <= Z ? this._preloadAfter(e, t) : (this._player?.preload(void 0), f(r, this._ref(i)).catch(() => void 0), this._preloadPending = {
 			segment: e,
 			seq: t
 		});
@@ -2035,7 +2035,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 		let n = this.hass, r = this._nextSegment(e);
 		if (!n || !r) await this._player?.preload(void 0);
 		else if (!this._player?.preloaded?.recording.startsWith(`${this._stream}:${r.id}:`)) try {
-			let e = this._ref(r), i = this._useMse(this._stream) ? await _(n, e, r.start, !0) : await C(n, e, this._progressive, r.start, !0);
+			let e = this._ref(r), i = this._useMse(this._stream) ? await C(n, e, r.start, !0) : await h(n, e, this._progressive, r.start, !0);
 			if (t !== this._playSeq) {
 				this._release(i);
 				return;
@@ -2124,7 +2124,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 			open: async () => {
 				let e = this.hass;
 				if (!e) throw Error("not connected");
-				let { url: r } = await oe(e, t, n);
+				let { url: r } = await d(e, t, n);
 				return new ze(this.scrubSocket(r));
 			},
 			show: (e) => {
@@ -2219,7 +2219,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 			bare: !0
 		};
 		else try {
-			let i = (await o(t, this.deviceId, [e.time], be(this._view.span))).urls[0]?.url;
+			let i = (await S(t, this.deviceId, [e.time], be(this._view.span))).urls[0]?.url;
 			n === this._hoverSeq && (this._hover = i ? {
 				...r,
 				url: i
@@ -2231,7 +2231,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 		if (t && n.length) {
 			n.forEach((e) => this._thumbsRequested.add(e));
 			try {
-				let e = await o(t, this.deviceId, n, wt), r = this._date;
+				let e = await S(t, this.deviceId, n, wt), r = this._date;
 				e.urls.forEach((e, t) => {
 					let i = n[t] ?? e.time;
 					this.thumbLoader.load(e.url).then((t) => {
@@ -2341,7 +2341,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 			playAt: async (n) => {
 				let r = this.hass, i = this._day ? F(this._day.segments, n) : void 0;
 				if (!r || !i) return;
-				let a = i.segment.start + i.offset, o = performance.now(), s = this._ref(i.segment), c = this._useMse(this._stream) ? await _(r, s, a) : await C(r, s, this._progressive, a);
+				let a = i.segment.start + i.offset, o = performance.now(), s = this._ref(i.segment), c = this._useMse(this._stream) ? await C(r, s, a) : await h(r, s, this._progressive, a);
 				t = c.base ?? c.url;
 				let l = new Promise((t) => {
 					let n = setTimeout(() => {
@@ -2376,13 +2376,13 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 	}
 	async _loadReports() {
 		if (this.hass) try {
-			this._reports = (await Be(this.hass)).reports.filter((e) => !e.setup.startsWith(te));
+			this._reports = (await Be(this.hass)).reports.filter((e) => !e.setup.startsWith(ne));
 		} catch (e) {
-			w(this, `Could not load the reports: ${h(e).message}`, "error");
+			w(this, `Could not load the reports: ${l(e).message}`, "error");
 		}
 	}
 	async _copy(e) {
-		await ce(e) ? w(this, "Report copied") : w(this, "Copying is blocked here: select the report text and copy it", "error");
+		await ue(e) ? w(this, "Report copied") : w(this, "Copying is blocked here: select the report text and copy it", "error");
 	}
 	_renderCheck() {
 		let e = this._checkRunning, r = e ? this._check?.inShort() : Pe(this._checkText);
@@ -2469,7 +2469,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
           </details>` : t}
       ${this._reports ? n`<ul class="reports">
             ${this._reports.length ? this._reports.map((e) => n`<li>
-                    <span class="when">${ie(Date.parse(e.updated), this._zone)} · ${e.setup}${e.done ? "" : " · running or cut short"}</span>
+                    <span class="when">${oe(Date.parse(e.updated), this._zone)} · ${e.setup}${e.done ? "" : " · running or cut short"}</span>
                     <button class="text" @click=${() => void this._copy(e.text)}>Copy</button>
                     <button
                       class="text"
@@ -2549,7 +2549,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
             ${qe.map((e) => n`<option .value=${String(e)} ?selected=${e === this._rate}>${e}×</option>`)}
           </select></label
         >
-        ${this._playing && fe() ? n`<button
+        ${this._playing && me() ? n`<button
               class="pip"
               aria-pressed=${this._player?.pip ? "true" : "false"}
               title="Keep watching in a small window over other windows and apps"
@@ -2604,13 +2604,13 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 			stream: n.stream
 		};
 		try {
-			let n = await l(t, a, e.start, e.end, j(i));
+			let n = await u(t, a, e.start, e.end, j(i));
 			this._saving = {
 				key: r,
 				clip: n
 			}, $t(this.renderRoot, n.url, n.name), w(this, `Saved ${n.name}`);
 		} catch (e) {
-			this._saving = void 0, w(this, `Could not save the event: ${h(e).message}`, "error");
+			this._saving = void 0, w(this, `Could not save the event: ${l(e).message}`, "error");
 		}
 	}
 	_renderFilters() {
@@ -2655,7 +2655,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
 		let e = this._hover;
 		return e ? n`<div class="hover" style="left: ${Math.max(0, e.x - 80)}px">
       ${e.gap || e.bare ? t : e.url ? n`<img src=${e.url} alt="" />` : n`<div class="noimg"></div>`}
-      <span>${S(e.time, this._zone, !0)}${e.gap ? " · no recording" : ""}</span>
+      <span>${x(e.time, this._zone, !0)}${e.gap ? " · no recording" : ""}</span>
     </div>` : t;
 	}
 	_renderDebug() {
@@ -2784,7 +2784,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
             </div>
             ${this._loading ? n`<span class="muted small">Loading…</span>` : t}
             <span class="clock">
-              ${this._cursor === void 0 ? "--:--:--" : S(this._cursor, r, !0)}
+              ${this._cursor === void 0 ? "--:--:--" : x(this._cursor, r, !0)}
             </span>
           </div>
           ${this._renderStorage()}
@@ -2829,7 +2829,7 @@ var yt = 6e4, bt = 3e3, xt = 1e4, St = 3, Ct = 86400, wt = 10, Tt = 8e3, Z = 3 *
             .days=${this._monthDays}
             .selected=${this._date}
             .today=${this._today}
-            .firstDay=${ue(this.hass?.locale?.language)}
+            .firstDay=${fe(this.hass?.locale?.language)}
             ?loading=${this._monthLoading}
             @rv-month=${(e) => void this._loadMonth(e.detail.year, e.detail.month)}
             @rv-day=${(e) => {

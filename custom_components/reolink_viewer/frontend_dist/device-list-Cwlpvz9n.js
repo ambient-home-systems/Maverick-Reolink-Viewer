@@ -1,6 +1,6 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { Et as i, P as a, Vt as o, dt as s, et as c, g as l, n as u } from "./live-B2MgJLFQ.js";
-import { $ as d, X as f, r as p } from "./home-DJmx9iC9.js";
+import { Dt as i, Ht as a, P as o, et as s, ft as c, g as l, n as u } from "./live-gOWIgM1B.js";
+import { $ as d, X as f, r as p } from "./home-BefgZe98.js";
 //#region src/components/learning-check.ts
 var m = (e, t) => `${e.toLocaleString("en-US")} ${t}${e === 1 ? "" : "s"}`, h = (e) => e.replace(/_/g, " ");
 function g(e, t, n) {
@@ -97,9 +97,9 @@ var v = class extends r {
 	async _load(e) {
 		this._read = !0;
 		try {
-			this._state = await s(e);
+			this._state = await c(e);
 		} catch (e) {
-			this._state = { error: o(e).message };
+			this._state = { error: a(e).message };
 		}
 	}
 	render() {
@@ -120,7 +120,7 @@ var v = class extends r {
 					report: _(a, Date.now(), n)
 				};
 			} catch (e) {
-				this._check = { error: o(e).message };
+				this._check = { error: a(e).message };
 			}
 		}
 	}
@@ -256,7 +256,7 @@ var v = class extends r {
         it has seen since against that.
       </p>`;
 	}
-	static styles = [a, e`
+	static styles = [o, e`
       :host {
         display: block;
       }
@@ -446,7 +446,7 @@ var E = class extends r {
       </ul>`;
 	}
 	_renderCamera(e, r) {
-		let i = r ? e.connections.find((e) => e.host_id === r.id)?.channel : void 0, a = r !== void 0 && e.connections.some((e) => e.via === "direct"), o = this.cameras.find((t) => t.id === e.id)?.number, s = [a ? "Also added directly" : void 0, e.primary_view === "snapshot" ? "Snapshots only" : void 0].filter((e) => e !== void 0);
+		let i = r ? e.connections.find((e) => e.host_id === r.id)?.channel : void 0, a = r !== void 0 && e.connections.some((e) => e.via === "direct"), o = this.cameras.find((t) => t.id === e.id)?.number, c = [a ? "Also added directly" : void 0, e.primary_view === "snapshot" ? "Snapshots only" : void 0].filter((e) => e !== void 0);
 		return n`<li>
       <button
         class="row"
@@ -462,12 +462,12 @@ var E = class extends r {
         <span class="name">${e.name ?? "Camera"}</span>
         <span class="ch muted">${i == null ? "Direct" : `Ch ${String(i + 1)}`}</span>
         <span class="model muted">${e.model ?? ""}</span>
-        <span class="state">${D(e)}${s.length ? n`<span class="flags muted">${s.join(" · ")}</span>` : t}</span>
-        ${c("chevron")}
+        <span class="state">${D(e)}${c.length ? n`<span class="flags muted">${c.join(" · ")}</span>` : t}</span>
+        ${s("chevron")}
       </button>
     </li>`;
 	}
-	static styles = [a, e`
+	static styles = [o, e`
       :host {
         display: flex;
         flex-direction: column;

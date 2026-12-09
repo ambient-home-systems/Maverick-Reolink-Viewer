@@ -249,6 +249,14 @@ export interface DeviceResponse {
   connections: DeviceConnection[];
 }
 
+/** reolink_viewer/settings/factory: a camera connection's factory values (Phase 11.5). */
+export interface FactoryValues {
+  /** Entity id → its factory value as the entity's state: a number, an option, "on"/"off". */
+  values: Record<string, number | string>;
+  /** Why the camera was not asked (a battery camera, offline…), or null. */
+  skipped: string | null;
+}
+
 // ---- Settings catalog (reolink_viewer/catalog) ----
 
 export type Impact = "read_only" | "safe" | "disruptive";

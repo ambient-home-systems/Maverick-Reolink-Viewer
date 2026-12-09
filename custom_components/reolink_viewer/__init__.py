@@ -57,6 +57,7 @@ from .const import (
     VOD_CACHE_MAX_BYTES,
 )
 from .events import SeenStore
+from .factory import FactoryValues
 from .journal import Journal, delete_journal, journal_path
 from .live.service import LiveService
 from .live.views import LiveFrameView, LiveImageView, LiveMseView
@@ -264,6 +265,7 @@ async def async_setup_entry(
         scrub=scrub,
         loop=loop_watch,
         clips=clips,
+        factory=FactoryValues(scheduler),
     )
     entry.async_on_unload(loop_watch.stop)
     entry.async_on_unload(journal.listen_detections(watch.detected))

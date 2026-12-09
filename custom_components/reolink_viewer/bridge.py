@@ -747,6 +747,10 @@ class ReolinkHostHandle:
             height=height,
         )
 
+    def channel_info(self, channel: int) -> ChannelInfo:
+        """Return a typed snapshot of one channel from cached data (no I/O)."""
+        return self._channel_info(channel)
+
     def _channel_info(self, channel: int) -> ChannelInfo:
         api = self._api
         is_battery = bool(api.supported(channel, "battery"))
@@ -1647,6 +1651,40 @@ def with_start_param(url: str, start_at: datetime, device_tz: tzinfo | None) -> 
     if start_at.tzinfo is not None and device_tz is not None:
         start_at = start_at.astimezone(device_tz)
     return _START_PARAM.sub("", url) + "&start=" + _reolink_time_id(start_at)
+
+
+# reolink-aio's enums behind Home Assistant's Reolink selects (select.py turns
+# a device value into an option with ``Enum(value).name``).
+OPTION_ENUMS = frozenset(
+    {
+        "AntiFlickerEnum",
+        "BinningModeEnum",
+        "DayNightEnum",
+        "ExposureEnum",
+        "HDREnum",
+        "SpotlightModeEnum",
+    }
+)
+
+
+def option_name(enum: str, value: Any) -> str | None:
+    """Return the select option Home Assistant shows for a device value.
+
+    As the Reolink integration does it: the name of reolink-aio's enum member
+    holding ``value`` (``DayNightEnum("Black&White")`` is ``blackwhite``).
+    None for a value the enum lacks, or an enum this reolink-aio lacks.
+    """
+    if enum not in OPTION_ENUMS:
+        raise ValueError(f"{enum} is not an option enum")
+    from reolink_aio import enums  # noqa: PLC0415
+
+    kind = getattr(enums, enum, None)
+    if kind is None:
+        return None
+    try:
+        return str(kind(value).name)
+    except ValueError, TypeError:
+        return None
 
 
 def opaque_key(entry_id: str, channel: int | None) -> str:

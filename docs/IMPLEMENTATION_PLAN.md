@@ -8469,7 +8469,7 @@ Goal: smaller things found in the review of Stamina and reostream (PLAN.md
 | 2. Save this event | Built (v0.65.0), confirmed on the owner's NVR, see "As built" below |
 | 3. Filters that start useful | Built (v0.66.0), see "As built" below |
 | 4. Copy settings to other cameras | Built (v0.67.0), see "As built" below |
-| 5. Research: settings changed from factory | The probe asks (v0.68.0); the note awaits the owner's run |
+| 5. Research: settings changed from factory | **Done** (2026-12-09): the owner's cameras keep factory values (all but the Doorbell). Built on it (v0.75.0): Settings marks each setting changed from factory, with "Back to factory"; see "Step 11.5" below |
 
 #### Step 11.1: zoom into the picture
 
@@ -8833,6 +8833,76 @@ read-only.
   through HA's actions. If they do not, this note says so and the step
   closes with no UI.
 
+**The owner's run (2026-12-09, v0.74.0, HA 2026.12.1, reolink-aio 0.23.3):**
+every camera but the Doorbell answers with `initial`.
+
+| Host | Cameras | Commands answered | With `initial` | Values that differ |
+| --- | --- | --- | --- | --- |
+| NVR RLN36 | 6 | 72 | 66 | 122 |
+| CX410, direct | 1 | 12 | 11 | 30 |
+| CX810, direct | 1 | 12 | 11 | 30 |
+| E1 Zoom (Laundry Room), direct | 1 | 12 | 11 | 16 |
+| Doorbell, direct | 1 | 0 | 0 | — (Baichuan only) |
+
+- **`GetPowerLed`** answers everywhere but never with `initial`.
+- **Placeholders, not factory values:** some fields' `initial` is 0 where no
+  camera could hold 0: the backlight areas (`Isp.bd_*`), the AI scope's
+  rows and columns, the AI target sizes. None is a Home Assistant setting.
+- **The NVR's answer and the camera's own can differ** for the same camera:
+  the CX410 direct says its motion schedule's `newSens.sens[*]` are 0 now
+  (factory 10); through the NVR they match.
+- **What looks real** (each on several cameras): record audio (factory off,
+  now on), speaker volume (50, now 65–100), post-recording time (2 minutes,
+  now 1), push per channel (on, now off), anti-flicker (Off, now 60 Hz), sub
+  stream bit and frame rates (256 kbit/s and 10 fps, now 512 and 15), main
+  encoding (H.264, now H.265), image brightness (128, now 159), binning
+  (auto, now off), day and night (auto, now black and white).
+
+**As built (v0.75.0): marks in Settings, and "Back to factory".**
+
+- **The server (`factory.py`):**
+  - Each Home Assistant Reolink setting that has a factory value is mapped
+    to the command and field behind it, as the Reolink integration reads it
+    (its `value` in number.py, select.py and switch.py):
+    - image: brightness, contrast, saturation, sharpness, hue;
+    - ISP: day and night, its threshold, HDR, binning, anti-flicker,
+      exposure;
+    - streams: each stream's frame rate, bit rate and encoding; record
+      audio;
+    - detection: motion sensitivity (reolink-aio's formula, old and new
+      firmware), each AI type's sensitivity and delay;
+    - lights: infrared, floodlight mode and brightness;
+    - post-recording time, speaker volume;
+    - recording and push per channel: only through an NVR. A direct
+      camera's are the host's own switches, which read other fields.
+  - Options go through reolink-aio's enums, in the bridge
+    (`bridge.option_name`), as the integration turns them into options.
+  - **The self-check:** the reply's current value is turned into the
+    entity's state too, and a factory value is kept only if that equals Home
+    Assistant's state. A field mapped wrongly, or one a firmware holds
+    differently, shows no mark rather than a wrong one.
+  - **Asking:** `reolink_viewer/settings/factory` for one connection's
+    device. Each command once, read-only, a scheduler job at settings
+    priority, through `async_get_initial`. The answers are kept per host,
+    channel and firmware until Home Assistant restarts. A command that
+    fails, or an entity unavailable then, is asked again next time.
+  - **Not asked:** a battery camera off wired power (asking wakes it), one
+    asleep or offline, and a Baichuan-only device (the Doorbell). The
+    answer says why.
+  - Not marked: lights' on/off, the siren, text and times, and anything
+    with no field (PTZ, chimes, smart AI zones over Baichuan).
+- **The panel (Settings):**
+  - Each setting whose state is not its factory value says **Changed from
+    factory** and the **Factory value**. **Back to factory** sets it back
+    through Home Assistant's action, asking first where the setting is
+    marked **Asks first**. It is not offered for a value the control does
+    not offer (an option the select lacks, a number out of range).
+  - **Only changed from factory (N)** lists just those.
+  - Each connection is asked for its own: the NVR's and the camera's own
+    factory values can differ.
+  - The marks follow Home Assistant's state: one set back goes when the
+    camera reports the new value.
+
 **Exit criteria:**
 
 - **Zoom:** works by touch, trackpad, mouse and keyboard, in Chrome and the
@@ -8843,6 +8913,9 @@ read-only.
   - a 1-minute uncached sub event arrives within 2 s on the LAN.
 - **Copying image settings** to a camera of the same model changes exactly the
   previewed entities, and reports any refused.
+- **Changed from factory:** a camera's Settings marks the settings the owner
+  changed, with the factory values the probe found; "Back to factory" sets
+  one, and its mark goes.
 
 ---
 
@@ -9682,8 +9755,6 @@ unusual-event rule.
 ### Not planned
 
 - **Storyboards:** only as Phase 10.5's fallback.
-- **Marks on settings changed from factory:** only if Phase 11.5 finds the
-  values.
 - **reostream's endpoints, metrics, MQTT and Frigate features:** they serve
   Frigate setups (PLAN.md §6.6).
 

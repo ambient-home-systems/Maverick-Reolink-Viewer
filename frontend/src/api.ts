@@ -24,6 +24,7 @@ import type {
   DeviceResponse,
   DevicesResponse,
   EntityRegistryUpdateResult,
+  FactoryValues,
   HassConnection,
   HomeAssistant,
   ProbeEvent,
@@ -41,6 +42,10 @@ export const fetchDevices = (hass: HomeAssistant): Promise<DevicesResponse> =>
 
 export const fetchDevice = (hass: HomeAssistant, deviceId: string): Promise<DeviceResponse> =>
   hass.callWS<DeviceResponse>({ type: "reolink_viewer/device", device_id: deviceId });
+
+/** Each setting's factory value, for a camera connection's device (Phase 11.5). */
+export const fetchFactoryValues = (hass: HomeAssistant, deviceId: string): Promise<FactoryValues> =>
+  hass.callWS<FactoryValues>({ type: "reolink_viewer/settings/factory", device_id: deviceId });
 
 // The catalog only changes with an integration update: fetch it once per connection.
 const catalogs = new WeakMap<HassConnection, Promise<Catalog>>();
