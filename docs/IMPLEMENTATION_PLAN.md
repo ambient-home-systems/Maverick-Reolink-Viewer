@@ -29,7 +29,7 @@ put on it:
 | 10 | Scrubbing that shows the picture while dragging | Very high | 2–4 wk | **Done** (2026-11-13, v0.63.15): the owner's playback checks passed on every device, Chrome and Safari on the Mac, the iPhone app and the wall tablet (v0.63.10 made MSE painting show a lone key frame, for Chrome on plain HTTP and the tablet). Started 2026-11-10. **Step 0 built** (v0.57.0): the gate's measurements, the probe's scrub cuts and key frames, and the playback check's K row (key frames decoded one at a time); the owner's runs passed it (2026-11-10). **Step 1 built** (v0.58.0): the picture at a moment, from the server: a scrub session (a signed websocket), answered from a store of key frames found, the disk cache or a 2-second cut the device sends, taking its channel's turn; the playback check's F row. **Step 2 built** (v0.59.0): dragging over what the video has not buffered shows the server's key frame at the pointer, over the video, until release plays from there. **Step 4 built** (v0.60.0, the owner's ask): the playback check's P row replaces the hand checklist. **Step 3 built** (v0.62.0): a drag pauses the video, the server answers each picture before its cut's drain, and a release plays from the picture shown; the P row drags slowly alone and beside a second viewer. The owner's runs of v0.62.0 passed it on Front Yard Right and Garage (alone, a picture every 0.05–0.06 s; beside a second viewer, no stall); v0.62.1 follows from them. See "Phase 10" |
 | 11 | Playback and settings extras: zoom, event clips, filters, copying settings | Standard | 1–2 wk | **Started** (2026-11-13). **Steps 1 to 4 built**: zoom into the picture (v0.64.0, Reset fixed in v0.64.1); save this event (v0.65.0, confirmed on the owner's NVR); filters that start useful (v0.66.0); copy settings to other cameras (v0.67.0). Step 5's research: the probe asks (v0.68.0), awaiting the owner's run. See "Phase 11" |
 | 12 | Optional R&D: the Doorbell's recordings and talk | Very high | 3–5 wk, gated | **Done** (2026-12-07): step d not needed. **Step c done** (v0.72.0): talk is Home Assistant's own two-way audio (2026.11's Labs preview); the panel's Talk button opens HA's camera dialog. The owner's test (2026-12-07): HA's talk and v0.71.0's own both worked through the Doorbell over HTTPS, so v0.71.0's own (which wrote through reolink-aio's private session) was removed. **Step b done** (2026-11-21, v0.70.5): the Doorbell's recordings play in Playback, each fetched as cuts over HA's session and muxed into the cache's original; in the owner's fifth try a second event picked started in 2.1 s. **Step a done** (v0.69.0): the gate reuses Home Assistant's own UDP session to the Doorbell (reolink-aio 0.23.0 streams a 143 cut over it), so no UDP client of our own; the probe's Doorbell test reads its talk format and times a 10 s cut. The owner's runs: talk go (2026-11-14; ADPCM 16 kHz mono, full duplex); playback go on HA 2026.11.2 (2026-11-20; first picture in 0.44 s, twice real time, the main stream in H.265). See "Phase 12" |
-| 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Started** (2026-12-07). **Step 1 built** (v0.73.0, fixed in v0.73.1 and v0.73.2): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, decoder errors per 10 s and six frame strips. No decoder errors live in four 3-min runs (the Duo 3's sub twice, the CX410's ext and main); the fifth (the Duo 3's sub) had a key frame cut at 64 KB over RTSP. **v0.74.0** compares a stream over RTSP with itself over HTTP-FLV at the same time: awaits the Duo 3's sub and main that way. See "Phase 13" |
+| 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Done** (2026-12-09): step 2 not needed, the owner's choice. **Step 1 done** (v0.73.0–v0.74.0): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, or (v0.74.0) against the same stream over HTTP-FLV at the same time; decoder errors per 10 s and six frame strips. The Duo 3 over RTSP: 1 window with errors in 136 (one key frame cut short, in run 5), against reostream's 147 of 178 segments; its sub (10 min) and main (3 min) clean over RTSP and HTTP-FLV alike, and the frames clean in every run. See "Phase 13" |
 | 14 | Copies of detection clips on a NAS or cloud | High | — | **TBD** (the owner, 2026-11-02): may be built here later; sketched, not scheduled. See "Phase 14" |
 
 Phases 1 and 2 can overlap once Phase 0 is done. Phase 5 can start any time after
@@ -9392,8 +9392,8 @@ a cleaner source.
 
 | Step | Status |
 | --- | --- |
-| 1. Check the Duo 3 | Built (v0.73.0, fixed in v0.73.1 and v0.73.2). No decoder errors live in four 3-min runs: the Duo 3's sub twice, the CX410's ext and main. Run 5 (the Duo 3's sub): a key frame cut at 64 KB over RTSP. v0.74.0 compares RTSP with HTTP-FLV at the same time: awaits the Duo 3's sub and main that way |
-| 2. Outside live source per stream | Not started; only if step 1 finds corruption |
+| 1. Check the Duo 3 | **Done** (2026-12-09, v0.73.0–v0.74.0): one window with errors in 136 over RTSP (run 5), the frames clean in every run; runs 6–8 clean over RTSP and HTTP-FLV alike. See "Conclusion" below |
+| 2. Outside live source per stream | **Not needed** (the gate: no visible corruption); not built |
 
 #### Step 13.1: check the Duo 3
 
@@ -9595,6 +9595,37 @@ itself read over HTTP-FLV at the same time, instead of with the recording.
   reads "RTSP" and "HTTP-FLV (sub)" instead of "Live" and "Recording", with
   the error times; the frames are RTSP above HTTP-FLV.
 
+**Owner runs 6–8 (2026-12-09, v0.74.0): against HTTP-FLV, through the
+NVR.**
+
+| Run | Stream | Over RTSP | Over HTTP-FLV |
+| --- | --- | --- | --- |
+| 6 | Back Yard (Duo 3) sub, 10 min | 0 errors in 61 windows; 12022 frames, 16.3 MB, 20.0 fps | 0 errors in 61 windows; 12023 frames, 16.3 MB, 20.0 fps |
+| 7 | Front Yard Right (CX410) main, 3 min | 0 errors in 19 windows; 5408 frames, 119.3 MB, 30.0 fps | 0 errors in 19 windows; 5406 frames, 119.3 MB, 30.0 fps |
+| 8 | Back Yard (Duo 3) main, 3 min | 0 errors in 19 windows; 3616 frames, 186.4 MB, 20.1 fps | 0 errors in 19 windows; 3610 frames, 186.1 MB, 20.1 fps |
+
+The owner looked at the frames of every run: clean.
+
+- **Run 6** was a quiet scene (about 220 kbit/s, against run 5's 330): its
+  key frames were most likely all under 64 KB, so it could not show a cut
+  like run 5's.
+- **Runs 7 and 8** could: their frames average 22 KB and 52 KB, so their key
+  frames are far over 64 KB, and RTSP carried them whole. The NVR's RTSP
+  does not cut large frames, the Duo 3's included. (Capacity run 20's main
+  with no video did not recur.)
+- **Both ways read the same stream:** frame counts within 6 of each other,
+  sizes within 0.2%.
+
+**Conclusion (2026-12-09):** reostream's corruption of the Duo 3 over RTSP
+(83% of segments) does not happen through our go2rtc and the NVR. In 22
+minutes of the Duo 3 over RTSP (sub 19, main 3), one 10-second window in 136
+had errors: one key frame cut short (run 5), healed by the next key frame,
+cause unknown, and not seen again. HTTP-FLV was no cleaner in the 13 minutes
+read both ways at once. The gate (visible corruption) is not met: step 2 is
+not built, and the board keeps RTSP for sub and main. The picture integrity
+check stays in the live check, to run again if a camera's picture looks
+broken.
+
 #### Step 13.2: outside live source per stream
 
 - **The setting:** in the options, per camera and stream, the RTSP URL of a
@@ -9609,7 +9640,7 @@ itself read over HTTP-FLV at the same time, instead of with the recording.
 
 **Exit criteria:**
 
-- The Duo 3's report.
+- The Duo 3's report. **Met** (runs 1–8, above).
 - If step 2 is built, the stream it serves shows no corruption in the strips,
   and starts within its current figures.
 
