@@ -9,6 +9,7 @@ from .baichuan_source import BaichuanSource
 from .checks import CheckReports
 from .clips import EventClips
 from .events import SeenStore
+from .factory import FactoryValues
 from .journal import Journal
 from .live.service import LiveService
 from .loopwatch import LoopWatch
@@ -57,6 +58,8 @@ class ReolinkViewerData:
     loop: LoopWatch | None = None
     # Phase 11 step 2: events' saved clips, each kept a quarter of an hour.
     clips: EventClips | None = None
+    # Phase 11.5: each camera's factory values, for Settings' marks.
+    factory: FactoryValues | None = None
 
 
 type ReolinkViewerConfigEntry = ConfigEntry[ReolinkViewerData]

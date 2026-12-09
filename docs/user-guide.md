@@ -610,6 +610,29 @@ line saying what it does. **About this setting** opens a fuller explanation.
 Every change goes through Home Assistant, as if made on a Home Assistant dashboard,
 and the panel always shows what the camera reports back.
 
+#### Changed from factory
+
+Reolink cameras keep each setting's factory value. Settings asks the camera for them
+and marks each setting you have changed: **Changed from factory**, with its **Factory
+value**.
+
+- **Back to factory** sets it back through Home Assistant. A setting marked **Asks
+  first** asks before it does. The button is missing when the camera's control does
+  not offer the factory value.
+- **Only changed from factory** lists just those settings.
+- Marked: the image, day and night, the streams' frame rate, bit rate and encoding,
+  motion and AI sensitivity and delay, infrared, the floodlight's mode and brightness,
+  post-recording time, recording audio and the speaker volume. Through an NVR,
+  recording and push notifications too.
+- A setting is marked only when the camera's answer agrees with what Home Assistant
+  shows. A setting that some firmware reports another way has no mark, rather than a
+  wrong one.
+- The camera is asked once; its answers are kept until Home Assistant restarts.
+- Not asked: a battery camera (asking would wake it), a camera asleep or offline, and
+  the battery Doorbell (it answers only over the Reolink protocol). Settings says why.
+- A camera both on an NVR and added on its own is asked both ways, as their factory
+  values can differ.
+
 #### Copy settings to other cameras
 
 **Copy to…** at the top of a camera's Settings copies its settings to other cameras:

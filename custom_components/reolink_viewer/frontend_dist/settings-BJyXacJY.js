@@ -1,35 +1,35 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { P as i, Vt as a, et as o, rt as s, st as c } from "./live-B2MgJLFQ.js";
-import { $ as l, a as u, n as d } from "./home-DJmx9iC9.js";
+import { Ht as i, P as a, et as o, rt as s, st as c, ut as l } from "./live-gOWIgM1B.js";
+import { $ as u, a as d, n as f } from "./home-BefgZe98.js";
 //#region src/catalog.ts
-var f = {
+var p = {
 	id: "other",
 	title: "Other",
 	description: "Entities this version of Reolink Viewer does not know yet."
 };
-function p(e, t, n) {
+function m(e, t, n) {
 	if (e && n !== null) return e.entities[t]?.[n];
 }
-function m(e, t) {
+function h(e, t) {
 	let n = t.indexOf(".");
-	if (!(n < 0)) return p(e, t.slice(0, n), t.slice(n + 1));
+	if (!(n < 0)) return m(e, t.slice(0, n), t.slice(n + 1));
 }
-function h(e) {
-	return [...e?.categories ?? [], f];
+function g(e) {
+	return [...e?.categories ?? [], p];
 }
-function g(e, t) {
+function _(e, t) {
 	if (e?.impact !== "disruptive") return null;
 	let n = e.disruptive_when ?? "any", r;
 	return r = Array.isArray(n) ? typeof t == "object" && n.includes(t.option) : n === "any" || t === n, r ? e.impact_note ?? "This action can disrupt the camera." : null;
 }
-function _(e, t) {
+function v(e, t) {
 	return e.name ?? t?.title ?? e.entity_id;
 }
-var v = (e) => e.toLowerCase();
-function y(e, t, n) {
-	let r = v(n).split(/\s+/).filter(Boolean);
+var y = (e) => e.toLowerCase();
+function b(e, t, n) {
+	let r = y(n).split(/\s+/).filter(Boolean);
 	if (!r.length) return !0;
-	let i = v([
+	let i = y([
 		e.name ?? "",
 		e.entity_id,
 		e.sub_device ?? "",
@@ -40,8 +40,48 @@ function y(e, t, n) {
 	return r.every((e) => i.includes(e));
 }
 //#endregion
+//#region src/factory.ts
+function x(e, t, n) {
+	if (t.state === "unavailable" || t.state === "unknown") return !1;
+	if (e === "number") {
+		let e = Number(t.state);
+		return typeof n == "number" && Number.isFinite(e) && Math.abs(e - n) > 1e-6;
+	}
+	return t.state !== String(n);
+}
+function S(e, t, n) {
+	if (e === "switch") return n === "on" ? "On" : "Off";
+	if (e === "select") return d(String(n));
+	let r = t.attributes.unit_of_measurement;
+	return typeof r == "string" && r ? `${String(n)} ${r}` : String(n);
+}
+function C(e, t, n) {
+	switch (e) {
+		case "switch": return n === "on" || n === "off" ? {
+			value: n === "on",
+			action: n
+		} : null;
+		case "select": {
+			let e = Array.isArray(t.attributes.options) ? t.attributes.options.map(String) : [], r = String(n);
+			return e.includes(r) ? {
+				value: r,
+				action: { option: r }
+			} : null;
+		}
+		case "number": {
+			if (typeof n != "number") return null;
+			let { min: e, max: r } = t.attributes;
+			return typeof e == "number" && n < e || typeof r == "number" && n > r ? null : {
+				value: n,
+				action: "any"
+			};
+		}
+		default: return null;
+	}
+}
+//#endregion
 //#region src/services.ts
-function b(e, t) {
+function w(e, t) {
 	switch (e) {
 		case "switch":
 		case "light":
@@ -78,7 +118,7 @@ function b(e, t) {
 		default: throw Error(`${e} entities cannot be changed`);
 	}
 }
-function x(e) {
+function T(e) {
 	return {
 		domain: "light",
 		service: "turn_on",
@@ -87,7 +127,7 @@ function x(e) {
 }
 //#endregion
 //#region src/writes.ts
-var S = 1e4, C = class {
+var E = 1e4, D = class {
 	_now;
 	_pending = /* @__PURE__ */ new Map();
 	constructor(e = () => Date.now()) {
@@ -124,7 +164,7 @@ var S = 1e4, C = class {
 	get size() {
 		return this._pending.size;
 	}
-}, w = [
+}, O = [
 	"detection",
 	"smart_zones",
 	"image",
@@ -135,67 +175,67 @@ var S = 1e4, C = class {
 	"audio",
 	"siren",
 	"power"
-], T = /* @__PURE__ */ new Set([
+], k = /* @__PURE__ */ new Set([
 	"switch",
 	"number",
 	"select",
 	"light",
 	"time"
-]), E = {
+]), A = {
 	"switch.manual_record": "starts a recording now",
 	"select.play_quick_reply_message": "plays a message now",
 	"light.floodlight": "turns the light on now"
 };
-function D(e) {
+function j(e) {
 	return e.domain === "text" || /(^|_)(osd|name)(_|$)/.test(e.key ?? "");
 }
-var O = /* @__PURE__ */ new Set(["unavailable", "unknown"]);
-function k(e) {
-	return e.key !== null && e.sub_device === null && e.disabled_by === null && e.entity_category !== "diagnostic" && T.has(e.domain) && w.includes(e.category) && !(`${e.domain}.${e.key}` in E) && !D(e);
+var M = /* @__PURE__ */ new Set(["unavailable", "unknown"]);
+function N(e) {
+	return e.key !== null && e.sub_device === null && e.disabled_by === null && e.entity_category !== "diagnostic" && k.has(e.domain) && O.includes(e.category) && !(`${e.domain}.${e.key}` in A) && !j(e);
 }
-var A = (e) => `${e.domain}.${e.key ?? ""}`;
-function j(e) {
+var P = (e) => `${e.domain}.${e.key ?? ""}`;
+function F(e) {
 	let t = /* @__PURE__ */ new Map(), n = /* @__PURE__ */ new Set();
 	for (let r of e) {
 		if (r.key === null || r.sub_device !== null) continue;
-		let e = A(r);
+		let e = P(r);
 		t.has(e) && n.add(e), t.set(e, r);
 	}
 	for (let e of n) t.delete(e);
 	return t;
 }
-function M(e, t, n) {
-	let r = j(e), i = [];
+function I(e, t, n) {
+	let r = F(e), i = [];
 	for (let e of r.values()) {
-		if (!k(e) || !n.has(e.category)) continue;
+		if (!N(e) || !n.has(e.category)) continue;
 		let r = t[e.entity_id];
-		r && !O.has(r.state) && (e.domain !== "switch" && e.domain !== "light" || ["on", "off"].includes(r.state)) && i.push({
+		r && !M.has(r.state) && (e.domain !== "switch" && e.domain !== "light" || ["on", "off"].includes(r.state)) && i.push({
 			entity: e,
 			value: r.state
 		});
 	}
 	return i;
 }
-function N(e, t) {
+function L(e, t) {
 	let n = /* @__PURE__ */ new Map();
-	for (let r of M(e, t, new Set(w))) n.set(r.entity.category, (n.get(r.entity.category) ?? 0) + 1);
+	for (let r of I(e, t, new Set(O))) n.set(r.entity.category, (n.get(r.entity.category) ?? 0) + 1);
 	return n;
 }
-function P(e, t) {
+function R(e, t) {
 	let n = e.attributes[t];
 	return typeof n == "number" && Number.isFinite(n) ? n : void 0;
 }
-var F = (e) => e.length === 5 ? `${e}:00` : e;
-function I(e, t, n) {
-	return e === "number" ? Number(t) === Number(n) : e === "time" ? F(t) === F(n) : t === n;
+var z = (e) => e.length === 5 ? `${e}:00` : e;
+function B(e, t, n) {
+	return e === "number" ? Number(t) === Number(n) : e === "time" ? z(t) === z(n) : t === n;
 }
-function L(e, t, n) {
+function V(e, t, n) {
 	if (e === "select") {
 		let e = n.attributes.options;
 		if (Array.isArray(e) && !e.includes(t)) return `It does not offer “${t}”`;
 	}
 	if (e === "number") {
-		let e = Number(t), r = P(n, "min"), i = P(n, "max"), a = P(n, "step");
+		let e = Number(t), r = R(n, "min"), i = R(n, "max"), a = R(n, "step");
 		if (!Number.isFinite(e)) return "Not a number";
 		if (r !== void 0 && e < r || i !== void 0 && e > i) return `It takes ${String(r ?? "…")} to ${String(i ?? "…")}`;
 		if (a !== void 0 && a > 0) {
@@ -204,10 +244,10 @@ function L(e, t, n) {
 		}
 	}
 }
-function R(e, t, n) {
-	let r = j(t);
+function H(e, t, n) {
+	let r = F(t);
 	return e.map((e) => {
-		let t = r.get(A(e.entity)), i = e.entity.domain, a, o = t ? n[t.entity_id] : void 0;
+		let t = r.get(P(e.entity)), i = e.entity.domain, a, o = t ? n[t.entity_id] : void 0;
 		if (!t) a = {
 			kind: "cannot",
 			reason: "This camera has no such setting"
@@ -216,13 +256,13 @@ function R(e, t, n) {
 			kind: "cannot",
 			reason: "Turned off in Home Assistant on this camera"
 		};
-		else if (!o || O.has(o.state)) a = {
+		else if (!o || M.has(o.state)) a = {
 			kind: "cannot",
 			reason: "Not available now"
 		};
-		else if (I(i, o.state, e.value)) a = { kind: "same" };
+		else if (B(i, o.state, e.value)) a = { kind: "same" };
 		else {
-			let t = L(i, e.value, o);
+			let t = V(i, e.value, o);
 			a = t ? {
 				kind: "cannot",
 				reason: t
@@ -238,23 +278,23 @@ function R(e, t, n) {
 		};
 	});
 }
-function z(e, t) {
-	return e === "switch" || e === "light" ? b(e, t === "on") : e === "number" ? b(e, Number(t)) : b(e, t);
+function U(e, t) {
+	return e === "switch" || e === "light" ? w(e, t === "on") : e === "number" ? w(e, Number(t)) : w(e, t);
 }
-function B(e, t, n) {
-	return n !== void 0 && I(e, n.state, t);
+function W(e, t, n) {
+	return n !== void 0 && B(e, n.state, t);
 }
-function V(e, t) {
+function G(e, t) {
 	return e === "switch" || e === "light" ? t === "on" ? "on" : "off" : e === "select" ? { option: t } : "any";
 }
 //#endregion
 //#region src/components/copy-settings.ts
-function H(e) {
+function K(e) {
 	let t;
 	for (let n of e) (!t || n.entities.length > t.entities.length) && (t = n);
 	return t;
 }
-var U = class extends r {
+var q = class extends r {
 	static properties = {
 		hass: { attribute: !1 },
 		source: { attribute: !1 },
@@ -296,12 +336,12 @@ var U = class extends r {
 		return this.cameras.filter((e) => e.id !== this.sourceId && e.connections.length > 0).sort((t, n) => e(t) - e(n) || (t.name ?? "").localeCompare(n.name ?? ""));
 	}
 	_label(e) {
-		let t = p(this.catalog, e.domain, e.key);
-		return t?.title ?? _(e, t);
+		let t = m(this.catalog, e.domain, e.key);
+		return t?.title ?? v(e, t);
 	}
 	_value(e, t) {
 		if (e.domain === "switch" || e.domain === "light") return t === "on" ? "On" : "Off";
-		if (e.domain === "select") return u(t);
+		if (e.domain === "select") return d(t);
 		if (e.domain === "time") return t.slice(0, 5);
 		let n = this.hass?.states[e.entity_id]?.attributes.unit_of_measurement;
 		return typeof n == "string" && n ? `${t} ${n}` : t;
@@ -310,19 +350,19 @@ var U = class extends r {
 		let e = this.hass, t = this.source;
 		if (!e || !t) return;
 		this._stage = "preview", this._plans = void 0;
-		let n = M(t.entities, e.states, this._categories), r = this._otherCameras.filter((e) => this._targets.has(e.id));
+		let n = I(t.entities, e.states, this._categories), r = this._otherCameras.filter((e) => this._targets.has(e.id));
 		this._plans = await Promise.all(r.map(async (t) => {
 			try {
-				let r = H((await c(e, t.id)).connections);
+				let r = K((await c(e, t.id)).connections);
 				return {
 					camera: t,
-					items: R(n, r?.entities ?? [], this.hass?.states ?? e.states)
+					items: H(n, r?.entities ?? [], this.hass?.states ?? e.states)
 				};
 			} catch (e) {
 				return {
 					camera: t,
 					items: [],
-					error: a(e).message
+					error: i(e).message
 				};
 			}
 		}));
@@ -333,17 +373,17 @@ var U = class extends r {
 			this._stage = "applying";
 			for (let n of t) for (let t of n.items) {
 				if (t.verdict.kind !== "change" || !t.target) continue;
-				let n = z(t.target.domain, t.setting.value), r;
+				let n = U(t.target.domain, t.setting.value), r;
 				try {
 					await e.callService(n.domain, n.service, n.data, { entity_id: t.target.entity_id }, !1), r = { at: performance.now() };
 				} catch (e) {
-					r = { refused: a(e).message };
+					r = { refused: i(e).message };
 				}
 				this._sent = new Map([...this._sent, [t.target.entity_id, r]]);
 			}
 			this._stage = "done", this._settleTimer = setTimeout(() => {
 				this.requestUpdate();
-			}, S + 100);
+			}, E + 100);
 		}
 	}
 	render() {
@@ -355,7 +395,7 @@ var U = class extends r {
     </div>`;
 	}
 	_renderChoose() {
-		let e = this.hass && this.source ? N(this.source.entities, this.hass.states) : /* @__PURE__ */ new Map(), r = h(this.catalog).filter((t) => w.includes(t.id) && e.get(t.id)), i = this._otherCameras, a = (e, t, n) => {
+		let e = this.hass && this.source ? L(this.source.entities, this.hass.states) : /* @__PURE__ */ new Map(), r = g(this.catalog).filter((t) => O.includes(t.id) && e.get(t.id)), i = this._otherCameras, a = (e, t, n) => {
 			let r = new Set(e);
 			return n ? r.add(t) : r.delete(t), r;
 		};
@@ -449,7 +489,7 @@ var U = class extends r {
 			reason: n.refused
 		};
 		let r = this.hass?.states[t.entity_id];
-		return B(t.domain, e.setting.value, r) ? { kind: "changed" } : performance.now() - n.at < 1e4 ? { kind: "sending" } : {
+		return W(t.domain, e.setting.value, r) ? { kind: "changed" } : performance.now() - n.at < 1e4 ? { kind: "sending" } : {
 			kind: "unchanged",
 			shows: r ? this._value(t, r.state) : "nothing"
 		};
@@ -477,17 +517,17 @@ var U = class extends r {
     </section>`;
 	}
 	_renderChange(e) {
-		let r = e.setting.entity, i = e.verdict.kind === "change" ? e.verdict.from : "", a = g(p(this.catalog, r.domain, r.key), V(r.domain, e.setting.value)), o = this._stage === "preview" ? void 0 : this._status(e);
+		let r = e.setting.entity, i = e.verdict.kind === "change" ? e.verdict.from : "", a = _(m(this.catalog, r.domain, r.key), G(r.domain, e.setting.value)), o = this._stage === "preview" ? void 0 : this._status(e);
 		return n`<li data-entity-id=${e.target?.entity_id ?? ""}>
       <span class="what">${this._label(r)}</span>
       <span class="values">
         <span class="muted">${this._value(r, i)}</span> → <strong>${this._value(r, e.setting.value)}</strong>
       </span>
-      ${o ? n`<span class="status ${o.kind}">${W(o)}</span>` : t}
+      ${o ? n`<span class="status ${o.kind}">${J(o)}</span>` : t}
       ${a ? n`<span class="warning small">${a}</span>` : t}
     </li>`;
 	}
-	static styles = [i, e`
+	static styles = [a, e`
       .scrim {
         position: fixed;
         inset: 0;
@@ -586,7 +626,7 @@ var U = class extends r {
       }
     `];
 };
-function W(e) {
+function J(e) {
 	switch (e.kind) {
 		case "pending": return "Not sent";
 		case "sending": return "Sending…";
@@ -595,10 +635,10 @@ function W(e) {
 		case "unchanged": return `Sent, but it still shows ${e.shows}`;
 	}
 }
-customElements.get("rv-copy-settings") || customElements.define("rv-copy-settings", U);
+customElements.get("rv-copy-settings") || customElements.define("rv-copy-settings", q);
 //#endregion
 //#region src/components/settings.ts
-var G = 1, K = class extends r {
+var Y = 1, X = class extends r {
 	static properties = {
 		hass: { attribute: !1 },
 		device: { attribute: !1 },
@@ -610,20 +650,38 @@ var G = 1, K = class extends r {
 		_showDisabled: { state: !0 },
 		_open: { state: !0 },
 		_confirm: { state: !0 },
-		_enabling: { state: !0 }
+		_enabling: { state: !0 },
+		_factory: { state: !0 },
+		_onlyChanged: { state: !0 }
 	};
-	writes = new C();
+	writes = new D();
 	renderMs;
 	_created = performance.now();
 	_settleTimer;
+	_factoryFor;
 	constructor() {
-		super(), this._search = "", this.cameras = [], this._copying = !1, this._showDisabled = !1, this._open = /* @__PURE__ */ new Set(), this._enabling = /* @__PURE__ */ new Set();
+		super(), this._search = "", this.cameras = [], this._copying = !1, this._showDisabled = !1, this._onlyChanged = !1, this._open = /* @__PURE__ */ new Set(), this._enabling = /* @__PURE__ */ new Set();
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), clearTimeout(this._settleTimer), this._confirm?.resolve(!1), this._confirm = void 0;
 	}
 	willUpdate(e) {
 		e.has("hass") && this.hass && this.writes.settle(this.hass.states);
+		let t = this.device?.node.kind === "camera" ? this.connection?.device_id : void 0;
+		this.hass && t !== void 0 && t !== this._factoryFor && (this._factoryFor = t, this._factory = void 0, this._loadFactory(this.hass, t));
+	}
+	async _loadFactory(e, t) {
+		let n;
+		try {
+			n = await l(e, t);
+		} catch (e) {
+			console.debug("Reolink Viewer: no factory values", e);
+		}
+		this._factoryFor === t && (this._factory = n ?? void 0);
+	}
+	_changedFrom(e) {
+		let t = this._factory?.values[e.entity_id], n = this.hass?.states[e.entity_id];
+		if (t !== void 0 && n && e.disabled_by === null) return x(e.domain, n, t) ? t : void 0;
 	}
 	firstUpdated() {
 		this.renderMs = performance.now() - this._created, this.dataset.renderMs = this.renderMs.toFixed(1);
@@ -639,13 +697,13 @@ var G = 1, K = class extends r {
 		let t = /* @__PURE__ */ new Map();
 		for (let n of e.entities) {
 			if (n.disabled_by !== null && !this._showDisabled) continue;
-			let e = p(this.catalog, n.domain, n.key);
-			if (!y(n, e, this._search)) continue;
+			let e = m(this.catalog, n.domain, n.key);
+			if (!b(n, e, this._search) || this._onlyChanged && this._changedFrom(n) === void 0) continue;
 			let r = t.get(n.category) ?? [];
 			r.push({
 				entity: n,
 				entry: e,
-				label: _(n, e)
+				label: v(n, e)
 			}), t.set(n.category, r);
 		}
 		for (let e of t.values()) e.sort((e, t) => e.label.localeCompare(t.label));
@@ -654,7 +712,7 @@ var G = 1, K = class extends r {
 	render() {
 		let e = this.connection;
 		if (!this.device || !e) return n`<p class="muted">No settings.</p>`;
-		let r = this._rows(e), i = e.entities.filter((e) => e.disabled_by !== null).length, a = h(this.catalog).filter((e) => r.has(e.id));
+		let r = this._rows(e), i = e.entities.filter((e) => e.disabled_by !== null).length, a = e.entities.filter((e) => this._changedFrom(e) !== void 0).length, o = g(this.catalog).filter((e) => r.has(e.id));
 		return n`
       <div class="toolbar">
         <input
@@ -677,6 +735,17 @@ var G = 1, K = class extends r {
           />
           Show disabled entities (${i})
         </label>
+        ${a || this._onlyChanged ? n`<label class="small">
+              <input
+                type="checkbox"
+                .checked=${this._onlyChanged}
+                @change=${(e) => {
+			this._onlyChanged = e.target.checked;
+		}}
+              />
+              Only changed from factory (${a})
+            </label>` : t}
+        ${this._factory?.skipped ? n`<span class="small muted">Factory values not asked: ${this._factory.skipped}.</span>` : t}
         ${this._canCopy() ? n`<button class="copy" @click=${() => {
 			this._copying = !0;
 		}}>Copy to…</button>` : t}
@@ -686,13 +755,15 @@ var G = 1, K = class extends r {
             Home Assistant creates some Reolink entities disabled.
             ${this.hass?.user?.is_admin ? "Enabling one makes Home Assistant reload the Reolink integration entry for this device after about 30 seconds; its entities are briefly unavailable and the new one appears then." : "An administrator can enable them."}
           </p>` : t}
-      ${a.length ? a.map((e) => n`<section class="category">
+      ${o.length ? o.map((e) => n`<section class="category">
               <h2>${e.title}</h2>
               <p class="muted small">${e.description}</p>
               <ul class="rows">
                 ${(r.get(e.id) ?? []).map((e) => this._renderRow(e))}
               </ul>
-            </section>`) : n`<p class="muted">No settings match “${this._search}”.</p>`}
+            </section>`) : n`<p class="muted">
+            ${this._onlyChanged && !this._search ? "No setting differs from factory." : `No settings match “${this._search}”.`}
+          </p>`}
       ${this._renderConfirm()}
       ${this._copying && this.device.node.kind === "camera" ? n`<rv-copy-settings
             .hass=${this.hass}
@@ -726,7 +797,7 @@ var G = 1, K = class extends r {
 			this._connection = t;
 		}}
         >
-          ${d(e)} · ${e.entities.length} settings
+          ${f(e)} · ${e.entities.length} settings
         </button>`)}
       <span class="small muted">
         Both connections reach the same camera; a change made through either applies to it.
@@ -746,6 +817,7 @@ var G = 1, K = class extends r {
           ${i?.impact === "disruptive" ? n`<span class="badge warning" title=${i.impact_note ?? ""}>Asks first</span>` : t}
         </div>
         ${i ? n`<div class="muted small">${i.summary}</div>` : t}
+        ${this._renderFactory(r, a)}
       </div>
       <div class="control">${this._renderControl(r, a)}</div>
       ${i ? n`<details
@@ -760,13 +832,30 @@ var G = 1, K = class extends r {
           </details>` : t}
     </li>`;
 	}
+	_renderFactory(e, r) {
+		let i = this._changedFrom(e), a = this.hass?.states[e.entity_id];
+		if (i === void 0 || !a) return t;
+		let o = C(e.domain, a, i);
+		return n`<div class="factory small">
+      <span class="badge">Changed from factory</span>
+      <span class="muted">Factory value: ${S(e.domain, a, i)}</span>
+      ${o ? n`<button
+            class="link"
+            aria-label=${`Back to factory: ${r}`}
+            ?disabled=${this.writes.isPending(e.entity_id)}
+            @click=${() => void this._write(e, r, o.value, o.action)}
+          >
+            Back to factory
+          </button>` : t}
+    </div>`;
+	}
 	_setOpen(e, t) {
 		if (this._open.has(e) === t) return;
 		let n = new Set(this._open);
 		t ? n.add(e) : n.delete(e), this._open = n;
 	}
 	_renderAbout(e) {
-		let r = e.related.map((e) => m(this.catalog, e)?.title).filter((e) => e !== void 0);
+		let r = e.related.map((e) => h(this.catalog, e)?.title).filter((e) => e !== void 0);
 		return n`<div class="about-body small">
       ${e.verification === "unverified" ? n`<p class="unverified">
             <span class="badge warning">unverified</span> Reolink does not document exactly what
@@ -821,7 +910,7 @@ var G = 1, K = class extends r {
           ${a ? "Working…" : t}
         </button>`;
 			case "update": return this._update(e, t, r, a);
-			default: return n`<span class="value">${J(r, e.domain)}</span>`;
+			default: return n`<span class="value">${Q(r, e.domain)}</span>`;
 		}
 	}
 	_toggle(e, t, r, i) {
@@ -849,14 +938,14 @@ var G = 1, K = class extends r {
             ?disabled=${o}
             @change=${(t) => {
 			let n = Number(t.target.value);
-			this._write(e, r, n, "on", x(n));
+			this._write(e, r, n, "on", T(n));
 		}}
           />` : t}
       ${this._toggle(e, r, d, o)}
     </span>`;
 	}
 	_number(e, r, i, a, o) {
-		let s = i.attributes, c = q(s.min, 0), l = q(s.max, 100), u = q(s.step, 1), d = typeof s.unit_of_measurement == "string" ? s.unit_of_measurement : "", f = Number(i.state), p = typeof a == "number" ? a : f, m = Number.isFinite(p) ? String(p) : "", h = (t) => {
+		let s = i.attributes, c = Z(s.min, 0), l = Z(s.max, 100), u = Z(s.step, 1), d = typeof s.unit_of_measurement == "string" ? s.unit_of_measurement : "", f = Number(i.state), p = typeof a == "number" ? a : f, m = Number.isFinite(p) ? String(p) : "", h = (t) => {
 			let n = t.target, i = Number(n.value);
 			n.value === "" || !Number.isFinite(i) || i < c || i > l ? n.value = m : i !== p && this._write(e, r, i, "any");
 		};
@@ -900,11 +989,11 @@ var G = 1, K = class extends r {
 		}}
     >
       ${s.includes(c) ? t : n`<option value="" selected>—</option>`}
-      ${s.map((e) => n`<option value=${e} ?selected=${e === c}>${u(e)}</option>`)}
+      ${s.map((e) => n`<option value=${e} ?selected=${e === c}>${d(e)}</option>`)}
     </select>`;
 	}
 	_update(e, r, i, a) {
-		let o = i.attributes, s = typeof o.installed_version == "string" ? o.installed_version : "?", c = typeof o.latest_version == "string" ? o.latest_version : null, l = typeof o.supported_features == "number" ? o.supported_features : 0, u = o.in_progress === !0 || a, d = i.state === "on" && (l & G) !== 0;
+		let o = i.attributes, s = typeof o.installed_version == "string" ? o.installed_version : "?", c = typeof o.latest_version == "string" ? o.latest_version : null, l = typeof o.supported_features == "number" ? o.supported_features : 0, u = o.in_progress === !0 || a, d = i.state === "on" && (l & Y) !== 0;
 		return n`<span class="update small">
       <span>
         ${s}${c && c !== s ? n` → <strong>${c}</strong>` : t}
@@ -918,24 +1007,24 @@ var G = 1, K = class extends r {
           </button>` : t}
     </span>`;
 	}
-	async _write(e, t, n, r, i) {
+	async _write(e, t, n, r, a) {
 		let o = this.hass;
 		if (!o) return;
-		let s = g(p(this.catalog, e.domain, e.key), r);
+		let s = _(m(this.catalog, e.domain, e.key), r);
 		if (s !== null && !await this.confirm(t, s)) return;
-		let c = i ?? b(e.domain, e.domain === "button" ? "press" : e.domain === "update" ? "install" : n), u = e.entity_id, d = this.writes.begin(u, n, o.states[u]);
+		let c = a ?? w(e.domain, e.domain === "button" ? "press" : e.domain === "update" ? "install" : n), l = e.entity_id, d = this.writes.begin(l, n, o.states[l]);
 		this.requestUpdate();
 		try {
-			await o.callService(c.domain, c.service, c.data, { entity_id: u }, !1), this.writes.confirm(u, d), this._scheduleSettle();
+			await o.callService(c.domain, c.service, c.data, { entity_id: l }, !1), this.writes.confirm(l, d), this._scheduleSettle();
 		} catch (e) {
-			this.writes.fail(u, d) && l(this, `Could not change ${t}: ${a(e).message}`, "error");
+			this.writes.fail(l, d) && u(this, `Could not change ${t}: ${i(e).message}`, "error");
 		}
 		this.requestUpdate();
 	}
 	_scheduleSettle() {
 		clearTimeout(this._settleTimer), this._settleTimer = setTimeout(() => {
 			this.hass && this.writes.settle(this.hass.states) && this.requestUpdate(), this.writes.size && this._scheduleSettle();
-		}, S + 100);
+		}, E + 100);
 	}
 	confirm(e, t) {
 		return this._confirm?.resolve(!1), new Promise((n) => {
@@ -982,19 +1071,19 @@ var G = 1, K = class extends r {
 			this._enabling = /* @__PURE__ */ new Set([...this._enabling, e.entity_id]);
 			try {
 				let r = (await s(n, e.entity_id)).reload_delay;
-				l(this, `${t} enabled. Home Assistant reloads the Reolink entry${r ? ` in about ${r} seconds` : ""}; the entity becomes available after that.`), this.dispatchEvent(new CustomEvent("rv-entity-enabled", {
+				u(this, `${t} enabled. Home Assistant reloads the Reolink entry${r ? ` in about ${r} seconds` : ""}; the entity becomes available after that.`), this.dispatchEvent(new CustomEvent("rv-entity-enabled", {
 					bubbles: !0,
 					composed: !0
 				}));
 			} catch (e) {
-				l(this, `Could not enable ${t}: ${a(e).message}`, "error");
+				u(this, `Could not enable ${t}: ${i(e).message}`, "error");
 			} finally {
 				let t = new Set(this._enabling);
 				t.delete(e.entity_id), this._enabling = t;
 			}
 		}
 	}
-	static styles = [i, e`
+	static styles = [a, e`
       :host {
         display: flex;
         flex-direction: column;
@@ -1066,6 +1155,16 @@ var G = 1, K = class extends r {
       }
       .control {
         justify-self: end;
+      }
+      .factory {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 8px;
+        margin-top: 4px;
+      }
+      .factory button {
+        min-height: 28px;
       }
       .about {
         grid-column: 1 / -1;
@@ -1176,10 +1275,10 @@ var G = 1, K = class extends r {
       }
     `];
 };
-function q(e, t) {
+function Z(e, t) {
 	return typeof e == "number" && Number.isFinite(e) ? e : t;
 }
-function J(e, t) {
+function Q(e, t) {
 	if (e.state === "unavailable") return "Unavailable";
 	if (e.state === "unknown") return "Unknown";
 	if (t === "binary_sensor") {
@@ -1194,6 +1293,6 @@ function J(e, t) {
 	let n = e.attributes.unit_of_measurement;
 	return typeof n == "string" && n ? `${e.state} ${n}` : e.state;
 }
-customElements.get("rv-settings") || customElements.define("rv-settings", K);
+customElements.get("rv-settings") || customElements.define("rv-settings", X);
 //#endregion
-export { K as RvSettings, d as connectionLabel, J as formatState, u as optionLabel };
+export { X as RvSettings, f as connectionLabel, Q as formatState, d as optionLabel };

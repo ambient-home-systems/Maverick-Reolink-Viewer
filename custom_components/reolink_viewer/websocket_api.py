@@ -87,6 +87,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_devices)
     websocket_api.async_register_command(hass, ws_device)
     websocket_api.async_register_command(hass, ws_catalog)
+    websocket_api.async_register_command(hass, ws_settings_factory)
     websocket_api.async_register_command(hass, ws_probe)
     websocket_api.async_register_command(hass, ws_timeline_days)
     websocket_api.async_register_command(hass, ws_timeline_day)
@@ -212,6 +213,46 @@ async def ws_device(
         )
         return
     connection.send_result(msg["id"], {**result, "compat": compat.as_dict()})
+
+
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): f"{DOMAIN}/settings/factory",
+        probatio.Required("device_id"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_settings_factory(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Return the factory value of each setting of a camera connection (Phase 11.5).
+
+    ``device_id`` is a connection's own device. ``values`` maps each entity
+    whose factory value is known, and checks out against Home Assistant's
+    state, to that value as the entity's state. ``skipped`` says why the
+    camera was not asked. Read-only: the camera is asked with ``action`` 1.
+    """
+    if (entry := _loaded_entry(hass)) is None:
+        connection.send_error(msg["id"], ERR_NOT_LOADED, "Reolink Viewer is not loaded")
+        return
+    factory = entry.runtime_data.factory
+    if factory is None or not bridge.async_check_compat(hass).ok:
+        connection.send_result(
+            msg["id"], {"values": {}, "skipped": "Reolink Viewer runs in degraded mode"}
+        )
+        return
+    try:
+        target = devices.async_settings_target(hass, msg["device_id"])
+    except devices.DeviceNotFoundError:
+        connection.send_error(
+            msg["id"],
+            websocket_api.ERR_NOT_FOUND,
+            "Reolink camera connection not found",
+        )
+        return
+    connection.send_result(msg["id"], await factory.async_report(hass, target))
 
 
 @websocket_api.websocket_command({probatio.Required("type"): f"{DOMAIN}/catalog"})

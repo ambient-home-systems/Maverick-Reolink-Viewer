@@ -1,6 +1,6 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { F as i, P as a, Pt as o, S as s, Ut as c, Vt as l, b as u, ct as d, et as f, m as p, mt as m, ot as h, t as g, x as _, y as v } from "./live-B2MgJLFQ.js";
-import { G as y, J as b, Q as x, Y as S, Z as C, at as w, c as T, ct as E, it as D, lt as O, nt as k, ot as A, rt as j, s as M, st as N, t as P, ut as F } from "./home-DJmx9iC9.js";
+import { F as i, Ft as a, Ht as o, P as s, S as c, Wt as l, b as u, ct as d, et as f, ht as p, m, ot as h, t as g, x as _, y as v } from "./live-gOWIgM1B.js";
+import { G as y, J as b, Q as x, Y as S, Z as C, at as w, c as T, ct as E, it as D, lt as O, nt as k, ot as A, rt as j, s as M, st as N, t as P, ut as F } from "./home-BefgZe98.js";
 //#region src/reolink-viewer-panel.ts
 var I = {
 	live: "Live",
@@ -79,7 +79,7 @@ var I = {
 		if (this.toggleAttribute("dark", this.hass?.themes?.darkMode === !0), e.has("_route")) {
 			let e = this._route.view;
 			this._viewError = void 0, P(e).catch((t) => {
-				this._route.view === e && (this._viewError = l(t).message);
+				this._route.view === e && (this._viewError = o(t).message);
 			});
 		}
 	}
@@ -114,11 +114,11 @@ var I = {
 		if (this.hass) {
 			this._loading = !0;
 			try {
-				this._devices = await d(this.hass), this._loadError = void 0, !this._board.length && !this._devices.degraded && m(this.hass).then(({ cameras: e }) => {
+				this._devices = await d(this.hass), this._loadError = void 0, !this._board.length && !this._devices.degraded && p(this.hass).then(({ cameras: e }) => {
 					this._board.length || (this._board = y(e));
-				}).catch(() => void 0), !this._warmed && !this._devices.degraded && (this._warmed = !0, c(this.hass).catch(() => void 0));
+				}).catch(() => void 0), !this._warmed && !this._devices.degraded && (this._warmed = !0, l(this.hass).catch(() => void 0));
 			} catch (e) {
-				this._loadError = l(e).message;
+				this._loadError = o(e).message;
 			} finally {
 				this._loading = !1;
 			}
@@ -139,7 +139,7 @@ var I = {
           ${this._renderTab("Devices", { view: "list" }, e.view !== "live" && e.view !== "events")}
         </nav>
         <time class="clock" aria-label="Time">
-          ${p(this._now, this.hass?.config?.time_zone)}
+          ${m(this._now, this.hass?.config?.time_zone)}
         </time>
       </header>
       <main
@@ -173,7 +173,7 @@ var I = {
         <button
           @click=${() => {
 			this._viewError = void 0, P(e.view).catch((e) => {
-				this._viewError = l(e).message;
+				this._viewError = o(e).message;
 			});
 		}}
         >
@@ -320,7 +320,7 @@ var I = {
             type="checkbox"
             .checked=${u()}
             @change=${(e) => {
-			s(e.target.checked), this.requestUpdate();
+			c(e.target.checked), this.requestUpdate();
 		}}
           />
           <span
@@ -709,7 +709,7 @@ var I = {
 			started: Date.now(),
 			log: e
 		};
-		let t = o(this.hass, {
+		let t = a(this.hass, {
 			include_battery: this._includeBattery,
 			concurrency_test: this._concurrency,
 			max_streams: this._maxStreams,
@@ -750,7 +750,7 @@ var I = {
 		}, (e) => {
 			this._run === t && (this._run = void 0, this._probe = {
 				status: "error",
-				message: l(e).message
+				message: o(e).message
 			});
 		});
 	}
@@ -767,7 +767,7 @@ var I = {
 	}
 	static styles = [
 		i,
-		a,
+		s,
 		e`
       :host {
         display: flex;

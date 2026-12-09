@@ -990,6 +990,37 @@ def _details(
 
 
 @callback
+@dataclass(frozen=True, slots=True)
+class SettingsTarget:
+    """One camera connection's settings: its host, channel and entities (Phase 11.5)."""
+
+    handle: ReolinkHostHandle
+    channel: int
+    entities: tuple[er.RegistryEntry, ...]
+
+
+def async_settings_target(hass: HomeAssistant, device_id: str) -> SettingsTarget:
+    """Return the camera connection whose device is ``device_id``.
+
+    ``device_id`` is a connection's own device (``connections[].device_id``
+    of ``async_device``); its entities are those on that device only, as a
+    lens or a chime has settings of its own. Raises DeviceNotFoundError for
+    anything else (an NVR, a Hub, a device of no loaded host).
+    """
+    model = _async_build(hass, degraded=False)
+    for camera in model.cameras:
+        for conn in camera.connections:
+            if (
+                conn.device.id != device_id
+                or conn.handle is None
+                or conn.channel is None
+            ):
+                continue
+            entities = _reolink_entities(er.async_get(hass), [conn.device.id])
+            return SettingsTarget(conn.handle, conn.channel, tuple(entities))
+    raise DeviceNotFoundError(device_id)
+
+
 def async_device(
     hass: HomeAssistant, catalog: Catalog, device_id: str, *, degraded: bool
 ) -> dict[str, Any]:
