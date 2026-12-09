@@ -3,7 +3,8 @@
 Each stream is one camera stream on one connection, named
 ``rv_<key>_<kind>`` (``key`` reveals no identifier; ``kind`` is sub, main or
 ext). Sources follow the Phase 0 decision: RTSP for main and sub, HTTP-FLV for
-ext (Reolink serves no ext over RTSP). The camera URL comes from the Reolink
+ext (Reolink serves no ext over RTSP). One read with another protocol (the
+picture integrity check's) is ``rv_<key>_<kind>_<protocol>``. The camera URL comes from the Reolink
 integration's connection, through the scheduler, and goes straight to go2rtc's
 API: it is never written to disk or sent to a browser.
 
@@ -58,15 +59,25 @@ class LiveStream:
 
     source: LiveSource
     kind: str
+    # Read with this protocol, not the kind's own (the picture integrity
+    # check reads a stream over RTSP and HTTP-FLV at once): a go2rtc stream,
+    # and a stream slot, of its own.
+    over: LiveProtocol | None = None
 
     @property
     def name(self) -> str:
         """Return go2rtc's name for it (reveals no identifier)."""
-        return f"rv_{self.source.key}_{self.kind}"
+        if self.over is None or self.over is self._own_protocol:
+            return f"rv_{self.source.key}_{self.kind}"
+        return f"rv_{self.source.key}_{self.kind}_{self.over.value}"
 
     @property
     def protocol(self) -> LiveProtocol:
         """Return the protocol the camera is read with."""
+        return self.over or self._own_protocol
+
+    @property
+    def _own_protocol(self) -> LiveProtocol:
         return LIVE_PROTOCOLS.get(self.kind, LiveProtocol.RTSP)
 
 
@@ -243,7 +254,13 @@ class StreamRegistry:
                 ),
                 priority=Priority.LIVE,
                 timeout=URL_TIMEOUT,
-                key=("live_url", source.entry_id, source.channel, stream.kind),
+                key=(
+                    "live_url",
+                    source.entry_id,
+                    source.channel,
+                    stream.kind,
+                    stream.protocol,
+                ),
             )
         except TimeoutError:
             raise LiveError("the camera did not give its stream address") from None

@@ -1,4 +1,4 @@
-"""Picture integrity (Phase 13 step 1): a live stream against its recording.
+"""Picture integrity (Phase 13 step 1): a live stream against a reference.
 
 reostream measured RTSP corrupting a Duo 3's picture: 147 of 178 segments of
 a 30-minute RTSP capture with bitstream errors, none over the Reolink
@@ -15,9 +15,17 @@ one camera stream at a time:
    no ext stream: ext is compared with the main recording.
 3. **Two measures:**
    - both decoded by ffmpeg, its errors counted per ``WINDOW_S``-second window
-     (reostream's segments);
+     (reostream's segments), and when;
    - frames of both at ``STRIPS`` moments, the live one above the recording's,
      for the owner to look at: error counts can read zero on broken video.
+
+**Against HTTP-FLV** (``against="flv"``, sub and main): the reference is the
+same stream read over HTTP-FLV at the same time, from the same connection,
+instead of the recording. A Duo 3's sub had decoder errors over RTSP that no
+recording could be compared with (it records on motion): clean over HTTP-FLV
+while broken over RTSP puts the fault on the RTSP reading, and the cure is to
+play the stream over HTTP-FLV; broken over both puts it on the camera's
+picture or its link to the recorder. Each reading holds a stream slot.
 
 The files are deleted once measured; the frames go back in the report.
 """
@@ -40,7 +48,7 @@ from aiohttp import ClientError
 
 from custom_components.reolink_viewer import devices
 from custom_components.reolink_viewer.baichuan_source import BaichuanSource, CutError
-from custom_components.reolink_viewer.bridge import async_get_host
+from custom_components.reolink_viewer.bridge import LiveProtocol, async_get_host
 from custom_components.reolink_viewer.devices import LiveSource, PlaybackSource
 from custom_components.reolink_viewer.timeconv import local_now
 from custom_components.reolink_viewer.timeline import TimelineService
@@ -48,10 +56,15 @@ from homeassistant.core import HomeAssistant
 
 from .capacity import BoxCounter
 from .go2rtc import Go2rtcError, Go2rtcServer, redact
-from .streams import LiveStream, StreamRegistry
+from .streams import LiveError, LiveStream, StreamRegistry
 
 _LOGGER = logging.getLogger(__name__)
 
+# What the live picture is compared with: the recorder's recording of the same
+# minutes, or the same stream read over HTTP-FLV at the same time.
+AGAINST_RECORDING = "recording"
+AGAINST_FLV = "flv"
+AGAINST = (AGAINST_RECORDING, AGAINST_FLV)
 MIN_MINUTES = 1
 MAX_MINUTES = 10
 DEFAULT_MINUTES = 3
@@ -101,6 +114,8 @@ class Decoded:
     windows_with_errors: int = 0
     lines: list[str] = field(default_factory=list)
     failed: str | None = None
+    # The windows with errors (0 is the first), in order.
+    error_windows: list[int] = field(default_factory=list)
 
     def as_dict(self) -> dict[str, Any]:
         """Return the report's part."""
@@ -155,6 +170,7 @@ def parse_decode_log(text: str, window_s: float = WINDOW_S) -> Decoded:
     decoded.seconds = at
     decoded.windows = max(1, int(-(-at // window_s))) if at else 0
     decoded.windows_with_errors = len(bad)
+    decoded.error_windows = sorted(bad)
     return decoded
 
 
@@ -192,10 +208,14 @@ def strip_moments(
     return [start + step * (i + 0.5) for i in range(count)]
 
 
-def verdict(live: Decoded, reference: Decoded | None) -> str:
+def verdict(
+    live: Decoded, reference: Decoded | None, against: str = AGAINST_RECORDING
+) -> str:
     """Say what the counts suggest (the frames decide)."""
     if live.failed:
         return "the live picture could not be decoded"
+    if against == AGAINST_FLV:
+        return _verdict_flv(live, reference)
     if live.errors == 0:
         if reference is not None and reference.errors:
             return "no errors live; the recording had some (look at the frames)"
@@ -207,6 +227,29 @@ def verdict(live: Decoded, reference: Decoded | None) -> str:
     if reference.errors == 0:
         return "decoder errors live, none in the recording: live corruption suspected"
     return "decoder errors in both: the camera's encoding, not the live link (look at the frames)"
+
+
+def _verdict_flv(rtsp: Decoded, flv: Decoded | None) -> str:
+    if flv is None or flv.failed:
+        if rtsp.errors:
+            return "decoder errors over RTSP; HTTP-FLV could not be compared"
+        return "no decoder errors over RTSP; HTTP-FLV could not be compared"
+    if not rtsp.errors and not flv.errors:
+        return (
+            "no decoder errors over either (look at the frames: broken video can "
+            "count none; errors that come seldom need the longest run)"
+        )
+    if not flv.errors:
+        return (
+            "decoder errors over RTSP, none over HTTP-FLV: reading this stream "
+            "over RTSP breaks it; HTTP-FLV would not"
+        )
+    if not rtsp.errors:
+        return "decoder errors over HTTP-FLV, none over RTSP: RTSP is the better here"
+    return (
+        "decoder errors over both: the camera's picture or its link to the "
+        "recorder, not how it is read (look at the frames, and when the errors came)"
+    )
 
 
 async def async_decode(
@@ -386,6 +429,7 @@ class IntegrityCheck:
         minutes: float = DEFAULT_MINUTES,
         progress: Callable[[str], None] | None = None,
         reference_wait_s: float = REFERENCE_WAIT_S,
+        against: str = AGAINST_RECORDING,
     ) -> None:
         """Initialize (``async_run`` runs it)."""
         self._hass = hass
@@ -400,20 +444,43 @@ class IntegrityCheck:
         self._seconds = max(MIN_MINUTES, min(MAX_MINUTES, minutes)) * 60
         self._progress = progress or (lambda _text: None)
         self._reference_wait_s = reference_wait_s
+        self._against = against
 
     async def async_run(self) -> dict[str, Any]:
         """Run the check; return its report."""
         live_stream = LiveStream(self._source, self._stream)
+        flv = self._against == AGAINST_FLV
+        if flv:
+            self._can_compare_flv(live_stream)
         stamp = datetime.now(UTC).strftime("%Y%m%d%H%M%S")
         live_path = self._directory / f"{stamp}-live.mp4"
-        ref_path = self._directory / f"{stamp}-recording.mp4"
+        ref_path = self._directory / f"{stamp}-{self._against}.mp4"
+        minutes = round(self._seconds / 60, 1)
+        flv_capture: Capture | None = None
         try:
-            capture = await self._capture(live_stream, live_path)
+            if flv:
+                self._progress(
+                    f"recording {minutes} min of the live picture over RTSP and "
+                    "HTTP-FLV at once"
+                )
+                capture, flv_capture = await self._capture_pair(
+                    live_stream, live_path, ref_path
+                )
+            else:
+                self._progress(
+                    f"recording {minutes} min of the live picture "
+                    f"({live_stream.protocol.value.upper()})"
+                )
+                capture = await self._capture(live_stream, live_path)
             if capture.first_frame is None or not capture.frames:
                 raise IntegrityError(
                     f"the live picture sent no frame ({capture.error or 'nothing came'})"
                 )
-            reference = await self._reference(capture, ref_path)
+            reference = (
+                _flv_reference(flv_capture, self._stream)
+                if flv_capture is not None
+                else await self._reference(capture, ref_path)
+            )
             self._progress("decoding both with ffmpeg")
             live_decoded = await async_decode(self._ffmpeg, live_path)
             ref_decoded = (
@@ -431,32 +498,75 @@ class IntegrityCheck:
             "via": self._source.via,
             "stream": self._stream,
             "protocol": live_stream.protocol.value,
-            "minutes": round(self._seconds / 60, 1),
+            "against": self._against,
+            "minutes": minutes,
             "window_s": WINDOW_S,
             "started": datetime.fromtimestamp(capture.first_frame, UTC).isoformat(),
-            "live": {**capture.as_dict(), "decoded": live_decoded.as_dict()},
+            "live": {
+                **capture.as_dict(),
+                "decoded": live_decoded.as_dict(),
+                "error_at": _error_at(capture.first_frame, live_decoded),
+            },
             "reference": {
                 "stream": reference.stream,
                 "bytes": reference.bytes,
                 "why_none": reference.why_none,
                 "decoded": ref_decoded.as_dict() if ref_decoded is not None else None,
+                "error_at": _error_at(reference.start, ref_decoded),
+                # Read over HTTP-FLV: how that went.
+                "capture": flv_capture.as_dict() if flv_capture is not None else None,
             },
             "strips": strips,
-            "verdict": verdict(live_decoded, ref_decoded),
+            "verdict": verdict(live_decoded, ref_decoded, self._against),
         }
 
+    def _can_compare_flv(self, stream: LiveStream) -> None:
+        """Raise IntegrityError if the stream cannot be read over HTTP-FLV too."""
+        if stream.protocol is LiveProtocol.FLV:
+            raise IntegrityError(
+                f"{self._stream} is read over HTTP-FLV already: compare it with "
+                "the recording"
+            )
+        host = async_get_host(self._hass, self._source.entry_id)
+        if LiveProtocol.FLV not in host.live_protocols():
+            raise IntegrityError("this camera's connection serves no HTTP-FLV")
+
     # ---- The live picture ----
+
+    async def _capture_pair(
+        self, rtsp: LiveStream, rtsp_path: Path, flv_path: Path
+    ) -> tuple[Capture, Capture]:
+        """Record the stream over RTSP and HTTP-FLV at once.
+
+        HTTP-FLV failing is reported (``Capture.error``); RTSP failing fails
+        the check, and stops the other reading.
+        """
+        flv = LiveStream(self._source, self._stream, LiveProtocol.FLV)
+        flv_task = asyncio.create_task(self._capture_or_error(flv, flv_path))
+        try:
+            capture = await self._capture(rtsp, rtsp_path)
+            if not capture.frames:
+                return capture, Capture(flv_path)
+            return capture, await flv_task
+        finally:
+            if not flv_task.done():
+                flv_task.cancel()
+                await asyncio.gather(flv_task, return_exceptions=True)
+
+    async def _capture_or_error(self, stream: LiveStream, path: Path) -> Capture:
+        try:
+            return await self._capture(stream, path)
+        except (IntegrityError, LiveError, Go2rtcError) as err:
+            return Capture(path, error=redact(str(err)))
 
     async def _capture(self, stream: LiveStream, path: Path) -> Capture:
         """Record the stream through go2rtc for the minutes asked."""
         capture = Capture(path)
-        self._progress(
-            f"recording {round(self._seconds / 60, 1)} min of the live picture "
-            f"({stream.protocol.value.upper()})"
-        )
         hold = await self._registry.async_hold(stream)
-        fd = await self._hass.async_add_executor_job(_open, path)
+        fd: int | None = None
         try:
+            # In the try: a reading stopped (the other failed) lets go.
+            fd = await self._hass.async_add_executor_job(_open, path)
             server = await self._server()
             began = time.monotonic()
             pending = bytearray()
@@ -502,7 +612,8 @@ class IntegrityCheck:
                 await self._flush(fd, pending, capture)
         finally:
             hold.release()
-            await self._hass.async_add_executor_job(os.close, fd)
+            if fd is not None:
+                await self._hass.async_add_executor_job(os.close, fd)
         return capture
 
     async def _flush(self, fd: int, pending: bytearray, capture: Capture) -> None:
@@ -651,7 +762,7 @@ class IntegrityCheck:
                     "at": _iso(at),
                     "image": "data:image/jpeg;base64,"
                     + base64.b64encode(image).decode(),
-                    "with_recording": ref is not None,
+                    "with_reference": ref is not None,
                 }
             )
         return strips
@@ -663,3 +774,22 @@ async def _no_reserve(_path: Path, _size: int) -> None:
 
 def _iso(unix: float) -> str:
     return datetime.fromtimestamp(unix, UTC).isoformat(timespec="seconds")
+
+
+def _flv_reference(flv: Capture, stream: str) -> Reference:
+    """Return the HTTP-FLV reading as the reference, or why there is none."""
+    reference = Reference(stream=stream, bytes=flv.bytes, start=flv.first_frame)
+    if flv.first_frame is None or not flv.frames:
+        reference.why_none = (
+            f"no frame came ({flv.error})" if flv.error else "no frame came"
+        )
+    else:
+        reference.path = flv.path
+    return reference
+
+
+def _error_at(start: float | None, decoded: Decoded | None) -> list[str]:
+    """Return when each window with errors began (UTC ISO), from a file's start."""
+    if start is None or decoded is None:
+        return []
+    return [_iso(start + window * WINDOW_S) for window in decoded.error_windows]

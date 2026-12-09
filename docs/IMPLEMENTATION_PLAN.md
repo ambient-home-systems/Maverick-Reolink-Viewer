@@ -29,7 +29,7 @@ put on it:
 | 10 | Scrubbing that shows the picture while dragging | Very high | 2–4 wk | **Done** (2026-11-13, v0.63.15): the owner's playback checks passed on every device, Chrome and Safari on the Mac, the iPhone app and the wall tablet (v0.63.10 made MSE painting show a lone key frame, for Chrome on plain HTTP and the tablet). Started 2026-11-10. **Step 0 built** (v0.57.0): the gate's measurements, the probe's scrub cuts and key frames, and the playback check's K row (key frames decoded one at a time); the owner's runs passed it (2026-11-10). **Step 1 built** (v0.58.0): the picture at a moment, from the server: a scrub session (a signed websocket), answered from a store of key frames found, the disk cache or a 2-second cut the device sends, taking its channel's turn; the playback check's F row. **Step 2 built** (v0.59.0): dragging over what the video has not buffered shows the server's key frame at the pointer, over the video, until release plays from there. **Step 4 built** (v0.60.0, the owner's ask): the playback check's P row replaces the hand checklist. **Step 3 built** (v0.62.0): a drag pauses the video, the server answers each picture before its cut's drain, and a release plays from the picture shown; the P row drags slowly alone and beside a second viewer. The owner's runs of v0.62.0 passed it on Front Yard Right and Garage (alone, a picture every 0.05–0.06 s; beside a second viewer, no stall); v0.62.1 follows from them. See "Phase 10" |
 | 11 | Playback and settings extras: zoom, event clips, filters, copying settings | Standard | 1–2 wk | **Started** (2026-11-13). **Steps 1 to 4 built**: zoom into the picture (v0.64.0, Reset fixed in v0.64.1); save this event (v0.65.0, confirmed on the owner's NVR); filters that start useful (v0.66.0); copy settings to other cameras (v0.67.0). Step 5's research: the probe asks (v0.68.0), awaiting the owner's run. See "Phase 11" |
 | 12 | Optional R&D: the Doorbell's recordings and talk | Very high | 3–5 wk, gated | **Done** (2026-12-07): step d not needed. **Step c done** (v0.72.0): talk is Home Assistant's own two-way audio (2026.11's Labs preview); the panel's Talk button opens HA's camera dialog. The owner's test (2026-12-07): HA's talk and v0.71.0's own both worked through the Doorbell over HTTPS, so v0.71.0's own (which wrote through reolink-aio's private session) was removed. **Step b done** (2026-11-21, v0.70.5): the Doorbell's recordings play in Playback, each fetched as cuts over HA's session and muxed into the cache's original; in the owner's fifth try a second event picked started in 2.1 s. **Step a done** (v0.69.0): the gate reuses Home Assistant's own UDP session to the Doorbell (reolink-aio 0.23.0 streams a 143 cut over it), so no UDP client of our own; the probe's Doorbell test reads its talk format and times a 10 s cut. The owner's runs: talk go (2026-11-14; ADPCM 16 kHz mono, full duplex); playback go on HA 2026.11.2 (2026-11-20; first picture in 0.44 s, twice real time, the main stream in H.265). See "Phase 12" |
-| 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Started** (2026-12-07). **Step 1 built** (v0.73.0, fixed in v0.73.1 and v0.73.2): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, decoder errors per 10 s and six frame strips. No decoder errors live in four 3-min runs (the Duo 3's sub twice, the CX410's ext and main); awaiting the Duo 3's ext and main with the recording. See "Phase 13" |
+| 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Started** (2026-12-07). **Step 1 built** (v0.73.0, fixed in v0.73.1 and v0.73.2): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, decoder errors per 10 s and six frame strips. No decoder errors live in four 3-min runs (the Duo 3's sub twice, the CX410's ext and main); the fifth (the Duo 3's sub) had a key frame cut at 64 KB over RTSP. **v0.74.0** compares a stream over RTSP with itself over HTTP-FLV at the same time: awaits the Duo 3's sub and main that way. See "Phase 13" |
 | 14 | Copies of detection clips on a NAS or cloud | High | — | **TBD** (the owner, 2026-11-02): may be built here later; sketched, not scheduled. See "Phase 14" |
 
 Phases 1 and 2 can overlap once Phase 0 is done. Phase 5 can start any time after
@@ -9392,7 +9392,7 @@ a cleaner source.
 
 | Step | Status |
 | --- | --- |
-| 1. Check the Duo 3 | Built (v0.73.0, fixed in v0.73.1 and v0.73.2). No decoder errors live in four 3-min runs: the Duo 3's sub twice, the CX410's ext and main (frames to confirm). Awaits the Duo 3's ext and main, with the recording (v0.73.2) |
+| 1. Check the Duo 3 | Built (v0.73.0, fixed in v0.73.1 and v0.73.2). No decoder errors live in four 3-min runs: the Duo 3's sub twice, the CX410's ext and main. Run 5 (the Duo 3's sub): a key frame cut at 64 KB over RTSP. v0.74.0 compares RTSP with HTTP-FLV at the same time: awaits the Duo 3's sub and main that way |
 | 2. Outside live source per stream | Not started; only if step 1 finds corruption |
 
 #### Step 13.1: check the Duo 3
@@ -9540,6 +9540,60 @@ cancels a cut that has not ended, and a cancelled cut sets
 cut before stopping it, and the fake stop marks a running cut as the real
 one does, which reproduced "stopped" first. A cut that really failed still
 reports its own reason (a new test).
+
+**Owner run 5 (2026-12-08, v0.73.2): Back Yard, sub over RTSP through the
+NVR, 3 min.**
+
+| Measure | Result |
+| --- | --- |
+| Live | 3600 frames in 180 s (20.0 fps), 7.5 MB |
+| Decoder errors | **5, in 1 of 18 windows**: `[h264] Invalid NAL unit size (129115 > 65392)`, `missing picture in access unit with size 65428`, `Error splitting the input into NAL units`, and the decode error they caused |
+| Recording | none: nothing moved, and Back Yard records on motion |
+| Frames | 6, live only |
+
+The first real corruption: a 129 KB NAL unit (a key frame, by its size)
+arrived in a 65 KB sample, cut short at about 64 KB. It matches reostream's
+errors on the Duo 3 over RTSP (PLAN.md §6.6), and the Duo 3's main sending
+no video in capacity run 20 (its 8K key frames are always over 64 KB). The
+CX410's main through the same NVR was clean (run 4, 119 MB in 3 min, key
+frames most likely over 64 KB too), so it is not every RTSP stream of the
+NVR. What remained open: whether the Duo 3's picture reaches the NVR broken
+(a recording would show it too), or only the NVR's RTSP output breaks it.
+Back Yard's recording could not answer that without movement, so the owner
+chose a check that needs none.
+
+**Against HTTP-FLV (v0.74.0):** the check can compare the stream with
+itself read over HTTP-FLV at the same time, instead of with the recording.
+
+- **Why HTTP-FLV:** it is the NVR's other way out for the same stream
+  (`get_flv_stream_source`, any stream), and live view already plays ext
+  over it. Errors over RTSP and none over HTTP-FLV mean the RTSP reading
+  breaks the stream: the cure is then to play the Duo 3's sub and main over
+  HTTP-FLV, not step 2. Errors over both mean the picture is broken before
+  either way out (the camera, or its link to the NVR): then step 2, or
+  nothing we can fix. Clean over both, the run was too short (one error in
+  18 windows); the longest run, 10 min, is the next one.
+- **`LiveStream.over`:** a protocol other than the kind's own makes its own
+  go2rtc stream (`rv_<key>_<kind>_flv`) and its own stream slot. The other
+  names are unchanged. The scheduler's key for the URL lookup now includes
+  the protocol: two lookups at once (RTSP and FLV) would otherwise have
+  shared one answer, and the FLV stream would have played RTSP. A test
+  holding both at once caught it.
+- **The run:** both readings start at once and each records the minutes from
+  its first frame. HTTP-FLV failing (no slot, no frame) is reported and the
+  RTSP reading checked alone; RTSP failing fails the check and stops the
+  HTTP-FLV reading, which lets its slot go. A reading stopped while its file
+  opens lets its hold go too (it was kept before).
+- **Refused:** ext (read over HTTP-FLV already), and a connection that
+  serves no HTTP-FLV (Baichuan only).
+- **The report:** `against` (`recording` or `flv`), the HTTP-FLV reading's
+  counts (`reference.capture`), and for each side the times its windows with
+  errors began (`error_at`, both ways and against the recording), to see
+  whether both broke at the same moments. Strips say `with_reference`.
+- **The panel:** "Compare with": the same stream over HTTP-FLV (first, for
+  low and high where the connection serves it) or the recording. The report
+  reads "RTSP" and "HTTP-FLV (sub)" instead of "Live" and "Recording", with
+  the error times; the frames are RTSP above HTTP-FLV.
 
 #### Step 13.2: outside live source per stream
 

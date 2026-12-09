@@ -29,6 +29,7 @@ from custom_components.reolink_viewer.live.integrity import (
     strip_moments,
     verdict,
 )
+from custom_components.reolink_viewer.live.streams import LiveError
 from custom_components.reolink_viewer.timeline import Day, Segment
 from homeassistant.core import HomeAssistant
 
@@ -182,6 +183,7 @@ def test_the_decoders_errors_are_counted_per_window() -> None:
     assert decoded.windows == 3
     # Window 0 (at 1 s) and window 1 (at 12.5 s).
     assert decoded.windows_with_errors == 2
+    assert decoded.error_windows == [0, 1]
     # Each kind once, without the decoder's address.
     assert decoded.lines == [
         "[hevc] Could not find ref with POC 12",
@@ -240,6 +242,24 @@ def test_the_verdict_says_what_the_counts_suggest() -> None:
     assert "look at the frames" in verdict(clean, clean)
     assert "recording had some" in verdict(clean, broken)
     assert "could not be decoded" in verdict(Decoded(failed="x"), None)
+    # Against the same stream over HTTP-FLV.
+    assert "over RTSP breaks it" in verdict(broken, clean, "flv")
+    assert "over both" in verdict(broken, broken, "flv")
+    assert "over either" in verdict(clean, clean, "flv")
+    assert "RTSP is the better" in verdict(clean, broken, "flv")
+    assert verdict(broken, None, "flv").startswith("decoder errors over RTSP;")
+    assert "could not be compared" in verdict(clean, Decoded(failed="x"), "flv")
+
+
+def test_when_the_errors_came() -> None:
+    """Each window with errors, as the time it began."""
+    decoded = Decoded(errors=3, error_windows=[0, 4])
+    assert integrity._error_at(1_000_000.0, decoded) == [
+        "1970-01-12T13:46:40+00:00",
+        "1970-01-12T13:47:20+00:00",
+    ]
+    assert integrity._error_at(None, decoded) == []
+    assert integrity._error_at(1_000_000.0, None) == []
 
 
 @needs_ffmpeg
@@ -307,8 +327,20 @@ class FakeResponse:
 
 
 class FakeServer:
-    def __init__(self, data: bytes) -> None:
+    """go2rtc: every stream sends ``data``; those in ``hang`` send nothing, ever.
+
+    A stream in ``gate`` answers once its event is set.
+    """
+
+    def __init__(
+        self,
+        data: bytes,
+        hang: frozenset[str] = frozenset(),
+        gate: dict[str, asyncio.Event] | None = None,
+    ) -> None:
         self.data = data
+        self.hang = hang
+        self.gate = gate or {}
         self.asked: list[list[tuple[str, str]]] = []
 
     @contextlib.asynccontextmanager
@@ -317,15 +349,24 @@ class FakeServer:
     ) -> AsyncIterator[FakeResponse]:
         assert (method, path) == ("GET", "/api/stream.mp4")
         self.asked.append(params)
+        if params[0][1] in self.hang:
+            await asyncio.Event().wait()
+        if (gate := self.gate.get(params[0][1])) is not None:
+            await gate.wait()
         yield FakeResponse(self.data)
 
 
 class FakeRegistry:
-    def __init__(self) -> None:
+    """Holds any stream; those in ``refuse`` have no free slot."""
+
+    def __init__(self, refuse: frozenset[str] = frozenset()) -> None:
         self.held: list[str] = []
         self.released = 0
+        self.refuse = refuse
 
     async def async_hold(self, stream: Any) -> Any:
+        if stream.name in self.refuse:
+            raise LiveError("every stream slot of this host is in use")
         self.held.append(stream.name)
         hold = MagicMock()
 
@@ -502,7 +543,7 @@ async def test_the_check_compares_the_live_picture_with_the_recording(
     assert report["reference"]["why_none"] is None
     strips = report["strips"]
     assert len(strips) == integrity.STRIPS
-    assert all(s["with_recording"] for s in strips)
+    assert all(s["with_reference"] for s in strips)
     assert strips[0]["image"].startswith("data:image/jpeg;base64,")
     assert "look at the frames" in report["verdict"]
     assert progress[0].startswith("recording 1.0 min of the live picture (RTSP)")
@@ -541,7 +582,7 @@ async def test_a_camera_that_records_nowhere_is_checked_alone(
     assert "records nowhere" in report["reference"]["why_none"]
     assert report["reference"]["decoded"] is None
     assert len(report["strips"]) == integrity.STRIPS
-    assert not any(s["with_recording"] for s in report["strips"])
+    assert not any(s["with_reference"] for s in report["strips"])
     # ext is read over HTTP-FLV.
     assert report["protocol"] == LiveProtocol.FLV.value
 
@@ -587,7 +628,7 @@ async def test_a_camera_that_recorded_none_of_the_minutes_says_so(
     why = report["reference"]["why_none"]
     assert why.startswith("the recorder recorded none of those minutes (sub)")
     assert "records on motion" in why
-    assert not any(s["with_recording"] for s in report["strips"])
+    assert not any(s["with_reference"] for s in report["strips"])
 
 
 @needs_ffmpeg
@@ -745,6 +786,155 @@ async def test_a_stream_that_sends_nothing_fails_the_check(
     assert registry.released == 1
 
 
+RTSP_NAME = f"rv_{SOURCE.key}_sub"
+FLV_NAME = f"rv_{SOURCE.key}_sub_flv"
+
+
+def flv_check(
+    hass: HomeAssistant,
+    tmp_path: Path,
+    server: FakeServer,
+    registry: FakeRegistry,
+    *,
+    stream: str = "sub",
+    ffmpeg: str = "ffmpeg",
+    progress: list[str] | None = None,
+) -> IntegrityCheck:
+    """A check of ``stream`` against the same stream over HTTP-FLV."""
+
+    async def get_server() -> Any:
+        return server
+
+    return IntegrityCheck(
+        hass,
+        registry=registry,  # type: ignore[arg-type]
+        server=get_server,
+        timeline=MagicMock(),
+        baichuan=None,
+        ffmpeg=ffmpeg,
+        directory=tmp_path / "integrity",
+        source=SOURCE,
+        stream=stream,
+        minutes=1,
+        progress=progress.append if progress is not None else None,
+        reference_wait_s=0,
+        against="flv",
+    )
+
+
+def flv_host(protocols: frozenset[LiveProtocol] = frozenset(LiveProtocol)) -> Any:
+    host = MagicMock()
+    host.live_protocols.return_value = protocols
+    return host
+
+
+@needs_ffmpeg
+async def test_the_check_compares_rtsp_with_http_flv(
+    hass: HomeAssistant, tmp_path: Path
+) -> None:
+    """The stream read over both at once: no recording needed, nothing left."""
+    assert FFMPEG is not None
+    server = FakeServer(make_video(tmp_path / "source.mp4", 3).read_bytes())
+    registry = FakeRegistry()
+    progress: list[str] = []
+    check = flv_check(
+        hass, tmp_path, server, registry, ffmpeg=FFMPEG, progress=progress
+    )
+    with patch.object(integrity, "async_get_host", return_value=flv_host()):
+        report = await check.async_run()
+    # Each its own go2rtc stream, held, then let go.
+    assert sorted(registry.held) == [RTSP_NAME, FLV_NAME]
+    assert registry.released == 2
+    assert sorted(params[0][1] for params in server.asked) == [RTSP_NAME, FLV_NAME]
+    assert progress[0] == (
+        "recording 1.0 min of the live picture over RTSP and HTTP-FLV at once"
+    )
+    assert report["against"] == "flv"
+    assert report["protocol"] == LiveProtocol.RTSP.value
+    reference = report["reference"]
+    assert reference["stream"] == "sub"
+    assert reference["why_none"] is None
+    assert reference["capture"]["frames"] == 30
+    assert reference["decoded"]["errors"] == 0
+    assert reference["error_at"] == []
+    assert report["live"]["error_at"] == []
+    assert len(report["strips"]) == integrity.STRIPS
+    assert all(s["with_reference"] for s in report["strips"])
+    assert "over either" in report["verdict"]
+    assert not list((tmp_path / "integrity").iterdir())
+
+
+@needs_ffmpeg
+async def test_http_flv_that_cannot_be_read_leaves_rtsp_alone(
+    hass: HomeAssistant, tmp_path: Path
+) -> None:
+    """No slot for the second reading: RTSP is checked alone, and why said."""
+    assert FFMPEG is not None
+    server = FakeServer(make_video(tmp_path / "source.mp4", 3).read_bytes())
+    registry = FakeRegistry(refuse=frozenset({FLV_NAME}))
+    check = flv_check(hass, tmp_path, server, registry, ffmpeg=FFMPEG)
+    with patch.object(integrity, "async_get_host", return_value=flv_host()):
+        report = await check.async_run()
+    assert registry.held == [RTSP_NAME]
+    assert registry.released == 1
+    reference = report["reference"]
+    assert reference["why_none"] == (
+        "no frame came (every stream slot of this host is in use)"
+    )
+    assert reference["decoded"] is None
+    assert reference["capture"]["frames"] == 0
+    assert not any(s["with_reference"] for s in report["strips"])
+    assert "HTTP-FLV could not be compared" in report["verdict"]
+
+
+async def test_rtsp_that_sends_nothing_stops_the_http_flv_reading(
+    hass: HomeAssistant, tmp_path: Path
+) -> None:
+    """The check fails at once, and the other reading lets its slot go."""
+    registry = FakeRegistry()
+    flv_held = asyncio.Event()
+    hold = registry.async_hold
+
+    async def hold_and_tell(stream: Any) -> Any:
+        held = await hold(stream)
+        if stream.name == FLV_NAME:
+            flv_held.set()
+        return held
+
+    # RTSP ends once HTTP-FLV holds its stream (whichever task the loop runs
+    # first), so the reading stopped is one that holds a slot.
+    server = FakeServer(b"", hang=frozenset({FLV_NAME}), gate={RTSP_NAME: flv_held})
+    check = flv_check(hass, tmp_path, server, registry)
+    with (
+        patch.object(registry, "async_hold", hold_and_tell),
+        patch.object(integrity, "async_get_host", return_value=flv_host()),
+        pytest.raises(integrity.IntegrityError, match="sent no frame"),
+    ):
+        await check.async_run()
+    assert sorted(registry.held) == [RTSP_NAME, FLV_NAME]
+    assert registry.released == 2
+
+
+async def test_what_cannot_be_compared_with_http_flv(
+    hass: HomeAssistant, tmp_path: Path
+) -> None:
+    """ext is read over HTTP-FLV already; a connection may serve none."""
+    registry = FakeRegistry()
+    server = FakeServer(b"")
+    with pytest.raises(integrity.IntegrityError, match="HTTP-FLV already"):
+        await flv_check(hass, tmp_path, server, registry, stream="ext").async_run()
+    with (
+        patch.object(
+            integrity,
+            "async_get_host",
+            return_value=flv_host(frozenset({LiveProtocol.RTSP})),
+        ),
+        pytest.raises(integrity.IntegrityError, match="serves no HTTP-FLV"),
+    ):
+        await flv_check(hass, tmp_path, server, registry).async_run()
+    assert registry.held == []
+
+
 async def test_only_administrators_check_the_picture(
     hass: HomeAssistant,
     hass_ws_client: WebSocketGenerator,
@@ -772,7 +962,10 @@ async def test_the_check_runs_as_a_subscription(
     )
     assert (await client.receive_json())["error"]["code"] == "not_found"
 
+    against: list[str] = []
+
     async def run(self: IntegrityCheck) -> dict[str, Any]:
+        against.append(self._against)
         self._progress("recording 3 min of the live picture (RTSP)")
         return {"verdict": "no decoder errors live"}
 
@@ -799,6 +992,33 @@ async def test_the_check_runs_as_a_subscription(
         "type": "result",
         "report": {"verdict": "no decoder errors live"},
     }
+    # Against the recording unless asked otherwise.
+    assert against == ["recording"]
+    with (
+        patch.object(devices, "async_live_source", return_value=SOURCE),
+        patch.object(IntegrityCheck, "async_run", run),
+    ):
+        await client.send_json_auto_id(
+            {
+                "type": "reolink_viewer/live/integrity",
+                "connection_id": "nvr1",
+                "stream": "sub",
+                "against": "flv",
+            }
+        )
+        assert (await client.receive_json())["success"] is True
+        await client.receive_json()  # progress
+        await client.receive_json()  # result
+    assert against == ["recording", "flv"]
+    await client.send_json_auto_id(
+        {
+            "type": "reolink_viewer/live/integrity",
+            "connection_id": "nvr1",
+            "stream": "sub",
+            "against": "rtmp",
+        }
+    )
+    assert (await client.receive_json())["error"]["code"] == "invalid_format"
     # Minutes outside 1-10 are refused.
     await client.send_json_auto_id(
         {

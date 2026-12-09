@@ -71,7 +71,7 @@ var _ = class extends r {
   `;
 }, v;
 function y() {
-	return v ??= import("./wall-card-Fg3YiZSq.js").catch((e) => {
+	return v ??= import("./wall-card-OjbPGfw9.js").catch((e) => {
 		throw v = void 0, e;
 	}), v;
 }
