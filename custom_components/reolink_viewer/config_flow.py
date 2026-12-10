@@ -27,6 +27,7 @@ from homeassistant.helpers.selector import (
 from .clips import MARGIN_MAX_S
 from .const import (
     CONF_BAICHUAN_DEEP_START,
+    CONF_CAMERA_ENTITIES,
     CONF_EVENT_CLIP_AFTER,
     CONF_EVENT_CLIP_BEFORE,
     CONF_LEARN_NORMAL,
@@ -34,6 +35,7 @@ from .const import (
     CONF_UNUSUAL_SENSITIVITY,
     CONF_UNUSUAL_SIGNALS,
     DEFAULT_BAICHUAN_DEEP_START,
+    DEFAULT_CAMERA_ENTITIES,
     DEFAULT_EVENT_CLIP_MARGIN,
     DEFAULT_LEARN_NORMAL,
     DOMAIN,
@@ -56,6 +58,8 @@ from .unusual.const import (
 # Phase 5b/5c: a start deep in an uncached recording asks the device for that
 # moment over the Reolink protocol (on by default; devices that refuse it are
 # found out). Read at each start, so no reload is needed.
+# Phase 7.3: a camera entity per camera, for other cards (off by default);
+# added or removed at once.
 # Phase 8: "Learn what is normal" keeps the detection journal (off by
 # default); turning it off deletes the journal. Applied at once. How much is
 # marked unusual, what each camera is compared with, and the house-wide
@@ -76,6 +80,7 @@ OPTIONS_SCHEMA = probatio.Schema(
         probatio.Required(
             CONF_BAICHUAN_DEEP_START, default=DEFAULT_BAICHUAN_DEEP_START
         ): bool,
+        probatio.Required(CONF_CAMERA_ENTITIES, default=DEFAULT_CAMERA_ENTITIES): bool,
         probatio.Required(CONF_LEARN_NORMAL, default=DEFAULT_LEARN_NORMAL): bool,
         probatio.Required(
             CONF_UNUSUAL_SENSITIVITY, default=DEFAULT_SENSITIVITY

@@ -9,13 +9,15 @@ Home Assistant serves: the camera's picture, then its stream starting over
 WebRTC (go2rtc sends only H.264 or H.265 video, which this Chromium cannot
 decode, so frames are left to the hardware runs). Then the dashboard card
 (Phase 7 step 1), from its module as Home Assistant serves it, for an admin
-and for a user who is not one.
+and for a user who is not one. Then a camera entity (Phase 7.3) as Home
+Assistant's own cards play it, for a user who is not an admin.
 
 Needs go2rtc, ffmpeg (libopus), node and Playwright with Chromium; skipped
 without them unless RV_BROWSER_TESTS=1 (CI), where it fails instead.
 """
 
 import asyncio
+from collections.abc import AsyncGenerator
 import json
 import os
 from pathlib import Path
@@ -29,7 +31,9 @@ from pytest_homeassistant_custom_component.typing import (
     WebSocketGenerator,
 )
 
+from custom_components.reolink_viewer.const import CONF_CAMERA_ENTITIES
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
 from .test_live_go2rtc import _finder
 from .test_mse_browser import _missing, _node_path
@@ -37,6 +41,7 @@ from .test_mse_browser import _missing, _node_path
 SCRIPT = Path(__file__).with_name("live_browser.cjs")
 GRID_SCRIPT = Path(__file__).with_name("live_grid_browser.cjs")
 CARD_SCRIPT = Path(__file__).with_name("live_card_browser.cjs")
+CAMERA_SCRIPT = Path(__file__).with_name("camera_browser.cjs")
 
 
 @pytest.fixture
@@ -290,3 +295,89 @@ async def test_chromium_shows_the_dashboard_card(
     # The card went away: nothing holds the stream, nobody watches the pictures.
     assert result["after"] == {"sessions": 0, "running": {}}, result
     assert service.images.stats()["watches"] == 0
+
+
+@pytest.fixture
+async def camera_live(
+    hass: HomeAssistant,
+    reolink_host: MagicMock,
+    loaded_with_entities: MockConfigEntry,
+    viewer_entry: MockConfigEntry,
+    go2rtc_binary: str,
+    fake_camera: str,
+) -> AsyncGenerator[str]:
+    """The camera's entity enabled, its sub the Opus stream, its picture a JPEG."""
+    # Turned on in the options, as its owner would.
+    hass.config_entries.async_update_entry(
+        viewer_entry, options={CONF_CAMERA_ENTITIES: True}
+    )
+    await hass.async_block_till_done()
+    entities = er.async_get(hass)
+    (camera,) = [
+        e
+        for e in er.async_entries_for_config_entry(entities, viewer_entry.entry_id)
+        if e.domain == "camera"
+    ]
+    reolink_host.get_rtsp_stream_source = AsyncMock(
+        side_effect=lambda ch, stream=None, check=True: f"{fake_camera}/opus"
+    )
+    reolink_host.get_snapshot = AsyncMock(
+        return_value=await hass.async_add_executor_job(_jpeg)
+    )
+    service = viewer_entry.runtime_data.live
+    assert service is not None
+    service.server._find_binary = _finder(go2rtc_binary)
+    yield camera.entity_id
+    await service.async_shutdown()
+
+
+@pytest.mark.timeout(120)
+async def test_chromium_plays_the_camera_entity(
+    hass: HomeAssistant,
+    hass_client: ClientSessionGenerator,
+    hass_read_only_access_token: str,
+    viewer_entry: MockConfigEntry,
+    camera_live: str,
+) -> None:
+    """Phase 7.3: a non-admin's dashboard shows its picture and plays it over WebRTC."""
+    node_path = await hass.async_add_executor_job(_node_path)
+    if node_path is None:
+        _missing("node with Playwright is not installed")
+    http = await hass_client()
+    origin = str(http.make_url("/")).rstrip("/")
+    process = await asyncio.create_subprocess_exec(
+        "node",
+        str(CAMERA_SCRIPT),
+        origin,
+        hass_read_only_access_token,
+        camera_live,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+        env={**os.environ, "NODE_PATH": node_path},
+    )
+    stdout, stderr = await asyncio.wait_for(process.communicate(), 90)
+    assert process.returncode == 0, stderr.decode()
+    result = json.loads(stdout.decode().strip().splitlines()[-1])
+    assert "error" not in result, result
+    assert result["steps"] == ["auth", "picture", "webrtc"], result
+    assert result["state"] == "idle", result
+    assert result["name"].endswith(" (Reolink Viewer)"), result
+    assert result["picture"]["status"] == 200, result
+    assert result["picture"]["type"] == "image/jpeg", result
+    assert result["picture"]["jpeg"] is True, result
+    assert result["streamTypes"] == ["web_rtc"], result
+    assert "webrtcError" not in result, result
+    assert "candidateError" not in result, result
+    assert result["signals"][:2] == ["session", "answer"], result
+    assert "candidate" in result["signals"], result
+    assert result["connected"] is True, result
+    assert result["track"] == "audio", result
+    assert result["audioPackets"] > 0, result
+    # The card went: Home Assistant closed the session, nothing holds the stream.
+    service = viewer_entry.runtime_data.live
+    assert service is not None
+    async with asyncio.timeout(5):
+        while True:
+            if not service.registry.running() and not service.sessions:
+                break
+            await asyncio.sleep(0.1)

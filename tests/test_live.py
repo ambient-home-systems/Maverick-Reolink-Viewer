@@ -19,6 +19,7 @@ from pytest_homeassistant_custom_component.typing import (
     ClientSessionGenerator,
     WebSocketGenerator,
 )
+from webrtc_models import RTCIceServer
 
 from custom_components.reolink_viewer import devices
 from custom_components.reolink_viewer.bridge import CameraUrl, LiveProtocol
@@ -33,8 +34,11 @@ from custom_components.reolink_viewer.live.streams import (
     LiveStream,
     StreamRegistry,
 )
+from custom_components.reolink_viewer.live.webrtc import ice_servers, relay_message
 from custom_components.reolink_viewer.scheduler import Priority, Scheduler, StreamBudget
+from homeassistant.components.web_rtc import async_register_ice_servers
 from homeassistant.core import HomeAssistant
+from homeassistant.setup import async_setup_component
 
 from .conftest import TEST_PASSWORD
 from .mp4_fixtures import fragmented_av
@@ -738,6 +742,43 @@ async def test_live_commands_when_go2rtc_cannot_run(
     await hass.config_entries.async_unload(viewer_entry.entry_id)
     msg = await _ws(client, {"type": "reolink_viewer/live/status"})
     assert msg["error"]["code"] == "not_loaded"
+
+
+def test_go2rtc_messages_for_the_browser() -> None:
+    """Answers, candidates and errors pass (redacted); anything else is dropped."""
+    timing: dict[str, float] = {"hold_ms": 1.0}
+    answer = json.dumps({"type": "webrtc", "value": {"type": "answer", "sdp": "v=0"}})
+    assert relay_message(answer, timing, lambda: 2.5) == {
+        "type": "answer",
+        "sdp": "v=0",
+        "timing": {"hold_ms": 1.0, "answer_ms": 2.5},
+    }
+    candidate = json.dumps({"type": "webrtc/candidate", "value": "candidate:1"})
+    assert relay_message(candidate, timing, lambda: 0) == {
+        "type": "candidate",
+        "candidate": "candidate:1",
+    }
+    error = json.dumps({"type": "error", "value": f"rtsp://u:{TEST_PASSWORD}@cam/"})
+    event = relay_message(error, timing, lambda: 0)
+    assert event is not None
+    assert TEST_PASSWORD not in event["message"]
+    for data in ("not json", "[1]", json.dumps({"type": "webrtc", "value": "x"})):
+        assert relay_message(data, timing, lambda: 0) is None
+
+
+async def test_ice_servers_for_go2rtc(hass: HomeAssistant) -> None:
+    """Home Assistant's ICE servers, each with a list of URLs, as go2rtc wants."""
+    assert await async_setup_component(hass, "web_rtc", {})
+    async_register_ice_servers(
+        hass,
+        lambda: [
+            RTCIceServer(urls="stun:one.example:3478"),
+            RTCIceServer(urls=["turn:two.example"], username="u", credential="c"),
+        ],
+    )
+    servers = {tuple(s["urls"]): s for s in ice_servers(hass)}
+    assert servers[("stun:one.example:3478",)] == {"urls": ["stun:one.example:3478"]}
+    assert servers[("turn:two.example",)]["username"] == "u"
 
 
 class _SessionSocket:

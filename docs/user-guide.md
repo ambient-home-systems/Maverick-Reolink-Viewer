@@ -19,6 +19,7 @@ The pictures in this guide show the panel with sample cameras.
 - [Devices](#devices)
 - [A camera's page](#a-cameras-page)
 - [A camera on a dashboard](#a-camera-on-a-dashboard)
+- [Other camera cards](#other-camera-cards)
 - [Checks](#checks)
 - [On a phone](#on-a-phone)
 - [From the keyboard](#from-the-keyboard)
@@ -720,6 +721,39 @@ ring_full_screen: 30 # a doorbell: seconds full screen when it rings (0: not)
   Without it, the cards stop only when the page is hidden.
 - **What the cards saw** on each device, the screen going off and on and how soon
   video came back, is in the [Dashboard cards](#the-dashboard-cards-report) report.
+
+## Other camera cards
+
+Home Assistant's own cards (**Picture entity**, **Picture glance**), the Advanced
+Camera Card and the Home Assistant app's camera views play a camera entity. Reolink
+Viewer can add one per camera, "Front Door (Reolink Viewer)", for those cards to use
+instead of the Reolink integration's own:
+
+- **Its picture** is the camera's last picture, which Reolink Viewer keeps, so it
+  shows at once. While a card shows it, it is taken again every 10 seconds.
+- **Its video** is the camera's low stream (Reolink's "Fluent"), through Reolink
+  Viewer. On a camera kept warm ([Keep warm](#keep-warm)) the stream is open
+  already, so the card skips connecting to the camera. It still waits for the
+  camera's next full frame, 1 to 4 seconds on Reolink cameras, because these cards
+  play over WebRTC, which cannot start from the frame Reolink Viewer keeps. The
+  [Reolink camera](#a-camera-on-a-dashboard) card starts at once, so use it where
+  you can.
+
+They are an option, off to start with. To turn them on:
+
+1. Go to **Settings → Devices & services → Reolink Viewer** and choose
+   **Configure**.
+2. Turn on **Camera entities for other cards** and choose **Submit**. They are
+   added at once.
+3. In the card, choose the camera ending in "(Reolink Viewer)", for instance
+   `camera.front_door_reolink_viewer`.
+
+Turning the option off removes them again. To hide only some, disable those
+entities in Home Assistant as usual.
+
+Every Home Assistant user can watch them, admin or not. Battery cameras running on
+their battery have none: they are never kept warm, so there is nothing faster to
+give them.
 
 ## The Wall on a dashboard
 

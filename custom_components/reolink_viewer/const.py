@@ -54,6 +54,9 @@ PROBE_PLAYBACK_HARD_MAX_STREAMS: Final = 6
 CONF_BAICHUAN_DEEP_START: Final = "baichuan_deep_start"
 # On unless turned off (Phase 5c): devices that refuse it are found out.
 DEFAULT_BAICHUAN_DEEP_START: Final = True
+# Phase 7.3: a camera entity per camera, for other cards (off by default).
+CONF_CAMERA_ENTITIES: Final = "camera_entities"
+DEFAULT_CAMERA_ENTITIES: Final = False
 # Phase 8: the detection journal, "Learn what is normal" (off by default).
 CONF_LEARN_NORMAL: Final = "learn_normal"
 DEFAULT_LEARN_NORMAL: Final = False
