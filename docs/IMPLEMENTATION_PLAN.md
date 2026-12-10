@@ -5842,8 +5842,8 @@ rarity, never by danger, and the panel says so.
 | --- | --- |
 | 1. The detection journal (opt-in) | **Built** (2026-11-03, v0.46.0, below), on at the owner's (all 7 cameras). v0.46.1: motion as bursts, a year kept. History collects |
 | 2. The model | **Built** (2026-11-03, v0.47.0; tuned in v0.47.1–v0.47.4 on the owner's marks, below), but for the house-wide signals (next). Exit criteria met, the rebuild time's restated (no rebuild at a restart; the night's in the background) |
-| 3. In the panel | Not started |
-| 4. For automations | Not started |
+| 3. In the panel | **Built** (v0.48.0–v0.50.0, below): the marks, the Unusual filter, "What it has learned", the house-wide signals. The owner's checks (2026-11-04, 2026-11-05): 2.6 marks a day at Balanced, six of seven cameras marking |
+| 4. For automations | **Built** (v0.51.0; the learning check v0.61.0, below). The last exit item awaits the owner: make the user guide's example automation, then run the learning check |
 
 #### Step 8.1: the detection journal
 
@@ -8469,7 +8469,7 @@ Goal: smaller things found in the review of Stamina and reostream (PLAN.md
 | 2. Save this event | Built (v0.65.0), confirmed on the owner's NVR, see "As built" below |
 | 3. Filters that start useful | Built (v0.66.0), see "As built" below |
 | 4. Copy settings to other cameras | Built (v0.67.0), see "As built" below |
-| 5. Research: settings changed from factory | **Done** (2026-12-09): the owner's cameras keep factory values (all but the Doorbell). Built on it (v0.75.0): Settings marks each setting changed from factory, with "Back to factory"; see "Step 11.5" below |
+| 5. Research: settings changed from factory | **Done** (2026-12-09): the owner's cameras keep factory values (all but the Doorbell). Built on it (v0.75.0): Settings marks each setting changed from factory, with "Back to factory"; the owner's check passed (2026-12-10). See "Step 11.5" below |
 
 #### Step 11.1: zoom into the picture
 
@@ -8902,6 +8902,8 @@ every camera but the Doorbell answers with `initial`.
     factory values can differ.
   - The marks follow Home Assistant's state: one set back goes when the
     camera reports the new value.
+
+**The owner's check (2026-12-10, v0.75.0):** verified on the cameras.
 
 **Exit criteria:**
 
