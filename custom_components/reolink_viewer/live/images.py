@@ -15,6 +15,8 @@ it from memory:
 - a battery camera's is never taken in the background, so it can sleep: it is
   taken when one of its streams starts (the camera is awake then), and once if
   there is none at all;
+- a camera entity's picture (``camera.py``) comes from here too: taken again
+  when the one kept is older than the entity asks for;
 - a camera that fails is left alone for RETRY_S (a battery camera until one of
   its streams starts);
 - pictures are kept on disk too, so the first page after a restart has them.
@@ -152,6 +154,28 @@ class LiveImages:
             self._task.cancel()
             self._task = None
 
+    async def async_latest(
+        self, camera_id: str, max_age: float | None = None
+    ) -> CameraImage | None:
+        """Return a camera's last picture, taking a new one once it is max_age old.
+
+        For a camera entity's picture (``camera.py``): the one kept comes at
+        once, and a new one is taken behind it (never a battery camera's, but
+        its first). With none kept, this waits for the first (SNAPSHOT_TIMEOUT
+        at most); a camera that failed is asked again after RETRY_S.
+        """
+        source = devices.async_image_sources(self._hass).get(camera_id)
+        if source is None:
+            return None
+        due = self._due_in(source, max_age)
+        if due is not None and due <= 0:
+            self._take(camera_id, source)
+        image = self._images.get(source.key)
+        if image is None and (task := self._inflight.get(source.key)) is not None:
+            # Shielded: a caller giving up leaves the picture to be taken.
+            image = await asyncio.shield(task)
+        return image
+
     @callback
     def stream_started(self, stream: LiveStream) -> None:
         """Take a battery camera's picture while one of its streams wakes it."""
@@ -180,8 +204,11 @@ class LiveImages:
                 async with asyncio.timeout(delay):
                     await self._wake.wait()
 
-    def _due_in(self, source: LiveSource) -> float | None:
-        """Return the seconds until a picture is due, None if not in the background."""
+    def _due_in(self, source: LiveSource, max_age: float | None = None) -> float | None:
+        """Return the seconds until a picture is due, None if not in the background.
+
+        It is due once max_age old (REFRESH_S by default).
+        """
         key = source.key
         if key in self._inflight:
             return None
@@ -189,7 +216,8 @@ class LiveImages:
         if source.is_battery:
             # Once if there is none; a failure waits for one of its streams.
             return 0.0 if image is None and key not in self._failed else None
-        due = 0.0 if image is None else image.taken + REFRESH_S - time.time()
+        age = REFRESH_S if max_age is None else max_age
+        due = 0.0 if image is None else image.taken + age - time.time()
         if (failed := self._failed.get(key)) is not None:
             due = max(due, failed + RETRY_S - time.monotonic())
         return due

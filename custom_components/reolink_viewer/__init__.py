@@ -80,8 +80,9 @@ from .websocket_api import async_register_commands
 _LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-# Keep-warm switches, one per mains-powered camera.
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.SWITCH]
+# Unusual activity sensors; per mains-powered camera, a camera entity (off by
+# default) and a keep-warm switch.
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.CAMERA, Platform.SWITCH]
 
 FRONTEND_DIR = Path(__file__).parent / FRONTEND_DIST_DIR
 # Static paths cannot be unregistered, so register them once per HA run.

@@ -4,9 +4,8 @@
 - ``live/cameras``: every camera's connections and streams, with the Home
   Assistant camera entity of each (the live check compares against them),
   which streams are kept warm, and each camera's keep-warm switch.
-- ``live/webrtc``: a WebRTC session, as a subscription. The browser's offer
-  goes to go2rtc with Home Assistant's ICE servers (``web_rtc``, which adds
-  Nabu Casa's TURN for subscribers); go2rtc's answer and ICE candidates come
+- ``live/webrtc``: a WebRTC session, as a subscription (``webrtc.py``): the
+  browser's offer goes to go2rtc, go2rtc's answer and ICE candidates come
   back as events, the browser's candidates go through ``live/candidate``
   (trickle ICE). Unsubscribing ends the session.
 - ``live/mse`` and ``live/frame``: signed URLs of the MSE websocket and of a
@@ -29,14 +28,11 @@
 - ``live/soak/start``: start the soak run over.
 """
 
-import asyncio
 from datetime import timedelta
-import json
 import logging
 from pathlib import Path
 from typing import Any
 
-from aiohttp import WSMsgType
 import probatio
 
 from custom_components.reolink_viewer import devices
@@ -46,7 +42,6 @@ from custom_components.reolink_viewer.unusual.events import SUBJECTS
 from custom_components.reolink_viewer.views import LiveGrant, LiveImageGrant, sign
 from homeassistant.components import websocket_api
 from homeassistant.components.ffmpeg import get_ffmpeg_manager
-from homeassistant.components.web_rtc import async_get_ice_servers
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -70,11 +65,12 @@ from .integrity import (
     IntegrityCheck,
     IntegrityError,
 )
-from .service import MAX_EARLY_CANDIDATES, LiveService, WebRtcSession
+from .service import LiveService, WebRtcSession
 from .soak import KEEP, MAX_CAMERAS, SAMPLE_S, WARMUP_S
-from .streams import YIELDED, LiveError, LiveStream
+from .streams import LiveError, LiveStream
 from .views import LIVE_FRAME_PATH, LIVE_IMAGE_PATH, LIVE_MSE_PATH
 from .warm import keep_warm_unique_id
+from .webrtc import async_add_candidate, async_relay_session
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -225,100 +221,22 @@ async def ws_live_webrtc(
     def send(event: dict[str, Any]) -> None:
         connection.send_message(websocket_api.event_message(msg["id"], event))
 
-    async def run() -> None:
-        began = asyncio.get_running_loop().time()
-
-        def elapsed() -> float:
-            return round((asyncio.get_running_loop().time() - began) * 1000, 1)
-
-        hold = None
-        yielded = False
-
-        def give_back() -> None:
-            # The spare slot is asked back: close go2rtc's session, saying why.
-            nonlocal yielded
-            yielded = True
-            if session.ws is not None:
-                hass.async_create_task(session.ws.close())
-
-        try:
-            server = await live.async_server()
-            hold = await live.registry.async_hold(
-                stream, on_yield=give_back if msg["spare"] else None
-            )
-            timing = {"hold_ms": elapsed()}
-            async with server.ws(stream.name) as ws:
-                await ws.send_json(
-                    {
-                        "type": "webrtc",
-                        "value": {
-                            "type": "offer",
-                            "sdp": msg["offer"],
-                            "ice_servers": _ice_servers(hass),
-                        },
-                    }
-                )
-                # The browser's candidates follow the offer, never precede it.
-                while session.early:
-                    candidate = session.early.pop(0)
-                    await ws.send_json({"type": "webrtc/candidate", "value": candidate})
-                session.ws = ws
-                async for message in ws:
-                    if message.type is not WSMsgType.TEXT or yielded:
-                        break
-                    event = _relay(message.data, timing, elapsed)
-                    if event is not None:
-                        send(event)
-                        if event["type"] == "error":
-                            # go2rtc gave up on the session (e.g. no codec in common).
-                            break
-                # Over: no more candidates for it, while the socket closes.
-                live.sessions.pop(session.session_id, None)
-            send(
-                {"type": "error", "message": YIELDED} if yielded else {"type": "closed"}
-            )
-        except (LiveError, Go2rtcError) as err:
-            send({"type": "error", "message": redact(str(err))})
-        finally:
-            live.sessions.pop(session.session_id, None)
-            if hold is not None:
-                hold.release()
-
     # Ack first: the task starts eagerly and may send events right away.
     connection.send_result(msg["id"])
     send({"type": "session", "session_id": session.session_id})
-    task = hass.async_create_background_task(run(), "reolink_viewer live webrtc")
+    task = hass.async_create_background_task(
+        async_relay_session(
+            hass,
+            live,
+            stream,
+            session,
+            offer=msg["offer"],
+            send=send,
+            spare=msg["spare"],
+        ),
+        "reolink_viewer live webrtc",
+    )
     connection.subscriptions[msg["id"]] = task.cancel
-
-
-def _relay(data: str, timing: dict[str, float], elapsed: Any) -> dict[str, Any] | None:
-    """Turn a go2rtc websocket message into an event for the browser."""
-    try:
-        message = json.loads(data)
-    except ValueError:
-        return None
-    if not isinstance(message, dict):
-        return None
-    kind, value = message.get("type"), message.get("value")
-    if kind == "webrtc" and isinstance(value, dict) and value.get("type") == "answer":
-        timing["answer_ms"] = elapsed()
-        return {"type": "answer", "sdp": str(value.get("sdp", "")), "timing": timing}
-    if kind == "webrtc/candidate" and isinstance(value, str):
-        return {"type": "candidate", "candidate": value}
-    if kind == "error":
-        return {"type": "error", "message": redact(str(value))}
-    return None
-
-
-def _ice_servers(hass: HomeAssistant) -> list[dict[str, Any]]:
-    """Home Assistant's ICE servers, as go2rtc wants them (URLs as a list)."""
-    servers = []
-    for server in async_get_ice_servers(hass):
-        item = server.to_dict()
-        urls = item.get("urls")
-        item["urls"] = [urls] if isinstance(urls, str) else list(urls or [])
-        servers.append(item)
-    return servers
 
 
 @websocket_api.websocket_command(
@@ -341,19 +259,13 @@ async def ws_live_candidate(
     if session is None or session.owner != id(connection):
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "No such session")
         return
-    if session.ws is None:
-        if len(session.early) < MAX_EARLY_CANDIDATES:
-            session.early.append(msg["candidate"])
-    else:
-        try:
-            await session.ws.send_json(
-                {"type": "webrtc/candidate", "value": msg["candidate"]}
-            )
-        except ConnectionError:
-            connection.send_error(
-                msg["id"], websocket_api.ERR_NOT_FOUND, "The session has ended"
-            )
-            return
+    try:
+        await async_add_candidate(session, msg["candidate"])
+    except ConnectionError:
+        connection.send_error(
+            msg["id"], websocket_api.ERR_NOT_FOUND, "The session has ended"
+        )
+        return
     connection.send_result(msg["id"])
 
 

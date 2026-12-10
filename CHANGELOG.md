@@ -3,6 +3,21 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.76.0
+
+**Faster camera entities for other cards.** Each mains-powered camera gets a camera
+entity of its own, "Front Door (Reolink Viewer)", for Home Assistant's own cards, the
+Advanced Camera Card and the Home Assistant app's camera views. They are off to start
+with: enable the ones you want under **Settings → Devices & services → Entities**
+(search for "(Reolink Viewer)").
+
+- **The picture** is the one Reolink Viewer keeps, so it shows at once, and is taken
+  again every 10 seconds while a card shows it.
+- **The video** is the camera's low stream through Reolink Viewer, over WebRTC. On a
+  camera kept warm it skips connecting to the camera, but still waits for the
+  camera's next full frame (1 to 4 seconds). The Reolink camera card starts at once.
+- Every Home Assistant user can watch them. Battery cameras have none.
+
 ## 0.75.0
 
 **Settings marks what you changed from factory.** Reolink cameras keep each setting's

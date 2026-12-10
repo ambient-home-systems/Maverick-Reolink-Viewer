@@ -126,6 +126,41 @@ async def test_refreshes_while_watched_only(setup: Setup) -> None:
         assert len(setup.host.calls) == stopped
 
 
+async def test_a_camera_entitys_picture(setup: Setup) -> None:
+    """Phase 7.3: the kept one at once, a new one behind it once old; batteries once."""
+    service = setup.service
+    # None kept: the first is waited for.
+    image = await service.async_latest("cam1", 10)
+    assert image is not None
+    assert image.data == JPEG
+    assert setup.host.calls == [1]
+    # Fresh: from memory.
+    assert await service.async_latest("cam1", 10) is image
+    assert await service.async_latest("cam1") is image  # REFRESH_S by default
+    assert setup.host.calls == [1]
+    # Old: served at once, a new one taken behind it.
+    setup.host.gate = asyncio.Event()
+    assert await service.async_latest("cam1", 0) is image
+    await asyncio.sleep(0.01)
+    assert setup.host.calls == [1, 1]
+    setup.host.gate.set()
+    await setup.settle()
+    newer = service.get("cam1")
+    assert newer is not None
+    assert newer is not image
+    # A battery camera's first only: it may sleep.
+    assert await service.async_latest("cam3", 0) is not None
+    assert await service.async_latest("cam3", 0) is not None
+    await setup.settle()
+    assert setup.host.calls.count(0) == 1
+    assert await service.async_latest("nope") is None
+    # A camera that fails: none, and not asked again before RETRY_S.
+    setup.host.result = None
+    assert await service.async_latest("cam2", 10) is None
+    assert await service.async_latest("cam2", 10) is None
+    assert setup.host.calls.count(2) == 1
+
+
 async def test_a_watch_of_some_cameras_takes_only_theirs(setup: Setup) -> None:
     """A dashboard card's watch takes and passes on its camera's picture only."""
     with patch.object(images, "REFRESH_S", 0.05):

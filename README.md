@@ -10,7 +10,9 @@ It adds a **Reolink** panel to Home Assistant's sidebar:
   screen in HD; picture-in-picture; the camera's own controls (pan and tilt, zoom,
   presets, floodlight, siren).
 - **On dashboards:** the **Reolink camera** card shows a camera live on any
-  dashboard, as fast as the panel does: on a wall tablet, for instance.
+  dashboard, as fast as the panel does: on a wall tablet, for instance. Other cards
+  can use a camera entity of its own, "Front Door (Reolink Viewer)", whose picture
+  shows at once.
 - **Events:** today's events from every camera under the board, and any day's in the
   Events tab, filtered by camera and by what was seen (person, vehicle, animal,
   package, a doorbell press).

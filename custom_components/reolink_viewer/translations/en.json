@@ -17,14 +17,19 @@
     }
   },
   "entity": {
-    "switch": {
-      "keep_warm": {
-        "name": "{camera} keep live view warm"
-      }
-    },
     "binary_sensor": {
       "unusual_activity": {
         "name": "{camera} unusual activity"
+      }
+    },
+    "camera": {
+      "live": {
+        "name": "{camera} (Reolink Viewer)"
+      }
+    },
+    "switch": {
+      "keep_warm": {
+        "name": "{camera} keep live view warm"
       }
     }
   },
