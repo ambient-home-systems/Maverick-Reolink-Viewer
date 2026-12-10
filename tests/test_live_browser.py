@@ -18,7 +18,6 @@ without them unless RV_BROWSER_TESTS=1 (CI), where it fails instead.
 
 import asyncio
 from collections.abc import AsyncGenerator
-from datetime import timedelta
 import json
 import os
 from pathlib import Path
@@ -26,19 +25,15 @@ import subprocess
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from pytest_homeassistant_custom_component.common import (
-    MockConfigEntry,
-    async_fire_time_changed,
-)
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import (
     ClientSessionGenerator,
     WebSocketGenerator,
 )
 
-from homeassistant.config_entries import RELOAD_AFTER_UPDATE_DELAY
+from custom_components.reolink_viewer.const import CONF_CAMERA_ENTITIES
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from homeassistant.util import dt as dt_util
 
 from .test_live_go2rtc import _finder
 from .test_mse_browser import _missing, _node_path
@@ -312,18 +307,17 @@ async def camera_live(
     fake_camera: str,
 ) -> AsyncGenerator[str]:
     """The camera's entity enabled, its sub the Opus stream, its picture a JPEG."""
+    # Turned on in the options, as its owner would.
+    hass.config_entries.async_update_entry(
+        viewer_entry, options={CONF_CAMERA_ENTITIES: True}
+    )
+    await hass.async_block_till_done()
     entities = er.async_get(hass)
     (camera,) = [
         e
         for e in er.async_entries_for_config_entry(entities, viewer_entry.entry_id)
         if e.domain == "camera"
     ]
-    # Enabled as its owner would: Home Assistant reloads the integration after.
-    entities.async_update_entity(camera.entity_id, disabled_by=None)
-    async_fire_time_changed(
-        hass, dt_util.utcnow() + timedelta(seconds=RELOAD_AFTER_UPDATE_DELAY + 1)
-    )
-    await hass.async_block_till_done()
     reolink_host.get_rtsp_stream_source = AsyncMock(
         side_effect=lambda ch, stream=None, check=True: f"{fake_camera}/opus"
     )

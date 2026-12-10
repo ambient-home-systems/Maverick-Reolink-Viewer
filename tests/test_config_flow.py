@@ -5,6 +5,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.reolink_viewer.config_flow import unhelpful_signals
 from custom_components.reolink_viewer.const import (
     CONF_BAICHUAN_DEEP_START,
+    CONF_CAMERA_ENTITIES,
     CONF_EVENT_CLIP_AFTER,
     CONF_EVENT_CLIP_BEFORE,
     CONF_LEARN_NORMAL,
@@ -44,7 +45,7 @@ async def test_single_instance(hass: HomeAssistant) -> None:
 
 
 async def test_options_flow(hass: HomeAssistant) -> None:
-    """Deep starts on by default; learning off; balanced marks, all cameras together."""
+    """Deep starts on by default; camera entities and learning off; balanced marks."""
     entry = MockConfigEntry(domain=DOMAIN, data={})
     entry.add_to_hass(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
@@ -54,6 +55,7 @@ async def test_options_flow(hass: HomeAssistant) -> None:
     assert schema is not None
     assert schema({}) == {
         CONF_BAICHUAN_DEEP_START: True,
+        CONF_CAMERA_ENTITIES: False,
         CONF_LEARN_NORMAL: False,
         CONF_UNUSUAL_SENSITIVITY: "balanced",
         CONF_UNUSUAL_SCOPE: "together",
@@ -64,6 +66,7 @@ async def test_options_flow(hass: HomeAssistant) -> None:
     }
     chosen = {
         CONF_BAICHUAN_DEEP_START: False,
+        CONF_CAMERA_ENTITIES: True,
         CONF_LEARN_NORMAL: True,
         CONF_UNUSUAL_SENSITIVITY: "few",
         CONF_UNUSUAL_SCOPE: "host",

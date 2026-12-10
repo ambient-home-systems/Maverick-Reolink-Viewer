@@ -5,11 +5,12 @@ entry here.
 
 ## 0.76.0
 
-**Faster camera entities for other cards.** Each mains-powered camera gets a camera
-entity of its own, "Front Door (Reolink Viewer)", for Home Assistant's own cards, the
-Advanced Camera Card and the Home Assistant app's camera views. They are off to start
-with: enable the ones you want under **Settings → Devices & services → Entities**
-(search for "(Reolink Viewer)").
+**Faster camera entities for other cards, as an option.** Turn on **Camera entities
+for other cards** in Reolink Viewer's options (**Settings → Devices & services →
+Reolink Viewer → Configure**), and each mains-powered camera gets a camera entity of
+its own, "Front Door (Reolink Viewer)", for Home Assistant's own cards, the Advanced
+Camera Card and the Home Assistant app's camera views. The option is off to start
+with, and turning it off removes them.
 
 - **The picture** is the one Reolink Viewer keeps, so it shows at once, and is taken
   again every 10 seconds while a card shows it.

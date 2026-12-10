@@ -4,7 +4,6 @@ import asyncio
 from collections.abc import AsyncGenerator
 import contextlib
 from dataclasses import replace
-from datetime import timedelta
 import json
 from types import SimpleNamespace
 from typing import Any
@@ -20,11 +19,11 @@ from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
 from custom_components.reolink_viewer import camera as viewer_camera, devices
 from custom_components.reolink_viewer.camera import DISCOVER_S, camera_unique_id
+from custom_components.reolink_viewer.const import CONF_CAMERA_ENTITIES
 from custom_components.reolink_viewer.live.go2rtc import Go2rtcError
 from custom_components.reolink_viewer.live.service import LiveService
 from custom_components.reolink_viewer.live.streams import LiveStream
 from homeassistant.components.camera import async_get_image
-from homeassistant.config_entries import RELOAD_AFTER_UPDATE_DELAY
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
@@ -113,24 +112,27 @@ async def enabled(
     loaded_with_entities: MockConfigEntry,
     viewer_entry: MockConfigEntry,
 ) -> str:
-    """The camera's entity, enabled as its owner would (then reloaded)."""
-    entities = er.async_get(hass)
-    (camera,) = [
-        e
-        for e in er.async_entries_for_config_entry(entities, viewer_entry.entry_id)
-        if e.domain == "camera"
-    ]
-    await _enable(hass, camera.entity_id)
+    """The camera's entity, its option turned on."""
+    await _set_option(hass, viewer_entry, True)
+    (camera,) = _cameras(hass, viewer_entry)
     return camera.entity_id
 
 
-async def _enable(hass: HomeAssistant, entity_id: str) -> None:
-    """Enable an entity: Home Assistant reloads the integration a little later."""
-    er.async_get(hass).async_update_entity(entity_id, disabled_by=None)
-    async_fire_time_changed(
-        hass, dt_util.utcnow() + timedelta(seconds=RELOAD_AFTER_UPDATE_DELAY + 1)
+async def _set_option(hass: HomeAssistant, entry: MockConfigEntry, on: bool) -> None:
+    """Set "Camera entities for other cards", as the options form does."""
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, CONF_CAMERA_ENTITIES: on}
     )
     await hass.async_block_till_done()
+
+
+def _cameras(hass: HomeAssistant, entry: MockConfigEntry) -> list[er.RegistryEntry]:
+    entities = er.async_get(hass)
+    return [
+        e
+        for e in er.async_entries_for_config_entry(entities, entry.entry_id)
+        if e.domain == "camera"
+    ]
 
 
 def _go2rtc(viewer_entry: MockConfigEntry, monkeypatch: pytest.MonkeyPatch) -> GoServer:
@@ -152,28 +154,21 @@ def _live(viewer_entry: MockConfigEntry) -> LiveService:
     return live
 
 
-async def test_one_disabled_camera_per_mains_camera(
+async def test_an_option_adds_and_removes_them(
     hass: HomeAssistant,
     hass_ws_client: WebSocketGenerator,
     reolink_host: MagicMock,
     loaded_with_entities: MockConfigEntry,
     viewer_entry: MockConfigEntry,
 ) -> None:
-    """Disabled by default; enabled, it is "<camera> (Reolink Viewer)", over WebRTC."""
-    entities = er.async_get(hass)
-    ours = [
-        e
-        for e in er.async_entries_for_config_entry(entities, viewer_entry.entry_id)
-        if e.domain == "camera"
-    ]
+    """None by default; on, "<camera> (Reolink Viewer)" over WebRTC; off, gone."""
+    assert _cameras(hass, viewer_entry) == []
+    await _set_option(hass, viewer_entry, True)
     (source,) = devices.async_image_sources(hass).values()
-    assert [e.unique_id for e in ours] == [camera_unique_id(source.camera_id)]
-    (entry,) = ours
-    assert entry.disabled_by is er.RegistryEntryDisabler.INTEGRATION
+    (entry,) = _cameras(hass, viewer_entry)
+    assert entry.unique_id == camera_unique_id(source.camera_id)
+    assert entry.disabled_by is None
     assert entry.entity_id.endswith("_reolink_viewer")
-    assert hass.states.get(entry.entity_id) is None
-
-    await _enable(hass, entry.entity_id)
     state = hass.states.get(entry.entity_id)
     assert state is not None
     assert state.state == "idle"
@@ -183,6 +178,20 @@ async def test_one_disabled_camera_per_mains_camera(
         client, {"type": "camera/capabilities", "entity_id": entry.entity_id}
     )
     assert msg["result"] == {"frontend_stream_types": ["web_rtc"]}
+
+    # Off: removed, from the states and the registry; on again, back.
+    await _set_option(hass, viewer_entry, False)
+    assert _cameras(hass, viewer_entry) == []
+    assert hass.states.get(entry.entity_id) is None
+    async_fire_time_changed(hass, dt_util.utcnow() + DISCOVER_S)
+    await hass.async_block_till_done()
+    assert _cameras(hass, viewer_entry) == []
+    await _set_option(hass, viewer_entry, True)
+    (again,) = _cameras(hass, viewer_entry)
+    assert again.entity_id == entry.entity_id
+    state = hass.states.get(entry.entity_id)
+    assert state is not None
+    assert state.state == "idle"
 
 
 async def test_the_picture_comes_from_the_kept_one(

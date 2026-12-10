@@ -726,7 +726,7 @@ ring_full_screen: 30 # a doorbell: seconds full screen when it rings (0: not)
 
 Home Assistant's own cards (**Picture entity**, **Picture glance**), the Advanced
 Camera Card and the Home Assistant app's camera views play a camera entity. Reolink
-Viewer adds one per camera, "Front Door (Reolink Viewer)", for those cards to use
+Viewer can add one per camera, "Front Door (Reolink Viewer)", for those cards to use
 instead of the Reolink integration's own:
 
 - **Its picture** is the camera's last picture, which Reolink Viewer keeps, so it
@@ -739,14 +739,17 @@ instead of the Reolink integration's own:
   [Reolink camera](#a-camera-on-a-dashboard) card starts at once, so use it where
   you can.
 
-They are off to start with. To turn them on:
+They are an option, off to start with. To turn them on:
 
-1. Go to **Settings → Devices & services → Entities** and search for
-   **(Reolink Viewer)**.
-2. Select the cameras you want and choose **Enable selected**. Home Assistant adds
-   them about 30 seconds later.
+1. Go to **Settings → Devices & services → Reolink Viewer** and choose
+   **Configure**.
+2. Turn on **Camera entities for other cards** and choose **Submit**. They are
+   added at once.
 3. In the card, choose the camera ending in "(Reolink Viewer)", for instance
    `camera.front_door_reolink_viewer`.
+
+Turning the option off removes them again. To hide only some, disable those
+entities in Home Assistant as usual.
 
 Every Home Assistant user can watch them, admin or not. Battery cameras running on
 their battery have none: they are never kept warm, so there is nothing faster to
