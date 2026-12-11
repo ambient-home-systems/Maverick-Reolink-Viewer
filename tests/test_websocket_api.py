@@ -9,9 +9,10 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
-from custom_components.reolink_viewer import bridge, websocket_api
+from custom_components.reolink_viewer import bridge
 from custom_components.reolink_viewer.scheduler import Priority
 from custom_components.reolink_viewer.vodcache import VodCacheError
+from custom_components.reolink_viewer.websocket_api import playback
 from homeassistant.components.ffmpeg import FFmpegManager
 from homeassistant.core import HomeAssistant
 
@@ -92,12 +93,12 @@ async def test_no_recording_is_fetched_ahead_from_a_camera_played_by_cut(
     client = await hass_ws_client(hass)
     with (
         patch.object(
-            websocket_api,
+            playback,
             "_playback_source",
             return_value=(loaded_viewer, source),
         ),
         patch.object(
-            websocket_api,
+            playback,
             "_recording",
             AsyncMock(return_value=(recording, "s1")),
         ),
@@ -140,12 +141,12 @@ async def test_a_click_takes_the_doorbells_turn_and_a_preload_waits(
     client = await hass_ws_client(hass)
     with (
         patch.object(
-            websocket_api,
+            playback,
             "_playback_source",
             return_value=(loaded_viewer, source),
         ),
         patch.object(
-            websocket_api,
+            playback,
             "_recording",
             AsyncMock(return_value=(recording, "s1")),
         ),
@@ -185,12 +186,12 @@ async def test_a_preload_of_an_nvr_recording_is_unchanged(
     client = await hass_ws_client(hass)
     with (
         patch.object(
-            websocket_api,
+            playback,
             "_playback_source",
             return_value=(loaded_viewer, source),
         ),
         patch.object(
-            websocket_api,
+            playback,
             "_recording",
             AsyncMock(return_value=(MagicMock(), "s1")),
         ),
