@@ -128,13 +128,19 @@ async def test_device_entities_and_details(
         )
         if d.via_device_id is not None
     }
-    expected = {
-        e.entity_id
+    on_devices = [
+        e
         for d in device_ids
         for e in er.async_entries_for_device(ent_reg, d, include_disabled_entities=True)
-    }
+    ]
+    expected = {e.entity_id for e in on_devices if e.platform == "reolink"}
     entities = {e["entity_id"]: e for e in conn["entities"]}
     assert set(entities) == expected
+    # Reolink Viewer's own entities sit on the camera's device too, but the
+    # Settings tab lists only the Reolink integration's.
+    ours = {e.entity_id for e in on_devices if e.platform == "reolink_viewer"}
+    assert ours
+    assert not ours & set(entities)
     for entity in entities.values():
         assert entity["key"] is not None, entity
         assert entity["category"] != OTHER_CATEGORY, entity

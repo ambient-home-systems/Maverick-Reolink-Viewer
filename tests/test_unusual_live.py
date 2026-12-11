@@ -17,7 +17,11 @@ from pytest_homeassistant_custom_component.common import (
     async_get_device_automations,
 )
 
-from custom_components.reolink_viewer.const import CONF_LEARN_NORMAL, DOMAIN
+from custom_components.reolink_viewer.const import (
+    CONF_LEARN_NORMAL,
+    DOMAIN,
+    SHARED_DEVICE,
+)
 from custom_components.reolink_viewer.unusual.events import Event
 from custom_components.reolink_viewer.unusual.live import (
     HOLD_S,
@@ -28,7 +32,7 @@ from custom_components.reolink_viewer.unusual.live import (
 )
 from custom_components.reolink_viewer.unusual.score import Score
 from homeassistant.components.device_automation import DeviceAutomationType
-from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
+from homeassistant.const import STATE_OFF, STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.setup import async_setup_component
@@ -304,13 +308,19 @@ def _sensor(hass: HomeAssistant) -> er.RegistryEntry:
 async def test_each_camera_has_an_unusual_activity_sensor_and_trigger(
     hass: HomeAssistant, learning: MockConfigEntry
 ) -> None:
-    """On Reolink Viewer's own device; off until something unusual; and its trigger."""
+    """On the camera's device; off until something unusual; and its triggers."""
     sensor = _sensor(hass)
     camera = sensor.unique_id.removesuffix("_unusual_activity")
     cameras = dr.async_get(hass)
-    assert cameras.async_get(camera) is not None, "the sensor names a camera's device"
-    assert sensor.device_id is not None
-    ours = cameras.async_get(sensor.device_id)
+    device = cameras.async_get(camera)
+    assert device is not None, "the sensor names a camera's device"
+    # On the camera's own device, which stays the Reolink integration's.
+    assert sensor.device_id == camera
+    reolink = hass.config_entries.async_get_entry(device.config_entry_id)
+    assert reolink is not None
+    assert reolink.domain == "reolink"
+    # Reolink Viewer's own device holds the "Something unusual seen" triggers.
+    ours = cameras.async_get_device_by_identifier(SHARED_DEVICE, learning.entry_id)
     assert ours is not None
     assert ours.config_entry_id == learning.entry_id
     assert ours.name == "Reolink Viewer"
@@ -318,8 +328,10 @@ async def test_each_camera_has_an_unusual_activity_sensor_and_trigger(
     state = hass.states.get(entity_id)
     assert state is not None
     assert state.state == STATE_OFF
-    assert state.attributes["camera_id"] == camera
-    assert state.attributes["friendly_name"].endswith("unusual activity")
+    assert "camera_id" not in state.attributes
+    assert "device_class" not in state.attributes
+    assert sensor.entity_category is None
+    assert state.attributes["friendly_name"] == f"{device.name} Unusual activity"
 
     watch = learning.runtime_data.watch
     now = time.time()
@@ -337,6 +349,8 @@ async def test_each_camera_has_an_unusual_activity_sensor_and_trigger(
     assert state.state == STATE_ON
     assert state.attributes["kind"] == "person"
     assert state.attributes["reason"].startswith("Person at 03:12")
+    assert "threshold" in state.attributes
+    assert "line" not in state.attributes
 
     triggers = await async_get_device_automations(
         hass, DeviceAutomationType.TRIGGER, ours.id
@@ -374,10 +388,31 @@ async def test_each_camera_has_an_unusual_activity_sensor_and_trigger(
     await hass.async_block_till_done()
     assert [c.data["why"] for c in calls] == ["Person."]
 
-    # Learning off: the sensor is unavailable.
+    # The camera's device offers the sensor's own trigger, and none of ours.
+    on_camera = await async_get_device_automations(
+        hass, DeviceAutomationType.TRIGGER, camera
+    )
+    assert not [t for t in on_camera if t["domain"] == DOMAIN]
+    assert any(
+        t.get("entity_id") == sensor.id and t["type"] == "turned_on" for t in on_camera
+    )
+
+    # Learning off: the sensor is gone, from the states and the registry.
     hass.config_entries.async_update_entry(learning, options={CONF_LEARN_NORMAL: False})
     await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get(entity_id) is None
+    assert er.async_get(hass).async_get(entity_id) is None
+    assert cameras.async_get(camera) is not None  # the camera's device stays
+    # A trigger stored on Reolink Viewer's device still attaches and fires.
+    hass.bus.async_fire(UNUSUAL_EVENT, {"device_id": camera, "reason": "Still."})
+    await hass.async_block_till_done()
+    assert [c.data["why"] for c in calls] == ["Person.", "Still."]
+
+    # On again: back, with the same entity id.
+    hass.config_entries.async_update_entry(learning, options={CONF_LEARN_NORMAL: True})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert _sensor(hass).entity_id == entity_id
     state = hass.states.get(entity_id)
     assert state is not None
-    assert state.state == STATE_UNAVAILABLE
+    assert state.state == STATE_OFF
     watch.async_stop()

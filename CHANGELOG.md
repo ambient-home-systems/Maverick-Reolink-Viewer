@@ -31,6 +31,20 @@ it. What you use every day works as before.
   the **ⓘ** button on each live tile, show only to administrators too.
 - **The Playback timeline style moved** from **Details** under the player to
   **Devices → This device**, as **Playback timeline**. Your choice is kept.
+- **Reolink Viewer's switches and sensors are on each camera's page.** "Keep live view
+  warm", "Unusual activity" and the camera entities for other cards now show on the
+  camera's own device page, named after the camera ("Front Door Keep live view
+  warm"). Their entity IDs, and your automations, stay the same. "Something unusual
+  seen on …" is still offered on the Reolink Viewer device.
+- **"Unusual activity" sensors exist only while Learn what is normal is on.** Turning
+  it off removes them; turning it on again brings them back. Their attribute `line`
+  is now `threshold`, and `camera_id` is gone. The `reolink_viewer_unusual` event is
+  unchanged.
+- An entity whose camera is removed from Home Assistant is now removed too. A camera
+  that is only offline, or a Reolink integration that is reloading, keeps its
+  entities.
+- New: a **Recording cache size** sensor on the Reolink Viewer device, off to start
+  with.
 - **Less to break on a Home Assistant update.** Reolink Viewer now relies on fewer
   parts of the Reolink integration, so a change there is less likely to turn its
   video off.

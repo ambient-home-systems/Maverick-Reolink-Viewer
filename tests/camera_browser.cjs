@@ -1,4 +1,4 @@
-// Phase 7.3: a dashboard's view of a camera entity "<camera> (Reolink Viewer)".
+// A dashboard's view of a camera entity "<camera> Reolink Viewer".
 //
 // Run by tests/test_live_browser.py with: the HA test server's origin, an
 // access token (a user who is not an admin) and the camera entity's id, whose

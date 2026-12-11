@@ -56,6 +56,7 @@ from .const import (
     VOD_CACHE_DIR,
     VOD_CACHE_MAX_BYTES,
 )
+from .discovery import Discovery, async_register_shared_device
 from .events import SeenStore
 from .factory import FactoryValues
 from .journal import Journal, delete_journal, journal_path
@@ -80,9 +81,10 @@ from .websocket_api import async_register_commands
 _LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-# Unusual activity sensors; per mains-powered camera, a camera entity (off by
-# default) and a keep-warm switch.
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.CAMERA, Platform.SWITCH]
+# On each camera's device: an unusual-activity sensor (while learning is on)
+# and, if mains-powered, a camera entity (off by default) and a keep-warm
+# switch. On Reolink Viewer's own device: the recording cache's size.
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.CAMERA, Platform.SENSOR, Platform.SWITCH]
 
 FRONTEND_DIR = Path(__file__).parent / FRONTEND_DIST_DIR
 # Static paths cannot be unregistered, so register them once per HA run.
@@ -252,6 +254,7 @@ async def async_setup_entry(
         thumbnails=thumbnails,
         check_reports=check_reports,
         seen=seen,
+        discovery=Discovery(hass, entry.entry_id),
         live=live,
         compat_ok=compat.ok,
         journal=journal,
@@ -268,6 +271,8 @@ async def async_setup_entry(
     entry.async_on_unload(fired.async_stop)
     await _async_apply_learning(hass, entry)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
+    async_register_shared_device(hass, entry.entry_id)
+    entry.runtime_data.discovery.async_start(entry)
 
     async def stop_live(_event: Event) -> None:
         # Not left running past Home Assistant (it would hold its ports).
@@ -390,8 +395,9 @@ async def _async_apply_learning(
 async def _async_options_updated(
     hass: HomeAssistant, entry: ReolinkViewerConfigEntry
 ) -> None:
-    """Apply the options that need it at once (the journal)."""
+    """Apply the options that need it at once (the journal, the entities)."""
     await _async_apply_learning(hass, entry)
+    entry.runtime_data.discovery.async_run()
 
 
 async def async_remove_entry(

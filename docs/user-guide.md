@@ -232,7 +232,8 @@ view, but not for cameras that keep no recordings. Each camera kept warm uses on
 its NVR's or its own video slots all the time, so turn it off for cameras you rarely
 watch. Battery cameras running on their battery are never kept warm.
 
-Keep warm is also a switch in Home Assistant ("Front Door keep live view warm"), so
+Keep warm is also a switch in Home Assistant, "Front Door Keep live view warm", on the
+camera's own device page (Settings → Devices & services → Reolink → the camera), so
 you can change it from automations and dashboards.
 
 ### Today's events
@@ -408,11 +409,14 @@ against what the camera has learned. When it is unusual:
   within 5 minutes of the last. An animal wandering the yard for two hours is one
   notification, not thirty; a visitor walking from the front to the back yard is one.
   A press of the doorbell is its own. The timetable still marks each that stands out.
-- **"<Camera> unusual activity"**, a sensor per camera on the **Reolink Viewer** device
-  (Settings → Devices & services → Reolink Viewer), turns on until 30 s after the
-  detection ends. Its attributes hold the last mark's kind and reason.
-- **In the automation editor**, the Reolink Viewer device offers "Something unusual seen
-  on <camera>" for each camera, beside its sensors' "turned on".
+- **"<Camera> Unusual activity"**, a sensor on each camera's own device page (Settings
+  → Devices & services → Reolink → the camera), turns on until 30 s after the
+  detection ends. Its attributes hold the last mark's kind, reason, score, threshold
+  and start. The sensors exist only while **Learn what is normal** is on: turning it
+  off removes them, and turning it on again brings them back with the same names.
+- **In the automation editor**, the camera's device offers its sensor's "turned on",
+  and the **Reolink Viewer** device (Settings → Devices & services → Reolink Viewer)
+  offers "Something unusual seen on <camera>" for each camera.
 
 A notification only for what is unusual, with the reason:
 
@@ -725,8 +729,8 @@ ring_full_screen: 30 # a doorbell: seconds full screen when it rings (0: not)
 
 Home Assistant's own cards (**Picture entity**, **Picture glance**), the Advanced
 Camera Card and the Home Assistant app's camera views play a camera entity. Reolink
-Viewer can add one per camera, "Front Door (Reolink Viewer)", for those cards to use
-instead of the Reolink integration's own:
+Viewer can add one per camera, "Front Door Reolink Viewer" on the camera's own device
+page, for those cards to use instead of the Reolink integration's own:
 
 - **Its picture** is the camera's last picture, which Reolink Viewer keeps, so it
   shows at once. While a card shows it, it is taken again every 10 seconds.
@@ -744,7 +748,7 @@ They are an option, off to start with. To turn them on:
    **Configure**.
 2. Turn on **Camera entities for other cards** and choose **Submit**. They are
    added at once.
-3. In the card, choose the camera ending in "(Reolink Viewer)", for instance
+3. In the card, choose the camera ending in "Reolink Viewer", for instance
    `camera.front_door_reolink_viewer`.
 
 Turning the option off removes them again. To hide only some, disable those
@@ -807,6 +811,10 @@ firmware and streams, and the state of live view and the recordings it keeps. At
 it when you report a problem. It reads only what Reolink Viewer already knows, so it
 wakes no camera, and it leaves out passwords, addresses, serial numbers and other
 private details.
+
+The **Reolink Viewer** device also has a **Recording cache size** sensor, off to
+start with: how much disk the recordings copied for playback take. Enable it on the
+device's page to follow it.
 
 ## On a phone
 

@@ -1,0 +1,25 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "unusual_activity": {
+        "default": "mdi:eye-circle-outline",
+        "state": {
+          "on": "mdi:eye-circle"
+        }
+      }
+    },
+    "switch": {
+      "keep_warm": {
+        "default": "mdi:fire",
+        "state": {
+          "off": "mdi:fire-off"
+        }
+      }
+    },
+    "sensor": {
+      "recording_cache": {
+        "default": "mdi:database"
+      }
+    }
+  }
+}

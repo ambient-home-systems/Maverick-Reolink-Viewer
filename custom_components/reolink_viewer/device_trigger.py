@@ -1,8 +1,11 @@
-"""Device triggers: "Something unusual seen on <camera>" (Phase 8 step 4).
+"""Device triggers: "Something unusual seen on <camera>".
 
-On Reolink Viewer's own device (``binary_sensor.UNUSUAL_DEVICE``), one per
-camera with an "Unusual activity" sensor there; each fires with the
-``reolink_viewer_unusual`` event for its camera, once per incident.
+On Reolink Viewer's own device (``const.SHARED_DEVICE``), one per camera with
+an "Unusual activity" sensor; each fires with the ``reolink_viewer_unusual``
+event for its camera, once per incident. The sensors sit on the cameras'
+devices, which stay the Reolink integration's: Home Assistant asks only a
+device's own integration for its device triggers, so these stay here, and
+each camera's device offers its sensor's "turned on" instead.
 """
 
 from typing import Any
@@ -17,8 +20,8 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.trigger import TriggerActionType, TriggerInfo
 from homeassistant.helpers.typing import ConfigType
 
-from .binary_sensor import UNUSUAL_DEVICE
-from .const import DOMAIN
+from .binary_sensor import UNUSUAL_SENSOR_SUFFIX
+from .const import DOMAIN, SHARED_DEVICE
 from .unusual.live import UNUSUAL_EVENT
 
 TRIGGER_UNUSUAL = "unusual"
@@ -42,11 +45,14 @@ async def async_get_triggers(
     """Return "Something unusual seen on <camera>", per camera with the sensor."""
     devices = dr.async_get(hass)
     device = devices.async_get(device_id)
-    if device is None or UNUSUAL_DEVICE not in device.identifiers:
+    if device is None or SHARED_DEVICE not in device.identifiers:
         return []
     triggers = []
-    for entry in er.async_entries_for_device(er.async_get(hass), device_id):
-        camera = entry.unique_id.removesuffix("_unusual_activity")
+    entries = er.async_entries_for_config_entry(
+        er.async_get(hass), device.config_entry_id
+    )
+    for entry in entries:
+        camera = entry.unique_id.removesuffix(UNUSUAL_SENSOR_SUFFIX)
         if entry.domain != "binary_sensor" or camera == entry.unique_id:
             continue
         found = devices.async_get(camera)

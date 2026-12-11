@@ -37,7 +37,14 @@ custom_components/reolink_viewer/
     service.py       #   the above per entry; WebRTC sessions
     views.py         #   signed MSE websocket (from the cache), frames and pictures
     websocket.py     #   live/* commands (WebRTC signaling, pictures, keep warm)
-  switch.py          # a "keep live view warm" switch per mains-powered camera
+  discovery.py       # one discovery of the cameras for every platform; stale entities
+  switch.py          # "Keep live view warm", per mains-powered camera, on its device
+  binary_sensor.py   # "Unusual activity", per camera, while learning is on
+  camera.py          # "<camera> Reolink Viewer" camera entities (an option)
+  sensor.py          # the recording cache's size (diagnostic, off by default)
+  device_trigger.py  # "Something unusual seen on <camera>", on Reolink Viewer's device
+  diagnostics.py     # Download diagnostics (redacted; no camera I/O)
+  icons.json
   models.py          # runtime data of the config entry
   translations/en.json
   frontend_dist/     # built panel bundle (committed; CI checks it matches the source)

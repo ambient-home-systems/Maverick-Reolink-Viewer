@@ -8,6 +8,10 @@ NAME: Final = "Reolink Viewer"
 # The integration we sit on top of. Only bridge.py may touch its internals.
 REOLINK_DOMAIN: Final = "reolink"
 
+# Reolink Viewer's own device: the recording cache's size, and the device that
+# "Something unusual seen on ..." triggers stored before v0.77.0 name.
+SHARED_DEVICE: Final = (DOMAIN, "unusual")
+
 # Sidebar panel
 PANEL_URL_PATH: Final = "reolink-viewer"
 PANEL_TITLE: Final = "Reolink"

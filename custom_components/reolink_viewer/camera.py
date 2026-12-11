@@ -1,4 +1,4 @@
-"""Cameras "<camera> (Reolink Viewer)": faster for any card (Phase 7.3).
+"""Cameras "<camera> Reolink Viewer", on the camera's device: faster for any card.
 
 Home Assistant's stock cards, the Advanced Camera Card and the Companion
 app's camera views play a camera entity. Reolink's own entities open a new
@@ -15,15 +15,14 @@ taken behind the one served once it is PICTURE_MAX_AGE_S old.
 
 An option, off by default ("Camera entities for other cards"): while it is
 off there are none, and turning it off removes them. While it is on, one per
-mains-powered camera, added as cameras appear (looked for again every
-DISCOVER_S, and at once when the option changes). Battery cameras get none,
+mains-powered camera, added as cameras appear (``discovery.py``, at once when
+the option changes). Battery cameras get none,
 as for keep warm: there is nothing faster to give them. A camera that goes
 away leaves its entity unavailable, and so does a battery camera on wired
 power once it is unplugged.
 """
 
 import asyncio
-from datetime import datetime, timedelta
 import logging
 from typing import Any
 
@@ -37,15 +36,14 @@ from homeassistant.components.camera import (
     WebRTCError,
     WebRTCSendMessage,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.event import async_track_time_interval
 
 from . import devices
 from .const import CONF_CAMERA_ENTITIES, DEFAULT_CAMERA_ENTITIES
+from .discovery import async_remove_entities, camera_device, keep
 from .live.service import LiveService, WebRtcSession
 from .live.streams import LiveStream
 from .live.webrtc import async_add_candidate, async_relay_session
@@ -54,7 +52,6 @@ from .models import ReolinkViewerConfigEntry
 _LOGGER = logging.getLogger(__name__)
 
 PARALLEL_UPDATES = 0
-DISCOVER_S = timedelta(seconds=60)
 # Stock cards ask for the picture every 10 s while they show it.
 PICTURE_MAX_AGE_S = 10.0
 STREAM = "sub"
@@ -79,23 +76,21 @@ async def async_setup_entry(
     cameras: dict[str, ViewerCamera] = {}
 
     @callback
-    def discover(_now: datetime | None = None) -> None:
+    def discover() -> None:
         if not entry.options.get(CONF_CAMERA_ENTITIES, DEFAULT_CAMERA_ENTITIES):
             cameras.clear()
-            _remove_all(hass, entry)
+            async_remove_entities(hass, entry.entry_id, Platform.CAMERA)
             return
-        try:
-            sources = devices.async_image_sources(hass)
-        except Exception:
-            _LOGGER.exception("Cannot list the cameras")
-            return
-        new = [
-            ViewerCamera(live, camera_id, source.name)
-            for camera_id, source in sources.items()
-            if not source.is_battery and camera_id not in cameras
-        ]
-        for camera in new:
-            cameras[camera.camera_id] = camera
+        sources = devices.async_image_sources(hass)
+        new = []
+        for camera_id, found in sources.items():
+            if found.is_battery or camera_id in cameras:
+                continue
+            if (device := camera_device(hass, camera_id)) is None:
+                continue  # not in the device registry yet
+            camera = ViewerCamera(live, camera_id, device)
+            keep(cameras, camera_id, camera)
+            new.append(camera)
         if new:
             async_add_entities(new)
         for camera_id, camera in cameras.items():
@@ -103,21 +98,7 @@ async def async_setup_entry(
             source = sources.get(camera_id)
             camera.set_present(source is not None and not source.is_battery)
 
-    async def options_updated(_hass: HomeAssistant, _entry: ConfigEntry) -> None:
-        discover()
-
-    discover()
-    entry.async_on_unload(async_track_time_interval(hass, discover, DISCOVER_S))
-    entry.async_on_unload(entry.add_update_listener(options_updated))
-
-
-@callback
-def _remove_all(hass: HomeAssistant, entry: ReolinkViewerConfigEntry) -> None:
-    """Remove every camera entity of the integration (the option is off)."""
-    registry = er.async_get(hass)
-    for item in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if item.domain == Platform.CAMERA:
-            registry.async_remove(item.entity_id)
+    entry.async_on_unload(data.discovery.async_subscribe(discover))
 
 
 class ViewerCamera(Camera):
@@ -127,13 +108,16 @@ class ViewerCamera(Camera):
     _attr_translation_key = "live"
     _attr_supported_features = CameraEntityFeature.STREAM
 
-    def __init__(self, live: LiveService, camera_id: str, camera_name: str) -> None:
+    def __init__(
+        self, live: LiveService, camera_id: str, device: dr.DeviceEntry
+    ) -> None:
         """Initialize (available until the camera goes away)."""
         super().__init__()
         self._live = live
         self.camera_id = camera_id
         self._attr_unique_id = camera_unique_id(camera_id)
-        self._attr_translation_placeholders = {"camera": camera_name}
+        # On the camera's own device, which stays the Reolink integration's.
+        self.device_entry = device
         # Home Assistant's session id -> ours, and the task relaying it.
         self._sessions: dict[str, tuple[WebRtcSession, asyncio.Task[None]]] = {}
         self._added = False

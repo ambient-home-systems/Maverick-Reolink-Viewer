@@ -7,6 +7,7 @@ from homeassistant.config_entries import ConfigEntry
 from .baichuan_source import BaichuanSource
 from .checks import CheckReports
 from .clips import EventClips
+from .discovery import Discovery
 from .events import SeenStore
 from .factory import FactoryValues
 from .journal import Journal
@@ -33,6 +34,8 @@ class ReolinkViewerData:
     thumbnails: ThumbnailService
     check_reports: CheckReports
     seen: SeenStore
+    # Which cameras have entities: one discovery for every platform.
+    discovery: Discovery
     grants: Grants = field(default_factory=Grants)
     live: LiveService | None = None
     # False in degraded mode: no live features that need the bridge.

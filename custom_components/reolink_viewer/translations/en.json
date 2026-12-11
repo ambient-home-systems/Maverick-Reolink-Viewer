@@ -19,17 +19,39 @@
   "entity": {
     "binary_sensor": {
       "unusual_activity": {
-        "name": "{camera} unusual activity"
+        "name": "Unusual activity",
+        "state_attributes": {
+          "kind": {
+            "name": "Kind"
+          },
+          "reason": {
+            "name": "Reason"
+          },
+          "score": {
+            "name": "Score"
+          },
+          "threshold": {
+            "name": "Threshold"
+          },
+          "start": {
+            "name": "Start"
+          }
+        }
       }
     },
     "camera": {
       "live": {
-        "name": "{camera} (Reolink Viewer)"
+        "name": "Reolink Viewer"
+      }
+    },
+    "sensor": {
+      "recording_cache": {
+        "name": "Recording cache size"
       }
     },
     "switch": {
       "keep_warm": {
-        "name": "{camera} keep live view warm"
+        "name": "Keep live view warm"
       }
     }
   },

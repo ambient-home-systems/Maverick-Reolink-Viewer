@@ -15,7 +15,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.loader import async_get_loaded_integration
 
 from . import bridge, devices, events
-from .binary_sensor import UNUSUAL_DEVICE, UNUSUAL_SENSOR_SUFFIX
+from .binary_sensor import UNUSUAL_SENSOR_SUFFIX
 from .catalog import async_get_catalog
 from .checks import MAX_TEXT
 from .clips import CLIP_KEEP_S, ClipError, clip_name
@@ -24,6 +24,7 @@ from .const import (
     CONF_EVENT_CLIP_BEFORE,
     DEFAULT_EVENT_CLIP_MARGIN,
     DOMAIN,
+    SHARED_DEVICE,
 )
 from .models import ReolinkViewerConfigEntry
 from .scheduler import Priority
@@ -1189,7 +1190,9 @@ async def ws_unusual_check(
     built_at = unusual.model.built_at
     # Who listens: the device trigger (Reolink Viewer's own device), a camera's
     # "Unusual activity" sensor, or an event trigger.
-    device = dr.async_get(hass).async_get_device(identifiers={UNUSUAL_DEVICE})
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        SHARED_DEVICE, entry.entry_id
+    )
     sensors = [
         e.entity_id
         for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
