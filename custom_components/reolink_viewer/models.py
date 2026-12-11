@@ -12,7 +12,6 @@ from .events import SeenStore
 from .factory import FactoryValues
 from .journal import Journal
 from .live.service import LiveService
-from .loopwatch import LoopWatch
 from .scheduler import Scheduler
 from .scrub import ScrubService
 from .thumbnails import ThumbnailService
@@ -54,8 +53,6 @@ class ReolinkViewerData:
     wall: WallStore | None = None
     # Phase 10: scrubbing that shows the picture (key frames from the server).
     scrub: ScrubService | None = None
-    # How late the event loop runs (the playback check reads it with each start).
-    loop: LoopWatch | None = None
     # Phase 11 step 2: events' saved clips, each kept a quarter of an hour.
     clips: EventClips | None = None
     # Phase 11.5: each camera's factory values, for Settings' marks.

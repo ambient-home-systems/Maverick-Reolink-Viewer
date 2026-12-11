@@ -172,7 +172,7 @@ export interface Metrics {
   scrub?: { asked: number; shown: number; missed: number; last?: string };
 }
 
-/** A second viewer's start (the playback check's V row) is given up after this long (ms). */
+/** A second viewer's start (the playback check's slow drag) is given up after this long (ms). */
 const VIEWER_START_LIMIT_MS = 30_000;
 
 /** After a drag's release, its picture stays until the video has a frame, at most this long. */
@@ -1273,7 +1273,7 @@ export class RvPlayback extends LitElement {
   }
 
   /**
-   * A second viewer of this camera, off screen (the playback check's V row):
+   * A second viewer of this camera, off screen (the playback check's slow drag):
    * a player of its own, playing as this tab would (MSE or the file player).
    * It never ends its leases: closing it is closing a tab, which tells the
    * server nothing, so the server's own unread and idle limits must end the

@@ -16,6 +16,9 @@ it. What you use every day works as before.
 - **The NVR capacity test and the picture integrity check are gone** from the live
   check. The live check still measures how quickly each camera's video starts on your
   device.
+- **The playback check is shorter.** It no longer watches whether Home Assistant
+  itself was slow, and no longer plays two viewers of one camera at once. Its other
+  measurements are the same.
 - Code nothing used any more is gone.
 
 ## 0.76.0

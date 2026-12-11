@@ -1510,11 +1510,11 @@ function gt(e) {
 //#endregion
 //#region src/views.ts
 var _t = {
-	events: () => import("./events-view-BNFhbJ4f.js"),
-	list: () => import("./device-list-CfXNgDMc.js"),
-	device: () => import("./device-page-C9Gg7NeY.js"),
-	"live-check": () => import("./live-check-WBrDW3Ay.js"),
-	wall: () => import("./wall-r2aq0VKh.js")
+	events: () => import("./events-view-D9RBgkTW.js"),
+	list: () => import("./device-list-BaLWSEMK.js"),
+	device: () => import("./device-page-e5kFfU_y.js"),
+	"live-check": () => import("./live-check-DIrlPJ4X.js"),
+	wall: () => import("./wall-DdNgcVHa.js")
 }, $ = /* @__PURE__ */ new Map();
 function vt(e) {
 	let t = _t[e];

@@ -1357,16 +1357,6 @@ describe("rv-playback while dragging (Phase 10)", () => {
         rewriting: 1,
         baichuan: { enabled: true, logged_in: 1, logins: 3, logouts: 2, cuts_running: 0 },
       },
-      // Home Assistant's event loop held 1.3 s (v0.62.2's diagnostics), and where (v0.63.3).
-      loop: {
-        held_10s_ms: 1320,
-        held_60s_ms: 1320,
-        period_ms: 250,
-        held_by: [
-          { ago_s: 3, seen_ms: 900, where: ["reolink_viewer/vodcache.py:120 in _scan", "reolink_viewer/vodcache.py:80 in fill"] },
-          { ago_s: 40, seen_ms: 2000, where: ["homeassistant/components/recorder/core.py:9 in old"] },
-        ],
-      },
     };
     hass.responses["reolink_viewer/playback/check_report"] = null;
     const { el, sockets, player } = await scrubMount(hass);
@@ -1385,7 +1375,7 @@ describe("rv-playback while dragging (Phase 10)", () => {
     check.timeScale = 0.02;
     await (check as unknown as { _drag(): Promise<void> })._drag();
     const report = check.text;
-    expect(report).toContain("P  Pictures while dragging (Phase 10): painted with WebCodecs");
+    expect(report).toContain("P  Pictures while dragging: painted with WebCodecs");
     expect(report).toMatch(/ {3}slow \(30 s of recording in 10 s\): \d+ pictures, the first after/);
     expect(report).toContain("within the camera's 4.0 s of their moment (0.5 to 0.5 s before)");
     // Released, the video began at the picture shown (the key frame 0.5 s before the pointer).
@@ -1393,12 +1383,9 @@ describe("rv-playback while dragging (Phase 10)", () => {
     expect(report).toMatch(/; it began under 0\.1 s from the picture's own time \(0\.5 s before the pointer\) ✓/);
     // Where the release's start spent its time: the page's steps, then the server's.
     expect(report).toMatch(/ {5}\[URL \d+ ms( \(server [\d.]+ ms\))?\] /);
-    // How busy Home Assistant was as the release started, and the note in "In short".
+    // How busy Home Assistant was as the release started.
     expect(report).toContain(
-      "     Home Assistant: its event loop held up to 1320 ms in the last 10 s · 2 downloads from the recorder (1 for no viewer: next files, warm hours) · 1 plain-copy rewrite · held by reolink_viewer/vodcache.py:120 in _scan ← reolink_viewer/vodcache.py:80 in fill · HOME ASSISTANT HELD UP",
-    );
-    expect(check.inShort(true).findings.map((f) => f.text)).toContain(
-      "Home Assistant itself was busy during starts: its event loop was held up to 1.3 s, by reolink_viewer/vodcache.py:120 in _scan ← reolink_viewer/vodcache.py:80 in fill, so it answered late.",
+      "     Home Assistant: 2 downloads from the recorder (1 for no viewer: next files, warm hours) · 1 plain-copy rewrite",
     );
     expect(report).toContain("     server: ");
     expect(report).toContain("   hovering while dragging: the time alone, no thumbnail ✓");
@@ -1444,99 +1431,6 @@ describe("rv-playback while dragging (Phase 10)", () => {
     expect(report).toContain("   beside another viewer: none (no second recording not cached on this day)");
     // The drag paused the tab's video.
     expect(report).toContain("   this tab's video while dragging: paused ✓");
-  });
-
-  it("the playback check's V row plays two viewers on one camera and waits for the NVR to be back at rest", async () => {
-    const hass = playbackHass();
-    hass.responses["reolink_viewer/playback/peek"] = { segment_id: "s", cache: null };
-    hass.responses["reolink_viewer/playback/check_report"] = null;
-    // The NVR's users: 2 at rest, 3 while viewing, 3 just after, then 2 again.
-    const users = [2, 3, 3, 3, 2];
-    const loggedIn = [1, 0];
-    const base = hass.callWS.bind(hass);
-    hass.callWS = <T,>(message: Record<string, unknown>) => {
-      if (message.type === "reolink_viewer/playback/online_users") {
-        hass.sent.push(message);
-        return Promise.resolve({ count: users.length > 1 ? users.shift() : users[0], error: null } as T);
-      }
-      if (message.type === "reolink_viewer/playback/stats") {
-        const logged = loggedIn.length > 1 ? loggedIn.shift() : loggedIn[0];
-        return Promise.resolve({ vod: { baichuan: { enabled: true, logged_in: logged, logins: 1, logouts: 0, cuts_running: 0 } } } as T);
-      }
-      return base<T>(message);
-    };
-    const { el } = await scrubMount(hass);
-    // Every player (the tab's and the second viewer's) starts at once.
-    const Player = customElements.get("rv-player") as unknown as { prototype: { play: (...args: unknown[]) => Promise<void> } };
-    const released: string[] = [];
-    vi.spyOn(Player.prototype, "play").mockImplementation(function (this: HTMLElement, ...args: unknown[]) {
-      const item = args[0] as { segmentId: string; release?: () => void };
-      released.push(item.release ? "has release" : "none");
-      setTimeout(() => this.dispatchEvent(new CustomEvent("rv-first-frame", { detail: { ms: 200 } })), 5);
-      return Promise.resolve();
-    });
-    const target = (el as unknown as { _checkTarget(): CheckTarget })._checkTarget();
-    const check = new PlaybackCheck(target, { setup: "test", soakMinutes: 0 });
-    check.timeScale = 0.01;
-    await (check as unknown as { _viewers(): Promise<void> })._viewers();
-    const report = check.text;
-    expect(report).toContain("V  Two viewers on one camera (Phase 5): the NVR's users at rest 2, with one viewer 3, with two 3");
-    expect(report).toMatch(/ {3}the second viewer: first frame \d+ ms ✓; then far into the first one's recording: \d+ ms/);
-    expect(report).toMatch(/ {3}both stopped \(the second as a closed tab\): back at rest after .* \(the NVR lists 2, no Reolink protocol login left\) ✓/);
-    // The second viewer went off screen and away again.
-    expect(document.querySelectorAll("body > rv-player")).toHaveLength(0);
-    expect(sentOf(hass, "reolink_viewer/playback/online_users").every((m) => m.device_id === "dev-cam")).toBe(true);
-  });
-
-  it("the V row says when the NVR is not back at rest", async () => {
-    const hass = playbackHass();
-    hass.responses["reolink_viewer/playback/peek"] = { segment_id: "s", cache: null };
-    hass.responses["reolink_viewer/playback/check_report"] = null;
-    hass.responses["reolink_viewer/playback/stats"] = { vod: { baichuan: { enabled: true, logged_in: 1, logins: 1, logouts: 0, cuts_running: 0 } } };
-    const users = [2, 3];
-    const base = hass.callWS.bind(hass);
-    hass.callWS = <T,>(message: Record<string, unknown>) =>
-      message.type === "reolink_viewer/playback/online_users"
-        ? Promise.resolve({ count: users.length > 1 ? users.shift() : users[0], error: null } as T)
-        : base<T>(message);
-    const { el } = await scrubMount(hass);
-    const Player = customElements.get("rv-player") as unknown as { prototype: { play: () => Promise<void> } };
-    vi.spyOn(Player.prototype, "play").mockImplementation(function (this: HTMLElement) {
-      setTimeout(() => this.dispatchEvent(new CustomEvent("rv-first-frame", { detail: { ms: 200 } })), 5);
-      return Promise.resolve();
-    });
-    const target = (el as unknown as { _checkTarget(): CheckTarget })._checkTarget();
-    const check = new PlaybackCheck(target, { setup: "test", soakMinutes: 0 });
-    check.timeScale = 0.01;
-    await (check as unknown as { _viewers(): Promise<void> })._viewers();
-    // 75 s at the test's speed (a hundredth).
-    expect(check.text).toContain("NOT back at rest after 1 s: the NVR lists 3 (2 at rest), 1 Reolink protocol login(s) left ✗");
-    expect(check.inShort(true).findings.find((f) => f.text.startsWith("When both viewers stopped"))?.grade).toBe("problem");
-  });
-
-  it("the V row passes nothing it could not read: an older Home Assistant without the NVR's list", async () => {
-    const hass = playbackHass();
-    hass.responses["reolink_viewer/playback/peek"] = { segment_id: "s", cache: null };
-    hass.responses["reolink_viewer/playback/check_report"] = null;
-    hass.responses["reolink_viewer/playback/stats"] = { vod: { baichuan: { enabled: true, logged_in: 0, logins: 1, logouts: 1, cuts_running: 0 } } };
-    const base = hass.callWS.bind(hass);
-    // As a Home Assistant still running 0.60.0 answers a command it does not have.
-    hass.callWS = <T,>(message: Record<string, unknown>) =>
-      message.type === "reolink_viewer/playback/online_users" ? Promise.reject(new Error("Unknown command.")) : base<T>(message);
-    const { el } = await scrubMount(hass);
-    const Player = customElements.get("rv-player") as unknown as { prototype: { play: () => Promise<void> } };
-    vi.spyOn(Player.prototype, "play").mockImplementation(function (this: HTMLElement) {
-      setTimeout(() => this.dispatchEvent(new CustomEvent("rv-first-frame", { detail: { ms: 200 } })), 5);
-      return Promise.resolve();
-    });
-    const target = (el as unknown as { _checkTarget(): CheckTarget })._checkTarget();
-    const check = new PlaybackCheck(target, { setup: "test", soakMinutes: 0 });
-    check.timeScale = 0.01;
-    await (check as unknown as { _viewers(): Promise<void> })._viewers();
-    const line = check.text.split("\n").find((l) => l.includes("both stopped")) ?? "";
-    expect(line).toContain("the NVR's list of users could not be read (Home Assistant runs an older Reolink Viewer than this page: restart it, then run the check again)");
-    expect(line).not.toContain("✓");
-    expect(check.inShort(true).findings.find((f) => f.text.startsWith("When both viewers stopped"))?.grade).toBe("note");
   });
 
   it("describes the pictures while dragging for the debug panel, with how they are painted", () => {

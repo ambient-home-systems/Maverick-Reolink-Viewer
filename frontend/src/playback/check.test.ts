@@ -125,7 +125,7 @@ describe("PlaybackCheck", () => {
       changes.push(1),
     );
     const report = await check.run();
-    expect(report).toContain("Reolink Viewer playback check v0.9.1 · Desktop Chrome, LAN · Garage");
+    expect(report).toContain("Reolink Viewer playback check v0.10.0 · Desktop Chrome, LAN · Garage");
     expect(report).toContain("A1 Time to timeline, today (as the tab opened): 120 ms (server: memory, total 4 ms)");
     expect(report).toContain("A2/A3 skipped: no earlier recording day this month");
     expect(report).toContain("B  skipped: no events today");
@@ -137,7 +137,7 @@ describe("PlaybackCheck", () => {
     expect(report).toContain("K  SD skipped: nothing playing through MSE (the file player has no fragments to read)");
     expect(report).toContain("F  skipped: no recording on this day");
     expect(report).toContain("P  skipped: no timeline or recording on screen");
-    expect(report).toContain("V  skipped: no recording on screen");
+    expect(report).not.toContain("V  ");
     // The device list could not be read here: the versions are said, not judged.
     expect(report).toContain(`Reolink Viewer: this page ${VERSION}, Home Assistant not read`);
     expect(report).toContain('H  skipped: not asked for (tick "with HD")');
@@ -642,86 +642,15 @@ describe("PlaybackCheck: starts that waited for the recorder", () => {
     expect(report).toContain("- Deep start (sub, 60.0 min recording): not cached not measured, cached 70 ms ✓");
   });
 
-  it("says on a start's own line that Home Assistant was held up during it (v0.63.2)", async () => {
-    const report = await run([{ complete: true, bytes: 1 }], {
-      vod: { filling: 0 },
-      loop: { held_10s_ms: 900, held_60s_ms: 900, period_ms: 250 },
-    });
-    expect(report).toMatch(/^B {2}MOTION at .*: first frame 70 ms .* · HOME ASSISTANT HELD UP 900 ms$/m);
-    // The note names the rows whose starts found it held (a row's own start line is not always printed: v0.63.3).
-    expect(report).toMatch(/Home Assistant itself was busy during starts in rows B, D(, [A-Z]+)*: its event loop was held up to 0\.9 s, so it answered late\./);
-  });
-
-  /** Home Assistant held up during each start (it just ended), by whose code. */
-  const heldBy = (by: string) => ({
-    vod: { filling: 0 },
-    loop: {
-      held_10s_ms: 1083,
-      held_10s_count: 2,
-      held_10s_total_ms: 2150,
-      held_60s_ms: 1292,
-      period_ms: 250,
-      held_by: [
-        {
-          ago_s: 0.1,
-          seen_ms: 1083,
-          by,
-          where: ["site-packages/jinja2/lexer.py:706 in tokeniter", "custom_components/spook/template_extraction.py:195 in _lexed"],
-        },
-      ],
-    },
-  });
-
-  it("says a start another integration held Home Assistant up during, and does not fail it (v0.63.5)", async () => {
-    // The owner's run of v0.63.4: a cached jump of 2.5 s, its server work 2 ms, Spook's template scan holding the loop.
+  it("says how busy Home Assistant was around a start, and judges a slow start as slow", async () => {
     const slow = { complete: true, bytes: 1, firstMs: 2457 };
-    const report = await run([slow, slow, slow], heldBy("custom_components/spook"));
-    // Who, on the start's own line and its Home Assistant line, with the holds counted and added up.
-    expect(report).toMatch(/^B {2}MOTION at .*: first frame 2457 ms .* · HOME ASSISTANT HELD UP 1083 ms \(by the Spook integration\)$/m);
-    expect(report).toContain("     Home Assistant: its event loop held up to 1083 ms in the last 10 s (2 holds, 2150 ms in all)");
-    expect(report).toContain(
-      "held by the Spook integration: site-packages/jinja2/lexer.py:706 in tokeniter ← custom_components/spook/template_extraction.py:195 in _lexed",
-    );
-    // Said, not failed.
-    expect(report).toContain("- Events → first frame (sub): 2457 ms (slowed by the Spook integration)");
-    expect(report).toContain("cached 2457 ms (slowed by the Spook integration)");
-    expect(report).not.toContain("2457 ms ✗");
-    const findings = report.split("\n");
-    expect(findings).toContain(
-      "- Note: Opening an event starts its video in 2.5 s, but the Spook integration held Home Assistant up meanwhile (not judged).",
-    );
-    expect(findings).toContain(
-      "- Note: Jumping into the middle of a long recording starts in 2.5 s, but the Spook integration held Home Assistant up 1.1 s meanwhile (not judged).",
-    );
-    expect(report).toMatch(
-      /- Note: Home Assistant itself was busy during starts in rows B, D[^:]*: its event loop was held up to 1\.1 s, by the Spook integration, not Reolink Viewer \(site-packages\/jinja2\/lexer\.py:706 in tokeniter ← custom_components\/spook\/template_extraction\.py:195 in _lexed\), so it answered late\./,
-    );
-  });
-
-  it("names the thread that ran while Home Assistant's loop waited, or the computer (v0.63.9)", async () => {
-    const slow = { complete: true, bytes: 1, firstMs: 2457 };
-    const radarr = heldBy("homeassistant/components/radarr");
-    Object.assign(radarr.loop.held_by[0], { thread: "SyncWorker_3" });
-    const report = await run([slow, slow, slow], radarr);
-    expect(report).toContain("held by Home Assistant's Radarr integration, in another thread (SyncWorker_3): ");
-    expect(report).toContain("(slowed by Home Assistant's Radarr integration, in another thread (SyncWorker_3))");
-    const system = await run([slow, slow, slow], heldBy("system"));
-    expect(system).toContain("held by the computer Home Assistant runs on (none of its threads was running): ");
-    expect(system).toContain("2457 ms (slowed by the computer Home Assistant runs on (none of its threads was running))");
-  });
-
-  it("fails a slow start Reolink Viewer itself held Home Assistant up during (v0.63.5)", async () => {
-    const slow = { complete: true, bytes: 1, firstMs: 2457 };
-    const report = await run([slow, slow, slow], heldBy("custom_components/reolink_viewer"));
+    const report = await run([slow, slow, slow], { vod: { filling: 2, prefetching: 1, rewriting: 1 } });
+    expect(report).toContain("     Home Assistant: 2 downloads from the recorder (1 for no viewer: next files, warm hours) · 1 plain-copy rewrite");
     expect(report).toContain("- Events → first frame (sub): 2457 ms ✗");
     expect(report).toContain("cached 2457 ms ✗");
-    expect(report).toMatch(/- Problem: Home Assistant itself was busy during starts in rows B, D[^:]*: its event loop was held up to 1\.1 s, by Reolink Viewer itself \(/);
-  });
-
-  it("judges a start under its budget as ever, Home Assistant held up or not (v0.63.5)", async () => {
-    const report = await run([{ complete: true, bytes: 1 }], heldBy("custom_components/spook"));
-    expect(report).toContain("- Events → first frame (sub): 70 ms ✓");
-    expect(report).toContain("cached 70 ms ✓");
+    expect(report).not.toContain("event loop");
+    expect(report).not.toContain("HELD UP");
+    expect(report).not.toContain("older Reolink Viewer");
   });
 
   it("says a row that fails, and runs the rest (v0.63.2: a lost connection ended the check)", async () => {
@@ -735,7 +664,7 @@ describe("PlaybackCheck: starts that waited for the recorder", () => {
     expect(report).toContain("P  FAILED: Connection lost");
     expect(report).not.toContain("[object Object]");
     // The rows after it ran, and the report ends as ever.
-    expect(report).toMatch(/^V {2}/m);
+    expect(report).toMatch(/^L {2}/m);
     expect(report).toContain("Summary:");
     expect(report).toContain("- Problem: The check's P row could not finish: Connection lost.");
   });

@@ -33,9 +33,6 @@ import {
   describeDrag,
   describePass,
   describeRate,
-  heldByName,
-  heldByUs,
-  holdsDuring,
   loginReport,
   longRecordings,
   mb,
@@ -60,7 +57,6 @@ import {
   type DragPaint,
   type DragPass,
   type DragSummary,
-  type LoopHold,
   type PlayedWhile,
   type RateSample,
   type ScrubPass,
@@ -72,7 +68,7 @@ import { ScrubClient, isPicture, type ScrubPicture, type SocketLike } from "./sc
 import { SHAPES, mseApi, mseSupports, pickSample, probeShape, type MseApi } from "./mse-probe";
 import type { RvPlayer } from "./player";
 
-export const CHECK_VERSION = "0.9.1";
+export const CHECK_VERSION = "0.10.0";
 export const SETUPS = [
   "Desktop Chrome, LAN",
   "Desktop Chrome, Tailscale",
@@ -143,21 +139,8 @@ const DRAG_CACHED_MS = 100;
 const DRAG_STALL_MS = 1_000;
 /** A second viewer slower than this to start has the server's record of it reported (v0.8.9). */
 const BESIDE_SLOW_MS = 2_000;
-/** Home Assistant's event loop held this long (ms) around a start is said in "In short" (v0.62.2). */
-const BUSY_NOTE_MS = 500;
 /** After a release that showed nothing, play is pressed and waited for this long (ms; v0.63.6). */
 const PRESS_PLAY_MS = 5_000;
-/**
- * V: two viewers on one camera (Phase 5's check, automated): each plays this
- * long after its start (ms); then, both stopped, the NVR's list of users is
- * read this often until it is back at rest, for at most this long (the
- * server's 25 s unread and 30 s idle logout: under a minute).
- */
-const VIEWER_PLAY_MS = 8_000;
-const VIEWER_POLL_MS = 5_000;
-const VIEWER_BACK_MS = 75_000;
-/** A viewer's first frame: good under this, fine under twice it (ms). */
-const VIEWER_START_MS = 1_500;
 /** The first HD frame may wait for the NVR's main recording up to the moment. */
 const HD_TIMEOUT_MS = 300_000;
 const PEEK_LIMIT = 15;
@@ -208,7 +191,7 @@ export interface CheckTarget {
   readonly scrubView: RvScrubPicture | null;
   readonly scrub: { counts: { asked: number; shown: number; missed: number }; unavailable: boolean } | undefined;
   readonly hover: { bare?: boolean } | undefined;
-  /** Phase 5's V row: a second viewer of this camera. */
+  /** The P row's slow drag: a second viewer of this camera. */
   openViewer(): SecondViewer;
   selectDate(date: string): void;
   playAt(time: number, requestedAt?: number): Promise<void>;
@@ -216,7 +199,7 @@ export interface CheckTarget {
   setStream(stream: Stream): void;
 }
 
-/** A second viewer of the camera (the V row): a player of its own, off screen. */
+/** A second viewer of the camera (the P row's slow drag): a player of its own, off screen. */
 export interface SecondViewer {
   /** Play from a time; resolves with the time to its first frame (ms), or undefined if none came. */
   playAt(time: number): Promise<number | undefined>;
@@ -252,10 +235,6 @@ interface DragBeside {
   played?: PlayedWhile;
 }
 
-interface OnlineUsers {
-  count?: number;
-  error?: string;
-}
 
 interface Peek {
   segment_id: string;
@@ -281,40 +260,6 @@ interface PlaybackStats {
     rewriting?: number;
     baichuan?: BaichuanStats;
   };
-  /**
-   * How late Home Assistant's event loop ran a timer (ms; v0.62.2: older
-   * servers have none), and where its thread was when held (v0.63.3).
-   */
-  loop?: {
-    held_10s_ms: number | null;
-    /** Holds (a timer 0.1 s late or more) in the last 10 s, and their sum (v0.63.5). */
-    held_10s_count?: number;
-    held_10s_total_ms?: number;
-    held_60s_ms: number | null;
-    period_ms: number;
-    held_by?: LoopHold[];
-  } | null;
-}
-
-/**
- * A start that another integration held Home Assistant up during (v0.63.5):
- * its time is said, not judged (the owner's run of v0.63.4 failed a cached
- * jump of 2.5 s whose server work took 2 ms, Spook holding the loop).
- */
-interface Slowed {
-  /** Whose code held it, in plain words ("the Spook integration"). */
-  who: string;
-  /** How long the holds that touched the start lasted in all (ms). */
-  heldMs: number;
-}
-
-/** How busy Home Assistant was around a start (v0.62.2). */
-interface Busy {
-  text: string;
-  /** The longest hold of its last 10 s (ms). */
-  heldMs: number | undefined;
-  /** Who held it up during the start, if not Reolink Viewer (v0.63.5). */
-  slowed: Slowed | undefined;
 }
 
 interface Played {
@@ -326,33 +271,13 @@ interface Played {
   source: string | undefined;
   /** What the server had of the recording when the start opened it (none opened: undefined). */
   held: CacheStatus | undefined;
-  /** How busy Home Assistant was around the start (v0.62.2). */
+  /** How busy Home Assistant was around the start: its downloads from the recorder. */
   busy: string;
-  /** Another integration held Home Assistant up during it (v0.63.5). */
-  slowed: Slowed | undefined;
 }
 
 class Stopped extends Error {}
 
 const sleep = (time: number) => new Promise<void>((resolve) => setTimeout(resolve, time));
-
-/** Where Home Assistant's thread was in a hold: its two innermost frames. */
-const frames = (hold: LoopHold): string => hold.where.slice(0, 2).join(" ← ");
-
-/** Whose code held it, in words, and in which thread when not the loop's own (v0.63.9). */
-const holder = (hold: LoopHold): string | undefined => {
-  const who = heldByName(hold.by);
-  if (!hold.thread) return who;
-  return `${who ?? "code of no integration"}, in another thread (${hold.thread})`;
-};
-
-/** A start over `budget` that another integration held Home Assistant up during: said, not judged (v0.63.5). */
-const exempt = (value: number | undefined, budget: number, slowed: Slowed | undefined): slowed is Slowed =>
-  value !== undefined && value >= budget && slowed !== undefined;
-
-/** A start's time: judged against `budget`, or said as slowed by another integration. */
-const judged = (value: number | undefined, budget: number, slowed: Slowed | undefined): string =>
-  exempt(value, budget, slowed) ? `${ms(value ?? 0)} (slowed by ${slowed.who})` : within(value, budget);
 
 /** The player's time, read afresh (a call: not narrowed across awaits). */
 const timeOf = (player: RvPlayer): number | undefined => player.time;
@@ -386,17 +311,9 @@ export class PlaybackCheck {
   private _hdPlayed = false;
   private readonly _summary: string[] = [];
   private readonly _plain: Finding[] = [];
-  /** The note that Home Assistant was busy (v0.62.2), and the longest hold in it (ms). */
-  private _busyNote: Finding | undefined;
-  private _busiest = 0;
-  /** The rows whose starts found Home Assistant held, and what held it at the longest (v0.63.3). */
-  private readonly _busyRows = new Set<string>();
-  private _busiestBy: LoopHold | undefined;
-  /** The row running now (each hold is said with it). */
-  private _rowName = "";
   /** How busy Home Assistant was as the drag's release started (P). */
   private _releaseBusy: string | undefined;
-  /** The P and V rows' times are multiplied by this (the tests' quick runs). */
+  /** The P row's times are multiplied by this (the tests' quick runs). */
   timeScale = 1;
 
   constructor(
@@ -417,7 +334,6 @@ export class PlaybackCheck {
 
   /** Run one row; a failure is said (in its line and "In short") and the check goes on. */
   private async _row(name: string, part: () => Promise<void>): Promise<void> {
-    this._rowName = name;
     try {
       await part();
     } catch (err) {
@@ -435,8 +351,6 @@ export class PlaybackCheck {
     try {
       await this._header();
       this._sd();
-      // Reading the statistics starts the server's loop timer for the starts below (v0.62.2).
-      await this._stats();
       // Each row on its own: one that fails is said, and the rest run (v0.63.2:
       // a lost connection in P ended the whole check).
       await this._row("A", () => this._timelines());
@@ -452,7 +366,6 @@ export class PlaybackCheck {
       await this._row("L", () => this._link());
       await this._row("MSE", () => this._capabilities());
       if (this.options.soakMinutes > 0) await this._row("Soak", () => this._soak());
-      await this._row("V", () => this._viewers());
       for (const line of inShortLines(this.inShort(true))) this._log(line);
       this._log("");
       this._log("Summary:");
@@ -666,7 +579,7 @@ export class PlaybackCheck {
     watch.stop();
     // How busy Home Assistant was meanwhile, read at once (its last 10 s).
     const m = t.metrics;
-    const { text: busy, heldMs, slowed } = await this._busy({ began, firstMs: m.firstFrameMs });
+    const busy = await this._busy();
     // Where it really started (a start at the wrong place looks fast too).
     const shown = t.player?.time;
     const off = shown === undefined ? undefined : shown - time;
@@ -685,10 +598,7 @@ export class PlaybackCheck {
     const line =
       `first frame ${ok && !t.playFailure ? ms(m.firstFrameMs) : "none"}` +
       ` [URL ${ms(m.urlMs)}${urlServer === undefined ? "" : ` (server ${ms(urlServer)})`} · metadata ${ms(watch.seen.loadedmetadata)} · seeked ${ms(watch.seen.seeked)} · playing ${ms(watch.seen.playing)}]` +
-      ` ${m.delivery ?? "?"}${file}${from} · ${m.stream ?? "?"} ${m.codec ?? ""}${where}${t.playFailure ? ` FAILED: ${t.playFailure}` : ""}` +
-      (heldMs !== undefined && heldMs >= BUSY_NOTE_MS
-        ? ` · HOME ASSISTANT HELD UP ${ms(heldMs)}${slowed ? ` (by ${slowed.who})` : ""}`
-        : "");
+      ` ${m.delivery ?? "?"}${file}${from} · ${m.stream ?? "?"} ${m.codec ?? ""}${where}${t.playFailure ? ` FAILED: ${t.playFailure}` : ""}`;
     return {
       ok: ok && !t.playFailure && !where,
       line,
@@ -697,7 +607,6 @@ export class PlaybackCheck {
       source: t.playing?.base ?? t.playing?.url,
       held,
       busy,
-      slowed,
     };
   }
 
@@ -744,22 +653,14 @@ export class PlaybackCheck {
     }
     const times: string[] = [];
     const starts: number[] = [];
-    // Starts another integration held Home Assistant up during: said, not judged (v0.63.5).
-    const slowedStarts: number[] = [];
-    let slowedBy: Slowed | undefined;
     for (const ev of events) {
       const seg = day.segments.find((s) => ev.start >= s.start && ev.start < s.end);
       const where = seg ? `${span(ev.start - seg.start)} into a ${span(seg.end - seg.start)} recording` : "no recording";
       const played = await this._play(ev.start);
       if (played.ok && t.metrics.firstFrameMs !== undefined) {
         // Not on disk yet: the start waited for the recorder's download.
-        times.push(`${judged(t.metrics.firstFrameMs, 2000, played.slowed)}${played.held?.complete === false ? " (not cached)" : ""}`);
-        if (exempt(t.metrics.firstFrameMs, 2000, played.slowed)) {
-          slowedStarts.push(t.metrics.firstFrameMs);
-          slowedBy = played.slowed;
-        } else {
-          starts.push(t.metrics.firstFrameMs);
-        }
+        times.push(`${within(t.metrics.firstFrameMs, 2000)}${played.held?.complete === false ? " (not cached)" : ""}`);
+        starts.push(t.metrics.firstFrameMs);
       }
       this._log(`B  ${ev.types.join("+")} at ${clock(ev.start)} (${where}): ${played.line}`);
       await sleep(300);
@@ -770,31 +671,19 @@ export class PlaybackCheck {
     }
     this._summary.push(`Events → first frame (sub): ${times.join(", ") || "none played"}`);
     const typical = middle(starts);
-    const playedCount = starts.length + slowedStarts.length;
     const missed =
-      playedCount < events.length ? `; ${String(events.length - playedCount)} of ${count(events.length, "event")} did not play` : "";
-    const slowedTypical = middle(slowedStarts);
+      starts.length < events.length ? `; ${String(events.length - starts.length)} of ${count(events.length, "event")} did not play` : "";
     this._plain.push(
-      typical === undefined && (slowedTypical === undefined || !slowedBy)
+      typical === undefined
         ? {
             grade: "problem",
             text: "Events would not play.",
             advice: "Run the check again; if it happens again, include the details below in a report.",
           }
-        : typical === undefined && slowedTypical !== undefined && slowedBy
-          ? {
-              grade: "note",
-              text:
-                `Opening an event starts its video in ${slowedStarts.length > 1 ? "about " : ""}${secondsText(slowedTypical)}, ` +
-                `but ${slowedBy.who} held Home Assistant up meanwhile (not judged)${missed}.`,
-            }
-          : {
-              grade: speed(typical ?? 0, 2000, 4000),
-              text:
-                `Opening an event starts its video in ${starts.length > 1 ? "about " : ""}${secondsText(typical ?? 0)}${missed}` +
-                (slowedBy ? ` (not counting ${count(slowedStarts.length, "start")} ${slowedBy.who} held Home Assistant up during)` : "") +
-                ".",
-            },
+        : {
+            grade: speed(typical, 2000, 4000),
+            text: `Opening an event starts its video in ${starts.length > 1 ? "about " : ""}${secondsText(typical)}${missed}.`,
+          },
     );
   }
 
@@ -922,7 +811,6 @@ export class PlaybackCheck {
       (target.event ? ` (event ${target.event.types.join("+")} at ${clock(target.event.start)})` : " (no event there: a point)");
     let uncachedMs: number | undefined;
     let uncachedFrom: string | undefined;
-    let uncachedSlowed: Slowed | undefined;
     if (!long.cached) {
       const target = deepTarget(seg, long.day.events, 0.5, 0.95, 0.75);
       const played = await this._play(target.time);
@@ -932,7 +820,6 @@ export class PlaybackCheck {
       if (played.ok && held?.complete === false) {
         uncachedMs = t.metrics.firstFrameMs;
         uncachedFrom = played.served;
-        uncachedSlowed = played.slowed;
       }
       const label = held?.complete
         ? "Not cached when chosen, but on disk when played (not counted)"
@@ -957,15 +844,14 @@ export class PlaybackCheck {
     this._log(`D2 ${fetched ? `${notCounted} (not counted)` : "Cached"}, ${describe(target)}: ${played.line}`);
     await sleep(300);
     this._log(`     ${requestReport(played.began, played.source)}`);
-    const slowedNote = (slowed: Slowed | undefined) => (exempt(uncachedMs, 2000, slowed) ? ` (slowed by ${slowed.who})` : "");
     this._summary.push(
-      `Deep start (sub, ${length} recording): not cached ${uncachedMs === undefined ? "not measured" : `${ms(uncachedMs)}${uncachedFrom ? ` from ${sourceLabel(uncachedFrom)}` : ""}${slowedNote(uncachedSlowed)}`}` +
-        `, cached ${judged(cachedMs, 2000, played.slowed)}`,
+      `Deep start (sub, ${length} recording): not cached ${uncachedMs === undefined ? "not measured" : `${ms(uncachedMs)}${uncachedFrom ? ` from ${sourceLabel(uncachedFrom)}` : ""}`}` +
+        `, cached ${within(cachedMs, 2000)}`,
     );
     const firstTime =
       uncachedMs === undefined
         ? "."
-        : `; the first time, ${secondsText(uncachedMs)}, while the recorder sends it over${slowedNote(uncachedSlowed)}.`;
+        : `; the first time, ${secondsText(uncachedMs)}, while the recorder sends it over.`;
     const cachedGrade = cachedMs === undefined ? undefined : speed(cachedMs, 2000, 4000);
     this._plain.push(
       cachedMs === undefined
@@ -975,17 +861,10 @@ export class PlaybackCheck {
               text: `Jumping into the middle of a long recording starts in ${secondsText(t.metrics.firstFrameMs ?? 0)} (not judged: its copy was still being made).`,
             }
           : { grade: "problem", text: "Jumping into the middle of a long recording did not play." }
-        : exempt(cachedMs, 2000, played.slowed)
-          ? {
-              grade: "note",
-              text:
-                `Jumping into the middle of a long recording starts in ${secondsText(cachedMs)}, but ${played.slowed.who} ` +
-                `held Home Assistant up ${secondsText(played.slowed.heldMs)} meanwhile (not judged)${firstTime}`,
-            }
-          : {
-              grade: cachedGrade ?? "good",
-              text: `Jumping into the middle of a long recording starts in ${secondsText(cachedMs)}${firstTime}`,
-            },
+        : {
+            grade: cachedGrade ?? "good",
+            text: `Jumping into the middle of a long recording starts in ${secondsText(cachedMs)}${firstTime}`,
+          },
     );
   }
 
@@ -1360,7 +1239,7 @@ export class PlaybackCheck {
     const minutes = (value: number) => `${(value / 60_000).toFixed(1)} min`;
 
     this._log(
-      `P  Pictures while dragging (Phase 10): ${how} · over ${clock(from)}, a recording ${cached ? "already cached" : "not cached"}` +
+      `P  Pictures while dragging: ${how} · over ${clock(from)}, a recording ${cached ? "already cached" : "not cached"}` +
         (t.scrub?.unavailable ? " · THE SCRUB SESSION DID NOT OPEN" : ""),
     );
     this._log(`   slow (${span(slowSpan)} of recording in ${span(DRAG_SLOW.ms)}): ${describeDrag(sSlow, slow)}${mark(good(slowGrade))}`);
@@ -1656,8 +1535,7 @@ export class PlaybackCheck {
     // Where the video began: at the picture shown (step 3), or at the pointer.
     const startedAt = player.time;
     timeline.dispatchEvent(new CustomEvent("rv-hover-end"));
-    const busy = await this._busy();
-    this._releaseBusy = busy.text + (busy.heldMs !== undefined && busy.heldMs >= BUSY_NOTE_MS ? " · HOME ASSISTANT HELD UP" : "");
+    this._releaseBusy = await this._busy();
     if (!ok) return { ...(await this._releaseStuck(player, began, at)), ok: false };
     if (!showing) {
       return {
@@ -1731,168 +1609,6 @@ export class PlaybackCheck {
       text,
       plain: `Letting go did not start the video: the browser refused to play it (${answer}).`,
       detail: [then, `pressing play then: refused (${answer})`],
-    };
-  }
-
-  /**
-   * V: two viewers on one camera (Phase 5's v0.40.1 check, automated). The
-   * NVR's list of users at rest; the tab starts deep in one recording not
-   * cached (a cut), and a second viewer, off screen, deep in another, then
-   * far into the first one's: the first is sampled for stalls all along, as
-   * the two cuts take the channel in turns. Then both stop, the second as a
-   * closed tab does (it tells the server nothing): within a minute the NVR's
-   * list is back at rest and no Reolink protocol login is left (v0.40.0 kept
-   * the extra session until Home Assistant restarted).
-   */
-  private async _viewers(): Promise<void> {
-    const t = this._t;
-    if (!t.day?.segments.length || !t.player) {
-      this._log("V  skipped: no recording on screen");
-      return;
-    }
-    const recordings = await this._uncached(2);
-    const first = recordings.at(0);
-    if (!first) {
-      this._log("V  skipped: no recording to play on this day");
-      return;
-    }
-    const scale = this.timeScale;
-    const rest = await this._onlineUsers();
-    const mid = (s: Segment, part: number) => s.start + (s.end - s.start) * part;
-    const one = await this._play(mid(first, 0.5));
-    const withOne = await this._onlineUsers();
-    const viewer = t.openViewer();
-    let twoMs: number | undefined;
-    let jumpMs: number | undefined;
-    let withTwo: OnlineUsers;
-    let played: PlayedWhile;
-    let secondPlayed: boolean;
-    try {
-      const watch = sampleStalls(() => activeVideo(t.player)?.currentTime);
-      const second = recordings.at(1);
-      twoMs = await viewer.playAt(second ? mid(second, 0.5) : mid(first, 0.2));
-      await this._pause(VIEWER_PLAY_MS * scale);
-      withTwo = await this._onlineUsers();
-      // The second viewer jumps far into the first one's recording: the same cut's turns.
-      const before = viewer.position;
-      jumpMs = await viewer.playAt(mid(first, 0.85));
-      await this._pause(VIEWER_PLAY_MS * scale);
-      secondPlayed = viewer.position !== undefined && (before === undefined || viewer.position !== before);
-      played = watch.stop();
-    } finally {
-      viewer.close();
-    }
-    t.player.stop();
-    const back = await this._backAtRest(rest, VIEWER_BACK_MS * scale);
-
-    const usersText = (u: OnlineUsers) => (u.count === undefined ? `? (${u.error ?? "not said"})` : String(u.count));
-    const startOk = (value: number | undefined) => value !== undefined && value < VIEWER_START_MS * 2;
-    const stallOk = played.longestStallMs < DRAG_STALL_MS;
-    const mark = (ok: boolean | undefined) => (ok === undefined ? "" : ok ? " ✓" : " ✗");
-    this._log(
-      `V  Two viewers on one camera (Phase 5): the NVR's users at rest ${usersText(rest)}, with one viewer ${usersText(withOne)}, with two ${usersText(withTwo)}`,
-    );
-    this._log(`   the first viewer (this tab, ${clock(mid(first, 0.5))}): ${one.line}${mark(one.ok)}`);
-    this._log(
-      `   the second viewer: first frame ${twoMs === undefined ? "none" : ms(twoMs)}${mark(startOk(twoMs))}; ` +
-        `then far into the first one's recording: ${jumpMs === undefined ? "none" : ms(jumpMs)}${mark(startOk(jumpMs) && secondPlayed)}`,
-    );
-    this._log(
-      `   the first viewer meanwhile: played ${span(played.playedMs)} in ${span(played.wallMs)}, longest stall ${span(played.longestStallMs)}${mark(stallOk)}`,
-    );
-    this._log(`   both stopped (the second as a closed tab): ${back.text}${mark(back.ok)}`);
-
-    this._summary.push(
-      `Two viewers: first viewer's longest stall ${span(played.longestStallMs)}; second started in ${twoMs === undefined ? "–" : ms(twoMs)}, jumped in ${jumpMs === undefined ? "–" : ms(jumpMs)}; ${back.ok === undefined ? "the NVR's list not read" : back.ok ? "the NVR back at rest" : "the NVR NOT back at rest"}`,
-    );
-    this._plain.push({
-      grade: stallOk ? "good" : "problem",
-      text: stallOk
-        ? "Two viewers on one camera play on: the first did not stall while the second started and jumped into its recording."
-        : `With two viewers on one camera, the first stalled ${secondsText(played.longestStallMs)} while the second started.`,
-    });
-    this._plain.push({
-      grade: startOk(twoMs) && startOk(jumpMs) ? worst([speed(twoMs, VIEWER_START_MS, VIEWER_START_MS * 2), speed(jumpMs, VIEWER_START_MS, VIEWER_START_MS * 2)]) : "problem",
-      text:
-        twoMs === undefined || jumpMs === undefined
-          ? "A second viewer of the same camera did not start."
-          : `A second viewer of the same camera starts in ${secondsText(twoMs)}, and in ${secondsText(jumpMs)} far into the first one's recording.`,
-    });
-    this._plain.push({ grade: back.ok === undefined ? "note" : back.ok ? "good" : "problem", text: back.plain });
-  }
-
-  /** The longest recordings of the day on screen that are not cached (up to `n`), else the longest. */
-  private async _uncached(n: number): Promise<Segment[]> {
-    const t = this._t;
-    const playing = t.player?.current?.segmentId;
-    const candidates = [...(t.day?.segments ?? [])]
-      .filter((s) => s.id !== playing)
-      .sort((a, b) => b.end - b.start - (a.end - a.start))
-      .slice(0, PEEK_LIMIT);
-    const found: Segment[] = [];
-    for (const segment of candidates) {
-      this._checkStopped();
-      const peek = await this._peek(t.date, segment.id);
-      if (peek && !peek.cache?.complete) found.push(segment);
-      if (found.length >= n) break;
-    }
-    return found.length ? found : candidates.slice(0, n);
-  }
-
-  private async _onlineUsers(): Promise<OnlineUsers> {
-    const t = this._t;
-    try {
-      const result = await t.hass.callWS<{ count: number | null; error: string | null }>({
-        type: "reolink_viewer/playback/online_users",
-        device_id: t.deviceId,
-      });
-      return result.count === null ? { error: result.error ?? "not said" } : { count: result.count };
-    } catch (err) {
-      return { error: toError(err).message };
-    }
-  }
-
-  /** Wait until the NVR lists no more users than at rest and no Reolink protocol login is left. */
-  private async _backAtRest(
-    rest: OnlineUsers,
-    limitMs: number,
-  ): Promise<{ ok: boolean | undefined; text: string; plain: string }> {
-    const began = performance.now();
-    let users: OnlineUsers;
-    let loggedIn: number | undefined;
-    for (;;) {
-      users = await this._onlineUsers();
-      loggedIn = (await this._stats())?.vod.baichuan?.logged_in;
-      const listBack = rest.count === undefined || (users.count !== undefined && users.count <= rest.count);
-      const loginGone = loggedIn === undefined || loggedIn === 0;
-      const waited = performance.now() - began;
-      if (rest.count === undefined && loginGone) {
-        // Without the NVR's list, only half of it is known: no pass.
-        const why = /unknown command/i.test(rest.error ?? "")
-          ? "Home Assistant runs an older Reolink Viewer than this page: restart it, then run the check again"
-          : (rest.error ?? "not said");
-        return {
-          ok: undefined,
-          text: `no Reolink protocol login left after ${secondsText(waited)}, but the NVR's list of users could not be read (${why})`,
-          plain: `When both viewers stopped, no Reolink protocol login was left, but the NVR's list of users could not be read (${why}).`,
-        };
-      }
-      if (listBack && loginGone) {
-        const after = secondsText(waited);
-        return {
-          ok: true,
-          text: `back at rest after ${after} (the NVR lists ${users.count === undefined ? "?" : String(users.count)}, no Reolink protocol login left)`,
-          plain: `When both viewers stop, the NVR is back at rest within ${after}.`,
-        };
-      }
-      if (waited >= limitMs) break;
-      await this._pause(Math.min(VIEWER_POLL_MS * this.timeScale, limitMs - waited));
-    }
-    const left = `the NVR lists ${users.count === undefined ? "?" : String(users.count)} (${rest.count === undefined ? "?" : String(rest.count)} at rest), ${loggedIn === undefined ? "?" : String(loggedIn)} Reolink protocol login(s) left`;
-    return {
-      ok: false,
-      text: `NOT back at rest after ${span(limitMs)}: ${left}`,
-      plain: `When both viewers stopped, the NVR was not back at rest after ${secondsText(limitMs)}: ${left}.`,
     };
   }
 
@@ -2345,29 +2061,12 @@ export class PlaybackCheck {
   }
 
   /**
-   * How busy Home Assistant was around a start (v0.62.2): the longest its
-   * event loop was held in the last 10 s, and the downloads from the
-   * recorder and plain-copy rewrites running then. A held loop answers every
-   * request late; it is noted in "In short" from half a second.
+   * How busy Home Assistant was around a start: the downloads from the
+   * recorder and the plain-copy rewrites running then.
    */
-  private async _busy(start?: { began: number; firstMs: number | undefined }): Promise<Busy> {
-    const asked = performance.now();
-    const stats = await this._stats();
-    const loop = stats?.loop;
-    const held = loop?.held_10s_ms ?? undefined;
-    const vod = stats?.vod;
-    // How many holds, and how long in all (v0.63.5: one of 1.1 s did not
-    // explain a wait of 2.4 s).
-    const holdCount = loop?.held_10s_count ?? 0;
-    const allHeld =
-      holdCount > 1 && loop?.held_10s_total_ms !== undefined
-        ? ` (${String(holdCount)} holds, ${ms(loop.held_10s_total_ms)} in all)`
-        : "";
-    const parts = [
-      held === undefined
-        ? "its event loop not measured (Home Assistant runs an older Reolink Viewer)"
-        : `its event loop held up to ${ms(held)} in the last 10 s${allHeld}`,
-    ];
+  private async _busy(): Promise<string> {
+    const vod = (await this._stats())?.vod;
+    const parts: string[] = [];
     if (vod?.filling !== undefined) {
       parts.push(
         `${count(vod.filling, "download")} from the recorder` +
@@ -2375,57 +2074,7 @@ export class PlaybackCheck {
       );
     }
     if (vod?.rewriting) parts.push(count(vod.rewriting, "plain-copy rewrite"));
-    // Where its thread was when held (the watchdog's longest of the last
-    // 10 s), and whose code that is, in words (v0.63.5).
-    const holds = (loop?.held_by ?? []).filter((h) => h.ago_s <= 10 && h.where.length);
-    const longest = holds.reduce<LoopHold | undefined>((a, h) => (a && a.seen_ms >= h.seen_ms ? a : h), undefined);
-    if (longest) {
-      const who = holder(longest);
-      parts.push(`held by ${who ? `${who}: ` : ""}${frames(longest)}`);
-    }
-    if (held !== undefined && held >= BUSY_NOTE_MS) this._noteBusy(held, longest);
-    // A start slowed by another integration (its holds touched the start).
-    let slowed: Slowed | undefined;
-    if (start) {
-      const sinceStartS = (asked - start.began) / 1000;
-      const sinceFrameS = start.firstMs === undefined ? 0 : Math.max(0, sinceStartS - start.firstMs / 1000);
-      const during = holdsDuring(holds, sinceStartS, sinceFrameS);
-      const who = during.longest ? holder(during.longest) : undefined;
-      if (who && during.totalMs >= BUSY_NOTE_MS && !heldByUs(during.longest?.by)) slowed = { who, heldMs: during.totalMs };
-    }
-    return { text: `Home Assistant: ${parts.join(" · ")}`, heldMs: held, slowed };
-  }
-
-  /**
-   * "In short" says once that Home Assistant was busy: the rows whose starts
-   * found it so (a start's own line is not printed in every row: v0.63.3),
-   * the longest hold, and what held it, when the watchdog saw.
-   */
-  private _noteBusy(heldMs: number, hold: LoopHold | undefined): void {
-    if (this._rowName) this._busyRows.add(this._rowName);
-    if (heldMs > this._busiest) {
-      this._busiest = heldMs;
-      this._busiestBy = hold;
-    }
-    const rows = [...this._busyRows];
-    const where = rows.length ? ` in ${rows.length === 1 ? "row" : "rows"} ${rows.join(", ")}` : "";
-    const by = this._busiestBy;
-    const who = by ? holder(by) : undefined;
-    const ours = heldByUs(by?.by);
-    // Whose code, in words, then where (v0.63.5); where alone before.
-    const culprit = !by ? "" : who ? `, by ${who}${ours ? "" : ", not Reolink Viewer"} (${frames(by)})` : `, by ${frames(by)}`;
-    const text =
-      `Home Assistant itself was busy during starts${where}: ` +
-      `its event loop was held up to ${secondsText(this._busiest)}${culprit}, so it answered late.`;
-    // Reolink Viewer holding Home Assistant up is its own fault to fix.
-    const grade: Grade = ours ? "problem" : "note";
-    if (this._busyNote) {
-      this._busyNote.text = text;
-      this._busyNote.grade = grade;
-    } else {
-      this._busyNote = { grade, text };
-      this._plain.push(this._busyNote);
-    }
+    return `Home Assistant: ${parts.length ? parts.join(" · ") : "its statistics could not be read"}`;
   }
 
   private async _stats(): Promise<PlaybackStats | undefined> {

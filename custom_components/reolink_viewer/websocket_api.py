@@ -105,7 +105,6 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_thumbnail_urls)
     websocket_api.async_register_command(hass, ws_media_info)
     websocket_api.async_register_command(hass, ws_playback_peek)
-    websocket_api.async_register_command(hass, ws_playback_online_users)
     websocket_api.async_register_command(hass, ws_playback_cache_status)
     websocket_api.async_register_command(hass, ws_playback_stats)
     websocket_api.async_register_command(hass, ws_check_report)
@@ -1178,51 +1177,6 @@ async def ws_playback_peek(
     connection.send_result(msg["id"], {"segment_id": segment_id, "cache": cache})
 
 
-# The playback check's V row waits this long for the device's list of users (s).
-ONLINE_USERS_TIMEOUT_S = 10.0
-
-
-@websocket_api.websocket_command(
-    {
-        probatio.Required("type"): f"{DOMAIN}/playback/online_users",
-        probatio.Required("device_id"): str,
-    }
-)
-@websocket_api.async_response
-async def ws_playback_online_users(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Return how many clients the camera's recording host lists as logged in.
-
-    The playback check's V row (Phase 5's two-viewer check, automated): read
-    at rest, while two viewers play, and after they stop, to see Home
-    Assistant's extra sessions go. ``count`` is None, with ``error``, when the
-    device does not say.
-    """
-    if (resolved := _playback_source(hass, connection, msg)) is None:
-        return
-    entry, source = resolved
-    try:
-        host = bridge.async_get_host(hass, source.entry_id)
-    except bridge.HostNotFoundError:
-        connection.send_error(
-            msg["id"], websocket_api.ERR_NOT_FOUND, "Reolink host not loaded"
-        )
-        return
-    try:
-        count, why = await entry.runtime_data.scheduler.run(
-            source.entry_id,
-            host.async_online_users,
-            priority=Priority.SETTINGS,
-            timeout=ONLINE_USERS_TIMEOUT_S,
-        )
-    except TimeoutError:
-        count, why = None, "the device did not answer in time"
-    connection.send_result(msg["id"], {"count": count, "error": why})
-
-
 @callback
 @websocket_api.websocket_command(
     {
@@ -1276,16 +1230,12 @@ async def ws_playback_stats(
         connection.send_error(msg["id"], ERR_NOT_LOADED, "Reolink Viewer is not loaded")
         return
     data = entry.runtime_data
-    # Reading the statistics keeps the loop's timer running a while (v0.62.2).
-    if data.loop is not None:
-        data.loop.watch()
     connection.send_result(
         msg["id"],
         {
             "vod": await data.vod_cache.async_stats(),
             "thumbnails": data.thumbnails.stats(),
             "scrub": data.scrub.stats() if data.scrub is not None else None,
-            "loop": data.loop.snapshot() if data.loop is not None else None,
             "event_clips": data.clips.stats() if data.clips is not None else None,
         },
     )
