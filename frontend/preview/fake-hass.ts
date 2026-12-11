@@ -54,6 +54,8 @@ interface Cam {
   battery?: boolean;
   doorbell?: boolean;
   snapshot?: boolean;
+  /** Records around the clock (an NVR's usual set-up), not only its events. */
+  continuous?: boolean;
 }
 
 const h264 = (
@@ -105,6 +107,7 @@ const CAMS: Cam[] = [
     main: h265(2560, 1920, 30, 6144),
     warm: true,
     records: true,
+    continuous: true,
   },
   {
     id: "cam-fyl",
@@ -975,7 +978,33 @@ function marks(since: number): UnusualMarks {
   };
 }
 
-function day(date: string): TimelineDay {
+/**
+ * A camera recording around the clock: hour-long files from midnight to now,
+ * with a gap where it restarted (03:10 to 03:40).
+ */
+function continuousSegments(start: number, end: number, events: TimelineEvent[]): Segment[] {
+  const segments: Segment[] = [];
+  const gap = [start + (3 * 60 + 10) * 60_000, start + (3 * 60 + 40) * 60_000];
+  for (let t = start, i = 0; t < end; t = Math.min(end, t + 3_600_000), i += 1) {
+    const to = Math.min(end, t + 3_600_000);
+    const pieces = t < gap[1] && to > gap[0] ? [[t, gap[0]], [gap[1], to]] : [[t, to]];
+    for (const [a = t, b = to] of pieces) {
+      if (b <= a) continue;
+      const id = `seg-c-${String(i)}-${String(a)}`;
+      segments.push({
+        id,
+        start: a,
+        end: b,
+        triggers: [...new Set(events.filter((e) => e.start >= a && e.start < b).flatMap((e) => e.types))],
+        ambiguous: false,
+      });
+      for (const e of events) if (e.start >= a && e.start < b) e.segment = id;
+    }
+  }
+  return segments;
+}
+
+function day(date: string, deviceId = ""): TimelineDay {
   const offset =
     date === "2026-10-27" ? 0 : Date.parse("2026-10-27") - Date.parse(date);
   const events: TimelineEvent[] = EVENTS.map(([h, m, len, types], i) => ({
@@ -985,13 +1014,17 @@ function day(date: string): TimelineDay {
     segment: `seg-${i}`,
     ambiguous: false,
   }));
-  const segments: Segment[] = events.map((e, i) => ({
-    id: `seg-${i}`,
-    start: e.start - 8000,
-    end: e.end + 12000,
-    triggers: e.types,
-    ambiguous: false,
-  }));
+  const continuous = CAMS.find((c) => deviceId.startsWith(c.id))?.continuous ?? false;
+  const start = DAY_START - offset;
+  const segments: Segment[] = continuous
+    ? continuousSegments(start, Math.min(NOW, start + 86_400_000), events)
+    : events.map((e, i) => ({
+        id: `seg-${i}`,
+        start: e.start - 8000,
+        end: e.end + 12000,
+        triggers: e.types,
+        ambiguous: false,
+      }));
   return {
     date,
     start: DAY_START - offset,
@@ -1143,7 +1176,7 @@ export function fakeHass(options: {
       days: [21, 22, 23, 24, 25, 26, 27],
       timing: { cache: "memory", total_ms: 0 },
     }),
-    "reolink_viewer/timeline/day": (m) => day(String(m.date)),
+    "reolink_viewer/timeline/day": (m) => day(String(m.date), typeof m.device_id === "string" ? m.device_id : ""),
     "reolink_viewer/timeline/warm": () => ({ cameras: 6 }),
     "reolink_viewer/playback/media_info": () => ({
       sub: {

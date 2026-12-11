@@ -1,12 +1,12 @@
 import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
-import { $ as i, Ft as a, I as o, it as s, rt as c } from "./live-C_CjCYOF.js";
-import { J as l } from "./home-B3Fp122Z.js";
+import { $ as i, I as a, It as o, at as s, it as c } from "./live-CjMsL6uS.js";
+import { Y as l } from "./home-CHw6XFht.js";
 import { n as u } from "./format-PkS7ugEv.js";
 import { l as d, u as f } from "./source-acCR2Ebp.js";
 //#region src/components/device-page.ts
 var p = {
-	overview: () => import("./overview-SUijO4ra.js"),
-	settings: () => import("./settings-BJQbTBB2.js")
+	overview: () => import("./overview-BUrz9Tiq.js"),
+	settings: () => import("./settings-D3x0cemM.js")
 }, m = 1e3, h = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
@@ -50,7 +50,7 @@ var p = {
 	}
 	_loadTab(e) {
 		e !== "live" && (this._tabError = void 0, p[e]().catch((e) => {
-			this._tabError = a(e).message;
+			this._tabError = o(e).message;
 		}));
 	}
 	updated() {
@@ -70,7 +70,7 @@ var p = {
 			this._catalog = r, this._device = e, this._error = void 0, this._watched = d(e);
 		} catch (e) {
 			if (n !== this._loadSeq) return;
-			this._error = a(e).message;
+			this._error = o(e).message;
 		}
 	}
 	_subscribeRegistry(e) {
@@ -160,7 +160,7 @@ var p = {
             </div>` : this._error ? r : e`<p class="muted">Loading…</p>`}
     `;
 	}
-	static styles = [o, n`
+	static styles = [a, n`
       :host {
         display: flex;
         flex-direction: column;

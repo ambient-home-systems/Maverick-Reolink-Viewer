@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
-import { $ as i, Ft as a, I as o, it as s, st as c, tt as l } from "./live-C_CjCYOF.js";
-import { Q as u } from "./home-B3Fp122Z.js";
+import { $ as i, I as a, It as o, at as s, ct as c, nt as l } from "./live-CjMsL6uS.js";
+import { $ as u } from "./home-CHw6XFht.js";
 import { i as d, t as f } from "./format-PkS7ugEv.js";
 //#region src/catalog.ts
 var p = {
@@ -363,7 +363,7 @@ var q = class extends t {
 				return {
 					camera: t,
 					items: [],
-					error: a(e).message
+					error: o(e).message
 				};
 			}
 		}));
@@ -378,7 +378,7 @@ var q = class extends t {
 				try {
 					await e.callService(n.domain, n.service, n.data, { entity_id: t.target.entity_id }, !1), r = { at: performance.now() };
 				} catch (e) {
-					r = { refused: a(e).message };
+					r = { refused: o(e).message };
 				}
 				this._sent = new Map([...this._sent, [t.target.entity_id, r]]);
 			}
@@ -528,7 +528,7 @@ var q = class extends t {
       ${a ? e`<span class="warning small">${a}</span>` : r}
     </li>`;
 	}
-	static styles = [o, n`
+	static styles = [a, n`
       .scrim {
         position: fixed;
         inset: 0;
@@ -1009,16 +1009,16 @@ var Y = 1, X = class extends t {
     </span>`;
 	}
 	async _write(e, t, n, r, i) {
-		let o = this.hass;
-		if (!o) return;
+		let a = this.hass;
+		if (!a) return;
 		let s = _(m(this.catalog, e.domain, e.key), r);
 		if (s !== null && !await this.confirm(t, s)) return;
-		let c = i ?? w(e.domain, e.domain === "button" ? "press" : e.domain === "update" ? "install" : n), l = e.entity_id, d = this.writes.begin(l, n, o.states[l]);
+		let c = i ?? w(e.domain, e.domain === "button" ? "press" : e.domain === "update" ? "install" : n), l = e.entity_id, d = this.writes.begin(l, n, a.states[l]);
 		this.requestUpdate();
 		try {
-			await o.callService(c.domain, c.service, c.data, { entity_id: l }, !1), this.writes.confirm(l, d), this._scheduleSettle();
+			await a.callService(c.domain, c.service, c.data, { entity_id: l }, !1), this.writes.confirm(l, d), this._scheduleSettle();
 		} catch (e) {
-			this.writes.fail(l, d) && u(this, `Could not change ${t}: ${a(e).message}`, "error");
+			this.writes.fail(l, d) && u(this, `Could not change ${t}: ${o(e).message}`, "error");
 		}
 		this.requestUpdate();
 	}
@@ -1077,14 +1077,14 @@ var Y = 1, X = class extends t {
 					composed: !0
 				}));
 			} catch (e) {
-				u(this, `Could not enable ${t}: ${a(e).message}`, "error");
+				u(this, `Could not enable ${t}: ${o(e).message}`, "error");
 			} finally {
 				let t = new Set(this._enabling);
 				t.delete(e.entity_id), this._enabling = t;
 			}
 		}
 	}
-	static styles = [o, n`
+	static styles = [a, n`
       :host {
         display: flex;
         flex-direction: column;

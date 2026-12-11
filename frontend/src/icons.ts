@@ -41,3 +41,27 @@ export type IconName = keyof typeof PATHS;
 export function icon(name: IconName): TemplateResult {
   return html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`;
 }
+
+const canvasPaths = new Map<IconName, Path2D>();
+
+/**
+ * An icon's shapes as one canvas path on its 24 × 24 grid, from the same
+ * markup `icon` draws (stroke it as `icon` does). Undefined without Path2D.
+ */
+export function iconPath(name: IconName): Path2D | undefined {
+  if (typeof Path2D === "undefined") return undefined;
+  const cached = canvasPaths.get(name);
+  if (cached) return cached;
+  const path = new Path2D();
+  for (const [, tag = "", attrs = ""] of PATHS[name].strings.join("").matchAll(/<(path|circle|rect)\b([^>]*)>/g)) {
+    const attr = (key: string): string => new RegExp(`\\b${key}="([^"]*)"`).exec(attrs)?.[1] ?? "";
+    const num = (key: string): number => Number(attr(key)) || 0;
+    if (tag === "path") path.addPath(new Path2D(attr("d")));
+    else if (tag === "circle") {
+      path.moveTo(num("cx") + num("r"), num("cy"));
+      path.arc(num("cx"), num("cy"), num("r"), 0, 2 * Math.PI);
+    } else path.rect(num("x"), num("y"), num("width"), num("height"));
+  }
+  canvasPaths.set(name, path);
+  return path;
+}

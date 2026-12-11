@@ -27,6 +27,8 @@ import {
   SAVE_GRACE_MS,
   segmentAt,
   shownTypes,
+  spanLabel,
+  spanWords,
   thumbBucket,
   tickStep,
   ticks,
@@ -97,11 +99,26 @@ describe("time <-> pixels", () => {
 
   it("chooses tick steps and aligns ticks to the local clock", () => {
     expect(tickStep({ start: T0, span: DAY }, 1000)).toBe(2 * HOUR);
-    expect(tickStep({ start: T0, span: 5 * MINUTE }, 1000)).toBe(30_000);
+    // Whole minutes at the closest zoom, 2 minutes when a minute is under 72 px.
+    expect(tickStep({ start: T0, span: 5 * MINUTE }, 1000)).toBe(MINUTE);
+    expect(tickStep({ start: T0, span: 5 * MINUTE }, 320)).toBe(2 * MINUTE);
+    // 15 minutes on a desktop: more than three labels.
+    expect(tickStep({ start: T0, span: 15 * MINUTE }, 1000)).toBe(2 * MINUTE);
     const offset = () => -4 * HOUR;
     const marks = ticks({ start: T0 + 1, span: DAY }, 1000, offset);
     expect(marks[0]).toBe(T0 + 2 * HOUR);
     expect(marks).toHaveLength(12);
+  });
+});
+
+describe("spans", () => {
+  it("says a zoom level's span as a person reads it", () => {
+    expect(spanWords(6 * HOUR)).toBe("6 hours");
+    expect(spanWords(HOUR)).toBe("1 hour");
+    expect(spanWords(30 * MINUTE)).toBe("30 minutes");
+    expect(spanWords(MINUTE)).toBe("1 minute");
+    expect(spanLabel(6 * HOUR)).toBe("6 h");
+    expect(spanLabel(15 * MINUTE)).toBe("15 min");
   });
 });
 

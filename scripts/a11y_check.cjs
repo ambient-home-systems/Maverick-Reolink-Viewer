@@ -35,6 +35,7 @@ const VIEWS = {
   "changed-playback": "&degraded=changed#playback/cam-fyr",
   "live-check": "#live-check",
   "no-recordings": "#playback/cam-laundry",
+  "continuous-playback": "#playback/cam-garage",
   "event-pictures": "&elsewhere=cam-door#playback/cam-door",
   dashboard: "&dashboard=1",
   "offline-board": "&offline=cam-dogs,cam-garage",

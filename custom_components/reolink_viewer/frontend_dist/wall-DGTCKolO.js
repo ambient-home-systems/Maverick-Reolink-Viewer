@@ -1,6 +1,6 @@
 import { a as e, i as t, n, o as r, r as i } from "./lit-Bq4i85ev.js";
-import { $ as a, B as o, Dt as s, Ft as c, I as l, Mt as u, R as d, Tt as f, V as p, _ as m, bt as h, et as g, g as _, p as v, ut as y, wt as b } from "./live-C_CjCYOF.js";
-import { $ as x, H as ee, J as S, V as C, c as w, et as T, i as E, l as D, o as O, tt as k } from "./home-B3Fp122Z.js";
+import { $ as a, B as o, Et as s, I as c, It as l, Nt as u, Ot as d, R as f, Tt as p, V as m, _ as h, dt as g, g as _, p as v, tt as y, xt as b } from "./live-CjMsL6uS.js";
+import { H as x, U as S, Y as C, c as ee, et as w, i as T, l as E, nt as D, o as O, tt as k } from "./home-CHw6XFht.js";
 import { t as A } from "./tablet-dVcWiyCf.js";
 //#region src/wall/arrange.ts
 function te(e, t) {
@@ -182,7 +182,7 @@ function H(e, t = 1) {
 	let n = /* @__PURE__ */ new Map(), r = [];
 	e.forEach((e, i) => {
 		if (!e) return;
-		let a = p(e.camera);
+		let a = m(e.camera);
 		if (!a) return;
 		let o = a.streams.sub?.encoding, s = o?.width && o.height ? `${String(o.width)}×${String(o.height)}` : void 0;
 		if (!a.streams.main && !a.streams.ext) {
@@ -277,18 +277,18 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
 		if (!t) return;
 		let n = ++this._seq;
 		try {
-			let r = await y(t, e ? { background: e } : { maxAge: G });
+			let r = await g(t, e ? { background: e } : { maxAge: G });
 			if (n !== this._seq) return;
 			this._feed = r, this._loadThumbs(t, r.events), this._loadMarks(t, r, n);
 		} catch {}
 	}
 	async _loadThumbs(e, t) {
-		let n = t.filter((e) => !this._asked.has(D(e)));
-		for (let e of n) this._asked.add(D(e));
+		let n = t.filter((e) => !this._asked.has(E(e)));
+		for (let e of n) this._asked.add(E(e));
 		await Promise.all(n.map(async (t) => {
 			try {
-				let { urls: n } = await h(e, t.camera_id, [t.start], K), r = n[0]?.url;
-				r && (this._thumbs = new Map(this._thumbs).set(D(t), r));
+				let { urls: n } = await b(e, t.camera_id, [t.start], K), r = n[0]?.url;
+				r && (this._thumbs = new Map(this._thumbs).set(E(t), r));
 			} catch {}
 		}));
 	}
@@ -296,9 +296,9 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
 		if (!t.events.length) return;
 		let r = t.now, i = Math.max(Math.min(...t.events.map((e) => e.start)), r - q);
 		try {
-			let { marks: a } = await b(e, i, r);
+			let { marks: a } = await p(e, i, r);
 			if (n !== this._seq) return;
-			this._marked = new Set(w(t.events, a, i, r).marks.keys());
+			this._marked = new Set(ee(t.events, a, i, r).marks.keys());
 		} catch {}
 	}
 	get _cards() {
@@ -326,7 +326,7 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
 		let t = e.event, n = this.hass;
 		if (t) {
 			if (n && t.new) {
-				s(n, t.camera_id, t.start).catch(() => void 0);
+				d(n, t.camera_id, t.start).catch(() => void 0);
 				let e = this._feed;
 				e && (this._feed = {
 					...e,
@@ -336,7 +336,7 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
 					} : e)
 				});
 			}
-			S(this, {
+			C(this, {
 				view: "playback",
 				id: t.camera_id,
 				at: t.start
@@ -350,7 +350,7 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
     </ul>`;
 	}
 	_renderCard(e, n, r) {
-		let { camera: o, now: s, event: c } = e, l = s ? s.types : c?.types ?? [], u = s ? s.since : c?.start ?? 0, d = E(l), f = s || r === void 0 || v(u, n) === r ? _(u, n) : m(u, n), p = s ? this.pictures[o.id]?.url : c ? this._thumbs.get(D(c)) : void 0, h = !s && c !== void 0 && this._marked.has(D(c)), g = s ? "Now" : c?.new ? "New" : void 0, y = this.numbers.get(o.id);
+		let { camera: o, now: s, event: c } = e, l = s ? s.types : c?.types ?? [], u = s ? s.since : c?.start ?? 0, d = T(l), f = s || r === void 0 || v(u, n) === r ? _(u, n) : h(u, n), p = s ? this.pictures[o.id]?.url : c ? this._thumbs.get(E(c)) : void 0, m = !s && c !== void 0 && this._marked.has(E(c)), g = s ? "Now" : c?.new ? "New" : void 0, y = this.numbers.get(o.id);
 		return t`<li>
       <button
         class="card ${s ? "now" : ""}"
@@ -364,7 +364,7 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
           <span class="what">
             ${a(O(l))} <span class="label">${d}</span>
             ${g ? t`<span class="tag">${g}</span>` : i}
-            ${h ? t`<span class="badge unusual">Unusual</span>` : i}
+            ${m ? t`<span class="badge unusual">Unusual</span>` : i}
           </span>
           <span class="where">
             ${y === void 0 ? i : t`<span class="num" aria-hidden="true">${y}</span>`}
@@ -374,7 +374,7 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
       </button>
     </li>`;
 	}
-	static styles = [l, r`
+	static styles = [c, r`
       :host {
         display: block;
         flex: none;
@@ -507,12 +507,12 @@ var Y = {
 	tour_s: null
 };
 function oe(e, t) {
-	if (!e.cameras.length) return C([...t]);
+	if (!e.cameras.length) return x([...t]);
 	let n = new Map(t.map((e) => [e.id, e]));
 	return e.cameras.map((e) => e ? n.get(e) : void 0);
 }
 function se(e) {
-	let t = p(e)?.streams.sub?.encoding;
+	let t = m(e)?.streams.sub?.encoding;
 	return t?.width && t.height ? t.width / t.height : void 0;
 }
 var X = 3e3, Z = class extends n {
@@ -542,7 +542,7 @@ var X = 3e3, Z = class extends n {
 		_said: { state: !0 },
 		_over: { state: !0 }
 	};
-	_data = new d(this);
+	_data = new f(this);
 	_resize;
 	_clock;
 	_tour;
@@ -568,7 +568,7 @@ var X = 3e3, Z = class extends n {
 		}, this._wallFull = !1, this._now = Date.now(), this.card = !1, this.showBar = !0, this._asleep = !1;
 	}
 	connectedCallback() {
-		super.connectedCallback(), this.card || T("wall"), document.addEventListener("fullscreenchange", this._onFullscreen), document.addEventListener("visibilitychange", this._onVisibility), this.addEventListener("pointermove", this._onPointer), this.addEventListener("pointerdown", this._onPointer), this._onPointer(), this._keepAwake(), A.listenToFully(), this._asleep = A.asleep, this._unsleep = A.onSleep(() => {
+		super.connectedCallback(), this.card || k("wall"), document.addEventListener("fullscreenchange", this._onFullscreen), document.addEventListener("visibilitychange", this._onVisibility), this.addEventListener("pointermove", this._onPointer), this.addEventListener("pointerdown", this._onPointer), this._onPointer(), this._keepAwake(), A.listenToFully(), this._asleep = A.asleep, this._unsleep = A.onSleep(() => {
 			this._asleep = A.asleep;
 		}), this._tick();
 	}
@@ -628,17 +628,17 @@ var X = 3e3, Z = class extends n {
 			});
 		}), this._resize.observe(e));
 		let t = this._layout;
-		this._layouts !== void 0 && !this.card && x(t.id || void 0), this._syncTour(), this._refocus && (this._refocus = !1, this.shadowRoot?.querySelector(`.cell[data-slot="${String(this._focus)}"]`)?.focus());
+		this._layouts !== void 0 && !this.card && w(t.id || void 0), this._syncTour(), this._refocus && (this._refocus = !1, this.shadowRoot?.querySelector(`.cell[data-slot="${String(this._focus)}"]`)?.focus());
 	}
 	async _loadLayouts(e) {
 		try {
-			this._layouts = (await f(e)).layouts;
+			this._layouts = (await s(e)).layouts;
 		} catch (e) {
-			this._layouts = [], this._error = `The saved layouts could not be read: ${c(e).message}`;
+			this._layouts = [], this._error = `The saved layouts could not be read: ${l(e).message}`;
 		}
 	}
 	get _layout() {
-		let e = this._layouts ?? [], t = this.layoutId ?? (this.card ? void 0 : k());
+		let e = this._layouts ?? [], t = this.layoutId ?? (this.card ? void 0 : D());
 		return e.find((e) => e.id === t) ?? Y;
 	}
 	get _shown() {
@@ -685,7 +685,7 @@ var X = 3e3, Z = class extends n {
 		document.fullscreenElement === this ? document.exitFullscreen().catch(() => void 0) : this.requestFullscreen().catch(() => void 0);
 	}
 	_show(e) {
-		e || x(void 0), S(this, e ? {
+		e || w(void 0), C(this, e ? {
 			view: "wall",
 			layout: e
 		} : { view: "wall" });
@@ -715,24 +715,24 @@ var X = 3e3, Z = class extends n {
 				siren: this._draft.siren,
 				strip: this._draft.strip
 			});
-			await this._loadLayouts(t), this._editing = !1, this._error = void 0, S(this, {
+			await this._loadLayouts(t), this._editing = !1, this._error = void 0, C(this, {
 				view: "wall",
 				layout: i.id
 			});
 		} catch (e) {
-			this._error = `Could not save it: ${c(e).message}`;
+			this._error = `Could not save it: ${l(e).message}`;
 		}
 	}
 	async _delete() {
 		let e = this.hass, t = this._layout;
 		if (e && t.id) try {
-			await g(e, t.id), await this._loadLayouts(e), this._editing = !1, this._show("");
+			await y(e, t.id), await this._loadLayouts(e), this._editing = !1, this._show("");
 		} catch (e) {
-			this._error = `Could not delete it: ${c(e).message}`;
+			this._error = `Could not delete it: ${l(e).message}`;
 		}
 	}
 	get _view() {
-		let e = this._layout, t = this._editing ? this._draft.grid : e.grid, n = this._data.cameras ?? [], r = new Map(n.map((e) => [e.id, e])), i = this._order ?? te(e, C([...n]).map((e) => e.id)), { width: a, height: o } = this._size, s = (e) => e.map((e) => e ? ee(p(e)) : void 0);
+		let e = this._layout, t = this._editing ? this._draft.grid : e.grid, n = this._data.cameras ?? [], r = new Map(n.map((e) => [e.id, e])), i = this._order ?? te(e, x([...n]).map((e) => e.id)), { width: a, height: o } = this._size, s = (e) => e.map((e) => e ? S(m(e)) : void 0);
 		if (this._alone && r.has(this._alone)) return {
 			order: i,
 			perPage: 1,
@@ -769,7 +769,7 @@ var X = 3e3, Z = class extends n {
 			});
 			this._layouts = (this._layouts ?? []).map((e) => e.id === r.id ? r : e);
 		} catch (e) {
-			this._error = `Could not keep the new order: ${c(e).message}`;
+			this._error = `Could not keep the new order: ${l(e).message}`;
 		}
 	}
 	_enlarge(e) {
@@ -819,13 +819,13 @@ var X = 3e3, Z = class extends n {
 		clearInterval(this._tour), this._tour = void 0, this._tourEvery = 0;
 	}
 	render() {
-		let e = this._layout, n = this._data.cameras, r = this._view, { width: a, height: o } = this._size, s = this.layoutId !== void 0 && this._layouts !== void 0 && e.id !== this.layoutId, c = document.fullscreenEnabled && typeof this.requestFullscreen == "function", l = this._detecting(), u = new Map(C([...n ?? []]).map((e, t) => [e.id, t + 1]));
+		let e = this._layout, n = this._data.cameras, r = this._view, { width: a, height: o } = this._size, s = this.layoutId !== void 0 && this._layouts !== void 0 && e.id !== this.layoutId, c = document.fullscreenEnabled && typeof this.requestFullscreen == "function", l = this._detecting(), u = new Map(x([...n ?? []]).map((e, t) => [e.id, t + 1]));
 		return t`${this.card ? this._renderCardBar(e, r, s, c) : this._renderBar(e, r, s, c)}
       ${this._editing ? this._renderEditor(e) : this._error ? t`<p class="error" role="alert">${this._error}</p>` : i}
       ${n === void 0 ? t`<p class="note pad">${this._data.error ? `Live view could not load: ${this._data.error}` : "Loading…"}</p>` : this._renderCells(r.plan, r.shown, a, o, l, u)}
       ${n && this._shown.strip ? t`<rv-wall-strip
             .hass=${this.hass}
-            .cameras=${C([...n])}
+            .cameras=${x([...n])}
             .numbers=${u}
             .now=${l}
             .pictures=${this._data.images}
@@ -881,7 +881,7 @@ var X = 3e3, Z = class extends n {
         <button
           class="text with-icon"
           @click=${() => {
-			T("board"), S(this, { view: "live" });
+			k("board"), C(this, { view: "live" });
 		}}
         >
           ${a("close")}Board
@@ -950,13 +950,13 @@ var X = 3e3, Z = class extends n {
 		}}
     >
       ${e.slots.map((r, a) => {
-			let l = `grid-column: ${String(r.col + 1)} / span ${String(r.cols)}; grid-row: ${String(r.row + 1)} / span ${String(r.rows)}`, f = n[a], m = this._view, h = m.page * m.perPage + a, g = f?.name ?? "Empty cell", _ = f ? s.get(f.id) : void 0, v = this._alone ? "alone on the screen" : `cell ${String(a + 1)} of ${String(e.slots.length)}`;
+			let l = `grid-column: ${String(r.col + 1)} / span ${String(r.cols)}; grid-row: ${String(r.row + 1)} / span ${String(r.rows)}`, f = n[a], p = this._view, h = p.page * p.perPage + a, g = f?.name ?? "Empty cell", _ = f ? s.get(f.id) : void 0, v = this._alone ? "alone on the screen" : `cell ${String(a + 1)} of ${String(e.slots.length)}`;
 			return t`<div
           class="cell ${this._picked === h ? "picked" : ""} ${this._over === a ? "over" : ""}"
           style=${l}
           data-slot=${a}
           tabindex=${this._focus === a ? "0" : "-1"}
-          aria-label=${`${g}, ${v}${_ ? `, now: ${E(_.types)}` : ""}`}
+          aria-label=${`${g}, ${v}${_ ? `, now: ${T(_.types)}` : ""}`}
           role="group"
           aria-roledescription="Wall cell"
           draggable=${this._alone ? "false" : "true"}
@@ -994,14 +994,14 @@ var X = 3e3, Z = class extends n {
                 .number=${c.get(f.id)}
                 .hass=${this.hass}
                 .camera=${f}
-                .connection=${p(f)}
+                .connection=${m(f)}
                 .image=${this._data.images[f.id]}
                 .iceServers=${this._data.iceServers}
                 .warm=${o(this.hass, f)}
                 .suspended=${this._full !== void 0 && this._full !== f.id || this._asleep}
                 .controls=${this._controls(f)}
                 .detecting=${_ ? {
-				label: E(_.types),
+				label: T(_.types),
 				icon: O(_.types)
 			} : void 0}
               ></rv-live-tile>` : t`<div class="empty"></div>`}
@@ -1122,7 +1122,7 @@ var X = 3e3, Z = class extends n {
       </p>
     </form>`;
 	}
-	static styles = [l, r`
+	static styles = [c, r`
       :host {
         display: flex;
         flex-direction: column;

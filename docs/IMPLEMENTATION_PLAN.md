@@ -32,7 +32,7 @@ put on it:
 | 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Done** (2026-12-09): step 2 not needed, the owner's choice. **Step 1 done** (v0.73.0–v0.74.0): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, or (v0.74.0) against the same stream over HTTP-FLV at the same time; decoder errors per 10 s and six frame strips. The Duo 3 over RTSP: 1 window with errors in 136 (one key frame cut short, in run 5), against reostream's 147 of 178 segments; its sub (10 min) and main (3 min) clean over RTSP and HTTP-FLV alike, and the frames clean in every run. See "Phase 13" |
 | 14 | Copies of detection clips on a NAS or cloud | High | — | **TBD** (the owner, 2026-11-02): may be built here later; sketched, not scheduled. See "Phase 14" |
 | 15 | Production cleanup: remove the build phases' instruments, entities on each camera, options in sections, setup hardening | Standard | 1–2 wk | **Done** (2026-12-11, v0.77.0): all seven steps. See "Phase 15" |
-| 16 | Playback as a top-level tab, a sleek Playback, and the cleanup follow-ups | Standard / High | 1–2 wk | **Started** (2026-12-11). Steps 1–5 done. See "Phase 16" |
+| 16 | Playback as a top-level tab, a sleek Playback, and the cleanup follow-ups | Standard / High | 1–2 wk | **Started** (2026-12-11). Steps 1–6 done. See "Phase 16" |
 
 Phases 1 and 2 can overlap once Phase 0 is done. Phase 5 can start any time after
 Phase 0 as a separate track. Phases 6–13 are the second round, planned in
@@ -10007,7 +10007,28 @@ request and one release, v0.78.0.
    animated zoom; the wheel scrolls the page unless Ctrl or ⌘ is held; the readout
    in the label row, clamped.
    *Exit:* no long task over 50 ms while scrubbing; both styles at all five zooms
-   readable; dragging at 390 does not widen the page.
+   readable; dragging at 390 does not widen the page. **Done.**
+   As built: the strip is 96px (88px at 576px and narrower): a 22px label row, a
+   36px recording lane on a ground-2 track that stops at now, a 24px event lane,
+   then the base rule. Recordings are at least 3px, events at least 8px, the one
+   under the playhead fills its lane, and a mark 28px or wider carries its
+   pictogram (drawn from icons.ts's paths, `iconPath`). In the dark a wide mark
+   is an outline with its pictogram, not a white slab. Ticks and labels only
+   within the day so far, condensed 600 13px, 72px apart; the steps start at 1
+   and 2 minutes (no seconds). The now line is labelled "21:24 now" in red; the
+   playhead is ink on a ground keyline under a 14 × 8 flag, and no label sits
+   under the flag. The zoom is the timeline's own: at the right end of the label
+   row, and at 576px and narrower a column of two 44px buttons at the strip's
+   right (a 22px row has no room for 44px targets). A zoom step eases over
+   120ms (none with reduced motion). Ctrl or ⌘ with the wheel, and a pinch, zoom;
+   a plain wheel scrolls the page; shift or a sideways wheel still pans. The
+   readout is an ink box in the label row, kept inside the strip and clear of the
+   zoom, with a muted guide line; the hover picture is on ink at the picture's
+   bottom left. After now and before the day loads: no readout, no seek, the
+   default pointer, no labels or playhead. The preview's Garage Camera records
+   around the clock (`continuous-playback` in preview_capture and a11y_check).
+   Measured: scrub_check 0 long tasks; at 390 a drag to the right edge leaves the
+   page 390px wide. The timeline's tests moved to `playback/timeline.test.ts`.
 7. **The event list, the states and the details.** Timetable rows; the calendar
    on the type scale; every state designed and said on the board; 44px targets on
    a phone; the type and spacing sweep; focus order.

@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
-import { $ as i, Ct as a, Ft as o, I as s, _ as c, lt as l, n as u } from "./live-C_CjCYOF.js";
-import { J as d, Q as f } from "./home-B3Fp122Z.js";
+import { $ as i, I as a, It as o, _ as s, n as c, ut as l, wt as u } from "./live-CjMsL6uS.js";
+import { $ as d, Y as f } from "./home-CHw6XFht.js";
 import { n as p } from "./format-PkS7ugEv.js";
 //#region src/components/learning-check.ts
 var m = (e, t) => `${e.toLocaleString("en-US")} ${t}${e === 1 ? "" : "s"}`, h = (e) => e.replace(/_/g, " ");
@@ -9,7 +9,7 @@ function g(e, t, n) {
 		ok: !1,
 		text: "Learning is off: turn on Learn what is normal in Reolink Viewer's options."
 	}];
-	let r = (e) => c(e, t), i = (e) => n.get(e) ?? e, a = [];
+	let r = (e) => s(e, t), i = (e) => n.get(e) ?? e, a = [];
 	if (a.push(e.built ? {
 		ok: !0,
 		text: "Learning is on, and it has learned from the journal."
@@ -21,21 +21,21 @@ function g(e, t, n) {
 			text: `House-wide signal ${t.name}: ${e ? `${t.state ?? "not found"} now` : `${t.state} now`}, ${m(t.changes, "change")} learned with`
 		});
 	}
-	let o = `since ${r(e.since)}`, s = e.marks;
-	if (!s.length) a.push({ text: `No mark ${o}: nothing to compare yet. Each mark from now on is compared with the event fired for it; open this again in a few days.` });
+	let o = `since ${r(e.since)}`, c = e.marks;
+	if (!c.length) a.push({ text: `No mark ${o}: nothing to compare yet. Each mark from now on is compared with the event fired for it; open this again in a few days.` });
 	else {
-		let t = s.filter((e) => e.fired === 1), n = e.built_at ?? void 0, c = s.filter((e) => e.fired === 0 && (e.quiet ?? 0) > 0), l = s.filter((e) => e.fired === 0 && !(e.quiet ?? 0)), u = l.filter((e) => n === void 0 || e.start >= n), d = l.filter((e) => n !== void 0 && e.start < n), f = s.filter((e) => e.fired > 1), p = (e) => `${r(e.start)}, ${h(e.kind)} on ${(e.cameras ?? []).join(", ") || i(e.camera)}`;
+		let t = c.filter((e) => e.fired === 1), n = e.built_at ?? void 0, s = c.filter((e) => e.fired === 0 && (e.quiet ?? 0) > 0), l = c.filter((e) => e.fired === 0 && !(e.quiet ?? 0)), u = l.filter((e) => n === void 0 || e.start >= n), d = l.filter((e) => n !== void 0 && e.start < n), f = c.filter((e) => e.fired > 1), p = (e) => `${r(e.start)}, ${h(e.kind)} on ${(e.cameras ?? []).join(", ") || i(e.camera)}`;
 		a.push({
-			ok: t.length + d.length + c.length === s.length,
-			text: `${m(s.length, "mark")} ${o}: ${String(t.length)} of ${String(s.length)} fired its event once`,
+			ok: t.length + d.length + s.length === c.length,
+			text: `${m(c.length, "mark")} ${o}: ${String(t.length)} of ${String(c.length)} fired its event once`,
 			details: [
 				...u.map((e) => `not fired: ${p(e)}`),
 				...f.map((e) => `fired ${String(e.fired)} times: ${p(e)}`),
 				...d.map((e) => `not fired, marked since by the nightly relearn: ${p(e)}`),
-				...c.map((e) => `kept quiet, its camera's visit had fired already (one alert per visit): ${p(e)}`)
+				...s.map((e) => `kept quiet, its camera's visit had fired already (one alert per visit): ${p(e)}`)
 			]
 		});
-		let g = s.filter((e) => e.fired > 0);
+		let g = c.filter((e) => e.fired > 0);
 		if (g.length) {
 			let t = g.filter((e) => e.when === "start"), n = g.filter((e) => e.when === "end"), r = g.filter((e) => e.when === "late");
 			a.push({
@@ -50,7 +50,7 @@ function g(e, t, n) {
 		ok: !1,
 		text: `${m(l.length, "event")} fired for no mark`,
 		details: l.map(d)
-	}) : s.length && a.push({
+	}) : c.length && a.push({
 		ok: !0,
 		text: "No event fired that is not marked"
 	}), u.length && a.push({
@@ -61,7 +61,7 @@ function g(e, t, n) {
 		text: "No automation listens for unusual activity, so nothing is notified: make the user guide's example (Settings → Automations & scenes, triggered by Reolink Viewer's Unusual activity)."
 	});
 	else {
-		let t = s.filter((e) => e.fired > 0);
+		let t = c.filter((e) => e.fired > 0);
 		for (let n of e.automations) {
 			let e = t.filter((e) => e.automations.includes(n.entity_id)).length;
 			a.push({
@@ -75,7 +75,7 @@ function g(e, t, n) {
 function _(e, t, n) {
 	let r = (e) => e === void 0 ? "·" : e ? "✓" : "✗", i = e.filter((e) => e.ok === !1).length;
 	return [
-		`Reolink Viewer learning check · ${c(t, n)}`,
+		`Reolink Viewer learning check · ${s(t, n)}`,
 		i ? `${m(i, "thing")} to look at.` : "Everything checked is as it should be.",
 		...e.flatMap((e) => [`${r(e.ok)} ${e.text}`, ...(e.details ?? []).map((e) => `    ${e}`)])
 	].join("\n");
@@ -115,7 +115,7 @@ var v = class extends t {
 		if (e) {
 			this._check = "running";
 			try {
-				let t = await a(e), n = e.config?.time_zone, r = this._state, i = g(t, n, new Map(r !== "loading" && !("error" in r) && r.enabled ? r.cameras.map((e) => [e.id, e.name]) : []));
+				let t = await u(e), n = e.config?.time_zone, r = this._state, i = g(t, n, new Map(r !== "loading" && !("error" in r) && r.enabled ? r.cameras.map((e) => [e.id, e.name]) : []));
 				this._check = {
 					lines: i,
 					report: _(i, Date.now(), n)
@@ -140,7 +140,7 @@ var v = class extends t {
         ${typeof t == "object" && "report" in t ? e`<button
               class="text"
               @click=${async () => {
-			f(this, await u(t.report) ? "Report copied" : "Could not copy the report", "info");
+			d(this, await c(t.report) ? "Report copied" : "Could not copy the report", "info");
 		}}
             >
               Copy the report
@@ -174,7 +174,7 @@ var v = class extends t {
       </p>`;
 		let n = this.hass?.config?.time_zone, i = t.cameras, a = t.unusual;
 		return e`<p>
-        On since ${c(t.created, n)}:
+        On since ${s(t.created, n)}:
         ${y(t.detections, "detection")} from
         ${y(i.length, "camera")} so far
         (${T(t.bytes)}).${t.imported ? ` It started with ${y(t.imported, "change")} from Home Assistant's history.` : ""}
@@ -184,7 +184,7 @@ var v = class extends t {
                   <span class="name">${t.name}</span>:
                   <span class="muted"
                     >${y(t.detections, "detection")}, since
-                    ${c(t.first, n)}</span
+                    ${s(t.first, n)}</span
                   >${a?.built ? e`. ${C(a.cameras[t.id])}` : r}
                 </li>`)}
           </ul>` : r}
@@ -195,7 +195,7 @@ var v = class extends t {
                     >${r.name}</span
                   >
                   <span class="muted"
-                    >(${y(r.changes, "change")} since ${c(r.first, n)})</span
+                    >(${y(r.changes, "change")} since ${s(r.first, n)})</span
                   >`)}.
           </p>` : r}
       ${a ? this._renderUnusual(a, n, new Map(i.map((e) => [e.id, e.name]))) : r}`;
@@ -217,7 +217,7 @@ var v = class extends t {
           </p>`}
       ${t.latest.length ? e`<ol class="marks">
             ${t.latest.map((t) => e`<li>
-                  <span class="when">${c(t.start, n)}</span>
+                  <span class="when">${s(t.start, n)}</span>
                   <span>${t.reason}</span>
                 </li>`)}
           </ol>` : r}
@@ -245,7 +245,7 @@ var v = class extends t {
           <dd>${x[t.scope]}</dd>
           <dt>Learned</dt>
           <dd>
-            ${c(t.built, n)}, in ${t.built_in_s}
+            ${s(t.built, n)}, in ${t.built_in_s}
             s${t.computed_s === void 0 ? "" : `, ${t.computed_s} s of it computing`}
           </dd>
         </dl>
@@ -257,7 +257,7 @@ var v = class extends t {
         it has seen since against that.
       </p>`;
 	}
-	static styles = [s, n`
+	static styles = [a, n`
       :host {
         display: block;
       }
@@ -416,7 +416,7 @@ var E = class extends t {
       <div class="head">
         <h2>
           <button class="link host" @click=${() => {
-			d(this, {
+			f(this, {
 				view: "device",
 				id: t.id,
 				tab: "overview"
@@ -452,7 +452,7 @@ var E = class extends t {
       <button
         class="row"
         @click=${() => {
-			d(this, {
+			f(this, {
 				view: "device",
 				id: t.id,
 				tab: "overview"
@@ -468,7 +468,7 @@ var E = class extends t {
       </button>
     </li>`;
 	}
-	static styles = [s, n`
+	static styles = [a, n`
       :host {
         display: flex;
         flex-direction: column;

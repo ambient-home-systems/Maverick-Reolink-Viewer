@@ -66,7 +66,6 @@ import {
   previousEvent,
   segmentAt,
   shownTypes,
-  stepZoom,
   thumbBucket,
   typeLabel,
   type View,
@@ -1706,28 +1705,6 @@ export class RvPlayback extends LitElement {
     </div>`;
   }
 
-  /** The timeline's span: out, the span shown, in. */
-  private _renderZoom(): TemplateResult {
-    const span = this._view.span;
-    return html`<div class="zoom-step" role="group" aria-label="Zoom">
-      <button
-        class="square"
-        aria-label="Zoom out"
-        title="Zoom out"
-        ?disabled=${stepZoom(span, -1) === undefined}
-        @click=${() => this._timeline?.zoom(-1)}
-      >${icon("minus")}</button>
-      <span class="span" title=${`Showing ${spanWords(span)}`}>${zoomLabel(span)}</span>
-      <button
-        class="square"
-        aria-label="Zoom in"
-        title="Zoom in"
-        ?disabled=${stepZoom(span, 1) === undefined}
-        @click=${() => this._timeline?.zoom(1)}
-      >${icon("plus")}</button>
-    </div>`;
-  }
-
   /**
    * The page's keys, with the focus in it (not in a field, the timeline or
    * the calendar, which have their own): Space or K play and pause, the
@@ -1929,13 +1906,14 @@ export class RvPlayback extends LitElement {
     </div>`;
   }
 
+  /**
+   * The picture at the time under the pointer on the timeline, on ink at the
+   * bottom left of the picture (the time itself is in the timeline's label row).
+   */
   private _renderHover(): TemplateResult | typeof nothing {
-    const hover = this._hover;
-    if (!hover) return nothing;
-    return html`<div class="hover" style="left: ${Math.max(0, hover.x - 80)}px">
-      ${hover.gap || hover.bare ? nothing : hover.url ? html`<img src=${hover.url} alt="" />` : html`<div class="noimg"></div>`}
-      <span>${formatClock(hover.time, this._zone, true)}${hover.gap ? " · no recording" : ""}</span>
-    </div>`;
+    const url = this._hover?.url;
+    if (!url) return nothing;
+    return html`<div class="hover-thumb" slot="over"><img src=${url} alt="" /></div>`;
   }
 
   private _renderDebug(): TemplateResult {
@@ -2071,8 +2049,6 @@ export class RvPlayback extends LitElement {
           ? problem(explainPlayback(this._playFailure), `Playback failed: ${this._playFailure}`, { help: "recordings" })
           : nothing}
         <div class="timeline-wrap">
-          <div class="timeline-head">${this._renderZoom()}</div>
-          ${this._renderHover()}
           <rv-timeline
             .day=${day}
             .events=${this._events}
@@ -2198,6 +2174,7 @@ export class RvPlayback extends LitElement {
         .pointer=${this._cursor}
         .timeZone=${this._zone}
       ></rv-scrub-picture>
+      ${this._renderHover()}
     </rv-player>`;
   }
 
@@ -2350,6 +2327,9 @@ export class RvPlayback extends LitElement {
         .clock {
           font-size: 24px;
         }
+        .hover-thumb {
+          width: 112px;
+        }
         .chip {
           min-height: 44px;
         }
@@ -2383,31 +2363,20 @@ export class RvPlayback extends LitElement {
       .timeline-wrap {
         position: relative;
       }
-      .hover {
-        position: absolute;
-        bottom: calc(100% + 6px);
+      /* The picture under the timeline's pointer: on ink, at the picture's bottom left. */
+      .hover-thumb {
+        inset: auto auto 8px 8px;
         z-index: 2;
         width: 160px;
+        border: 2px solid var(--rv-board);
         background: var(--rv-board);
-        color: var(--rv-on-board);
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-        font-family: var(--rv-font-cond);
-        font-size: 15px;
-        font-weight: 600;
-        text-align: center;
         pointer-events: none;
       }
-      .hover span {
-        display: block;
-        padding: 4px 6px 5px;
-      }
-      .hover img,
-      .hover .noimg {
+      .hover-thumb img {
         display: block;
         width: 100%;
         aspect-ratio: 16 / 9;
         object-fit: cover;
-        background: var(--rv-board);
       }
       /* The transport: one row that never wraps nor changes height. Its own
          container: what fits decides how the speeds and the actions show. */
@@ -2570,30 +2539,6 @@ export class RvPlayback extends LitElement {
         .secondary .action .text {
           display: inline;
         }
-      }
-      /* The timeline's head: its span, out and in. */
-      .timeline-head {
-        display: flex;
-        justify-content: flex-end;
-        margin-bottom: 4px;
-      }
-      .zoom-step {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-      }
-      .zoom-step .square {
-        width: 34px;
-        height: 34px;
-        min-height: 0;
-      }
-      .zoom-step .span {
-        min-width: 44px;
-        text-align: center;
-        font-family: var(--rv-font-cond);
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--rv-muted);
       }
       .filters {
         display: flex;
@@ -2867,21 +2812,6 @@ function rememberSetup(setup: string): void {
 /** "0.5×", "1×". */
 export function rateLabel(rate: number): string {
   return `${String(rate)}×`;
-}
-
-/** "6 hours", "30 minutes", "1 hour". */
-export function spanWords(span: number): string {
-  if (span >= 3_600_000) {
-    const hours = Math.round(span / 3_600_000);
-    return `${String(hours)} ${hours === 1 ? "hour" : "hours"}`;
-  }
-  const minutes = Math.round(span / MINUTE);
-  return `${String(minutes)} ${minutes === 1 ? "minute" : "minutes"}`;
-}
-
-function zoomLabel(span: number): string {
-  if (span >= 3_600_000) return `${Math.round(span / 3_600_000)} h`;
-  return `${Math.round(span / MINUTE)} min`;
 }
 
 if (!customElements.get("rv-playback")) {

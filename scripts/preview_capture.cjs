@@ -11,6 +11,7 @@
 // Views: live (home), events, devices, overview, live-tab, settings, playback,
 // playback-home (the Playback tab with no camera in the address), live-check,
 // event-pictures (a camera whose recordings are kept where they cannot be played),
+// continuous-playback (a camera recording around the clock),
 // dashboard (the Reolink camera card on a dashboard, and its editor).
 // `errors` takes every error state instead (ERRORS below). `guide` takes the
 // user docs' pictures (GUIDE below): light, as JPEGs, each at its own size.
@@ -43,6 +44,8 @@ const ERRORS = {
   "storage-overview": "&disk=cam-door#device/cam-door/overview",
   "nvr-disk-playback": "&disk=dev-nvr#playback/cam-garage",
   "no-recordings": "#playback/cam-laundry",
+  // A camera recording around the clock (the NVR's usual set-up).
+  "continuous-playback": "#playback/cam-garage",
   "day-error": "&fail=day#playback/cam-fyr",
   "offline-playback": "&offline=cam-door&fail=day#playback/cam-door",
   "changed-board": "&degraded=changed",

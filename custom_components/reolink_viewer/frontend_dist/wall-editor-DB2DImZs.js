@@ -1,5 +1,5 @@
 import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
-import { Ft as i, Tt as a } from "./live-C_CjCYOF.js";
+import { Et as i, It as a } from "./live-CjMsL6uS.js";
 import { a as o, o as s, r as c } from "./wall-config-CRjQhRDF.js";
 import { t as l } from "./editor-event-DOL4ACcL.js";
 //#region src/card/wall-editor.ts
@@ -30,9 +30,9 @@ var u = class extends t {
 	async _load(e) {
 		this._loading = !0;
 		try {
-			this._layouts = (await a(e)).layouts;
+			this._layouts = (await i(e)).layouts;
 		} catch (e) {
-			this._error = i(e).message;
+			this._error = a(e).message;
 		} finally {
 			this._loading = !1;
 		}

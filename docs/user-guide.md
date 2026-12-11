@@ -507,8 +507,11 @@ The camera's recordings, from its NVR or its own SD card.
   Drag the timeline left or right to look through the recording: the video pauses
   and the picture at the play point shows, with its time in the corner. Let go, and
   it plays from that picture. Click an event's mark, or any time on the timeline, to
-  play from there. On a computer, hovering over the timeline shows the picture at
-  that time, and a sideways swipe on a trackpad moves through the time too.
+  play from there. On a computer, hovering over the timeline shows its time above
+  the strip and the picture at that time in the corner of the player; a sideways
+  swipe on a trackpad moves through the time too. Pinch on a trackpad, or hold
+  **Ctrl** (**⌘** on a Mac) and turn the wheel, to zoom; the wheel alone scrolls the
+  page. A red line marks the time now: nothing is recorded after it.
 - Prefer the play point moving along a still timeline? Under **Devices → This
   device**, set **Playback timeline** to "Moving play point: drag it along".
 - **⏮ ▶ ⏭**: the previous event, play or pause, the next event. At the end of a

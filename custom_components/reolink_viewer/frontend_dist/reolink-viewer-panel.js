@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
-import { $ as i, C as a, Ft as o, I as s, L as c, Lt as l, S as u, at as d, b as f, ft as p, g as m, rt as h, t as g, x as _ } from "./live-C_CjCYOF.js";
-import { B as v, G as y, K as b, W as x, X as S, Z as C, at as w, ct as T, it as E, lt as D, n as O, nt as k, ot as A, q as j, r as M, rt as N, st as P, t as F, tt as I } from "./home-B3Fp122Z.js";
+import { $ as i, C as a, I as o, It as s, L as c, Rt as l, S as u, b as d, g as f, it as p, ot as m, pt as h, t as g, x as _ } from "./live-CjMsL6uS.js";
+import { G as v, J as y, K as b, Q as x, V as S, Z as C, at as w, ct as T, it as E, lt as D, n as O, nt as k, ot as A, q as j, r as M, rt as N, st as P, t as F, ut as I } from "./home-CHw6XFht.js";
 //#region src/reolink-viewer-panel.ts
 var L = {
 	live: "Live",
@@ -33,11 +33,11 @@ var L = {
 		this._route = this._fromHash();
 	};
 	constructor() {
-		super(), this.narrow = !1, this._now = Date.now(), this._board = [], this._route = { view: "live" }, this.addEventListener(x, (e) => {
+		super(), this.narrow = !1, this._now = Date.now(), this._board = [], this._route = { view: "live" }, this.addEventListener(v, (e) => {
 			this.navigate(e.detail);
-		}), this.addEventListener(y, (e) => {
-			this._replace(e.detail);
 		}), this.addEventListener(b, (e) => {
+			this._replace(e.detail);
+		}), this.addEventListener(j, (e) => {
 			this.showToast(e.detail);
 		});
 	}
@@ -56,37 +56,37 @@ var L = {
 		if (this.toggleAttribute("dark", this.hass?.themes?.darkMode === !0), e.has("_route")) {
 			let e = this._route.view;
 			this._viewError = void 0, F(e).catch((t) => {
-				this._route.view === e && (this._viewError = o(t).message);
+				this._route.view === e && (this._viewError = s(t).message);
 			});
 		}
 	}
 	updated(e) {
-		if (e.has("hass") && this.hass && !this._devices && !this._loading && (this._load(), h(this.hass).catch(() => void 0)), e.get("_route") !== void 0 && !this.shadowRoot?.activeElement) {
+		if (e.has("hass") && this.hass && !this._devices && !this._loading && (this._load(), p(this.hass).catch(() => void 0)), e.get("_route") !== void 0 && !this.shadowRoot?.activeElement) {
 			let e = document.activeElement;
 			(!e || e === document.body) && this.shadowRoot?.querySelector("main")?.focus({ preventScroll: !0 });
 		}
 	}
 	_fromHash() {
-		let e = window.location.hash, t = S(e);
-		return j(e) && this._replaceHash(t), t;
+		let e = window.location.hash, t = C(e);
+		return y(e) && this._replaceHash(t), t;
 	}
 	_replaceHash(e) {
-		let t = `${window.location.pathname}${window.location.search}${C(e)}`;
+		let t = `${window.location.pathname}${window.location.search}${x(e)}`;
 		window.history.replaceState(window.history.state, "", t);
 	}
 	_replace(e) {
 		this._replaceHash(e), this._route = e;
 	}
 	_start(e) {
-		if (e.view !== "live" || k() !== "wall") return e;
-		let t = I(), n = t ? {
+		if (e.view !== "live" || N() !== "wall") return e;
+		let t = k(), n = t ? {
 			view: "wall",
 			layout: t
-		} : { view: "wall" }, r = C(n);
+		} : { view: "wall" }, r = x(n);
 		return window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${r}`), n;
 	}
 	navigate(e) {
-		let t = this._start(e), n = C(t);
+		let t = this._start(e), n = x(t);
 		if (window.location.hash !== n) {
 			let e = `${window.location.pathname}${window.location.search}${n}`;
 			window.history.pushState(null, "", e);
@@ -102,11 +102,11 @@ var L = {
 		if (this.hass) {
 			this._loading = !0;
 			try {
-				this._devices = await d(this.hass), this._loadError = void 0, !this._board.length && !this._devices.degraded && p(this.hass).then(({ cameras: e }) => {
-					this._board.length || (this._board = v(e));
+				this._devices = await m(this.hass), this._loadError = void 0, !this._board.length && !this._devices.degraded && h(this.hass).then(({ cameras: e }) => {
+					this._board.length || (this._board = S(e));
 				}).catch(() => void 0), !this._warmed && !this._devices.degraded && (this._warmed = !0, l(this.hass).catch(() => void 0));
 			} catch (e) {
-				this._loadError = o(e).message;
+				this._loadError = s(e).message;
 			} finally {
 				this._loading = !1;
 			}
@@ -125,7 +125,7 @@ var L = {
           ${this._renderTab("Devices", { view: "list" }, t.view === "list" || t.view === "device" || t.view === "live-check")}
         </nav>
         <time class="clock" aria-label="Time">
-          ${m(this._now, this.hass?.config?.time_zone)}
+          ${f(this._now, this.hass?.config?.time_zone)}
         </time>
       </header>
       <main
@@ -159,14 +159,14 @@ var L = {
         <button
           @click=${() => {
 			this._viewError = void 0, F(t.view).catch((e) => {
-				this._viewError = o(e).message;
+				this._viewError = s(e).message;
 			});
 		}}
         >
           Try again
         </button>
       </div>`;
-		let n = T(this._devices), a = n ? this._renderIntegration(n) : r;
+		let n = D(this._devices), a = n ? this._renderIntegration(n) : r;
 		switch (t.view) {
 			case "live": return n ? e`<div class="wide-note">${a}</div>` : e`<rv-live-grid
             .hass=${this.hass}
@@ -216,14 +216,14 @@ var L = {
     </div>`;
 	}
 	_renderBanner() {
-		if (this._loadError) return E(P(this._loadError, "Your devices"), this._loadError, {
+		if (this._loadError) return w(T(this._loadError, "Your devices"), this._loadError, {
 			action: e`<button @click=${() => void this._load()} ?disabled=${this._loading}>Try again</button>`,
 			help: "loading"
 		});
-		let t = D(this._devices, A), n = t ? E(t, `This page: ${A} · Home Assistant: ${this._devices?.version ?? "older than 0.61.1"}`, {
+		let t = I(this._devices, P), n = t ? w(t, `This page: ${P} · Home Assistant: ${this._devices?.version ?? "older than 0.61.1"}`, {
 			kind: "warning",
 			help: "updated"
-		}) : r, i = T(this._devices);
+		}) : r, i = D(this._devices);
 		return !i || i.kind === "none" ? n : e`${n}${this._renderIntegration(i)}`;
 	}
 	_renderIntegration(t) {
@@ -236,7 +236,7 @@ var L = {
         <button class="check" @click=${() => void this._load()} ?disabled=${this._loading}>
           ${i("refresh")}${this._loading ? "Checking…" : "Check again"}
         </button>
-        ${N(t.kind)}
+        ${E(t.kind)}
       </div>
       ${t.technical ? e`<details>
             <summary>Details</summary>
@@ -273,7 +273,7 @@ var L = {
 	}
 	_renderThisDevice() {
 		let t = (t, n, r) => {
-			let i = f({
+			let i = d({
 				where: t,
 				why: ""
 			}).hd;
@@ -330,14 +330,14 @@ var L = {
 	}
 	_renderHelp() {
 		let t = (t, n, r) => e`<li>
-      <a class="row" href=${w(r)} target="_blank" rel="noopener noreferrer">
+      <a class="row" href=${A(r)} target="_blank" rel="noopener noreferrer">
         <span class="what"><span class="name">${t}</span><span class="muted">${n}</span></span>
         ${i("external")}
       </a>
     </li>`;
 		return e`<section class="card">
       <h2>Help</h2>
-      <p class="muted">The guides to this version of Reolink Viewer (${A}). They open in a new tab.</p>
+      <p class="muted">The guides to this version of Reolink Viewer (${P}). They open in a new tab.</p>
       <ul class="checks">
         ${t("User guide", "What each part of the panel does, and how to use it.", "guide")}
         ${t("Troubleshooting", "What a message means, and what to do about it.", "troubleshooting")}
@@ -347,7 +347,7 @@ var L = {
 	}
 	static styles = [
 		c,
-		s,
+		o,
 		n`
       :host {
         display: flex;

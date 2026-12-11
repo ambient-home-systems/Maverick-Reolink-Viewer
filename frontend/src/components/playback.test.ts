@@ -17,7 +17,6 @@ import {
   SCRUB_HOLD_MS,
   SHORTCUT_STEP_MS,
   rateLabel,
-  spanWords,
   clipSize,
   deliveryOf,
   describeCache,
@@ -551,16 +550,21 @@ describe("rv-playback", () => {
     await flush();
     expect(sentOf(hass, "reolink_viewer/thumbnail/urls").at(-1)).toMatchObject({ bucket: 300 });
     expect(el._hover?.url).toBe(`/thumb/${T0 + 90 * MIN}`);
+    // On ink at the picture's bottom left (its time is in the timeline's label row).
+    await el.updateComplete;
+    const thumb = el.renderRoot.querySelector("rv-player > .hover-thumb");
+    expect(thumb?.getAttribute("slot")).toBe("over");
+    expect(thumb?.querySelector("img")?.getAttribute("src")).toBe(`/thumb/${T0 + 90 * MIN}`);
     timeline?.dispatchEvent(new CustomEvent("rv-hover-end", { bubbles: true, composed: true }));
     expect(el._hover).toBeUndefined();
-    // Over a gap: just the time, no thumbnail request.
+    // Over a gap: no picture, and no thumbnail request.
     const asked = sentOf(hass, "reolink_viewer/thumbnail/urls").length;
     timeline?.dispatchEvent(
       new CustomEvent("rv-hover", { detail: { time: T0 + 300 * MIN, x: 300 }, bubbles: true, composed: true }),
     );
     await el.updateComplete;
     expect(el._hover?.gap).toBe(true);
-    expect(el.renderRoot.querySelector(".hover")?.textContent).toContain("no recording");
+    expect(el.renderRoot.querySelector(".hover-thumb")).toBeNull();
     expect(sentOf(hass, "reolink_viewer/thumbnail/urls")).toHaveLength(asked);
 
     const list = el.renderRoot.querySelector("rv-event-list");
@@ -1334,12 +1338,12 @@ describe("rv-playback while dragging", () => {
     // The pointer is the time while dragging, whatever the playing video says.
     send(player, "rv-time", { time: T0 + 60 * MIN });
     expect(el._cursor).toBe(pointer);
-    // The hover shows the time alone: the picture is in the player.
+    // No hover picture: the scrub's picture is in the player.
     const thumbs = sentOf(hass, "reolink_viewer/thumbnail/urls").length;
     send(timeline, "rv-hover", { time: at, x: 200 });
     await settle(el);
     expect(el._hover?.bare).toBe(true);
-    expect(el.renderRoot.querySelector(".hover img, .hover .noimg")).toBeNull();
+    expect(el.renderRoot.querySelector(".hover-thumb")).toBeNull();
     expect(sentOf(hass, "reolink_viewer/thumbnail/urls")).toHaveLength(thumbs);
     // How long the picture took is measured on the real clock: "0 ms" here, a few on a busy
     // machine (2 ms on CI).
@@ -1599,11 +1603,8 @@ describe("videoCodec", () => {
 });
 
 describe("labels", () => {
-  it("say speeds and spans as a person reads them", () => {
+  it("say speeds as a person reads them", () => {
     expect(rateLabel(0.5)).toBe("0.5×");
-    expect(spanWords(6 * 60 * MIN)).toBe("6 hours");
-    expect(spanWords(60 * MIN)).toBe("1 hour");
-    expect(spanWords(30 * MIN)).toBe("30 minutes");
-    expect(spanWords(MIN)).toBe("1 minute");
+    expect(rateLabel(1)).toBe("1×");
   });
 });
