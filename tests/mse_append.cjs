@@ -1,4 +1,4 @@
-// Phase 2B step 2: does Chromium play what the MSE view serves?
+// Does Chromium play what the MSE view serves?
 //
 // Run by tests/test_mse_browser.py with: the HA test server's origin, the MSE
 // path of a recording (playback/mse), an access token, and the recording's

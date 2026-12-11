@@ -84,7 +84,7 @@ def test_each_mark_is_matched_with_what_fired_for_it() -> None:
 
 
 def test_kept_quiet_in_a_visit_is_neither_fired_nor_unmarked() -> None:
-    """One alert per visit (v0.63.14): the rest are kept quiet, and said as such."""
+    """One alert per visit: the rest are kept quiet, and said as such."""
     marks = [
         _mark("animal", [("yard", START)]),
         _mark("animal", [("yard", START + 300)]),
@@ -261,7 +261,7 @@ async def test_the_learning_check_compares_the_marks_with_what_fired(
     assert result["unmarked"] == []
     (automation,) = result["automations"]
     # Fired for no mark: before the model the marks are scored with was built
-    # (the nightly relearn judged it again), or after it (v0.63.13).
+    # (the nightly relearn judged it again), or after it.
     built = start + 5
     for kind, at in (("animal", start + 2), ("animal", start + 8)):
         fired.record(

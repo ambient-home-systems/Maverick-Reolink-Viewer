@@ -18,7 +18,7 @@ export interface TileDebug {
   players: DebugPlayer[];
   /** Why full screen plays what it plays (once chosen). */
   hd?: string | undefined;
-  /** A Wall tile: whether it plays HD in place and why, and what happened (Phase 9 step 3). */
+  /** A Wall tile: whether it plays HD in place and why, and what happened. */
   tile?: string[] | undefined;
   /** This page starts over WebRTC first until then (epoch ms): its network cut MSE. */
   webRtcFirstUntil?: number | undefined;

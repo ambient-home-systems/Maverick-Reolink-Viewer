@@ -1,7 +1,5 @@
 import type {
   CacheStatusResult,
-  CardLogDevice,
-  CapacityEvent,
   IceServer,
   JournalStatus,
   UnusualCheck,
@@ -10,10 +8,7 @@ import type {
   LiveSignal,
   LiveStatus,
   LiveStreamKind,
-  LiveSoak,
   LiveStreamState,
-  SoakCounts,
-  SoakRun,
   Catalog,
   MediaInfoResponse,
   PlaybackUrl,
@@ -27,9 +22,6 @@ import type {
   FactoryValues,
   HassConnection,
   HomeAssistant,
-  ProbeEvent,
-  ProbeOptions,
-  ProbeReport,
   RecentEvents,
   SavedClip,
   LearnedProfile,
@@ -43,7 +35,7 @@ export const fetchDevices = (hass: HomeAssistant): Promise<DevicesResponse> =>
 export const fetchDevice = (hass: HomeAssistant, deviceId: string): Promise<DeviceResponse> =>
   hass.callWS<DeviceResponse>({ type: "reolink_viewer/device", device_id: deviceId });
 
-/** Each setting's factory value, for a camera connection's device (Phase 11.5). */
+/** Each setting's factory value, for a camera connection's device. */
 export const fetchFactoryValues = (hass: HomeAssistant, deviceId: string): Promise<FactoryValues> =>
   hass.callWS<FactoryValues>({ type: "reolink_viewer/settings/factory", device_id: deviceId });
 
@@ -72,86 +64,14 @@ export const enableEntity = (
     disabled_by: null,
   });
 
-export interface ProbeRun {
-  /** Resolves with the redacted report, rejects on error or cancel. */
-  result: Promise<ProbeReport>;
-  /** Stops the probe on the server. */
-  cancel: () => void;
-}
-
-/**
- * Run the probe. The server streams progress events and then one result (or
- * error) event over a websocket subscription; unsubscribing cancels it.
- */
-export function runProbe(
-  hass: HomeAssistant,
-  options: ProbeOptions,
-  onProgress: (message: string) => void,
-): ProbeRun {
-  let unsubscribe: (() => Promise<void>) | undefined;
-  let settled = false;
-  let rejectRun: (reason: Error) => void = () => undefined;
-
-  const stop = () => {
-    const unsub = unsubscribe;
-    unsubscribe = undefined;
-    if (unsub) {
-      unsub().catch(() => undefined);
-    }
-  };
-
-  const result = new Promise<ProbeReport>((resolve, reject) => {
-    rejectRun = reject;
-    const onEvent = (event: ProbeEvent) => {
-      if (settled) return;
-      switch (event.type) {
-        case "progress":
-          onProgress(event.message);
-          return;
-        case "result":
-          settled = true;
-          stop();
-          resolve(event.report);
-          return;
-        case "error":
-          settled = true;
-          stop();
-          reject(new Error(event.message));
-          return;
-      }
-    };
-    hass.connection
-      .subscribeMessage<ProbeEvent>(onEvent, { type: "reolink_viewer/probe", ...options })
-      .then((unsub) => {
-        unsubscribe = unsub;
-        // The probe may have finished before the subscription resolved.
-        if (settled) stop();
-      })
-      .catch((err: unknown) => {
-        settled = true;
-        reject(toError(err));
-      });
-  });
-
-  return {
-    result,
-    cancel: () => {
-      if (settled) return;
-      settled = true;
-      stop();
-      rejectRun(new Error("Probe cancelled"));
-    },
-  };
-}
-
 /** HA websocket errors arrive as {code, message} objects. */
 export function toError(err: unknown): Error {
   if (err instanceof Error) return err;
   if (typeof err === "object" && err !== null) {
     if ("message" in err && typeof err.message === "string") return new Error(err.message);
     // A command Home Assistant's connection gave up on (e.g. "Connection
-    // lost"): the whole result, its error inside (v0.63.2: it read
-    // "[object Object]").
+    // lost"): the whole result, its error inside (read as a string, it would
+    // say "[object Object]").
     if ("error" in err && typeof err.error === "object" && err.error !== null && "message" in err.error) {
       return new Error(String(err.error.message));
     }
@@ -301,7 +221,7 @@ export const fetchPlaybackMse = (
   });
 
 /**
- * Save an event (Phase 11 step 2): an MP4 from `start` minus the margin before
+ * Save an event: an MP4 from `start` minus the margin before
  * it to `end` plus the margin after (the options), in `ref`'s stream. Answers
  * once it is made, which waits for the recording's download to reach it.
  */
@@ -364,7 +284,7 @@ export const fetchThumbnailUrls = (
 export const fetchMediaInfo = (hass: HomeAssistant, deviceId: string): Promise<MediaInfoResponse> =>
   hass.callWS<MediaInfoResponse>({ type: "reolink_viewer/playback/media_info", device_id: deviceId });
 
-/** A scrub session for a camera's day (Phase 10): its signed websocket path. */
+/** A scrub session for a camera's day: its signed websocket path. */
 export const openScrubSession = (
   hass: HomeAssistant,
   deviceId: string,
@@ -377,29 +297,21 @@ export const openScrubSession = (
 export const fetchLiveStatus = (hass: HomeAssistant): Promise<LiveStatus> =>
   hass.callWS<LiveStatus>({ type: "reolink_viewer/live/status" });
 
-/** The detection journal: whether it records, and what it holds (Phase 8). */
+/** The detection journal: whether it records, and what it holds. */
 export const fetchJournalStatus = (hass: HomeAssistant): Promise<JournalStatus> =>
   hass.callWS<JournalStatus>({ type: "reolink_viewer/journal/status" });
 
-/** The learning check: the marks compared with the events fired, and who listens (Phase 8). */
+/** The learning check: the marks compared with the events fired, and who listens. */
 export const fetchUnusualCheck = (hass: HomeAssistant): Promise<UnusualCheck> =>
   hass.callWS<UnusualCheck>({ type: "reolink_viewer/unusual/check" });
 
-/** The incidents marked unusual in [since, until) (epoch ms), for the panel (Phase 8.3). */
+/** The incidents marked unusual in [since, until) (epoch ms), for the panel. */
 export const fetchUnusualMarks = (hass: HomeAssistant, since: number, until: number): Promise<UnusualMarks> =>
   hass.callWS<UnusualMarks>({ type: "reolink_viewer/unusual/marks", since, until });
 
-/** What one camera has learned (Phase 8.3): when, how long, after what, which days. */
+/** What one camera has learned: when, how long, after what, which days. */
 export const fetchLearnedProfile = (hass: HomeAssistant, cameraId: string): Promise<LearnedProfile> =>
   hass.callWS<LearnedProfile>({ type: "reolink_viewer/unusual/profile", camera_id: cameraId });
-
-/** What the dashboard cards saw, per device (the one heard from last first). */
-export const fetchCardLog = (hass: HomeAssistant): Promise<{ devices: CardLogDevice[] }> =>
-  hass.callWS<{ devices: CardLogDevice[] }>({ type: "reolink_viewer/live/card_log" });
-
-/** Start the dashboard cards' log over. */
-export const clearCardLog = (hass: HomeAssistant): Promise<unknown> =>
-  hass.callWS({ type: "reolink_viewer/live/card_log/clear" });
 
 export const fetchLiveCameras = (hass: HomeAssistant): Promise<{ cameras: LiveCamera[] }> =>
   hass.callWS<{ cameras: LiveCamera[] }>({ type: "reolink_viewer/live/cameras" });
@@ -408,7 +320,7 @@ export interface LiveRef {
   connectionId: string;
   stream: LiveStreamKind;
   /**
-   * HD in a Wall tile (Phase 9 step 3): a stream not running yet starts only
+   * HD in a Wall tile: a stream not running yet starts only
    * on a free stream slot of its host, and ends when another stream needs it.
    */
   spare?: boolean;
@@ -428,30 +340,6 @@ export const fetchLiveFramePath = (hass: HomeAssistant, ref: LiveRef): Promise<{
 
 export const fetchLiveState = (hass: HomeAssistant, ref: LiveRef): Promise<LiveStreamState> =>
   hass.callWS<LiveStreamState>({ type: "reolink_viewer/live/state", ...liveRef(ref) });
-
-/** The soak report's server samples since a time (epoch ms), and one now. */
-export const fetchLiveSoak = (hass: HomeAssistant): Promise<LiveSoak> =>
-  hass.callWS<LiveSoak>({ type: "reolink_viewer/live/soak" });
-
-/** What a grid counted since it last reported, for the soak run. */
-export interface SoakDelta {
-  opens: number;
-  open_ms: number;
-  visible_ms: number;
-  tiles: ({ camera: string } & SoakCounts)[];
-}
-
-/** Add what a grid counted to the soak run (the first report starts one). */
-export const sendSoakCounts = (
-  hass: HomeAssistant,
-  device: string,
-  delta: SoakDelta,
-): Promise<{ started_at: number }> =>
-  hass.callWS({ type: "reolink_viewer/live/soak/count", device, ...delta });
-
-/** Start the soak run over (with the grid open on this page, or not). */
-export const startSoakOver = (hass: HomeAssistant, device: string, gridOpen: boolean): Promise<{ run: SoakRun }> =>
-  hass.callWS({ type: "reolink_viewer/live/soak/start", device, grid_open: gridOpen });
 
 /**
  * Keep a stream warm (its feed open, its last key frame cached), or stop
@@ -499,21 +387,7 @@ export const subscribeLiveImages = (
     ...(cameraIds ? { camera_ids: [...cameraIds] } : {}),
   });
 
-/** Run the capacity test of a host (admin). Resolves with the unsubscribe. */
-export const subscribeCapacity = (
-  hass: HomeAssistant,
-  hostId: string,
-  onEvent: (event: CapacityEvent) => void,
-  /** `mains`: 1 to 3 main streams at once (Phase 9 step 3 asks whether more than one fits). */
-  options: { include_main?: boolean; include_fill?: boolean; mains?: number } = {},
-): Promise<() => Promise<void>> =>
-  hass.connection.subscribeMessage<CapacityEvent>(onEvent, {
-    type: "reolink_viewer/live/capacity",
-    host_id: hostId,
-    ...options,
-  });
-
-/** This user's saved Wall layouts (Phase 9). */
+/** This user's saved Wall layouts. */
 export const fetchWallLayouts = (hass: HomeAssistant): Promise<{ layouts: WallLayout[] }> =>
   hass.callWS<{ layouts: WallLayout[] }>({ type: "reolink_viewer/wall/layouts" });
 

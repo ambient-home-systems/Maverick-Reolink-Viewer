@@ -1,4 +1,4 @@
-// Copy settings to other cameras (Phase 11 step 4): which of a camera's
+// Copy settings to other cameras: which of a camera's
 // settings can be copied, what each would do on another camera, and the
 // standard HA action that sets it there (rule 4: HA's state stays the truth).
 //

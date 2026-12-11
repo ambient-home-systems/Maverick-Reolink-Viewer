@@ -21,12 +21,8 @@ from custom_components.reolink_viewer.bridge import (
     HostNotFoundError,
     IncompatibleError,
     LiveProtocol,
-    NotApplicableError,
-    RtmpDisabledError,
     VodFile,
-    VodMethod,
     redact_text,
-    with_start_param,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
@@ -168,24 +164,19 @@ async def test_no_entries(hass: HomeAssistant) -> None:
 async def test_host_info(
     hass: HomeAssistant, reolink_host: MagicMock, loaded_reolink: MockConfigEntry
 ) -> None:
-    """The typed view reflects the library state."""
+    """The typed views reflect the library state."""
     (host,) = bridge.async_get_hosts(hass)
-    info = host.info()
-    assert info.entry_id == loaded_reolink.entry_id
-    assert info.name == TEST_NVR_NAME
-    assert info.model == TEST_HOST_MODEL
-    assert info.device_type == "nvr"
-    assert info.rtmp_enabled is True
-    assert info.supports_flv is True
-    (channel,) = info.channels
+    details = host.host_details()
+    assert details["model"] == TEST_HOST_MODEL
+    assert details["device_type"] == "nvr"
+    assert details["ports"]["rtmp"]["enabled"] is True
+    channel = host.channel_info(0)
     assert channel.channel == 0
     assert channel.model == TEST_CAM_MODEL
     assert channel.is_battery is False
     assert channel.main.codec == "h264"
     assert channel.sub.bit_rate == 4096
-    data = info.as_dict()
-    assert data["device_type"] == "nvr"
-    assert data["channels"][0]["main"] == {
+    assert host.channel_details(0)["encodings"]["main"] == {
         "codec": "h264",
         "bit_rate": 4096,
         "frame_rate": 25,
@@ -195,10 +186,10 @@ async def test_host_info(
     assert (channel.sub.width, channel.sub.height) == (640, 360)
 
     reolink_host.is_hub = True
-    assert host.info().device_type == "hub"
+    assert host.host_details()["device_type"] == "hub"
     reolink_host.is_nvr = False
     reolink_host.is_hub = False
-    assert host.info().device_type == "camera"
+    assert host.host_details()["device_type"] == "camera"
 
 
 async def test_host_info_missing_encoding(
@@ -208,7 +199,7 @@ async def test_host_info_missing_encoding(
     reolink_host.bit_rate.side_effect = KeyError("subStream")
     reolink_host.frame_rate.side_effect = ReolinkError("no data")
     (host,) = bridge.async_get_hosts(hass)
-    channel = host.info().channels[0]
+    channel = host.channel_info(0)
     assert channel.main.bit_rate is None
     assert channel.main.frame_rate is None
     reolink_host.timezone.side_effect = RuntimeError("unexpected")
@@ -240,7 +231,7 @@ async def test_stream_size_unknown(
     else:
         reolink_host._enc_settings = settings
     (host,) = bridge.async_get_hosts(hass)
-    main = host.info().channels[0].main
+    main = host.channel_info(0).main
     assert (main.width, main.height) == (None, None)
     assert main.codec == "h264"
 
@@ -275,13 +266,13 @@ async def test_wired_power(
     else:
         reolink_host._battery = battery
     (host,) = bridge.async_get_hosts(hass)
-    channel = host.info().channels[0]
+    channel = host.channel_info(0)
     assert channel.is_battery is True
     assert channel.wired_power is wired
     assert host.channel_details(0)["wired_power"] is wired
     # Not a battery camera: never "wired power".
     reolink_host.supported.side_effect = lambda _ch, cap, *_args: cap != "battery"
-    assert host.info().channels[0].wired_power is False
+    assert host.channel_info(0).wired_power is False
 
 
 async def test_stores_recordings_without_replay(
@@ -349,7 +340,6 @@ async def test_secrets(hass: HomeAssistant, loaded_reolink: MockConfigEntry) -> 
     secrets = host.secrets()
     for value in (TEST_PASSWORD, TEST_UID, TEST_UID_CAM, TEST_SERIAL, TEST_HOST):
         assert value in secrets
-    assert host.hide_password(f"x {TEST_TOKEN}") == "x <token>"
 
 
 async def test_live_urls(
@@ -359,15 +349,15 @@ async def test_live_urls(
     (host,) = bridge.async_get_hosts(hass)
     rtsp = await host.async_live_url(0, LiveProtocol.RTSP, "sub")
     assert rtsp is not None
-    assert rtsp.scheme == "rtsp"
+    assert rtsp.value.startswith("rtsp://")
     assert TEST_PASSWORD not in repr(rtsp)
     assert TEST_PASSWORD not in str(rtsp)
     rtmp = await host.async_live_url(0, LiveProtocol.RTMP, "main")
     assert rtmp is not None
-    assert rtmp.scheme == "rtmp"
+    assert rtmp.value.startswith("rtmp://")
     flv = await host.async_live_url(0, LiveProtocol.FLV, "ext")
     assert flv is not None
-    assert flv.scheme == "https"
+    assert flv.value.startswith("https://")
     reolink_host.get_flv_stream_source.side_effect = None
     reolink_host.get_flv_stream_source.return_value = None
     assert await host.async_live_url(0, LiveProtocol.FLV, "sub") is None
@@ -389,122 +379,17 @@ async def test_no_flv_on_a_baichuan_only_connection(
     assert await host.async_live_url(0, LiveProtocol.RTSP, "sub") is not None
 
 
-async def test_online_users(
-    hass: HomeAssistant, loaded_reolink: MockConfigEntry, reolink_host: MagicMock
-) -> None:
-    """GetOnline's list of logged-in clients, read-only; reasons when it fails."""
-    (host,) = bridge.async_get_hosts(hass)
-    reolink_host.send = AsyncMock(
-        return_value=[{"cmd": "GetOnline", "code": 0, "value": {"User": [{}, {}]}}]
-    )
-    assert await host.async_online_users() == (2, None)
-    (body,) = reolink_host.send.await_args.args
-    assert body == [{"cmd": "GetOnline", "action": 0, "param": {}}]
-    reolink_host.send = AsyncMock(
-        return_value=[
-            {"cmd": "GetOnline", "code": 1, "error": {"detail": "not support"}}
-        ]
-    )
-    assert await host.async_online_users() == (None, "not support")
-    reolink_host.send = AsyncMock(return_value=[{"value": {"User": "x"}}])
-    assert await host.async_online_users() == (None, "no answer")
-    reolink_host.send = AsyncMock(return_value=None)
-    assert await host.async_online_users() == (None, "no answer")
-    reolink_host.send = AsyncMock(side_effect=ReolinkError("busy"))
-    assert await host.async_online_users() == (None, "ReolinkError")
-    del reolink_host.send
-    assert await host.async_online_users() == (None, "reolink-aio cannot send commands")
-
-
-async def test_online_detail(
-    hass: HomeAssistant, loaded_reolink: MockConfigEntry, reolink_host: MagicMock
-) -> None:
-    """GetOnline with its range: field names, limits and abilities, no identities."""
-    (host,) = bridge.async_get_hosts(hass)
-    reolink_host.abilities = {
-        "onlineUserNum": {"ver": 1, "permit": 4},
-        "ptzType": {"ver": 2},
-        "loginLimit": 3,
-    }
-    reolink_host.send = AsyncMock(
-        return_value=[
-            {
-                "cmd": "GetOnline",
-                "code": 0,
-                "value": {
-                    "User": [
-                        {"userName": "admin", "ip": "10.0.0.5", "sessionId": 7},
-                        {"userName": "viewer", "ip": "10.0.0.6", "sessionId": 8},
-                    ]
-                },
-                "range": {"User": {"maxNum": 10, "userName": {"maxLen": 31}}},
-                "initial": {"User": [{"level": "admin", "canbeDisconn": True}]},
-            }
-        ]
-    )
-    detail = await host.async_online_detail()
-    (body,) = reolink_host.send.await_args.args
-    assert body == [{"cmd": "GetOnline", "action": 1, "param": {}}]
-    assert detail == {
-        "count": 2,
-        "abilities": {"onlineUserNum": {"ver": 1, "permit": 4}, "loginLimit": 3},
-        "user_fields": ["ip", "sessionId", "userName"],
-        "sections": {"value": ["User"], "range": ["User"], "initial": ["User"]},
-        "limits": {"range.User.maxNum": 10, "range.User.userName.maxLen": 31},
-    }
-    assert "admin" not in str(detail)
-    assert "10.0.0.5" not in str(detail)
-    reolink_host.send = AsyncMock(
-        return_value=[{"cmd": "GetOnline", "code": 1, "error": {"detail": "nope"}}]
-    )
-    detail = await host.async_online_detail()
-    assert detail["count"] is None
-    assert detail["error"] == "nope"
-    reolink_host.send = AsyncMock(side_effect=ReolinkError("busy"))
-    assert (await host.async_online_detail())["error"] == "ReolinkError"
-    del reolink_host.send
-    assert "cannot send" in (await host.async_online_detail())["error"]
-
-
-async def test_vod_url_methods(
+async def test_vod_url(
     hass: HomeAssistant, reolink_host: MagicMock, loaded_reolink: MockConfigEntry
 ) -> None:
-    """VOD methods map to VodRequestType; NVR_DOWNLOAD uses start_end ids."""
+    """A recording's download URL, wrapped."""
     (host,) = bridge.async_get_hosts(hass)
-    mime, url = await host.async_vod_url(0, FILE, VodMethod.DOWNLOAD)
+    mime, url = await host.async_vod_url(0, FILE)
     assert mime == "video/mp4"
     assert isinstance(url, CameraUrl)
     reolink_host.get_vod_source.assert_awaited_with(
         0, FILE.name, "sub", VodRequestType.DOWNLOAD
     )
-    await host.async_vod_url(0, FILE, VodMethod.NVR_DOWNLOAD)
-    reolink_host.get_vod_source.assert_awaited_with(
-        0, "20261017110000_20261017110500", "sub", VodRequestType.NVR_DOWNLOAD
-    )
-    with pytest.raises(NotApplicableError):
-        await host.async_vod_url(0, FILE, VodMethod.RTMP)  # NVR
-
-    reolink_host.is_nvr = False
-    with pytest.raises(NotApplicableError):
-        await host.async_vod_url(0, FILE, VodMethod.NVR_DOWNLOAD)
-    await host.async_vod_url(0, FILE, VodMethod.RTMP)
-    reolink_host.get_vod_source.assert_awaited_with(
-        0, FILE.name, "sub", VodRequestType.RTMP
-    )
-
-
-async def test_vod_url_start_at(
-    hass: HomeAssistant, reolink_host: MagicMock, loaded_reolink: MockConfigEntry
-) -> None:
-    """start_at sets the URL's start parameter in device-local time."""
-    (host,) = bridge.async_get_hosts(hass)
-    eastern = timezone(timedelta(hours=-4))
-    reolink_host.timezone.return_value = eastern
-    when = datetime(2026, 10, 17, 15, 30, 5, tzinfo=UTC)
-    _mime, url = await host.async_vod_url(0, FILE, VodMethod.DOWNLOAD, start_at=when)
-    assert url.value.endswith("&start=20261017113005")
-    with pytest.raises(NotApplicableError):
-        await host.async_vod_url(0, FILE, VodMethod.FLV, start_at=when)
 
 
 async def test_the_device_zone_comes_from_its_own_settings(
@@ -546,45 +431,11 @@ async def test_the_device_zone_comes_from_its_own_settings(
     assert host.timezone() == dt_util.get_default_time_zone()
 
 
-def test_with_start_param() -> None:
-    """An existing start parameter is replaced; naive times are used as-is."""
-    url = "https://h/api.cgi?cmd=Download&source=a.mp4&start=20260101000000&token=t"
-    assert with_start_param(url, datetime(2026, 10, 17, 3, 4, 5), None) == (
-        "https://h/api.cgi?cmd=Download&source=a.mp4&token=t&start=20261017030405"
-    )
-
-
-@pytest.mark.parametrize("rtmp_enabled", [False, None])
-async def test_vod_rtmp_never_enables_port(
-    hass: HomeAssistant,
-    reolink_host: MagicMock,
-    loaded_reolink: MockConfigEntry,
-    rtmp_enabled: bool | None,
-) -> None:
-    """RTMP VOD is refused unless the port is known to be on."""
-    reolink_host.is_nvr = False
-    reolink_host.rtmp_enabled = rtmp_enabled
-    reolink_host.get_vod_source.reset_mock()
-    (host,) = bridge.async_get_hosts(hass)
-    with pytest.raises(RtmpDisabledError):
-        await host.async_vod_url(0, FILE, VodMethod.RTMP)
-    reolink_host.get_vod_source.assert_not_awaited()
-    reolink_host.set_net_port.assert_not_awaited()
-
-
-async def test_searches_and_snapshot(
+async def test_snapshots(
     hass: HomeAssistant, reolink_host: MagicMock, loaded_reolink: MockConfigEntry
 ) -> None:
-    """VOD search, event search, day search and snapshot_past."""
+    """A past picture (snapshot_past) and the current one."""
     (host,) = bridge.async_get_hosts(hass)
-    start, end = TEST_NOW - timedelta(days=1), TEST_NOW
-    files = await host.async_search_vod_files(0, start, end, "sub")
-    assert len(files) == 1
-    assert files[0].triggers == ("MOTION", "PERSON")
-    assert files[0].size == 1048576
-    assert await host.async_search_vod_events(0, start, end, "sub") == {"PERSON": 1}
-    assert await host.async_search_vod_days(0, start, end) == 17
-
     from datetime import UTC
     from zoneinfo import ZoneInfo
 
@@ -601,15 +452,6 @@ async def test_searches_and_snapshot(
     reolink_host.get_snapshot.assert_awaited_with(0, "sub")
     reolink_host.get_snapshot.return_value = None  # privacy mode
     assert await host.async_snapshot(0, "sub") is None
-
-    assert await host.async_get_time() == TEST_NOW
-    reolink_host.time.return_value = None
-    assert await host.async_get_time() == TEST_NOW
-    reolink_host.async_get_time.assert_awaited()
-    assert await host.async_get_encoding(0, "main") == "h264"
-    reolink_host.rtmp_enabled = False
-    assert await host.async_refresh_ports() is False
-    reolink_host.get_state.assert_awaited_with("GetNetPort")
 
 
 def test_redact_text() -> None:
@@ -754,54 +596,6 @@ async def test_search_day_events(
     with pytest.raises(ReolinkError):
         await host.async_search_day_events(0, start, TEST_NOW, "sub")
     assert failing.await_count == 2
-
-
-async def test_baichuan_clock(
-    hass: HomeAssistant, reolink_host: MagicMock, loaded_reolink: MockConfigEntry
-) -> None:
-    """Baichuan's time query (104): the device's wall clock, zone and fields."""
-    (host,) = bridge.async_get_hosts(hass)
-    answer = (
-        '<?xml version="1.0" encoding="UTF-8" ?>\n<body><SystemGeneral version="1.1">'
-        "<timeZone>18000</timeZone><year>2026</year><month>11</month><day>1</day>"
-        "<hour>23</hour><minute>51</minute><second>40</second>"
-        "</SystemGeneral></body>"
-    )
-    reolink_host.baichuan.send = AsyncMock(return_value=answer)
-    clock = await host.async_baichuan_clock()
-    reolink_host.baichuan.send.assert_awaited_once_with(cmd_id=104)
-    assert clock.wall == datetime(2026, 11, 1, 23, 51, 40)
-    assert clock.time_zone == 18000
-    assert clock.fields == (
-        "SystemGeneral",
-        "body",
-        "day",
-        "hour",
-        "minute",
-        "month",
-        "second",
-        "timeZone",
-        "year",
-    )
-    # A missing, unreadable or impossible time: no wall clock, the rest kept.
-    for broken in (
-        answer.replace("<second>40</second>", ""),
-        answer.replace("<hour>23</hour>", "<hour>x</hour>"),
-        answer.replace("<month>11</month>", "<month>13</month>"),
-    ):
-        reolink_host.baichuan.send = AsyncMock(return_value=broken)
-        clock = await host.async_baichuan_clock()
-        assert clock.wall is None
-        assert clock.time_zone == 18000
-    # No zone field.
-    reolink_host.baichuan.send = AsyncMock(
-        return_value=answer.replace("<timeZone>18000</timeZone>", "")
-    )
-    assert (await host.async_baichuan_clock()).time_zone is None
-    # A reolink-aio without send: not applicable, nothing sent.
-    del reolink_host.baichuan.send
-    with pytest.raises(bridge.NotApplicableError):
-        await host.async_baichuan_clock()
 
 
 @pytest.mark.parametrize(

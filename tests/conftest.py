@@ -74,13 +74,9 @@ def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
 def no_warm_keeping() -> Generator[None]:
     """Do not keep cameras warm on setup: it would start go2rtc in every test.
 
-    The keep-warm tests run the keeper's reconcile themselves. Nor sample for
-    the soak report (a loop in every test); its tests take samples themselves.
+    The keep-warm tests run the keeper's reconcile themselves.
     """
-    with (
-        patch("custom_components.reolink_viewer.live.warm.WarmKeeper.start"),
-        patch("custom_components.reolink_viewer.live.soak.SoakRecorder.start"),
-    ):
+    with patch("custom_components.reolink_viewer.live.warm.WarmKeeper.start"):
         yield
 
 
@@ -121,9 +117,8 @@ def _supported(channel: int | None, capability: str, *_args: Any) -> bool:
     return capability != "battery"
 
 
-def _init_probe_mock(host_mock: MagicMock) -> None:
-    """Additions on top of HA's mock: what the bridge and the probe read."""
-    host_mock.async_get_time = AsyncMock(return_value=TEST_NOW)
+def _init_bridge_mock(host_mock: MagicMock) -> None:
+    """Additions on top of HA's mock: what the bridge reads."""
     host_mock.time.return_value = TEST_NOW
     host_mock.timezone.return_value = None
     host_mock.encoding.return_value = "h264"
@@ -145,7 +140,6 @@ def _init_probe_mock(host_mock: MagicMock) -> None:
     host_mock.rtmp_port = 1935
     host_mock.onvif_port = 8000
     host_mock.ai_supported_types.return_value = ["people", "vehicle"]
-    host_mock.set_net_port = AsyncMock()
     host_mock.get_vod_source = AsyncMock(
         side_effect=lambda ch, filename, stream, request_type: (
             "video/mp4",
@@ -169,9 +163,6 @@ def _init_probe_mock(host_mock: MagicMock) -> None:
         f"https://{TEST_HOST}:{TEST_PORT}/flv?port=1935&app=bcs&stream=channel{ch}"
         f"_{stream}.bcs&user={TEST_USERNAME}&password={TEST_PASSWORD}"
     )
-    host_mock.hide_password.side_effect = lambda text: (
-        str(text).replace(TEST_PASSWORD, "<password>").replace(TEST_TOKEN, "<token>")
-    )
     host_mock.baichuan.search_vod_type = AsyncMock(
         return_value=(
             {},
@@ -188,7 +179,7 @@ def _init_probe_mock(host_mock: MagicMock) -> None:
     )
     host_mock.baichuan.snapshot_past = AsyncMock(return_value=b"\xff\xd8jpegdata")
     # As the reolink-aio of the dev environment (before 0.23.0): no cut is
-    # streamed over Home Assistant's session; tests of Phase 12 set one.
+    # streamed over Home Assistant's session; the cut playback tests set one.
     del host_mock.baichuan.send_payload_stream
 
 
@@ -199,7 +190,7 @@ def reolink_host_class() -> Generator[MagicMock]:
         "homeassistant.components.reolink.host.Host", autospec=False
     ) as host_mock_class:
         _init_host_mock(host_mock_class.return_value)
-        _init_probe_mock(host_mock_class.return_value)
+        _init_bridge_mock(host_mock_class.return_value)
         yield host_mock_class
 
 
@@ -208,7 +199,7 @@ def direct_camera(reolink_host_class: MagicMock) -> MagicMock:
     """A camera added directly that is also NVR channel 0 (same UID)."""
     camera = MagicMock()
     _init_host_mock(camera)
-    _init_probe_mock(camera)
+    _init_bridge_mock(camera)
     camera.is_nvr = False
     camera.uid = TEST_UID_CAM
     camera.mac_address = TEST_MAC_CAM
@@ -339,7 +330,7 @@ async def loaded_viewer(
 def picture_answer(header: bytes = b"1002", frame: bytes | None = None) -> bytes:
     """A device's answer to a past-picture request (298): a stream header, a key frame.
 
-    The battery Doorbell's header is ``1002`` (Phase 6 run 2), which reolink-aio's
+    The battery Doorbell's header is ``1002``, which reolink-aio's
     ``snapshot_past`` refuses; the key frame carries an 8-byte extra header.
     ``frame`` None leaves the key frame out.
     """

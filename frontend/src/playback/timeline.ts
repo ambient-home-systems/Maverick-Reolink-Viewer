@@ -68,7 +68,7 @@ export interface HoverDetail {
  * a drag scrubs, and the recording plays from there once they rest, or at
  * once with Enter or Space; + and - zoom. The view follows the time.
  *
- * `centred` (v0.63.7, the owner's ask: "more Nest/UniFi Protect like"): the
+ * `centred` (as in Nest and UniFi Protect): the
  * playhead stays in the middle and the strip moves under it. Dragging the
  * strip moves the time the other way (the time under the playhead is what
  * plays on release); a click plays from where it lands, which comes to the
@@ -94,11 +94,11 @@ export class RvTimeline extends LitElement {
   declare view: View;
   declare cursor: number | undefined;
   declare timeZone: string | undefined;
-  /** The playhead stays in the middle and the strip moves (v0.63.7). */
+  /** The playhead stays in the middle and the strip moves. */
   declare centred: boolean;
   /**
    * Centred: the time a drag, a click or the keys left under the playhead,
-   * shown there until the cursor (the owner's play time) follows, so the strip
+   * shown there until the cursor (the parent's play time) follows, so the strip
    * does not jump back meanwhile; dropped if it does not within `HELD_MS`.
    */
   declare _held: number | undefined;
@@ -213,7 +213,7 @@ export class RvTimeline extends LitElement {
   private _setView(view: View): void {
     const next = clampView(view, this._bounds);
     if (next.start === this.view.start && next.span === this.view.span) return;
-    // Shown at once (the next gesture event builds on it); the owner's view follows.
+    // Shown at once (the next gesture event builds on it); the parent's view follows.
     this.view = next;
     this._emit("rv-view-change", { view: next });
   }
@@ -301,9 +301,8 @@ export class RvTimeline extends LitElement {
   /**
    * Two fingers on the timeline are its pinch, not the page's: the browser may
    * not take them for a scroll or a zoom. On the iPhone, `touch-action: pan-y`
-   * lets two fingers spreading count as a page scroll, which cancelled the pinch
-   * after its first step (the owner's iPhone, 2026-10-28). `gesturestart` is
-   * WebKit's page zoom.
+   * lets two fingers spreading count as a page scroll, which cancels the pinch
+   * after its first step. `gesturestart` is WebKit's page zoom.
    */
   private readonly _twoFingers = {
     handleEvent: (event: Event): void => {

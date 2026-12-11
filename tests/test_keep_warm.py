@@ -6,10 +6,7 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import (
-    MockConfigEntry,
-    async_fire_time_changed,
-)
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
 from custom_components.reolink_viewer import devices
@@ -17,11 +14,10 @@ from custom_components.reolink_viewer.devices import LiveSource
 from custom_components.reolink_viewer.live.streams import LiveError, LiveStream
 from custom_components.reolink_viewer.live.warm import WarmKeeper
 from custom_components.reolink_viewer.scheduler import HostLimits, Scheduler
-from custom_components.reolink_viewer.switch import DISCOVER_S, default_warm
+from custom_components.reolink_viewer.switch import default_warm
 from homeassistant.const import STATE_OFF, STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from homeassistant.util import dt as dt_util
 
 GARAGE = LiveSource("cam1", "dev1", "Garage", "nvr-entry", 1, "nvr")
 HALL = LiveSource("cam2", "dev2", "Hallway", "nvr-entry", 2, "nvr")
@@ -261,12 +257,12 @@ async def test_battery_cameras_get_none_and_gone_cameras_are_unavailable(
     ]
     sources = devices.async_image_sources(hass)
     with patch.object(devices, "async_image_sources", return_value={}):
-        async_fire_time_changed(hass, dt_util.utcnow() + DISCOVER_S)
+        viewer_entry.runtime_data.discovery.async_run()
         await hass.async_block_till_done()
     state = hass.states.get(switch.entity_id)
     assert state is not None
     assert state.state == "unavailable"
-    async_fire_time_changed(hass, dt_util.utcnow() + DISCOVER_S * 2)
+    viewer_entry.runtime_data.discovery.async_run()
     await hass.async_block_till_done()
     state = hass.states.get(switch.entity_id)
     assert state is not None
@@ -309,14 +305,14 @@ async def test_a_wired_battery_camera_is_watched_like_any_other(
     reolink_host._battery = {0: {"powerSupplyStatus": "none"}}
     (source,) = devices.async_image_sources(hass).values()
     assert source.is_battery is True
-    async_fire_time_changed(hass, dt_util.utcnow() + DISCOVER_S)
+    viewer_entry.runtime_data.discovery.async_run()
     await hass.async_block_till_done()
     state = hass.states.get(switch.entity_id)
     assert state is not None
     assert state.state == "unavailable"
     # Plugged in again: available again.
     reolink_host._battery = {0: {"powerSupplyStatus": "normal"}}
-    async_fire_time_changed(hass, dt_util.utcnow() + DISCOVER_S * 2)
+    viewer_entry.runtime_data.discovery.async_run()
     await hass.async_block_till_done()
     state = hass.states.get(switch.entity_id)
     assert state is not None

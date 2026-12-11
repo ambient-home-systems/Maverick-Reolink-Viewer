@@ -8,7 +8,7 @@ import { NEUTRAL, termDirection, termName, termValue } from "../unusual";
 const FULL = 4;
 
 /**
- * Why an event was marked unusual (Phase 8.3): its sentence, then each signal
+ * Why an event was marked unusual: its sentence, then each signal
  * with what it was and which way it pointed, and a bar either side of a centre
  * line (right: rarer than chance; left: more usual). The words carry it all;
  * the bars only show the sizes at a glance.

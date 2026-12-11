@@ -1,4 +1,4 @@
-// Phase 7 step 1: the dashboard card in a real browser.
+// The dashboard card in a real browser.
 //
 // Run by tests/test_live_browser.py with the HA test server's origin, an access
 // token and whether its user is an admin. In the page: a minimal `hass` over
@@ -128,7 +128,7 @@ async function run({ origin, token, admin }) {
   editor.remove();
 
   // A tap: full screen. Here the browser refuses its own full screen, as it
-  // does on the tablet for a doorbell's ring (no person's tap): the card fills
+  // does on a wall tablet for a doorbell's ring (no person's tap): the card fills
   // the window from the top layer, out of the column's layout.
   const refusing = tileOf();
   if (refusing) refusing.requestFullscreen = () => Promise.reject(new TypeError("Permissions check failed"));

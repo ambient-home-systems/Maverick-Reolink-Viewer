@@ -1,37 +1,30 @@
-"""Binary sensors: a camera's "Unusual activity" (Phase 8 step 4).
+"""Binary sensors: a camera's "Unusual activity", on the camera's device.
 
 On while a detection marked unusual is going on (and HOLD_S after it ends),
 from the model of what is normal for that camera (``unusual/live.py``). One
-per camera with detection sensors, all on Reolink Viewer's own device (a
-device belongs to one integration: the cameras' are Reolink's), where the
-automation editor offers each, and a "Something unusual seen on ..." trigger
-per camera. Unavailable while "Learn what is normal" is off.
+per camera with detection sensors, only while "Learn what is normal" is on:
+turning it off removes them (with the journal they come from), and turning
+it on again adds them back with the same entity ids. The automation editor
+offers each, and a "Something unusual seen" trigger, on the camera's device.
 """
 
-from datetime import datetime, timedelta
-import logging
 from typing import Any
 
 from homeassistant.components.binary_sensor import BinarySensorEntity
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from . import devices
-from .const import DOMAIN, NAME
+from .const import CONF_LEARN_NORMAL, DEFAULT_LEARN_NORMAL
+from .discovery import async_remove_entities, camera_device, keep
 from .models import ReolinkViewerConfigEntry
 from .unusual.live import UnusualWatch
 
-_LOGGER = logging.getLogger(__name__)
-
 PARALLEL_UPDATES = 0
-DISCOVER_S = timedelta(seconds=60)
 
-
-# Reolink Viewer's own device, holding every camera's "Unusual activity".
-UNUSUAL_DEVICE = (DOMAIN, "unusual")
 UNUSUAL_SENSOR_SUFFIX = "_unusual_activity"
 
 
@@ -45,37 +38,34 @@ async def async_setup_entry(
     entry: ReolinkViewerConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Add an "Unusual activity" sensor per camera, as cameras appear."""
+    """Add an "Unusual activity" sensor per camera while learning is on."""
     data = entry.runtime_data
     watch = data.watch
-    if watch is None:
-        return
     sensors: dict[str, UnusualActivitySensor] = {}
 
     @callback
-    def discover(_now: datetime | None = None) -> None:
-        try:
-            cameras = {
-                s.camera_id: s.camera_name
-                for s in devices.async_detection_sensors(
-                    hass, degraded=not data.compat_ok
-                ).values()
-            }
-        except Exception:
-            _LOGGER.exception("Cannot list the cameras for unusual activity")
+    def discover() -> None:
+        if not entry.options.get(CONF_LEARN_NORMAL, DEFAULT_LEARN_NORMAL):
+            sensors.clear()
+            async_remove_entities(hass, entry.entry_id, Platform.BINARY_SENSOR)
             return
-        new = [
-            UnusualActivitySensor(watch, camera_id, name)
-            for camera_id, name in sorted(cameras.items())
-            if camera_id not in sensors
-        ]
-        for sensor in new:
-            sensors[sensor.camera_id] = sensor
+        cameras = {
+            s.camera_id
+            for s in devices.async_detection_sensors(
+                hass, degraded=not data.compat_ok
+            ).values()
+        }
+        new = []
+        for camera_id in sorted(cameras - sensors.keys()):
+            if (device := camera_device(hass, camera_id)) is None:
+                continue  # not in the device registry yet
+            sensor = UnusualActivitySensor(watch, camera_id, device)
+            keep(sensors, camera_id, sensor)
+            new.append(sensor)
         if new:
             async_add_entities(new)
 
-    discover()
-    entry.async_on_unload(async_track_time_interval(hass, discover, DISCOVER_S))
+    entry.async_on_unload(data.discovery.async_subscribe(discover))
 
 
 class UnusualActivitySensor(BinarySensorEntity):
@@ -85,18 +75,15 @@ class UnusualActivitySensor(BinarySensorEntity):
     _attr_translation_key = "unusual_activity"
     _attr_should_poll = False
 
-    def __init__(self, watch: UnusualWatch, camera_id: str, camera_name: str) -> None:
-        """Initialize, on Reolink Viewer's own device."""
+    def __init__(
+        self, watch: UnusualWatch, camera_id: str, device: dr.DeviceEntry
+    ) -> None:
+        """Initialize, on the camera's device."""
         self._watch = watch
         self.camera_id = camera_id
         self._attr_unique_id = unusual_unique_id(camera_id)
-        self._attr_translation_placeholders = {"camera": camera_name}
-        self._attr_device_info = DeviceInfo(
-            identifiers={UNUSUAL_DEVICE},
-            name=NAME,
-            manufacturer=NAME,
-            entry_type=DeviceEntryType.SERVICE,
-        )
+        # On the camera's own device, which stays the Reolink integration's.
+        self.device_entry = device
 
     async def async_added_to_hass(self) -> None:
         """Follow the watch."""
@@ -118,12 +105,11 @@ class UnusualActivitySensor(BinarySensorEntity):
         """Return the last unusual detection: what, why, how unusual, when."""
         mark = self._watch.mark(self.camera_id)
         if mark is None:
-            return {"camera_id": self.camera_id}
+            return {}
         return {
-            "camera_id": self.camera_id,
             "kind": mark.kind,
             "reason": mark.reason,
             "score": round(mark.score, 2),
-            "line": None if mark.line is None else round(mark.line, 2),
+            "threshold": None if mark.line is None else round(mark.line, 2),
             "start": dt_util.utc_from_timestamp(mark.start).isoformat(),
         }

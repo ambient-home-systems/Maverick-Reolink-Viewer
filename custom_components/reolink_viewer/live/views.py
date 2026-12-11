@@ -61,7 +61,7 @@ class LiveMseView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         data = loaded_data(hass)
         grant = data.grants.get(token, LiveGrant) if data is not None else None
-        if data is None or grant is None or data.live is None:
+        if data is None or grant is None:
             return web.Response(
                 status=HTTPStatus.NOT_FOUND, text="Not found or expired"
             )
@@ -140,7 +140,7 @@ class LiveFrameView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         data = loaded_data(hass)
         grant = data.grants.get(token, LiveGrant) if data is not None else None
-        if data is None or grant is None or data.live is None:
+        if data is None or grant is None:
             return web.Response(
                 status=HTTPStatus.NOT_FOUND, text="Not found or expired"
             )
@@ -186,7 +186,7 @@ class LiveImageView(HomeAssistantView):
         grant = data.grants.get(token, LiveImageGrant) if data is not None else None
         image = (
             data.live.images.get(grant.camera_id)
-            if data is not None and data.live is not None and grant is not None
+            if data is not None and grant is not None
             else None
         )
         if image is None:

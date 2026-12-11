@@ -51,7 +51,9 @@ With HACS:
 2. Find **Reolink Viewer** in HACS, choose **Download**, then restart Home Assistant
    (Settings → System → Restart).
 3. Go to Settings → Devices & services → **Add integration**, and choose **Reolink
-   Viewer**. There is nothing to fill in.
+   Viewer**. There is nothing to fill in. If your cameras are not in the Reolink
+   integration yet, it says "Set up your cameras in the Reolink integration first,
+   then add Reolink Viewer."
 
 By hand: download `reolink_viewer.zip` from the
 [latest release](https://github.com/ambient-home-systems/Maverick-Reolink-Viewer/releases/latest),
@@ -181,8 +183,8 @@ Each tile has small buttons, bottom right:
   starts, see [This device](#this-device).
 - **Picture in picture** keeps the camera playing in a small window over your other
   windows and apps, where your browser offers it.
-- **ⓘ** shows what the tile plays and how, for when you ask for help. Its **Copy**
-  button copies it all.
+- **ⓘ** (for administrators) shows what the tile plays and how, for when you ask for
+  help. Its **Copy** button copies it all.
 
 Press **Esc**, or the full-screen button again, to leave full screen.
 
@@ -232,7 +234,8 @@ view, but not for cameras that keep no recordings. Each camera kept warm uses on
 its NVR's or its own video slots all the time, so turn it off for cameras you rarely
 watch. Battery cameras running on their battery are never kept warm.
 
-Keep warm is also a switch in Home Assistant ("Front Door keep live view warm"), so
+Keep warm is also a switch in Home Assistant, "Front Door Keep live view warm", on the
+camera's own device page (Settings → Devices & services → Reolink → the camera), so
 you can change it from automations and dashboards.
 
 ### Today's events
@@ -275,7 +278,7 @@ instead; play the recordings themselves in the Reolink app.
 
 ## Devices
 
-![The Devices tab: NVRs and their cameras, the checks, this device's settings and the help](images/devices.jpg)
+![The Devices tab: NVRs and their cameras, diagnostics, this device's settings and the help](images/devices.jpg)
 
 The **Devices** tab lists your NVRs and Home Hubs with their cameras, then the
 cameras added on their own. Each row has the camera's number on the board, its
@@ -285,16 +288,16 @@ only" marks a camera that keeps no recordings.
 
 Below the list:
 
-- **Checks**: the [live check](#the-live-check), the
-  [soak report](#the-soak-report) and the
-  [dashboard cards report](#the-dashboard-cards-report).
+- **Diagnostics**, for administrators: the [live check](#the-live-check), where to
+  find the [playback check](#the-playback-check), and how to
+  [download diagnostics](#diagnostics).
 - **Learning what is normal**: whether Reolink Viewer keeps a journal of what each
   camera detects, and what it marks as unusual, [below](#learning-what-is-normal).
-- **This device**: how full screen plays on the phone or computer you are using,
+- **This device**: how full screen and the Playback timeline work on the phone or
+  computer you are using,
   [below](#this-device).
 - **Help**: this guide, [Troubleshooting](troubleshooting.md) and
   [Cameras and NVRs](cameras.md), for the version you have installed (it says which).
-- **Hardware probe**, for administrators: see [below](#the-hardware-probe).
 
 **Refresh** reads your devices again, after you add or change one in Home Assistant.
 
@@ -370,11 +373,11 @@ follows a household that changes.
   many a day, and the latest, each with a sentence saying why: "Person at 03:12 on
   Doorbell — seen twice in 3 weeks, and nothing fired first." **The numbers behind it**
   show how the line was drawn, and what stood out most in the marks.
-- **How much to mark unusual** (in the options): **Only the strangest** (under one a
+- **Sensitivity** (in the options, under **Unusual activity**): **Only the strangest** (under one a
   day), **Balanced** (the default: a few a day at most, fewer on a quiet property) or
   **More, including borderline ones** (about 6 a day at most, counting as new what a
   camera has seen fewer than 20 times rather than 10).
-- **House-wide signals to learn with** (in the options, optional): states from
+- **Context from your home** (in the options, under **Unusual activity**; optional): states from
   around the house that say something a camera cannot, such as anyone home, the
   alarm, a gate or door lock, the camera's day/night state or the light outside.
   Each detection is learned with what they stood at, so a person on the drive with
@@ -384,7 +387,7 @@ follows a household that changes.
   The cameras' own detection sensors, and equipment reporting on itself (batteries,
   connectivity, diagnostics), are not offered. They are kept in the same journal
   file, on this Home Assistant.
-- **What each camera is compared with** (in the options): every camera is judged
+- **Compare cameras** (in the options, under **Unusual activity**): every camera is judged
   against its own past first; this decides what a camera with little history may
   borrow from, and which cameras count as having seen something just before another.
   **All cameras together** suits most homes; **each NVR, Home Hub or camera on its own
@@ -408,11 +411,14 @@ against what the camera has learned. When it is unusual:
   within 5 minutes of the last. An animal wandering the yard for two hours is one
   notification, not thirty; a visitor walking from the front to the back yard is one.
   A press of the doorbell is its own. The timetable still marks each that stands out.
-- **"<Camera> unusual activity"**, a sensor per camera on the **Reolink Viewer** device
-  (Settings → Devices & services → Reolink Viewer), turns on until 30 s after the
-  detection ends. Its attributes hold the last mark's kind and reason.
-- **In the automation editor**, the Reolink Viewer device offers "Something unusual seen
-  on <camera>" for each camera, beside its sensors' "turned on".
+- **"<Camera> Unusual activity"**, a sensor on each camera's own device page (Settings
+  → Devices & services → Reolink → the camera), turns on until 30 s after the
+  detection ends. Its attributes hold the last mark's kind, reason, score, threshold
+  and start. The sensors exist only while **Learn what is normal** is on: turning it
+  off removes them, and turning it on again brings them back with the same names.
+- **In the automation editor**, the camera's device offers its sensor's "turned on",
+  and the **Reolink Viewer** device (Settings → Devices & services → Reolink Viewer)
+  offers "Something unusual seen on <camera>" for each camera.
 
 A notification only for what is unusual, with the reason:
 
@@ -450,8 +456,7 @@ The model is ported from
 
 ### This device
 
-How a camera plays in full screen on the phone or computer you are using. Each device
-keeps its own:
+How a camera plays on the phone or computer you are using. Each device keeps its own:
 
 - **At home, full screen starts in** HD (as it comes) or SD.
 - **Away from home or on mobile data, it starts in** the lighter SD (as it comes), to
@@ -461,6 +466,8 @@ keeps its own:
 - **Remember HD or SD when I tap it in full screen**: on, tapping **HD** in full
   screen changes the setting above for where you are. Off, a tap lasts until you
   leave full screen, and full screen starts as set here every time.
+- **Playback timeline**: "Play point in the middle: drag the strip" (as it comes), or
+  "Moving play point: drag it along" a still timeline.
 
 ## A camera's page
 
@@ -502,8 +509,8 @@ The camera's recordings, from its NVR or its own SD card.
   it plays from that picture. Click an event's mark, or any time on the timeline, to
   play from there. On a computer, hovering over the timeline shows the picture at
   that time, and a sideways swipe on a trackpad moves through the time too.
-- Prefer the play point moving along a still timeline? Under **Details**, set
-  **Timeline** to "Moving play point: drag it along".
+- Prefer the play point moving along a still timeline? Under **Devices → This
+  device**, set **Playback timeline** to "Moving play point: drag it along".
 - **⏮ ▶ ⏭**: the previous event, play or pause, the next event. At the end of a
   recording, the next one plays by itself.
 - **SD / HD**: switch quality; playback carries on from the same moment. HD may take
@@ -556,8 +563,8 @@ and what was seen: `front-door-20261113-081603-person.mp4`.
 - A clip stays within its recording: an event at the very start or end of one gets
   what that recording holds.
 - How much it keeps before and after: **Settings → Devices & services → Reolink
-  Viewer → Configure → Save event: seconds before the event / after the event** (0
-  to 120 seconds).
+  Viewer → Configure → Saved clips → Clip lead-in / Clip lead-out** (0 to 120
+  seconds).
 
 #### Starting deep in a recording
 
@@ -565,11 +572,11 @@ A recording that has not been played lately is copied from the recorder as it pl
 from its start. Jumping 45 minutes into an hour-long recording would therefore wait
 until the copy reaches that point: 7 to 13 seconds on an NVR. Instead, the recorder
 is asked for that moment directly, over the Reolink app's own protocol, so the first
-picture shows in about a second. It is on by default since 0.38.0, and can be turned
-off (no restart is needed):
+picture shows in about a second. It is on by default, and can be turned off (no
+restart is needed):
 
-**Settings → Devices & services → Reolink Viewer → Configure → Start deep in
-recordings over the Reolink protocol.**
+**Settings → Devices & services → Reolink Viewer → Configure → Advanced → Faster
+seeking in recordings.**
 
 - A recorder or camera that does not take the protocol is found out at its first
   deep start, and left alone for six hours: its starts wait for the copy, as with the
@@ -719,15 +726,13 @@ ring_full_screen: 30 # a doorbell: seconds full screen when it rings (0: not)
   screensaver shows, so the tablet stays cool, and start again when it is back; and
   a doorbell's card that goes full screen when it rings wakes the screen first.
   Without it, the cards stop only when the page is hidden.
-- **What the cards saw** on each device, the screen going off and on and how soon
-  video came back, is in the [Dashboard cards](#the-dashboard-cards-report) report.
 
 ## Other camera cards
 
 Home Assistant's own cards (**Picture entity**, **Picture glance**), the Advanced
 Camera Card and the Home Assistant app's camera views play a camera entity. Reolink
-Viewer can add one per camera, "Front Door (Reolink Viewer)", for those cards to use
-instead of the Reolink integration's own:
+Viewer can add one per camera, "Front Door Reolink Viewer" on the camera's own device
+page, for those cards to use instead of the Reolink integration's own:
 
 - **Its picture** is the camera's last picture, which Reolink Viewer keeps, so it
   shows at once. While a card shows it, it is taken again every 10 seconds.
@@ -743,9 +748,9 @@ They are an option, off to start with. To turn them on:
 
 1. Go to **Settings → Devices & services → Reolink Viewer** and choose
    **Configure**.
-2. Turn on **Camera entities for other cards** and choose **Submit**. They are
-   added at once.
-3. In the card, choose the camera ending in "(Reolink Viewer)", for instance
+2. Under **Dashboards**, turn on **Camera entities for other cards** and choose
+   **Submit**. They are added at once.
+3. In the card, choose the camera ending in "Reolink Viewer", for instance
    `camera.front_door_reolink_viewer`.
 
 Turning the option off removes them again. To hide only some, disable those
@@ -776,7 +781,7 @@ it is the dashboard's width and eight rows tall until you resize it; elsewhere i
 
 ## Checks
 
-The checks test how well Reolink Viewer works on your cameras and your devices, and
+For administrators. The checks test how well Reolink Viewer works on your cameras and your devices, and
 say so in plain words: a headline, then a line for each camera or part, marked
 **Good**, **Fine**, **Slow** or **Problem**, with what to do about anything slow or
 wrong. The full measurements are underneath, with a **Copy** button for when you ask
@@ -784,7 +789,7 @@ for help. None of them changes a camera setting.
 
 ### The live check
 
-**Devices → Live check.** How quickly each camera's live video starts on this device,
+**Devices → Diagnostics → Live check.** How quickly each camera's live video starts on this device,
 on this network.
 
 1. Choose **This device and network** (say, "iPhone app, Nabu Casa"), and the cameras.
@@ -792,36 +797,7 @@ on this network.
    takes a few minutes: keep the page open and in front.
 
 Run it on each device you use, at home and away, and compare. Each run is saved
-(**Saved reports**), so you can read it later on any device. Administrators can add
-the **NVR capacity test**, which finds how many videos each NVR serves at once (at
-home only). **Full-resolution streams in it** opens 2 or 3 HD videos at once instead
-of 1: whether an NVR could play more than one HD tile on the Wall.
-
-**Picture integrity** (administrators, at the bottom of the live check) checks whether
-a camera's live picture arrives intact. Choose a camera, a stream, the minutes (3 by
-default) and what to compare it with, and press **Check the picture**. Home Assistant
-records those minutes of the live picture as live view plays it (RTSP for the low and
-high streams, HTTP-FLV for the medium one) and compares it with one of:
-
-- **The same stream over HTTP-FLV, at the same time** (low and high streams, where the
-  camera's connection serves HTTP-FLV): the stream is read both ways at once. Errors
-  over RTSP but none over HTTP-FLV mean that reading it over RTSP damages it; errors
-  over both mean the camera's picture, or its link to the recorder, is at fault. It
-  needs no recording, and uses two of the host's stream slots for the minutes.
-- **The recording of the same minutes:** Home Assistant cuts the recorder's recording
-  of those minutes (the recorder writes over its own link to the camera, so its copy is
-  the reference). A camera that records only on motion has one to compare with only if
-  something moves during the check; the comparison then covers the part it recorded.
-
-It decodes both, counting the decoder's errors in each 10-second window and when they
-came, and shows frames of both at six moments, the live one above the other. It takes
-the minutes chosen and up to about two more; nothing is kept but the report, saved
-with the live check's. Errors that come seldom (once in a few minutes) need the
-longest run, 10 minutes, to tell the two apart.
-
-Look at the frames as well as the counts: smears, grey or green blocks, or frozen
-parts in the top frame that the bottom one lacks mean the live picture is damaged on
-its way. The decoder can count no error on visibly broken video.
+(**Saved reports**), so you can read it later on any device.
 
 ### The playback check
 
@@ -829,52 +805,18 @@ its way. The decoder can count no error on visibly broken video.
 well recordings play on this device: how fast they start, seek and change speed, and,
 if you tick them, switching to HD and back, and playing on for a few minutes.
 
-### The soak report
+### Diagnostics
 
-**Devices → Soak report.** Whether live view keeps working through a day: video that
-drops, connections that pile up, battery cameras that stay awake. Home Assistant
-keeps watch for 24 hours, with no page open; and the board counts what happens
-whenever it is on screen, 8 hours in all, across any devices and sittings. Open it
-any time to see how it is going; **Start over…** begins a new day.
+For administrators: **Settings → Devices & services → Reolink Viewer → ⋮ → Download diagnostics**. Home Assistant saves a file that says how Reolink Viewer
+and your cameras are set up and how it is doing: versions, each camera's model,
+firmware and streams, and the state of live view and the recordings it keeps. Attach
+it when you report a problem. It reads only what Reolink Viewer already knows, so it
+wakes no camera, and it leaves out passwords, addresses, serial numbers and other
+private details.
 
-![The soak report, in plain words](images/soak-report.jpg)
-
-### The dashboard cards report
-
-**Devices → Dashboard cards.** What the [Reolink camera cards](#a-camera-on-a-dashboard)
-saw on each device: the page hidden and shown, Fully Kiosk's screen and screensaver,
-each card's video starting, playing and stopping, doorbell rings, and whether any
-video played while nobody could see it. Each device's page sends it every minute, so a
-wall tablet's night can be read the next morning on a computer. In short for each
-device, how soon video came back after the screen came on; every event under
-**Every event**, to copy; **Download** for all of it. **Start over…** clears it,
-before a night's check say.
-
-### The hardware probe
-
-**Devices → Hardware probe**, for administrators. It tests which ways of getting live
-and recorded video work on each of your cameras, and how fast. Run it when you report
-a problem with a camera model: it makes a file to attach to your report. It only reads
-from your cameras, and leaves passwords, addresses, serial numbers and other private
-details out of the file. Battery cameras are left out unless you tick them, since the
-test wakes them. A battery camera on wired power never sleeps, so the test of events on
-cameras whose recordings Reolink Viewer cannot play (a doorbell's SD card) checks it
-either way.
-
-**Ask each camera for its settings' factory values** finds out whether your cameras
-keep their factory settings, and which of their settings you have changed. It is a
-question for a future version: if the cameras can say, Settings could mark what differs
-from factory. It only reads. The camera's on-screen text, which names it, stays out of
-the file.
-
-**Test the doorbell's recordings and talk** finds out whether Reolink Viewer could play
-your doorbell's SD card recordings, and later let you talk through it. It uses Home
-Assistant's own connection to the doorbell: it reads which sound format the doorbell
-takes for talk, and times the first 10 seconds of its newest recording. It only reads,
-and nothing is said at the door. It runs only while the doorbell is on wired power, and
-needs Home Assistant 2026.11.2 or later for the recording part. The file says how soon
-the first picture came, and whether Home Assistant's connection kept answering. It
-holds no event's time of day.
+The **Reolink Viewer** device also has a **Recording cache size** sensor, off to
+start with: how much disk the recordings copied for playback take. Enable it on the
+device's page to follow it.
 
 ## On a phone
 

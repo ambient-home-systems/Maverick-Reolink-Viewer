@@ -390,7 +390,7 @@ export function shownTab(tab: Tab, device: DeviceResponse): Shown {
   if (tab === "playback") {
     if (hasPlayback(device)) return "playback";
     if (device.node.kind !== "camera") return "overview";
-    // Kept where they cannot be played here (Phase 6): its events, with
+    // Kept where they cannot be played here: its events, with
     // pictures, from its own search.
     if (device.node.recordings?.where === "elsewhere" && !device.degraded) return "pictures";
     return "no-recordings";

@@ -4,6 +4,5 @@
   download verified by its checksum);
 - ``go2rtc.py`` runs and supervises it, and talks to its API;
 - ``streams.py`` registers camera streams in it at runtime and counts each
-  running stream against the host's stream budget;
-- ``capacity.py`` measures how many live streams a host serves at once.
+  running stream against the host's stream budget.
 """

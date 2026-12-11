@@ -20,7 +20,6 @@ import type {
   LiveControls,
   LiveImage,
   LiveStreamKind,
-  SoakCounts,
 } from "../types";
 import "./live-controls";
 import "./talk-button";
@@ -34,24 +33,8 @@ export const TILE_HD_RETRY_MS = 60_000;
 export const TILE_OPEN_EVENT = "rv-live-open";
 /** Fired when a tile goes full screen or back: `{ cameraId, full }`. */
 export const TILE_FULL_EVENT = "rv-live-full";
-/** Fired (bubbling) on each first frame, end after one and failed start of its players. */
-export const TILE_COUNT_EVENT = "rv-live-count";
 /** Fired (bubbling) when the tile starts or stops playing live: `{ cameraId, live }`. */
 export const TILE_STATE_EVENT = "rv-live-state";
-/** Fired at each change of a player's state (a dashboard card logs them): PlayerDetail. */
-export const TILE_PLAYER_EVENT = "rv-live-player";
-
-export interface PlayerDetail {
-  /** The tile's own stream (SD, or a card's HD), or the HD stream full screen adds. */
-  which: "SD" | "HD";
-  stream: LiveStreamKind;
-  state: PlayerState;
-}
-
-export interface LiveCountDetail {
-  camera: string;
-  kind: keyof SoakCounts;
-}
 
 /**
  * One camera live: its last picture at once, then the stream fading in over
@@ -77,7 +60,7 @@ export interface LiveCountDetail {
  * picture-in-picture only in full screen, as on the board; it may play an HD
  * stream itself, and full screen then shows that one larger.
  *
- * A large Wall tile (`tileHd`, Phase 9 step 3) plays HD in place, the same
+ * A large Wall tile (`tileHd`) plays HD in place, the same
  * way: the sub stream until HD's first frame. Its HD is spare (a free stream
  * slot only, given back when another stream needs it); refused or given back,
  * it stays on SD for TILE_HD_RETRY_MS, then asks again. Away from home it
@@ -152,7 +135,7 @@ export class RvLiveTile extends LitElement {
   declare controls: LiveControls | undefined;
   /** A Wall tile: whether it plays HD in place, and why (its debug view says). */
   declare tileHd: TileHd | undefined;
-  /** A Wall tile whose camera detects something now (its sensors, Phase 9 step 4): what, said over it. */
+  /** A Wall tile whose camera detects something now (its sensors): what, said over it. */
   declare detecting: { label: string; icon: IconName } | undefined;
   declare _state: PlayerState;
   declare _onScreen: boolean;
@@ -272,16 +255,6 @@ export class RvLiveTile extends LitElement {
     this._pageVisible = document.visibilityState !== "hidden";
   };
 
-  /** Tell the grid what a player counted (its soak run adds it up). */
-  private readonly _count = (kind: keyof SoakCounts): void => {
-    this.dispatchEvent(
-      new CustomEvent<LiveCountDetail>(TILE_COUNT_EVENT, {
-        detail: { camera: this.camera?.name ?? "Camera", kind },
-        bubbles: true,
-      }),
-    );
-  };
-
   private readonly _onFullscreenChange = (): void => {
     // The browser left full screen (Esc, its own button): so does the tile.
     if (this._native && !document.fullscreenElement) {
@@ -293,14 +266,14 @@ export class RvLiveTile extends LitElement {
   private readonly _onKeydown = (e: KeyboardEvent): void => {
     // Filling the window: Esc leaves (the browser's full screen handles its own).
     if (e.key === "Escape" && this._full && !this._native) this.exitFull();
-    // Zoom from the keyboard wherever its focus is (Phase 11 step 1); on the tile, it handles them itself.
+    // Zoom from the keyboard wherever its focus is; on the tile, it handles them itself.
     if (!this._full || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === "+" || e.key === "=") this._zoom.step(ZOOM_KEY);
     else if (e.key === "-" || e.key === "_") this._zoom.step(1 / ZOOM_KEY);
     else if (e.key === "0") this._zoom.reset();
   };
 
-  /** Zoom into the picture in full screen (Phase 11 step 1): the shown stream's own size for the clamp. */
+  /** Zoom into the picture in full screen: the shown stream's own size for the clamp. */
   private readonly _zoom = new ZoomController(this, {
     enabled: () => this._full,
     content: () => {
@@ -386,8 +359,7 @@ export class RvLiveTile extends LitElement {
    * The browser's full screen refused (asked without a tap: a doorbell's
    * ring) or missing (the iPhone): fill the window from the top layer, where
    * no ancestor's layout (a dashboard's grid) holds a fixed position in its
-   * place (the owner's tablet, 2026-11-02). A browser without popovers fills
-   * what its fixed position reaches, as before.
+   * place. A browser without popovers fills what its fixed position reaches.
    */
   private _fillWindow(): void {
     if (!this._full || this._topLayer || typeof this.showPopover !== "function") return;
@@ -551,16 +523,10 @@ export class RvLiveTile extends LitElement {
             new CustomEvent(TILE_STATE_EVENT, { detail: { cameraId: this.camera?.id ?? "", live }, bubbles: true }),
           );
         }
-        if (changedState(this._state, state)) this._playerChanged(this.playsHd ? "HD" : "SD", this.stream, state);
         this._state = state;
       },
     );
-    this._player.onCount = this._count;
     return this._player;
-  }
-
-  private _playerChanged(which: PlayerDetail["which"], stream: LiveStreamKind, state: PlayerState): void {
-    this.dispatchEvent(new CustomEvent<PlayerDetail>(TILE_PLAYER_EVENT, { detail: { which, stream, state } }));
   }
 
   private _ensureHdPlayer(): LivePlayer | undefined {
@@ -576,7 +542,6 @@ export class RvLiveTile extends LitElement {
       ref,
       { warm: connection.streams[stream]?.warm === true, iceServers: [] },
       (state) => {
-        if (changedState(this._hdState, state)) this._playerChanged("HD", stream, state);
         this._hdState = state;
         if (state.kind === "playing") this._tileHdError = undefined;
         if (state.kind !== "waiting") return;
@@ -590,7 +555,6 @@ export class RvLiveTile extends LitElement {
         }
       },
     );
-    this._hdPlayer.onCount = this._count;
     return this._hdPlayer;
   }
 
@@ -702,30 +666,7 @@ export class RvLiveTile extends LitElement {
         ${this.hdShown && this._full ? nothing : this._renderStatus(this.hdShown ? this._hdState : state)}
         ${this._renderHd()}
       </div>
-      ${this._debug
-        ? html`<rv-live-debug
-            .hass=${this.hass}
-            .info=${this._debugInfo(name)}
-            @rv-live-debug-close=${() => {
-              this._debug = false;
-              // Back to the button that opened it.
-              void this.updateComplete.then(() => {
-                this.renderRoot.querySelector<HTMLElement>(".corner-button.info")?.focus();
-              });
-            }}
-          ></rv-live-debug>`
-        : nothing}
-      <button
-        class="corner-button info"
-        aria-label=${`${name} debug info`}
-        aria-pressed=${this._debug ? "true" : "false"}
-        title="What this tile plays, and how"
-        @click=${() => {
-          this._debug = !this._debug;
-        }}
-      >
-        ${icon("info")}
-      </button>
+      ${this.hass?.user?.is_admin ? this._renderDebug(name) : nothing}
       ${this.controls && (this._full || own)
         ? html`<rv-live-controls
             .hass=${this.hass}
@@ -759,6 +700,34 @@ export class RvLiveTile extends LitElement {
         ${icon(this._full ? "exitFull" : "enterFull")}
       </button>
     </div>`;
+  }
+
+  /** What this tile plays, and how: the debug panel and its corner button, for administrators. */
+  private _renderDebug(name: string): TemplateResult {
+    return html`${this._debug
+        ? html`<rv-live-debug
+            .hass=${this.hass}
+            .info=${this._debugInfo(name)}
+            @rv-live-debug-close=${() => {
+              this._debug = false;
+              // Back to the button that opened it.
+              void this.updateComplete.then(() => {
+                this.renderRoot.querySelector<HTMLElement>(".corner-button.info")?.focus();
+              });
+            }}
+          ></rv-live-debug>`
+        : nothing}
+      <button
+        class="corner-button info"
+        aria-label=${`${name} debug info`}
+        aria-pressed=${this._debug ? "true" : "false"}
+        title="What this tile plays, and how"
+        @click=${() => {
+          this._debug = !this._debug;
+        }}
+      >
+        ${icon("info")}
+      </button>`;
   }
 
   /** What the debug view shows: the players, their state and their last events. */
@@ -941,7 +910,7 @@ export class RvLiveTile extends LitElement {
       }
       :host([full]) .tile {
         aspect-ratio: auto;
-        /* A pinch and a pan are the zoom's (Phase 11 step 1). */
+        /* A pinch and a pan are the zoom's. */
         touch-action: none;
       }
       .zoom {
@@ -1099,7 +1068,7 @@ export class RvLiveTile extends LitElement {
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      /* A detection now (a Wall tile, Phase 9 step 4): red, as now is. */
+      /* A detection now (a Wall tile): red, as now is. */
       :host([detecting]:not([full])) .tile::after {
         content: "";
         position: absolute;
@@ -1321,14 +1290,6 @@ export class RvLiveTile extends LitElement {
       }
     `,
   ];
-}
-
-/** A player's state changed in kind, or started over on the other transport. */
-function changedState(before: PlayerState, now: PlayerState): boolean {
-  return (
-    before.kind !== now.kind ||
-    (before.kind === "starting" && now.kind === "starting" && before.transport !== now.transport)
-  );
 }
 
 function stateChip(label: string, mark?: TemplateResult): TemplateResult {

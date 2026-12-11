@@ -54,7 +54,7 @@ USERNAME = "reolink_viewer"
 PASSWORD_ENV = "REOLINK_VIEWER_GO2RTC_PASSWORD"  # noqa: S105 - a variable name
 CONFIG_NAME = "go2rtc.json"
 # The modules the integration uses: sources (rtsp, http for HTTP-FLV, rtmp),
-# outputs (webrtc, mp4 for MSE and stream.mp4, mjpeg for frame.jpeg), the API
+# outputs (webrtc, mp4 for MSE, mjpeg for frame.jpeg), the API
 # and websocket, and ffmpeg (with exec, limited to ffmpeg) for transcoding.
 MODULES = (
     "api",
@@ -73,7 +73,6 @@ API_PATHS = (
     "/api/streams",  # register streams, read their state
     "/api/ws",  # WebRTC signaling and MSE
     "/api/frame.jpeg",  # a frame from a running stream
-    "/api/stream.mp4",  # the capacity test reads streams with it
 )
 BOOT_MESSAGE = "[api] listen addr="
 START_TIMEOUT = 30.0
@@ -178,7 +177,9 @@ class Go2rtcServer:
         self.error: str | None = None
         self.version: str | None = None
         self.started_at: datetime | None = None
-        self._listeners: list[Callable[[], None]] = []
+        # Told when live view cannot run (with the error), and when it runs
+        # again (None): setup turns this into a repair issue.
+        self.on_availability: Callable[[str | None], None] | None = None
 
     # ---- Lifecycle ----
 
@@ -223,36 +224,6 @@ class Go2rtcServer:
                     wait.cancel()
         if not self._ready.is_set():
             raise Go2rtcError(self.error or "go2rtc did not start")
-
-    def add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
-        """Call ``listener`` after each (re)start; returns the remover."""
-        self._listeners.append(listener)
-
-        def remove() -> None:
-            if listener in self._listeners:
-                self._listeners.remove(listener)
-
-        return remove
-
-    def memory_kb(self) -> int | None:
-        """Return go2rtc's resident memory (kB) from /proc (Linux), if it runs.
-
-        Blocking (a file read): call it in the executor.
-        """
-        process = self._process
-        if process is None or process.returncode is not None:
-            return None
-        try:
-            status = Path(f"/proc/{process.pid}/status").read_text(encoding="ascii")
-        except OSError:
-            return None
-        for line in status.splitlines():
-            if line.startswith("VmRSS:"):
-                fields = line.split()
-                return (
-                    int(fields[1]) if len(fields) > 1 and fields[1].isdigit() else None
-                )
-        return None
 
     def status(self, *, log: bool = False) -> dict[str, Any]:
         """Return the state for the panel (no secret, no address)."""
@@ -300,8 +271,9 @@ class Go2rtcServer:
                     "\n".join(list(self._log)[-10:]),
                 )
             self._ready.clear()
-            if failed_starts >= 2:
+            if failed_starts >= 2 and not self._failed.is_set():
                 self._failed.set()
+                self._tell(self.error)
             await self._terminate()
             if time.monotonic() - began > STABLE_S:
                 attempt = 0
@@ -312,6 +284,14 @@ class Go2rtcServer:
             await asyncio.sleep(delay)
             if not self._failed.is_set():
                 self.state = "starting"
+
+    def _tell(self, error: str | None) -> None:
+        if self.on_availability is None:
+            return
+        try:
+            self.on_availability(error)
+        except Exception:
+            _LOGGER.exception("Cannot report live view's availability")
 
     async def _run_once(self) -> None:
         """Start go2rtc, wait for its API, then watch it until it fails."""
@@ -357,14 +337,15 @@ class Go2rtcServer:
             self.generation += 1
             self.state = "running"
             self.error = None
+            recovered = self._failed.is_set()
             self._failed.clear()
             self.started_at = datetime.now(UTC)
             self._ready.set()
+            if recovered:
+                self._tell(None)
             _LOGGER.debug(
                 "go2rtc %s running (generation %d)", self.version, self.generation
             )
-            for listener in list(self._listeners):
-                listener()
             await self._watch(exited)
         finally:
             self._ready.clear()
@@ -457,18 +438,6 @@ class Go2rtcServer:
             data = await response.json(content_type=None)
         return data if isinstance(data, dict) else {}
 
-    async def _api_change(self, method: str, path: str, params: dict[str, str]) -> None:
-        """Make a change go2rtc applies, then fails to save to /dev/null.
-
-        go2rtc applies a change in memory first and then saves it to its
-        config path; /dev/null has nothing to patch, so some answers are an
-        error about that. The caller checks the result where it matters.
-        """
-        async with self.request(method, path, params) as response:
-            text = await response.text()
-            if response.status != 200 and "yaml" not in text:
-                raise Go2rtcError(f"{path}: HTTP {response.status}: {redact(text)}")
-
     async def async_set_stream(self, name: str, source: str) -> None:
         """Register (or replace) a stream in memory; nothing is saved."""
         async with self.request(
@@ -479,10 +448,6 @@ class Go2rtcServer:
                 raise Go2rtcError(
                     f"cannot register a stream: HTTP {response.status} {text}"
                 )
-
-    async def async_delete_stream(self, name: str) -> None:
-        """Remove a stream (its producer stops)."""
-        await self._api_change("DELETE", "/api/streams", {"src": name})
 
     async def async_stream_state(self, name: str) -> dict[str, Any] | None:
         """Return a stream's state without its sources (they carry credentials).

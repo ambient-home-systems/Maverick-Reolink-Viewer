@@ -1,4 +1,4 @@
-// What this device shows on Live (Phase 9): the board or the Wall, and which
+// What this device shows on Live: the board or the Wall, and which
 // layout. Kept in the browser: each device remembers its own (the wall
 // tablet the Wall, the desktop the board).
 const MODE = "rv-live-mode";

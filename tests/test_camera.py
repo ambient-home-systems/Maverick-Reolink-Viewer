@@ -1,4 +1,4 @@
-"""Tests for the camera entities "<camera> (Reolink Viewer)" (camera.py, Phase 7.3)."""
+"""Tests for the camera entities "<camera> Reolink Viewer" (camera.py)."""
 
 import asyncio
 from collections.abc import AsyncGenerator
@@ -11,14 +11,11 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from aiohttp import WSMsgType
 import pytest
-from pytest_homeassistant_custom_component.common import (
-    MockConfigEntry,
-    async_fire_time_changed,
-)
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
 from custom_components.reolink_viewer import camera as viewer_camera, devices
-from custom_components.reolink_viewer.camera import DISCOVER_S, camera_unique_id
+from custom_components.reolink_viewer.camera import camera_unique_id
 from custom_components.reolink_viewer.const import CONF_CAMERA_ENTITIES
 from custom_components.reolink_viewer.live.go2rtc import Go2rtcError
 from custom_components.reolink_viewer.live.service import LiveService
@@ -27,7 +24,6 @@ from homeassistant.components.camera import async_get_image
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
-from homeassistant.util import dt as dt_util
 
 from .conftest import TEST_PASSWORD
 
@@ -161,7 +157,7 @@ async def test_an_option_adds_and_removes_them(
     loaded_with_entities: MockConfigEntry,
     viewer_entry: MockConfigEntry,
 ) -> None:
-    """None by default; on, "<camera> (Reolink Viewer)" over WebRTC; off, gone."""
+    """None by default; on, "<camera> Reolink Viewer" over WebRTC; off, gone."""
     assert _cameras(hass, viewer_entry) == []
     await _set_option(hass, viewer_entry, True)
     (source,) = devices.async_image_sources(hass).values()
@@ -172,7 +168,8 @@ async def test_an_option_adds_and_removes_them(
     state = hass.states.get(entry.entity_id)
     assert state is not None
     assert state.state == "idle"
-    assert state.attributes["friendly_name"] == f"{source.name} (Reolink Viewer)"
+    assert state.attributes["friendly_name"] == f"{source.name} Reolink Viewer"
+    assert entry.device_id == source.camera_id  # on the camera's own device
     client = await hass_ws_client(hass)
     msg = await _ws(
         client, {"type": "camera/capabilities", "entity_id": entry.entity_id}
@@ -183,7 +180,7 @@ async def test_an_option_adds_and_removes_them(
     await _set_option(hass, viewer_entry, False)
     assert _cameras(hass, viewer_entry) == []
     assert hass.states.get(entry.entity_id) is None
-    async_fire_time_changed(hass, dt_util.utcnow() + DISCOVER_S)
+    viewer_entry.runtime_data.discovery.async_run()
     await hass.async_block_till_done()
     assert _cameras(hass, viewer_entry) == []
     await _set_option(hass, viewer_entry, True)
@@ -449,18 +446,18 @@ async def test_gone_cameras_are_unavailable_and_batteries_get_none(
     sources = devices.async_image_sources(hass)
     # Listing the cameras fails: logged, the entity left as it is.
     with patch.object(devices, "async_image_sources", side_effect=RuntimeError("boom")):
-        async_fire_time_changed(hass, dt_util.utcnow() + DISCOVER_S)
+        viewer_entry.runtime_data.discovery.async_run()
         await hass.async_block_till_done()
     state = hass.states.get(enabled)
     assert state is not None
     assert state.state == "idle"
     with patch.object(devices, "async_image_sources", return_value={}):
-        async_fire_time_changed(hass, dt_util.utcnow() + DISCOVER_S * 2)
+        viewer_entry.runtime_data.discovery.async_run()
         await hass.async_block_till_done()
     state = hass.states.get(enabled)
     assert state is not None
     assert state.state == "unavailable"
-    async_fire_time_changed(hass, dt_util.utcnow() + DISCOVER_S * 3)
+    viewer_entry.runtime_data.discovery.async_run()
     await hass.async_block_till_done()
     state = hass.states.get(enabled)
     assert state is not None

@@ -1,7 +1,7 @@
 // Pure helpers of the live check (live/check.ts): codecs to ask go2rtc for,
 // ICE servers and candidate pairs described without addresses, and the
 // report's arithmetic.
-import type { CapacityReport, IceServer, LiveCacheState, StreamEncoding } from "../types";
+import type { IceServer, LiveCacheState, StreamEncoding } from "../types";
 
 /** Saved reports share the playback check's store; this marks a live one. */
 export const LIVE_REPORT_PREFIX = "Live check · ";
@@ -144,50 +144,6 @@ export function streamLabel(kind: string, encoding: StreamEncoding | null | unde
     encoding.bit_rate ? `${encoding.bit_rate} kbps` : undefined,
   ].filter(Boolean);
   return parts.length ? `${kind} (${parts.join(", ")})` : kind;
-}
-
-/** The capacity test's report as lines. */
-export function capacityLines(report: CapacityReport): string[] {
-  const lines: string[] = [];
-  const fill = typeof report.fill === "string" ? report.fill : report.fill ? `ch${report.fill.channel + 1}, ${Math.round(report.fill.duration_s / 60)} min recording` : "not run";
-  if (report.warm_set_aside) {
-    lines.push(`  cameras kept warm, set aside while it ran: ${String(report.warm_set_aside)}`);
-  }
-  lines.push(`  logged-in clients (GetOnline) before: ${report.online_users_before}, after: ${report.online_users_after}`);
-  lines.push(
-    `  download: ${fill}${report.fill_alone_mbit_s != null ? `, alone ${report.fill_alone_mbit_s} Mbit/s` : ""}`,
-  );
-  for (const { camera, why } of report.main_left_out ?? []) {
-    lines.push(`  main left out: ${camera} main (${why}, on its own)`);
-  }
-  for (const stream of report.no_video ?? []) {
-    lines.push(`  no video: ${stream}, at its level, while a stream added after it played (the camera's, not the NVR's)`);
-  }
-  if (report.mains) {
-    lines.push(`  mains: ${String(report.mains.playing)} of the ${String(report.mains.asked)} asked for, one more per level`);
-  }
-  for (const level of report.levels) {
-    const first = level.first_frame_s != null ? `, first frame ${level.first_frame_s} s` : "";
-    const fillPart = level.fill
-      ? `, download ${level.fill.mbit_s ?? "?"} Mbit/s${level.fill.error ? ` (${level.fill.error})` : ""}`
-      : "";
-    const streams = level.streams
-      .map((s) => {
-        const pace = s.expected_fps ? `${s.fps}/${s.expected_fps}` : `${s.fps}`;
-        const gap = s.longest_gap_s > 1 ? ` gap ${s.longest_gap_s} s` : "";
-        return `${s.stream} ${pace} fps${gap}${s.error ? ` (${s.error})` : ""}`;
-      })
-      .join("; ");
-    const users = level.online_users != null ? ` · clients ${level.online_users}` : "";
-    lines.push(`  L${level.level} + ${level.added}${first}${fillPart}${users}: ${streams}`);
-  }
-  const verdict = report.verdict;
-  lines.push(
-    verdict.first_failing_level === null
-      ? "  verdict: every level kept up"
-      : `  verdict: level ${verdict.first_failing_level} fails or slows down: ${verdict.reasons.join("; ")}`,
-  );
-  return lines;
 }
 
 /** The websocket URL of a path on this page's server. */

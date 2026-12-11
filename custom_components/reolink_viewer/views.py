@@ -23,9 +23,9 @@ the grant expire.
 - ``/api/reolink_viewer/clip/{token}`` serves the recording as a download
   (the plain copy if there is one).
 - ``/api/reolink_viewer/event_clip/{token}`` serves an event's saved clip
-  (Phase 11 step 2, ``clips.py``) as a download, while it is kept.
+  (``clips.py``) as a download, while it is kept.
 - ``/api/reolink_viewer/thumb/{token}`` serves a timeline thumbnail (JPEG).
-- ``/api/reolink_viewer/scrub/{token}`` is a scrub session (Phase 10), a
+- ``/api/reolink_viewer/scrub/{token}`` is a scrub session, a
   websocket behind a signed path (a browser's WebSocket cannot send HA's
   token), for one camera's day: the browser sends ``{"seq": n, "at": <UTC
   ms>}`` for the moment under the pointer; the server answers each with the
@@ -144,7 +144,7 @@ class LiveImageGrant:
 
 @dataclass(frozen=True, slots=True)
 class EventClipGrant:
-    """Permission to download one event's saved clip (Phase 11 step 2)."""
+    """Permission to download one event's saved clip."""
 
     path: Path
     name: str
@@ -330,7 +330,7 @@ class ClipView(_Base):
 
 
 class EventClipView(HomeAssistantView):
-    """Serve an event's saved clip as a download (Phase 11 step 2)."""
+    """Serve an event's saved clip as a download."""
 
     url = EVENT_CLIP_PATH + "/{token}"
     name = "api:reolink_viewer:event_clip"
@@ -368,10 +368,10 @@ class MseView(HomeAssistantView):
 
         ``init?at=`` gives the init of the source that will serve a start
         there, ``init?source=`` that source's; ``X-RV-Source`` names it on
-        both answers ("file", or "cut" for the device's cut, Phase 5b). A
+        both answers ("file", or "cut" for the device's cut). A
         window asked with ``have=`` (the source the player has) from the
         other source starts with that source's init: ``X-RV-Init`` gives its
-        length, ``X-RV-Mime`` its type (v0.63.4: one round trip, not two).
+        length, ``X-RV-Mime`` its type (one round trip, not two).
         """
         began = time.monotonic()
         hass: HomeAssistant = request.app["hass"]
@@ -432,7 +432,7 @@ def _server_timing(began: float) -> str:
     """Return the ``Server-Timing`` of an answer: the handler's time to it (ms).
 
     The browser's resource timing gives it beside the answer's own time, so
-    the playback check tells the server's work from the trip (v0.62.2).
+    the playback check tells the server's work from the trip.
     """
     return f"rv;dur={(time.monotonic() - began) * 1000:.1f}"
 
@@ -507,7 +507,7 @@ class ScrubView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         data = loaded_data(hass)
         grant = data.grants.get(token, ScrubGrant) if data is not None else None
-        if data is None or grant is None or data.scrub is None:
+        if data is None or grant is None:
             return _not_found()
         scrub = data.scrub
         browser = web.WebSocketResponse(heartbeat=30.0, max_msg_size=SCRUB_MAX_REQUEST)
@@ -560,7 +560,7 @@ def _scrub_request(text: str) -> tuple[int, int] | None:
     """Return a scrub request's (seq, at), or None if it is not one.
 
     ``at`` is taken to the millisecond: a drag's time comes from the pointer's
-    pixel, with fractions (v0.59.0 sent them, and they went unanswered).
+    pixel, with fractions (left as they are, they go unanswered).
     """
     try:
         request = json.loads(text)

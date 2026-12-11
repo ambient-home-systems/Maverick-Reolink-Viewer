@@ -166,7 +166,7 @@ export function filterEvents(events: TimelineEvent[], only: ReadonlySet<string>)
   return events.filter((e) => shownTypes(e.types).some((type) => only.has(type)));
 }
 
-/** An event that saw motion and nothing more (Phase 11 step 3). */
+/** An event that saw motion and nothing more. */
 export function motionOnly(event: Pick<TimelineEvent, "types">): boolean {
   const shown = shownTypes(event.types);
   return shown.length === 1 && shown[0] === "MOTION";
@@ -205,7 +205,7 @@ export function previousEvent(events: TimelineEvent[], t: number): TimelineEvent
 }
 
 /**
- * "Save event" saves the event at the play position (Phase 11 step 2): the
+ * "Save event" saves the event at the play position: the
  * latest one started by `t` and not ended more than `graceMs` before it (a
  * pause just after an event still means it).
  */

@@ -1,5 +1,5 @@
 // The views beyond the home page load the first time they are shown, so the
-// panel's first download is the live board and today's timetable (Phase 4's
+// panel's first download is the live board and today's timetable (the
 // performance budget: the rest are separate files beside the panel's module).
 // An element rendered before its file arrives is upgraded when it does.
 import type { Route } from "./components/navigation";
@@ -9,8 +9,6 @@ const LOADERS: Partial<Record<Route["view"], () => Promise<unknown>>> = {
   list: () => import("./components/device-list"),
   device: () => import("./components/device-page"),
   "live-check": () => import("./components/live-check"),
-  soak: () => import("./components/live-soak"),
-  cards: () => import("./components/card-report"),
   wall: () => import("./components/wall"),
 };
 

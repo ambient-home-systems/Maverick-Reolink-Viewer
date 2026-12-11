@@ -1,5 +1,5 @@
 // The Wall card's editor (Home Assistant's visual editor for
-// custom:reolink-viewer-wall, Phase 9 step 5): which saved layout, and whether
+// custom:reolink-viewer-wall): which saved layout, and whether
 // the bar shows. Layouts are made on the Reolink panel's Wall and are the
 // user's own, so the card shows them to that user. Fetched when the editor
 // opens. Plain form controls in Home Assistant's theme colours, as the camera

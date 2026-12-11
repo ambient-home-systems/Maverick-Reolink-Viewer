@@ -1,4 +1,4 @@
-"""Tests for the detection journal (Phase 8 step 1, journal.py)."""
+"""Tests for the detection journal (journal.py)."""
 
 from collections.abc import AsyncGenerator
 from datetime import timedelta
@@ -218,7 +218,7 @@ async def test_keeps_motion_as_bursts(
 async def test_a_journal_from_before_is_merged_once(
     hass: HomeAssistant, config_dir: Path, loaded_with_entities: MockConfigEntry
 ) -> None:
-    """A journal of v0.46.0 (motion change by change) is compacted at its next start."""
+    """An older journal (motion change by change) is compacted at its next start."""
     path = config_dir / JOURNAL_FILE
     # Ten days ago, inside the year kept.
     t = int(dt_util.utcnow().timestamp() * 1000) - 10 * 86_400_000
@@ -347,7 +347,7 @@ async def test_writes_in_batches(
     """Written at FLUSH_ROWS changes, or every FLUSH_S, not one by one.
 
     (A detection that can be marked is written at once, too, for the live check
-    of what is unusual, Phase 8 step 4: left out here, as before a first model.)
+    of what is unusual: left out here, where there is no model yet.)
     """
     path = config_dir / JOURNAL_FILE
     before = len(_rows(path))
@@ -519,7 +519,7 @@ async def test_a_head_start_from_the_recorder_once(
 async def test_the_write_ahead_file_is_cut_back_at_open(
     hass: HomeAssistant, config_dir: Path
 ) -> None:
-    """A large write-ahead file left by an earlier write (v0.47.0's compaction) is emptied."""
+    """A large write-ahead file left by an earlier write (a compaction) is emptied."""
     path = config_dir / JOURNAL_FILE
     writer = sqlite3.connect(path)
     writer.execute("PRAGMA journal_mode=WAL")
@@ -544,7 +544,7 @@ async def test_the_write_ahead_file_is_cut_back_at_open(
         writer.close()
 
 
-# ------------------------------------------------- house-wide signals (Phase 8)
+# ----------------------------------------------------------- house-wide signals
 
 ALARM = "alarm_control_panel.house"
 OUTSIDE = "sensor.outside_temperature"
@@ -708,7 +708,7 @@ async def test_a_new_signal_gets_its_history_once_and_keeps_its_last_state_a_yea
 async def test_tells_its_listeners_each_detection_as_it_records_it(
     hass: HomeAssistant, learning: MockConfigEntry
 ) -> None:
-    """The live check (Phase 8 step 4) hears every detection change, as it comes."""
+    """The live check of what is unusual hears every detection change, as it comes."""
     log = _journal(learning)
     heard: list[tuple[str, str, bool, float]] = []
     undo = log.listen_detections(lambda *change: heard.append(change))

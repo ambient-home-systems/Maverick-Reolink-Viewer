@@ -16,7 +16,7 @@ export function deviceSetup(userAgent: string): string {
 export const isMacSafari = (userAgent: string): boolean =>
   /Macintosh/.test(userAgent) && /Version\/[\d.]+.* Safari\//.test(userAgent) && !/Chrome|Chromium|Edg|Firefox|FxiOS/.test(userAgent);
 
-/** The playback check's setup on this device: Mac Safari (v0.63.6) where it is, else as `deviceSetup`. */
+/** The playback check's setup on this device: Mac Safari where it is, else as `deviceSetup`. */
 export function checkSetup(userAgent: string): string {
   return isMacSafari(userAgent) ? "Mac Safari, LAN" : deviceSetup(userAgent);
 }
@@ -137,18 +137,17 @@ export interface RateSample {
   /**
    * The median step between the media times of frames painted one after the
    * other (s, requestVideoFrameCallback): the recording's frame interval
-   * where no frame is skipped (v0.8.9).
+   * where no frame is skipped.
    */
   frameS?: number | undefined;
 }
 
 /**
  * The recording's frame rate at 1×, for judging the rates where the
- * browser's frame counter cannot be trusted: the owner's iPhone (v0.8.8)
- * counted 96 frames at 0.5× for the 45 there were, and 0.5× was judged a
- * stutter by that. From 1×'s own counter where it agrees with the frames
- * painted; else from the frames painted, their media times a frame apart
- * (`frameS`). A 1× pass that ran out of recording gives none.
+ * browser's frame counter cannot be trusted: an iPhone can count 96
+ * frames at 0.5× for the 45 there are, which would judge 0.5× a stutter.
+ * From 1×'s own counter where it agrees with the frames painted; else from
+ * the frames painted, their media times a frame apart (`frameS`). A 1× pass that ran out of recording gives none.
  */
 export function referenceFps(results: readonly RateSample[]): number | undefined {
   const one = results.find((r) => r.rate === 1 && r.focused && !r.ended);
@@ -161,8 +160,8 @@ export function referenceFps(results: readonly RateSample[]): number | undefined
 /**
  * The frame interval from the steps between painted frames' media times (s):
  * their mean, leaving out steps of a skipped frame (over 1.8 times the
- * median). Not the median alone (v0.8.9): a camera's frame times vary, and
- * Garage's median step read 17 frames a second for its 15.
+ * median). Not the median alone: a camera's frame times vary, and
+ * one camera's median step read 17 frames a second for its 15.
  */
 export function frameStep(steps: readonly number[]): number | undefined {
   if (!steps.length) return undefined;
@@ -229,11 +228,11 @@ export function countersAgree(sample: RateSample): boolean {
 /**
  * The rates in plain words. A browser pauses or slows a page that is not in
  * front: those rates were not measured, which is said as such, never as a
- * stutter (the owner's Mac, v0.61.1: 2× to 8× "stuttered" with the window behind).
+ * stutter (on a Mac with the window behind, 2× to 8× would read as stutters).
  */
 export function rateFindings(results: readonly RateSample[]): Finding[] {
   const reference = referenceFps(results);
-  // A rate whose recording ran out was not measured (v0.9.0: the tablet's 4× at 6:27 AM).
+  // A rate whose recording ran out was not measured.
   const measured = results.filter((r) => r.focused && !r.ended);
   const unmeasured = results.filter((r) => !r.focused);
   const ranOut = results.filter((r) => r.focused && r.ended);
@@ -285,7 +284,7 @@ export function smooth(sample: RateSample, reference?: number): boolean {
   }
   if (needed === undefined || needed > 50) return true;
   if (!countersAgree(sample) && sample.painted !== undefined) {
-    // Most frames painted; or none skipped (no gap of two frames), whatever the count's edges (v0.8.9).
+    // Most frames painted; or none skipped (no gap of two frames), whatever the count's edges.
     const noneSkipped = sample.maxGapMs !== undefined && sample.maxGapMs <= (1.5 * 1000) / needed;
     return (sample.painted * 1000) / sample.wallMs >= needed * 0.9 || noneSkipped;
   }
@@ -319,13 +318,13 @@ export function bufferedSeconds(ranges: { length: number; start(i: number): numb
 export const within = (value: number | undefined, budget: number): string =>
   value === undefined ? "not measured" : `${ms(value)} ${value < budget ? "✓" : "✗"}`;
 
-/** What the server says of a Reolink protocol cut (Phase 5b; cache.cut). */
+/** What the server says of a Reolink protocol cut (cache.cut). */
 export interface CutStatus {
   first_fragment_ms?: number;
   slot_ms?: number;
   /** Times it took its recording's download's stream slot (none was free). */
   borrowed?: number;
-  /** Times it gave its channel to another viewer's new cut (Phase 5c). */
+  /** Times it gave its channel to another viewer's new cut. */
   gave_way?: number;
   reply_ms?: number;
   login?: string;
@@ -341,10 +340,10 @@ export interface CutStatus {
     counter_rate?: number;
     rate_learned?: boolean;
     rate_source?: string;
-    /** Blocks of another cut of the channel, still arriving, skipped (v0.63.1: at the start too). */
+    /** Blocks of another cut of the channel, still arriving, skipped (at the start too). */
     foreign_skipped?: number;
   };
-  /** Time the muxer took (ms, on HA's event loop; Phase 5c's host load). */
+  /** Time the muxer took (ms, on HA's event loop; the host's load). */
   mux_ms?: number;
 }
 
@@ -355,7 +354,7 @@ export interface BaichuanStats {
   logins: number;
   logouts: number;
   cuts_running: number;
-  /** Why devices that refused the protocol are left alone for now (Phase 5c). */
+  /** Why devices that refused the protocol are left alone for now. */
   unsupported?: string[];
 }
 
@@ -385,7 +384,7 @@ export function cutReport(cut: CutStatus): string {
   parts.push(cut.error ? `error ${cut.error}` : cut.complete ? "complete" : cut.running ? "running" : "stopped");
   const mux = cut.mux;
   if (mux) {
-    // Phase 5c: a rate kept from an earlier cut of the camera is "stored".
+    // A rate kept from an earlier cut of the camera is "stored".
     const source = mux.rate_source ?? (mux.rate_learned ? "learned" : "nominal");
     parts.push(`placed by ${mux.anchor ?? "?"}, counter ${mux.counter_rate ?? "?"}/s${source === "nominal" ? "" : ` (${source})`}`);
     if (mux.foreign_skipped) parts.push(`${String(mux.foreign_skipped)} blocks of another cut skipped`);
@@ -405,7 +404,7 @@ export function loginReport(stats: BaichuanStats | undefined): string {
   );
 }
 
-// ---- F: pictures from the server (Phase 10 step 1) ----
+// ---- F: pictures from the server ----
 
 /** `n` moments spread evenly over a day's recorded time (UTC ms). */
 export function spreadMoments(segments: readonly { start: number; end: number }[], n: number): number[] {
@@ -436,7 +435,7 @@ export interface ScrubPass {
 /**
  * Where a moment sits in its recording, from its nearer end: "0.4 s into a
  * 19 s recording", "1.2 s before the end of a 19 s recording" (a missed
- * picture's place, v0.62.1: the owner's Garage run missed one moment twice).
+ * picture's place).
  */
 export function placeInRecording(segments: readonly { start: number; end: number }[], at: number): string {
   const recording = segments.find((s) => s.start <= at && at < s.end);
@@ -466,7 +465,7 @@ export function describePass(pass: ScrubPass): string {
   );
 }
 
-// ---- P: pictures while dragging (Phase 10 step 4) ----
+// ---- P: pictures while dragging ----
 
 /** The camera's key-frame interval where the server does not say it (ms), and the slack on it. */
 export const DRAG_INTERVAL_MS = 4000;
@@ -491,7 +490,7 @@ export interface DragPass {
   asked: number;
   missed: number;
   lastMiss?: string;
-  /** Why the pictures that came could not be shown (the MSE painter's last failure, v0.63.9). */
+  /** Why the pictures that came could not be shown (the MSE painter's last failure). */
   paintFailure?: string;
 }
 
@@ -617,62 +616,4 @@ export function restInside(segments: readonly { start: number; end: number }[], 
   const last = [...segments].reverse().find((s) => s.start <= end && s.end > from);
   if (!last || end < last.end) return end;
   return Math.max(from, Math.min(end, last.end - 2_000));
-}
-
-/** Our own code, as the server names whose code held Home Assistant (loopwatch.py `by`). */
-const OUR_CODE = "custom_components/reolink_viewer";
-
-/**
- * Whose code held Home Assistant's event loop, in plain words (v0.63.5):
- * the server's `by` is `custom_components/<domain>`, `homeassistant/
- * components/<domain>`, `homeassistant` (its own code), or none. The
- * owner's run of v0.63.4 found Spook's template scan, named only as files.
- */
-export function heldByName(by: string | null | undefined): string | undefined {
-  if (!by) return undefined;
-  if (by === OUR_CODE) return "Reolink Viewer itself";
-  if (by === "homeassistant") return "Home Assistant's own code";
-  // Its loop waited and no thread of it ran (v0.63.9): the computer gave it no time.
-  if (by === "system") return "the computer Home Assistant runs on (none of its threads was running)";
-  const custom = by.startsWith("custom_components/");
-  const core = by.startsWith("homeassistant/components/");
-  if (!custom && !core) return undefined;
-  const domain = by.slice(by.lastIndexOf("/") + 1);
-  if (!domain) return undefined;
-  const name = domain
-    .split("_")
-    .map((word) => (word ? word.charAt(0).toUpperCase() + word.slice(1) : word))
-    .join(" ");
-  return custom ? `the ${name} integration` : `Home Assistant's ${name} integration`;
-}
-
-/** Whether Reolink Viewer's own code held Home Assistant. */
-export const heldByUs = (by: string | null | undefined): boolean => by === OUR_CODE;
-
-/** A hold of Home Assistant's event loop the server's watchdog saw (v0.63.3; `by` v0.63.5). */
-export interface LoopHold {
-  /** Since it was last seen held (s). */
-  ago_s: number;
-  /** How long it was held (ms; v0.63.4 and before: when first seen). */
-  seen_ms: number;
-  where: string[];
-  by?: string | null;
-  /** Another thread that ran while the loop's waited (v0.63.9). */
-  thread?: string | null;
-}
-
-/**
- * The holds that touched a start: those that ended after it began and began
- * before its first frame (`sinceStartS`, `sinceFrameS`: seconds from each
- * to when the server was asked). Their total (ms), and the longest.
- */
-export function holdsDuring(
-  holds: LoopHold[],
-  sinceStartS: number,
-  sinceFrameS: number,
-): { totalMs: number; longest: LoopHold | undefined } {
-  // The server reads its clock up to a trip later than the browser asked.
-  const during = holds.filter((h) => h.ago_s <= sinceStartS + 0.25 && h.ago_s + h.seen_ms / 1000 >= sinceFrameS);
-  const longest = during.reduce<LoopHold | undefined>((a, h) => (a && a.seen_ms >= h.seen_ms ? a : h), undefined);
-  return { totalMs: during.reduce((sum, h) => sum + h.seen_ms, 0), longest };
 }

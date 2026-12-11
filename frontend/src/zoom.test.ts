@@ -97,7 +97,7 @@ describe("zooming into the picture: the gestures", () => {
     expect(surface.style.getPropertyValue(ZOOM_VAR)).toBe("");
   });
 
-  it("leaves a press on a control over the picture to it: Reset's click is its own (v0.64.1)", () => {
+  it("leaves a press on a control over the picture to it: Reset's click is its own", () => {
     const { zoom, surface, layer, pointer } = setUp();
     const pill = document.createElement("div");
     const reset = document.createElement("button");

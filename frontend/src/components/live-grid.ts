@@ -4,12 +4,10 @@ import { toError } from "../api";
 import { icon } from "../icons";
 import { explainLoad } from "../integration";
 import { LiveData, cameraFor, isWarm, liveConnection, offlineSince } from "../live/data";
-import { soakTally } from "../live/soak-tally";
 import { problem } from "../problem";
 import { sharedStyles } from "../styles";
 import type { HomeAssistant, LiveCamera, LiveConnection } from "../types";
 import "./live-tile";
-import type { LiveCountDetail } from "./live-tile";
 import { rememberMode } from "../wall/remember";
 import { navigate } from "./navigation";
 
@@ -31,12 +29,7 @@ export const BOARD_EVENT = "rv-board";
  * click opens the camera's Live tab. Tiles are numbered, and packed by the
  * camera's shape: a square doorbell runs two rows tall, a panorama two
  * columns wide. While one tile is full screen, the others stop.
- *
- * For Phase 3's 24-hour soak, the grid counts how long it is open and
- * visible (tiles pause while the page is hidden) and what its tiles count,
- * and sends it to the server's soak run every minute (soakTally): the run
- * outlives the grid, which Home Assistant unloads when its page has been
- * hidden for 5 minutes. The soak report (Devices → Checks) reads the run.
+
  */
 export class RvLiveGrid extends LitElement {
   static override properties = {
@@ -71,8 +64,6 @@ export class RvLiveGrid extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    soakTally.opened(() => this.hass, document.visibilityState !== "hidden");
-    document.addEventListener("visibilitychange", this._onVisibility);
     document.addEventListener("fullscreenchange", this._onFullscreen);
     if (typeof ResizeObserver !== "undefined") {
       this._resize = new ResizeObserver((entries) => {
@@ -83,17 +74,13 @@ export class RvLiveGrid extends LitElement {
       });
       this._resize.observe(this);
     }
-    this._flush();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    document.removeEventListener("visibilitychange", this._onVisibility);
     document.removeEventListener("fullscreenchange", this._onFullscreen);
     this._resize?.disconnect();
     this._resize = undefined;
-    soakTally.closed();
-    this._flush();
   }
 
   private readonly _onFullscreen = (): void => {
@@ -103,17 +90,6 @@ export class RvLiveGrid extends LitElement {
   private _toggleBoardFull(): void {
     if (document.fullscreenElement === this) void document.exitFullscreen().catch(() => undefined);
     else void this.requestFullscreen().catch(() => undefined);
-  }
-
-  private readonly _onVisibility = (): void => {
-    const visible = document.visibilityState !== "hidden";
-    soakTally.visibility(visible);
-    // Hidden for 5 minutes, the grid is unloaded: send what it counted now.
-    if (!visible) this._flush();
-  };
-
-  private _flush(): void {
-    if (this.hass) void soakTally.flush(this.hass);
   }
 
   protected override willUpdate(): void {
@@ -210,9 +186,6 @@ export class RvLiveGrid extends LitElement {
       @rv-live-full=${(e: CustomEvent<{ cameraId: string; full: boolean }>) => {
         if (e.detail.full) this._full = e.detail.cameraId;
         else if (this._full === e.detail.cameraId) this._full = undefined;
-      }}
-      @rv-live-count=${(e: CustomEvent<LiveCountDetail>) => {
-        soakTally.count(e.detail.camera, e.detail.kind);
       }}
       @rv-live-state=${(e: CustomEvent<{ cameraId: string; live: boolean }>) => {
         const live = new Set(this._live);

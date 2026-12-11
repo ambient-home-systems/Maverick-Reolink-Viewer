@@ -1,4 +1,4 @@
-"""Baichuan media blocks to fragmented MP4 for Media Source Extensions (Phase 5b).
+"""Baichuan media blocks to fragmented MP4 for Media Source Extensions.
 
 The NVR's download cut (command 143, docs/baichuan-playback.md §1.4 and §6.3)
 delivers raw blocks: key frames and frames as Annex B access units with a
@@ -19,37 +19,36 @@ start in UTC), so a fragment cut deep in a recording sits where the same
 moment sits in the NVR's file. The first key frame is placed by its POSIX
 time (whole seconds, as the recording's start is: the two truncations cancel
 when the recording starts on a key frame and key frames come whole seconds
-apart, and the cache measures what is left where the two pieces meet, Phase
-5c). The frames after it are placed by the counter, whose rate differs per
+apart, and the cache measures what is left where the two pieces meet). The frames after it are placed by the counter, whose rate differs per
 camera by up to 2 % (§6.3): a rate known from an earlier cut of the camera is
 used from the first frame, else it is learned from the key frames' POSIX times once they
 span a minute, and each later key frame is placed on that clock (the drift is
 taken up by the last frame of each group). The
-streams of run 2 hold I and P pictures only: decode order is presentation
-order, so no composition offsets are written.
+cameras' streams hold I and P pictures only (§6.3): decode order is
+presentation order, so no composition offsets are written.
 
-A stream can come in spans (one download cut after another, Phase 5b's HD
-cut): after :meth:`BaichuanMuxer.pause` the open group of pictures is kept,
+A stream can come in spans (one download cut after another, as the HD
+cut does): after :meth:`BaichuanMuxer.pause` the open group of pictures is kept,
 and the next span, asked from a little before it, is joined by the counter:
 blocks the muxer already has are skipped, so the stream goes on seamlessly.
 
 The device tells a channel's cuts apart by channel only, so what another cut
 of the channel still sends after its end (144) can reach this one: a cut
-that gave way to a scrub (Phase 10) resumes while the scrub's last blocks
+that gave way to a scrub resumes while the scrub's last blocks
 arrive. So in the first ``FOREIGN_GUARD`` blocks of a span after a pause, a
 block whose counter steps more than ``FOREIGN_STEP_S`` either way is skipped
 (``foreign_skipped``), unless ``FOREIGN_RUN`` blocks in a row step so (then
 it is this stream's own jump).
 
 The same can happen at a cut's start: the cut before on the channel (another
-recording, stopped for this one) still sends its last blocks (the owner's
-v0.63.0 run: the 10 PM hour's blocks began a cut of the 9 PM hour, which was
+recording, stopped for this one) still sends its last blocks (on an NVR,
+the 10 PM hour's blocks can begin a cut of the 9 PM hour, which is then
 placed 731 s past the recording's end). So a first key frame whose own POSIX
 time is far from the moment asked is held, with what follows it, until the
 stream shows its own: a key frame near the moment (what was held was another
 cut's: skipped), or a jump of the counter to another run (likewise). Only a
 run of ``HOLD_KEYS`` key frames with neither is this stream's own, with its
-device's clock off: it is placed at the asked time, as before.
+device's clock off: it is placed at the asked time.
 
 Parameter sets equal to the init segment's are taken out of the samples;
 changed ones stay in band. Audio follows on its own clock (1024 samples per

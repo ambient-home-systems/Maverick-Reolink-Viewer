@@ -1,4 +1,4 @@
-// Why live video cannot play, in plain words, and what to do (Phase 4 step 4).
+// Why live video cannot play, in plain words, and what to do.
 // A tile shows these; the technical text stays in its debug view (ⓘ), where
 // support can read it.
 

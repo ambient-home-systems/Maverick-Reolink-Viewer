@@ -2,11 +2,10 @@
 
 Each stream is one camera stream on one connection, named
 ``rv_<key>_<kind>`` (``key`` reveals no identifier; ``kind`` is sub, main or
-ext). Sources follow the Phase 0 decision: RTSP for main and sub, HTTP-FLV for
-ext (Reolink serves no ext over RTSP). One read with another protocol (the
-picture integrity check's) is ``rv_<key>_<kind>_<protocol>``. The camera URL comes from the Reolink
-integration's connection, through the scheduler, and goes straight to go2rtc's
-API: it is never written to disk or sent to a browser.
+ext). Sources: RTSP for main and sub, HTTP-FLV for ext (Reolink serves no
+ext over RTSP). The camera URL comes from the Reolink integration's
+connection, through the scheduler, and goes straight to go2rtc's API: it is
+never written to disk or sent to a browser.
 
 A running stream is one connection to the camera, whoever watches it. The
 first *hold* on a stream (a WebRTC session, an MSE feed) takes a slot of the
@@ -15,7 +14,7 @@ stream is registered again each time it starts from idle, so a reloaded
 Reolink entry (new address or password) is picked up, and when go2rtc has
 restarted since (it forgets its streams).
 
-A **spare** hold (HD in a Wall tile, Phase 9 step 3) starts a stream only on
+A **spare** hold (HD in a Wall tile) starts a stream only on
 a slot free now (the scheduler's ``request_spare``), and is ended through its
 ``on_yield`` when the slot is asked back; once anyone holds the stream
 otherwise, it keeps its slot as any other.
@@ -59,25 +58,15 @@ class LiveStream:
 
     source: LiveSource
     kind: str
-    # Read with this protocol, not the kind's own (the picture integrity
-    # check reads a stream over RTSP and HTTP-FLV at once): a go2rtc stream,
-    # and a stream slot, of its own.
-    over: LiveProtocol | None = None
 
     @property
     def name(self) -> str:
         """Return go2rtc's name for it (reveals no identifier)."""
-        if self.over is None or self.over is self._own_protocol:
-            return f"rv_{self.source.key}_{self.kind}"
-        return f"rv_{self.source.key}_{self.kind}_{self.over.value}"
+        return f"rv_{self.source.key}_{self.kind}"
 
     @property
     def protocol(self) -> LiveProtocol:
         """Return the protocol the camera is read with."""
-        return self.over or self._own_protocol
-
-    @property
-    def _own_protocol(self) -> LiveProtocol:
         return LIVE_PROTOCOLS.get(self.kind, LiveProtocol.RTSP)
 
 

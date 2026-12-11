@@ -7,8 +7,6 @@ export type Route =
   | { view: "live" }
   | { view: "events"; date?: string }
   | { view: "live-check" }
-  | { view: "soak" }
-  | { view: "cards" }
   | { view: "wall"; layout?: string }
   | { view: "device"; id: string; tab: Tab; at?: number };
 
@@ -39,8 +37,6 @@ export function toast(from: HTMLElement, message: string, kind: ToastDetail["kin
 /** Live is the home view (no hash); the device list is #devices. */
 export function routeToHash(route: Route): string {
   if (route.view === "live-check") return "#live-check";
-  if (route.view === "soak") return "#soak";
-  if (route.view === "cards") return "#cards";
   if (route.view === "wall") return route.layout ? `#wall/${encodeURIComponent(route.layout)}` : "#wall";
   if (route.view === "list") return "#devices";
   if (route.view === "events") return route.date ? `#events/${route.date}` : "#events";
@@ -51,8 +47,6 @@ export function routeToHash(route: Route): string {
 
 export function routeFromHash(hash: string): Route {
   if (hash === "#live-check") return { view: "live-check" };
-  if (hash === "#soak") return { view: "soak" };
-  if (hash === "#cards") return { view: "cards" };
   if (hash === "#wall") return { view: "wall" };
   const wall = /^#wall\/([^/]+)$/.exec(hash);
   if (wall?.[1]) return { view: "wall", layout: decodeURIComponent(wall[1]) };

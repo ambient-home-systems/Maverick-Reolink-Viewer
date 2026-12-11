@@ -249,7 +249,7 @@ export interface DeviceResponse {
   connections: DeviceConnection[];
 }
 
-/** reolink_viewer/settings/factory: a camera connection's factory values (Phase 11.5). */
+/** reolink_viewer/settings/factory: a camera connection's factory values. */
 export interface FactoryValues {
   /** Entity id → its factory value as the entity's state: a number, an option, "on"/"off". */
   values: Record<string, number | string>;
@@ -294,46 +294,6 @@ export interface Catalog {
   entities: Record<string, Record<string, CatalogEntry> | undefined>;
 }
 
-// ---- Probe ----
-
-export interface ProbeOptions {
-  include_battery: boolean;
-  concurrency_test: boolean;
-  max_streams: number;
-  /** Recording playback check (Phase 2 gate). */
-  playback_test?: boolean;
-  playback_only?: boolean;
-  playback_concurrency_test?: boolean;
-  playback_max_streams?: number;
-  /** Baichuan replay and download check (Phase 5a, 5b step 1). */
-  baichuan_test?: boolean;
-  baichuan_only?: boolean;
-  baichuan_streams?: Stream[];
-  baichuan_download?: boolean;
-  baichuan_session?: boolean;
-  /** Scrub cuts on the sub stream (Phase 10 step 0). */
-  baichuan_scrub?: boolean;
-  baichuan_cameras?: string;
-  baichuan_hold?: number;
-  baichuan_cut?: number;
-  /** Events of cameras that record but cannot be played (Phase 6, step 1). */
-  events_test?: boolean;
-  events_only?: boolean;
-  /** Factory values of each camera's settings (Phase 11 step 5, research). */
-  factory_test?: boolean;
-  factory_only?: boolean;
-  /** The Doorbell's recordings and talk over HA's session (Phase 12 step a). */
-  doorbell_test?: boolean;
-  doorbell_only?: boolean;
-}
-
-export type ProbeReport = Record<string, unknown>;
-
-export type ProbeEvent =
-  | { type: "progress"; message: string }
-  | { type: "result"; report: ProbeReport }
-  | { type: "error"; message: string };
-
 export interface EntityRegistryUpdateResult {
   require_restart?: boolean;
   reload_delay?: number;
@@ -376,7 +336,7 @@ export interface RecentEvent {
   segment: string | null;
   /** Not yet opened by this Home Assistant user, and after their first look. */
   new: boolean;
-  /** Seen only by the detection journal (Phase 8.3): no event of the camera's matched it. */
+  /** Seen only by the detection journal: no event of the camera's matched it. */
   journal?: boolean;
 }
 
@@ -443,7 +403,7 @@ export interface PlaybackUrl {
   timing?: Timing;
 }
 
-/** An event saved as an MP4 (playback/save_event, Phase 11 step 2). */
+/** An event saved as an MP4 (playback/save_event). */
 export interface SavedClip {
   /** Signed: the file, as a download, for `expires_in` seconds. */
   url: string;
@@ -485,7 +445,7 @@ export interface LiveConnection {
   entry_title: string;
   /** Its host's stream budget (the NVR, or the camera itself), as a key that names nothing. */
   host?: string;
-  /** How many of the Wall's tiles its host plays in HD at once (Phase 9 step 3). */
+  /** How many of the Wall's tiles its host plays in HD at once. */
   hd_tiles?: number;
   is_battery: boolean;
   /** An entity of the camera: "unavailable" while Home Assistant cannot reach it. */
@@ -504,8 +464,8 @@ export interface LiveStreamInfo {
   warm?: boolean;
 }
 
-/** The detection journal (Phase 8, journal/status): off, or what it holds. */
-/** The learning check (Phase 8's hand checks, automated): reolink_viewer/unusual/check. */
+/** The detection journal (journal/status): off, or what it holds. */
+/** The learning check (the model's hand checks, automated): reolink_viewer/unusual/check. */
 export type UnusualCheck =
   | { enabled: false }
   | {
@@ -526,7 +486,7 @@ export type UnusualCheck =
         reason: string | null;
         /** How many events fired for it (one is right), the first's delay (s) and when it came. */
         fired: number;
-        /** How many were kept quiet, as part of a visit already said (v0.63.14). */
+        /** How many were kept quiet, as part of a visit already said. */
         quiet?: number;
         delay: number | null;
         when: "start" | "end" | "late" | null;
@@ -537,7 +497,7 @@ export type UnusualCheck =
        * marks are scored with was built (the nightly relearn may judge it otherwise).
        */
       unmarked: { camera: string; kind: string; start: number; delay: number; relearned?: boolean }[];
-      /** When the model the panel's marks are scored with was built (epoch ms, v0.63.13). */
+      /** When the model the panel's marks are scored with was built (epoch ms). */
       built_at?: number | null;
       /** The automations listening, and how. */
       automations: { entity_id: string; name: string; how: string; on: boolean; last_triggered: string | null }[];
@@ -560,7 +520,7 @@ export type JournalStatus =
       cameras: { id: string; name: string; changes: number; detections: number; first: number; last: number }[];
       /** The house-wide signals learned with (chosen in the options), as Home Assistant names them. */
       signals?: { entity_id: string; name: string; changes: number; first: number; last: number }[];
-      /** Phase 8 step 2: what the model makes of it (absent on an older server). */
+      /** What the unusual-activity model makes of it (absent on an older server). */
       unusual?: UnusualStatus;
     };
 
@@ -598,7 +558,7 @@ export interface UnusualEvent {
   members?: { camera: string; start: number; end: number | null }[];
 }
 
-/** The incidents marked unusual in a window (unusual/marks), for the panel (Phase 8.3). */
+/** The incidents marked unusual in a window (unusual/marks), for the panel. */
 export interface UnusualMarks {
   /** Learn what is normal is on. */
   enabled: boolean;
@@ -636,7 +596,7 @@ export interface LearnedKind {
   signals?: { entity_id: string; label: string; values: LearnedValue[] }[];
 }
 
-/** What one camera has learned (unusual/profile, Phase 8.3). */
+/** What one camera has learned (unusual/profile). */
 export interface LearnedProfile {
   enabled: boolean;
   built?: boolean;
@@ -684,22 +644,6 @@ export interface UnusualStatus {
   latest: UnusualEvent[];
 }
 
-/** One thing a dashboard card's page saw (card/tablet.ts, live/card_log). */
-export interface TabletEvent {
-  at: number;
-  what: string;
-  card?: string;
-  detail?: string;
-}
-
-/** What the dashboard cards on one device saw (live/card_log). */
-export interface CardLogDevice {
-  device: string;
-  /** When it last reported (ISO 8601, UTC). */
-  updated: string;
-  events: TabletEvent[];
-}
-
 export interface LiveCamera {
   id: string;
   name: string;
@@ -713,7 +657,7 @@ export interface LiveCamera {
   controls?: LiveControls;
   /** A doorbell's visitor sensor: on while it rings. */
   visitor_entity?: string | null;
-  /** Its detection sensors (Phase 9 step 4), by entity id, with the event type each stands for. */
+  /** Its detection sensors, by entity id, with the event type each stands for. */
   detection?: Record<string, string>;
 }
 
@@ -804,58 +748,6 @@ export interface LiveStreamState {
   cache: LiveCacheState | null;
 }
 
-/** What live view held at one time, for the soak report (live/soak). */
-export interface SoakSample {
-  /** Epoch ms. */
-  at: number;
-  go2rtc: { state: string; restarts: number; memory_kb: number | null };
-  webrtc_sessions: number;
-  feeds: { feeds: number; warm: number; viewers: number; ends: number };
-  /** Per host: its stream slots in use (the sessions to its cameras), its limit, and its CPU as reported. */
-  hosts: { name: string; streams: number; limit: number; waiting: number; cpu: number | null }[];
-  /** Each camera on battery: whether it sleeps, and whether a stream of it is held. */
-  battery: { camera: string; sleeping: boolean | null; watched: boolean }[];
-}
-
-/** What a grid's tiles counted for one camera: first frames, ends after one, failed starts. */
-export interface SoakCounts {
-  plays: number;
-  drops: number;
-  failures: number;
-}
-
-/**
- * The soak run, kept by the server so that it outlives the page: since when,
- * how long a grid was open and visible, how many times one opened, and what
- * the tiles counted. Grids add to it every minute.
- */
-export interface SoakRun {
-  /** Epoch ms. */
-  started_at: number;
-  /** Times a grid opened (a reload, or Home Assistant unloading the panel while hidden, opens it again). */
-  opens: number;
-  open_ms: number;
-  visible_ms: number;
-  tiles: Record<string, SoakCounts>;
-  /** The devices that reported, and when each last did (epoch ms). */
-  devices: Record<string, number>;
-}
-
-/** live/soak: the soak run, the samples since it started, and one taken now. */
-export interface LiveSoak {
-  sample_s: number;
-  /** How long the server keeps samples (s). */
-  keep_s: number;
-  /** How long after Home Assistant started the first sample is taken (s): live view comes up first. */
-  warmup_s: number;
-  /** When sampling started (epoch ms; Home Assistant had started), or null before it has. */
-  started_at: number | null;
-  run: SoakRun | null;
-  samples: SoakSample[];
-  /** Taken now; null while live view may still be coming up. */
-  now: SoakSample | null;
-}
-
 /** A camera's last picture (live/images): a signed URL, and when it was taken (epoch ms). */
 export interface LiveImage {
   url: string;
@@ -888,46 +780,7 @@ export type StockSignal =
   | { type: "candidate"; candidate: RTCIceCandidateInit }
   | { type: "error"; code: string; message: string };
 
-export interface CapacityStream {
-  stream: string;
-  fps: number;
-  expected_fps: number | null;
-  longest_gap_s: number;
-  error?: string;
-}
-
-export interface CapacityLevel {
-  level: number;
-  added: string;
-  first_frame_s?: number | null;
-  streams: CapacityStream[];
-  online_users: number | null;
-  fill?: { mbit_s?: number | null; ttfb_ms?: number | null; error?: string };
-}
-
-export interface CapacityReport {
-  levels: CapacityLevel[];
-  online_users_before: number | string;
-  online_users_after: number | string;
-  fill?: { channel: number; duration_s: number } | string;
-  fill_alone_mbit_s?: number | null;
-  verdict: { first_failing_level: number | null; reasons: string[] };
-  /** The cameras kept warm on the host, set aside while the test ran. */
-  warm_set_aside?: number;
-  /** Mains left out of the main level: they sent no video on their own. */
-  main_left_out?: { camera: string; why: string }[];
-  /** Asked for more than one main (Phase 9 step 3): how many, and how many played on their own. */
-  mains?: { asked: number; playing: number };
-  /** Streams that sent no video at their level while one added after played: the camera's, left out of the verdict. */
-  no_video?: string[];
-}
-
-export type CapacityEvent =
-  | { type: "progress"; message: string }
-  | { type: "result"; report: CapacityReport }
-  | { type: "error"; message: string; advice?: string };
-
-/** The Wall's grids (Phase 9): Auto packs every camera; 1+5 and 1+7 have one large slot. */
+/** The Wall's grids: Auto packs every camera; 1+5 and 1+7 have one large slot. */
 export type WallGrid = "auto" | "1" | "2x2" | "3x3" | "4x4" | "1+5" | "1+7";
 
 /** A saved Wall layout (wall/layouts), per Home Assistant user. */
@@ -938,9 +791,9 @@ export interface WallLayout {
   grid: WallGrid;
   /** The camera in each cell, in order (null: empty); none: every camera, in the board's order. */
   cameras: (string | null)[];
-  /** A tour's seconds per page (step 2); null for none. */
+  /** A tour's seconds per page; null for none. */
   tour_s: number | null;
-  /** Step 4: the feeds' floodlight and siren buttons, and the strip of latest detections (shown unless false). */
+  /** The feeds' floodlight and siren buttons, and the strip of latest detections (shown unless false). */
   floodlight?: boolean;
   siren?: boolean;
   strip?: boolean;

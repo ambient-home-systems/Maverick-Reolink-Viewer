@@ -37,29 +37,29 @@ function pictureRatio(camera: LiveCamera): number | undefined {
   return encoding?.width && encoding.height ? encoding.width / encoding.height : undefined;
 }
 
-/** Still this long, the pointer hides over the Wall (step 5's kiosk). */
+/** Still this long, the pointer hides over the Wall (as a kiosk). */
 export const IDLE_CURSOR_MS = 3000;
 
 /**
- * The Wall (Phase 9 step 1): the cameras' feeds only, large, fitted to the
+ * The Wall: the cameras' feeds only, large, fitted to the
  * screen like an NVR's monitor, in a saved layout (per Home Assistant user,
  * on the server; each device remembers which it shows). A thin bar holds the
  * layout, the clock, full screen and the way back to the board.
  *
- * Arranging (step 2): drag a tile onto another, or Arrange and tap two, to
+ * Arranging: drag a tile onto another, or Arrange and tap two, to
  * swap them; a double tap (or Enter) puts a camera in the large slot, or
  * alone on the screen and back. From the keyboard, the arrows move between
  * cells and Shift with an arrow moves the camera, each move said to a screen
  * reader. A saved layout keeps its order. More cameras than cells make pages,
  * and a layout's tour turns them.
  *
- * The latest detections (step 4): a tile lights up red with what its camera
+ * The latest detections: a tile lights up red with what its camera
  * detects while one of its sensors is on (from Home Assistant's states, at
  * once), and a strip along the bottom holds each camera's newest detection,
  * asked again when one ends. A layout may leave out the feeds' floodlight
- * and siren buttons (the owner's ask) and the strip.
+ * and siren buttons and the strip.
  *
- * As a kiosk (step 5): the pointer hides after IDLE_CURSOR_MS still; the
+ * As a kiosk: the pointer hides after IDLE_CURSOR_MS still; the
  * screen is kept awake while the Wall shows (the browser's wake lock, where it
  * has one; under Fully Kiosk, Fully's own settings do it); and under Fully
  * with its JavaScript interface, the tiles sleep while its screen is off or
@@ -333,7 +333,7 @@ export class RvWall extends LitElement {
     };
   }
 
-  /** What each camera's sensors detect now (Phase 9 step 4), by camera id. */
+  /** What each camera's sensors detect now, by camera id. */
   private _detecting(): Map<string, DetectingNow> {
     const states = this.hass?.states ?? {};
     const found = new Map<string, DetectingNow>();
@@ -961,7 +961,7 @@ export class RvWall extends LitElement {
       :host([card]) {
         height: 100%;
       }
-      /* Still for IDLE_CURSOR_MS: no pointer over the feeds (step 5's kiosk). */
+      /* Still for IDLE_CURSOR_MS: no pointer over the feeds (as a kiosk). */
       :host([idle]) {
         cursor: none;
         --rv-pointer: none;
@@ -1222,7 +1222,7 @@ export class RvWall extends LitElement {
   ];
 }
 
-/** What a layout may leave out (step 4): the feeds' floodlight and siren buttons, the strip. */
+/** What a layout may leave out: the feeds' floodlight and siren buttons, the strip. */
 interface Shown {
   floodlight: boolean;
   siren: boolean;

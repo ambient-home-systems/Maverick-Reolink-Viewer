@@ -1,7 +1,6 @@
 """Fragments of a cached recording, made ready for Media Source Extensions.
 
-The NVR's fragmented MP4s are not MSE-ready as stored (IMPLEMENTATION_PLAN.md,
-Phase 2B): each ``tfhd`` gives an absolute ``base_data_offset`` and no ``traf``
+The NVR's fragmented MP4s are not MSE-ready as stored: each ``tfhd`` gives an absolute ``base_data_offset`` and no ``traf``
 has a ``tfdt``, while the W3C ISO BMFF byte stream format requires
 movie-fragment relative addressing and a ``tfdt`` in every ``traf``. So:
 
@@ -13,10 +12,10 @@ movie-fragment relative addressing and a ``tfdt`` in every ``traf``. So:
   track's decode time, and ``trun`` data offsets relative to the ``moof``.
   Sample data and every other box are copied as stored;
 - :func:`key_sample` takes a fragment's first video sample, a key frame,
-  out on its own (Phase 10, scrubbing that shows the picture): an init segment
+  out on its own (for scrubbing that shows the picture): an init segment
   of the video track alone and a fragment of that one sample.
 - :func:`clip_fragments` and :func:`write_clip` cut a stretch of the recording
-  out (Phase 11 step 2, "save this event"): from the key frame at or before
+  out ("save this event"): from the key frame at or before
   its start to the fragment holding its end, normalized as above, with every
   track's decode times moved back together so the clip starts at 0. The
   samples are copied as stored.
@@ -495,7 +494,7 @@ def set_sample_size(moof: bytes, size: int) -> bytes | None:
 
 @dataclass(frozen=True, slots=True)
 class KeySample:
-    """A key frame alone: what a scrub sends to the browser (Phase 10)."""
+    """A key frame alone: what a scrub sends to the browser."""
 
     # ftyp + moov of the video track alone (its trex, no other track).
     init: bytes

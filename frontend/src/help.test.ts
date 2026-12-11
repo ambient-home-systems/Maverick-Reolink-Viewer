@@ -1,6 +1,6 @@
-// The panel's help (Phase 4 step 7): its links reach real sections of the
-// docs, and the troubleshooting guide explains every message the panel can
-// show, word for word, so a user can find the one they see.
+// The panel's help: its links reach real sections of the docs, and the
+// troubleshooting guide explains every message the panel can show, word for
+// word, so a user can find the one they see.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

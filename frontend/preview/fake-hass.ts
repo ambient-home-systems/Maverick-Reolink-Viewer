@@ -1012,7 +1012,7 @@ type Handler = (message: Record<string, unknown>) => unknown;
 
 const pending = <T>(): Promise<T> => new Promise<T>(() => undefined);
 
-// ---- Checks: a live check saved on the iPhone, and a soak run half-way ----
+// ---- Checks: a live check and a playback check, saved on the iPhone ----
 
 const LIVE_REPORT = [
   "Reolink Viewer live check v0.21.0 · iPhone app, Wi-Fi (local) · 10/27/2026, 8:10:00 PM",
@@ -1049,51 +1049,6 @@ const PLAYBACK_REPORT = [
   "Summary:",
   "- Timeline: today 312 ms ✓",
 ].join("\n");
-
-function soak(): unknown {
-  const now = Date.now();
-  const started = now - 14 * 3_600_000;
-  const samples = Array.from({ length: 168 }, (_, i) => ({
-    at: started + (i + 1) * 300_000,
-    go2rtc: {
-      state: "running",
-      restarts: 0,
-      memory_kb: 43_008 + (i % 7) * 120,
-    },
-    webrtc_sessions: 0,
-    feeds: { feeds: 6, warm: 6, viewers: i % 12 < 4 ? 6 : 0, ends: 1 },
-    hosts: [
-      { name: "NVR", streams: 6, limit: 7, waiting: 0, cpu: 28 + (i % 5) },
-      { name: "Doorbell", streams: 0, limit: 2, waiting: 0, cpu: null },
-    ],
-    battery: [{ camera: "Doorbell", sleeping: true, watched: false }],
-  }));
-  const tiles = Object.fromEntries(
-    CAMS.map((c) => [
-      c.name,
-      { plays: 9, drops: c.id === "cam-dogs" ? 1 : 0, failures: 0 },
-    ]),
-  );
-  return {
-    sample_s: 300,
-    keep_s: 129_600,
-    warmup_s: 300,
-    started_at: started - 300_000,
-    run: {
-      started_at: started,
-      opens: 4,
-      open_ms: 6.5 * 3_600_000,
-      visible_ms: 5.2 * 3_600_000,
-      tiles,
-      devices: {
-        "Mac · Chrome": now - 60_000,
-        "iPhone · Safari": now - 3 * 3_600_000,
-      },
-    },
-    samples,
-    now: null,
-  };
-}
 
 /** What a request fails with when the preview is told to (?fail=). */
 const FAILURES: Record<string, { code: string; message: string }> = {
@@ -1152,7 +1107,6 @@ export function fakeHass(options: {
     "reolink_viewer/catalog": () => catalog,
     "reolink_viewer/settings/factory": (m) => factoryValues(String(m.device_id)),
     "reolink_viewer/live/cameras": () => ({ cameras: CAMS.map(liveCamera) }),
-    "reolink_viewer/live/card_log": () => ({ devices: CARD_LOG }),
     "reolink_viewer/journal/status": () => JOURNAL,
     "reolink_viewer/unusual/marks": (m) => marks(Number(m.since)),
     "reolink_viewer/unusual/profile": (m) => learned(String(m.camera_id)),
@@ -1255,7 +1209,6 @@ export function fakeHass(options: {
         },
       ],
     }),
-    "reolink_viewer/live/soak": soak,
   };
   const hass: HomeAssistant = {
     callWS: <T>(message: Record<string, unknown>): Promise<T> => {
@@ -1422,63 +1375,3 @@ const JOURNAL = {
     ],
   },
 };
-
-/** A wall tablet's evening, as its dashboard cards noted it (the Dashboard cards report). */
-const CARD_LOG = (() => {
-  const at = (minutes: number) => NOW - 3 * 3_600_000 + minutes * 60_000;
-  const events = [
-    {
-      at: at(0),
-      what: "page loaded",
-      detail: "visible; Fully Kiosk's JavaScript interface on",
-    },
-    { at: at(0.01), what: "starting", card: "Doorbell", detail: "SD MSE" },
-    {
-      at: at(0.02),
-      what: "playing",
-      card: "Doorbell",
-      detail: "SD MSE, 0.4 s",
-    },
-    {
-      at: at(0.01),
-      what: "starting",
-      card: "Front Yard Right",
-      detail: "SD MSE",
-    },
-    {
-      at: at(0.03),
-      what: "playing",
-      card: "Front Yard Right",
-      detail: "SD MSE, 0.9 s",
-    },
-    { at: at(60), what: "screensaver on", detail: "Fully Kiosk" },
-    { at: at(60), what: "stopped", card: "Doorbell", detail: "SD" },
-    { at: at(60), what: "stopped", card: "Front Yard Right", detail: "SD" },
-    {
-      at: at(120),
-      what: "ring",
-      card: "Doorbell",
-      detail: "full screen for 30 s; woke Fully Kiosk's screen",
-    },
-    { at: at(120.01), what: "screensaver off", detail: "Fully Kiosk" },
-    {
-      at: at(120.02),
-      what: "playing",
-      card: "Doorbell",
-      detail: "HD WebRTC, 1.8 s",
-    },
-    {
-      at: at(120.03),
-      what: "playing",
-      card: "Front Yard Right",
-      detail: "SD MSE, 0.6 s",
-    },
-  ];
-  return [
-    {
-      device: "Android · Fully Kiosk",
-      updated: new Date(at(125)).toISOString(),
-      events,
-    },
-  ];
-})();

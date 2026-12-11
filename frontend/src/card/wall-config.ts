@@ -1,5 +1,5 @@
-// The Wall's dashboard card's settings (custom:reolink-viewer-wall, Phase 9
-// step 5), as written in the dashboard's YAML and by its editor. Plain and
+// The Wall's dashboard card's settings (custom:reolink-viewer-wall), as
+// written in the dashboard's YAML and by its editor. Plain and
 // small: the cards' module, loaded on every Home Assistant page, imports it.
 
 export const WALL_CARD_ELEMENT = "reolink-viewer-wall";

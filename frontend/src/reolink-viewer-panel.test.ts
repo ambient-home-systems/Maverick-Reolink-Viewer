@@ -15,9 +15,6 @@ import type { DevicesResponse } from "./types";
 import { VERSION } from "./version";
 import { loadView } from "./views";
 
-const download = vi.hoisted(() => vi.fn());
-vi.mock("./download", () => ({ downloadJson: download }));
-
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 async function mount(hass: FakeHass): Promise<ReolinkViewerPanel> {
@@ -35,14 +32,8 @@ async function mount(hass: FakeHass): Promise<ReolinkViewerPanel> {
 
 const text = (el: ReolinkViewerPanel) => deepText(el);
 
-const button = (el: ReolinkViewerPanel, label: string) =>
-  [...(el.shadowRoot?.querySelectorAll("button") ?? [])].find(
-    (b) => b.textContent.trim() === label,
-  );
-
 describe("reolink-viewer-panel", () => {
   beforeEach(() => {
-    download.mockReset();
     // Most of these are about the device list.
     window.history.replaceState(null, "", "/#devices");
   });
@@ -211,6 +202,18 @@ describe("reolink-viewer-panel", () => {
     }
   });
 
+  it("shows administrators the Diagnostics card, and no one else", async () => {
+    const diagnostics = (el: Element) =>
+      [...(el.shadowRoot?.querySelectorAll("section.card") ?? [])].find(
+        (s) => s.querySelector("h2")?.textContent === "Diagnostics",
+      );
+    const admin = diagnostics(await mount(makeHass(okDevices())));
+    expect(admin?.querySelector(".name")?.textContent).toBe("Live check");
+    expect(admin?.textContent).toContain("“Details and playback check”");
+    expect(admin?.textContent).toContain("Reolink Viewer → ⋮ → Download diagnostics");
+    expect(diagnostics(await mount(makeHass(okDevices(), false)))).toBeUndefined();
+  });
+
   it("sets how full screen plays on this device, at home and away", async () => {
     localStorage.clear();
     try {
@@ -225,18 +228,25 @@ describe("reolink-viewer-panel", () => {
       expect(selects().map((s) => s.getAttribute("aria-label"))).toEqual([
         "At home, full screen starts in",
         "Away from home or on mobile data, it starts in",
+        "Playback timeline",
       ]);
-      expect(selects().map((s) => s.value)).toEqual(["hd", "sd"]);
+      expect(selects().map((s) => s.value)).toEqual(["hd", "sd", "centred"]);
       expect(keep()?.checked).toBe(true);
       // Chosen here: kept for this device, as a tap in full screen would be.
-      const [home, away] = selects() as [HTMLSelectElement, HTMLSelectElement];
+      const [home, away, timeline] = selects() as [HTMLSelectElement, HTMLSelectElement, HTMLSelectElement];
       away.value = "hd";
       away.dispatchEvent(new Event("change"));
       home.value = "sd";
       home.dispatchEvent(new Event("change"));
       await el.updateComplete;
       expect(JSON.parse(localStorage.getItem("reolink-viewer.full-screen-hd") ?? "{}")).toEqual({ away: true, home: false });
-      expect(selects().map((s) => s.value)).toEqual(["sd", "hd"]);
+      expect(selects().map((s) => s.value)).toEqual(["sd", "hd", "centred"]);
+      // The Playback timeline's style, kept for this device too.
+      timeline.value = "moving";
+      timeline.dispatchEvent(new Event("change"));
+      await el.updateComplete;
+      expect(localStorage.getItem("reolink-viewer-timeline")).toBe("moving");
+      expect(selects().map((s) => s.value)).toEqual(["sd", "hd", "moving"]);
       const box = keep();
       if (!box) throw new Error("no checkbox");
       box.checked = false;
@@ -298,7 +308,6 @@ describe("reolink-viewer-panel", () => {
     );
     // Devices and their settings still work.
     expect(text(el)).toContain("Garage NVR");
-    expect(button(el, "Run probe")?.disabled).toBe(true);
 
     // The board and the events cannot work: the note stands in for them.
     for (const hash of ["#live", "#events"]) {
@@ -390,7 +399,7 @@ describe("reolink-viewer-panel", () => {
     for (const name of ["rv-live-grid", "rv-live-camera", "rv-live-tile", "rv-live-controls", "rv-live-debug", "rv-timetable"]) {
       expect(customElements.get(name), name).toBeDefined();
     }
-    await Promise.all((["events", "list", "device", "live-check", "soak", "live"] as const).map((view) => loadView(view)));
+    await Promise.all((["events", "list", "device", "live-check", "live"] as const).map((view) => loadView(view)));
     for (const name of [
       "rv-device-list",
       "rv-device-page",
@@ -400,52 +409,12 @@ describe("reolink-viewer-panel", () => {
       "rv-live-tile",
       "rv-live-controls",
       "rv-live-debug",
-      "rv-live-soak",
       "rv-timetable",
       "rv-events",
       "rv-calendar",
     ]) {
       expect(customElements.get(name), name).toBeDefined();
     }
-  });
-
-  it("opens the soak report on its own page, without the grid", async () => {
-    const hass = makeHass(okDevices());
-    hass.responses["reolink_viewer/live/soak"] = {
-      sample_s: 300,
-      keep_s: 129_600,
-      warmup_s: 300,
-      started_at: 0,
-      run: null,
-      samples: [],
-      now: {
-        at: 0,
-        go2rtc: { state: "running", restarts: 0, memory_kb: null },
-        webrtc_sessions: 0,
-        feeds: { feeds: 0, warm: 0, viewers: 0, ends: 0 },
-        hosts: [],
-        battery: [],
-      },
-    };
-    const el = await mount(hass);
-    [...(el.shadowRoot?.querySelectorAll<HTMLButtonElement>(".checks button") ?? [])]
-      .find((b) => b.textContent.includes("Soak report"))
-      ?.click();
-    await loadView("soak");
-    await flush();
-    await el.updateComplete;
-    expect(window.location.hash).toBe("#soak");
-    const soak = el.shadowRoot?.querySelector("rv-live-soak");
-    expect(soak).not.toBeNull();
-    expect(el.shadowRoot?.querySelector("rv-live-grid")).toBeNull();
-    await flush();
-    await soak?.updateComplete;
-    expect(hass.sent).toContainEqual({ type: "reolink_viewer/live/soak" });
-    expect(text(el)).toContain("No grid has reported yet");
-    el.shadowRoot?.querySelector<HTMLButtonElement>("button.back")?.click();
-    await flush();
-    await el.updateComplete;
-    expect(el.shadowRoot?.querySelector("rv-device-list")).not.toBeNull();
   });
 
   it("shows toasts from child elements", async () => {
@@ -468,211 +437,5 @@ describe("reolink-viewer-panel", () => {
     expect(el.shadowRoot?.querySelector(".problem a.help-link")?.getAttribute("href")).toMatch(
       /troubleshooting\.md#a-page-could-not-load$/,
     );
-  });
-
-  /** The hardware probe's section, where its options are. */
-  const probeSection = (el: HTMLElement) =>
-    [...(el.shadowRoot?.querySelectorAll("section.card") ?? [])].find(
-      (s) => s.querySelector("h2")?.textContent === "Hardware probe",
-    );
-
-  it("hides the probe from non-admins", async () => {
-    const el = await mount(makeHass(okDevices(), false));
-    expect(text(el)).not.toContain("Hardware probe");
-  });
-
-  it("runs the probe, shows progress and downloads the report", async () => {
-    const hass = makeHass(okDevices());
-    const el = await mount(hass);
-    const concurrency = probeSection(el)?.querySelectorAll<HTMLInputElement>("input[type=checkbox]")[1];
-    if (!concurrency) throw new Error("no checkbox");
-    concurrency.checked = true;
-    concurrency.dispatchEvent(new Event("change"));
-    await el.updateComplete;
-
-    button(el, "Run probe")?.click();
-    await flush();
-    expect(hass.sent.at(-1)).toEqual({
-      type: "reolink_viewer/probe",
-      include_battery: false,
-      concurrency_test: true,
-      max_streams: 4,
-      playback_test: false,
-      playback_only: false,
-      playback_concurrency_test: false,
-      playback_max_streams: 4,
-      baichuan_test: false,
-      baichuan_only: false,
-      baichuan_streams: ["sub"],
-      baichuan_download: true,
-      baichuan_session: false,
-      baichuan_scrub: false,
-      baichuan_cameras: "",
-      baichuan_hold: 5,
-      baichuan_cut: 20,
-      events_test: false,
-      events_only: false,
-      factory_test: false,
-      factory_only: false,
-      doorbell_test: false,
-      doorbell_only: false,
-    });
-    hass.emit({ type: "progress", message: "ch0 live rtsp main" });
-    await el.updateComplete;
-    expect(text(el)).toContain("ch0 live rtsp main");
-    expect(button(el, "Cancel")).toBeDefined();
-
-    hass.emit({ type: "result", report: { schema_version: 1 } });
-    await flush();
-    await el.updateComplete;
-    expect(download).toHaveBeenCalledTimes(1);
-    expect(download.mock.calls[0]?.[0]).toEqual({ schema_version: 1 });
-    expect(String(download.mock.calls[0]?.[1])).toMatch(/^reolink-viewer-probe-.*\.json$/);
-    expect(text(el)).toContain("Done.");
-    button(el, "Download again")?.click();
-    expect(download).toHaveBeenCalledTimes(2);
-  });
-
-  it("sends the recording playback options", async () => {
-    const hass = makeHass(okDevices());
-    const el = await mount(hass);
-    const boxes = () =>
-      Array.from(probeSection(el)?.querySelectorAll<HTMLInputElement>("input[type=checkbox]") ?? []);
-    const toggle = async (index: number) => {
-      const box = boxes().at(index);
-      if (!box) throw new Error(`no checkbox ${String(index)}`);
-      box.checked = !box.checked;
-      box.dispatchEvent(new Event("change"));
-      await el.updateComplete;
-    };
-    expect(boxes()[3]?.disabled).toBe(true);
-    expect(boxes()[4]?.disabled).toBe(true);
-    await toggle(2);
-    expect(boxes()[3]?.disabled).toBe(false);
-    await toggle(3);
-    await toggle(4);
-    const select = probeSection(el)?.querySelectorAll<HTMLSelectElement>("select")[1];
-    if (!select) throw new Error("no select");
-    expect(select.disabled).toBe(false);
-    select.value = "6";
-    select.dispatchEvent(new Event("change"));
-    await el.updateComplete;
-
-    button(el, "Run probe")?.click();
-    await flush();
-    expect(hass.sent.at(-1)).toMatchObject({
-      playback_test: true,
-      playback_only: true,
-      playback_concurrency_test: true,
-      playback_max_streams: 6,
-    });
-    button(el, "Cancel")?.click();
-    await flush();
-
-    // Turning the check off turns its sub-options off too.
-    await toggle(2);
-    button(el, "Run probe")?.click();
-    await flush();
-    expect(hass.sent.at(-1)).toMatchObject({
-      playback_test: false,
-      playback_only: false,
-      playback_concurrency_test: false,
-    });
-    button(el, "Cancel")?.click();
-    await flush();
-
-    // The Baichuan replay check (Phase 5) is its own opt-in, with its parts.
-    await toggle(5);
-    await toggle(7); // the main recordings too
-    await toggle(8); // no download cut
-    await toggle(9); // the session test
-    await toggle(10); // scrub cuts (Phase 10)
-    const cameras = probeSection(el)?.querySelector<HTMLInputElement>("input[type=text]");
-    if (!cameras) throw new Error("no cameras field");
-    cameras.value = " Duo 3, CX810 ";
-    cameras.dispatchEvent(new Event("input"));
-    const hold = probeSection(el)?.querySelectorAll<HTMLSelectElement>("select")[2];
-    if (!hold) throw new Error("no hold select");
-    hold.value = "90";
-    hold.dispatchEvent(new Event("change"));
-    await el.updateComplete;
-    button(el, "Run probe")?.click();
-    await flush();
-    expect(hass.sent.at(-1)).toMatchObject({
-      baichuan_test: true,
-      baichuan_only: true, // on by default
-      baichuan_streams: ["sub", "main"],
-      baichuan_download: false,
-      baichuan_session: true,
-      baichuan_scrub: true,
-      baichuan_cameras: "Duo 3, CX810",
-      baichuan_hold: 90,
-    });
-    button(el, "Cancel")?.click();
-    await flush();
-
-    // The events check (Phase 6) is its own opt-in, "only" by default.
-    expect(boxes()[12]?.disabled).toBe(true);
-    await toggle(11);
-    expect(boxes()[12]?.disabled).toBe(false);
-    button(el, "Run probe")?.click();
-    await flush();
-    expect(hass.sent.at(-1)).toMatchObject({ events_test: true, events_only: true });
-    button(el, "Cancel")?.click();
-    await flush();
-    await toggle(12);
-    button(el, "Run probe")?.click();
-    await flush();
-    expect(hass.sent.at(-1)).toMatchObject({ events_test: true, events_only: false });
-    button(el, "Cancel")?.click();
-    await flush();
-
-    // The factory values check (Phase 11 step 5) too: read-only, "only" by default.
-    expect(boxes()[14]?.disabled).toBe(true);
-    await toggle(13);
-    expect(boxes()[14]?.disabled).toBe(false);
-    button(el, "Run probe")?.click();
-    await flush();
-    expect(hass.sent.at(-1)).toMatchObject({ factory_test: true, factory_only: true });
-    button(el, "Cancel")?.click();
-    await flush();
-
-    // The Doorbell check (Phase 12 step a): read-only, "only" by default.
-    expect(boxes()[16]?.disabled).toBe(true);
-    await toggle(15);
-    expect(boxes()[16]?.disabled).toBe(false);
-    button(el, "Run probe")?.click();
-    await flush();
-    expect(hass.sent.at(-1)).toMatchObject({ doorbell_test: true, doorbell_only: true });
-  });
-
-  it("shows probe errors and supports cancel", async () => {
-    const hass = makeHass(okDevices());
-    const el = await mount(hass);
-    button(el, "Run probe")?.click();
-    await flush();
-    hass.emit({ type: "error", message: "boom" });
-    await flush();
-    await el.updateComplete;
-    expect(text(el)).toContain("The probe stopped: boom");
-
-    button(el, "Run probe")?.click();
-    await flush();
-    button(el, "Cancel")?.click();
-    await flush();
-    await el.updateComplete;
-    expect(hass.unsubscribed).toBe(2);
-    expect(button(el, "Run probe")).toBeDefined();
-    expect(text(el)).not.toContain("The probe stopped");
-  });
-
-  it("cancels a running probe when removed", async () => {
-    const hass = makeHass(okDevices());
-    const el = await mount(hass);
-    button(el, "Run probe")?.click();
-    await flush();
-    el.remove();
-    await flush();
-    expect(hass.unsubscribed).toBe(1);
   });
 });

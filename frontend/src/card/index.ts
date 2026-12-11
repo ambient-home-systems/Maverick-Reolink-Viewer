@@ -1,6 +1,5 @@
-// The dashboard cards' module (Phase 7 step 1, docs/IMPLEMENTATION_PLAN.md):
-// custom:reolink-viewer-camera, one camera live as the panel shows it; and
-// (Phase 9 step 5) custom:reolink-viewer-wall, a saved Wall layout. The
+// The dashboard cards' module: custom:reolink-viewer-camera, one camera live
+// as the panel shows it; and custom:reolink-viewer-wall, a saved Wall layout. The
 // integration adds this module to every Home Assistant page
 // (frontend.add_extra_js_url), so there is no dashboard resource to add; it is
 // kept small: the card's settings, its size, and its entry in the card
@@ -137,7 +136,7 @@ function loadWallBody(): Promise<unknown> {
   return wallBody;
 }
 
-/** custom:reolink-viewer-wall: a saved Wall layout on a dashboard (Phase 9 step 5). */
+/** custom:reolink-viewer-wall: a saved Wall layout on a dashboard. */
 export class ReolinkViewerWallCard extends LitElement {
   static override properties = {
     hass: { attribute: false },

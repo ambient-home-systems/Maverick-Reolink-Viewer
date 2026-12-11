@@ -1,4 +1,4 @@
-// Drives a scrub (Phase 10 step 2): while the pointer drags along the
+// Drives a scrub: while the pointer drags along the
 // timeline over what the player has not buffered, it asks the server for the
 // picture at the moment under the pointer (a scrub session, scrub-client.ts)
 // and hands each answer to whoever paints it.

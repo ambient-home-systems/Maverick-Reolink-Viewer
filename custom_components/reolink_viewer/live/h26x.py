@@ -2,8 +2,8 @@
 
 go2rtc writes the MSE init segment (``avcC``/``hvcC``, the track's width and
 height) from the stream's description (the SDP's ``sprop`` parameter sets).
-On some Reolink NVR streams the description disagrees with the stream itself
-(Phase 3, runs 5 and 6): MSE then shows the picture at the wrong size, and on
+On some Reolink NVR streams the description disagrees with the stream itself:
+MSE then shows the picture at the wrong size, and on
 one stream decodes nothing until the second key frame. The key frames carry
 the stream's own parameter sets, so the relay rebuilds the init segment from
 them: the codec configuration box, the sample entry's and the track header's

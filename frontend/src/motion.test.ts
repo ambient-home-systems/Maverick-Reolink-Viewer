@@ -1,4 +1,4 @@
-// Reduced motion (Phase 4 step 5): every element that moves or fades has a
+// Reduced motion: every element that moves or fades has a
 // prefers-reduced-motion rule beside it that stops it.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";

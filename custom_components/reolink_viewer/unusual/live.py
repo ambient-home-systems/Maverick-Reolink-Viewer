@@ -1,4 +1,4 @@
-"""Unusual events as they happen, for automations (Phase 8 step 4).
+"""Unusual events as they happen, for automations.
 
 Each detection a camera can be marked for (not motion) is scored when it
 begins, against the model of the night before, and again when it ends (a
@@ -12,15 +12,15 @@ time an incident scores as unusual:
 - **The camera's "Unusual activity" binary sensor** turns on, and off HOLD_S
   after its detection ends (at the latest EVENT_MAX_SECONDS and HOLD_S after
   it began). Every camera in the incident turns its own on.
-- **Once per visit** (v0.63.14): after that, more of the same kind on a camera
+- **Once per visit**: after that, more of the same kind on a camera
   of the incident say nothing until VISIT_S passes without one there. They are
-  kept in the learning check's log as kept quiet. The owner's Front Yard Right
-  saw an animal every few minutes from 00:48 to 03:15, and each was as rare as
-  the first until the nightly relearn: 31 alerts for one visit.
-- **Across cameras too** (v0.64.0): an unusual detection of the same kind on
+  kept in the learning check's log as kept quiet. An animal seen every few
+  minutes for over two hours is as rare each time as the first until the
+  nightly relearn: without this, 31 alerts for one visit.
+- **Across cameras too**: an unusual detection of the same kind on
   any camera within KIND_VISIT_S of the last one said or kept quiet is the
-  same visit (a visitor at the front, then the back yard 4 minutes on, was two
-  alerts). A doorbell press is its own kind, so it still says itself.
+  same visit (else a visitor at the front, then the back yard 4 minutes on, is
+  two alerts). A doorbell press is its own kind, so it still says itself.
 
 Scored from the journal, as the panel scores it (the journal is written first,
 so what fired just before counts), so a live mark and the panel's agree on
@@ -55,7 +55,7 @@ _REACH_S = EVENT_MAX_SECONDS + 60.0
 # detection there is the same visit.
 VISIT_S = 30 * 60.0
 # ... and an unusual one of that kind on any camera within this long of the last
-# said or kept quiet (v0.64.0).
+# said or kept quiet.
 KIND_VISIT_S = 5 * 60.0
 
 

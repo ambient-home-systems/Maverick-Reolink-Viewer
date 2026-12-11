@@ -1,11 +1,10 @@
-// Talk through a camera (Phase 12c): Home Assistant's own two-way audio.
+// Talk through a camera: Home Assistant's own two-way audio.
 //
 // Home Assistant 2026.11 added talking through cameras (a Labs preview, "Two-way
 // audio"): the camera's live view in its dialog has "Start talking", sending the
 // microphone over WebRTC (go2rtc) to the camera. Reolink cameras get it with the
-// integration's protocol set to RTSP. The owner's test (2026-12-07) found it
-// works through the battery Doorbell, as Reolink Viewer's own talk (v0.71.0)
-// did, so the panel's Talk button opens that dialog instead of talking itself.
+// integration's protocol set to RTSP. It works through the battery Doorbell
+// too, so the panel's Talk button opens that dialog instead of talking itself.
 import type { HomeAssistant, LiveCamera } from "../types";
 
 interface CameraCapabilities {

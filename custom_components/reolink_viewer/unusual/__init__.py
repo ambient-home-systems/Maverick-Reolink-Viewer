@@ -1,4 +1,4 @@
-"""Unusual events: learning what is normal for each camera (Phase 8 step 2).
+"""Unusual events: learning what is normal for each camera.
 
 Of the hundreds of detections a day, the few that are unusual for their camera
 are found by counting, not by recognising anything: per camera and subject,

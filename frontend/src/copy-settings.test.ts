@@ -35,7 +35,7 @@ const STATES: HassEntities = {
   "time.front_flood_start": makeState("time.front_flood_start", "19:30:00"),
 };
 
-describe("copying settings to other cameras: what is copied (Phase 11 step 4)", () => {
+describe("copying settings to other cameras: what is copied", () => {
   it("copies settings, never actions, read-only values, names or a camera's own places", () => {
     expect(copyable(image("number.a", { key: "image_brightness" }))).toBe(true);
     // A chime's settings, a turned-off entity, a diagnostic one: no.

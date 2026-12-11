@@ -1,5 +1,4 @@
 // Shared fixtures for the Vitest suites.
-import type { IntegrityReport } from "./live/integrity";
 import { VERSION } from "./version";
 import type {
   CameraNode,
@@ -13,7 +12,6 @@ import type {
   HassEntity,
   HomeAssistant,
   HostNode,
-  ProbeEvent,
 } from "./types";
 
 const COMPAT = { ok: true, errors: [], reolink_aio_version: "0.21.18" };
@@ -284,43 +282,37 @@ export interface ServiceCallRecord {
 export interface FakeHass extends HomeAssistant {
   sent: Record<string, unknown>[];
   calls: ServiceCallRecord[];
-  emit: (event: ProbeEvent) => void;
   emitEvent: (event: unknown) => void;
-  unsubscribed: number;
-  failSubscribe?: { code: string; message: string };
   failService?: { code: string; message: string };
   responses: Record<string, unknown>;
 }
 
 /** A fake hass. callWS answers from `responses` by message type. */
 export function makeHass(devices: DevicesResponse, isAdmin = true): FakeHass {
-  let listener: ((event: ProbeEvent) => void) | undefined;
   let eventListener: ((event: unknown) => void) | undefined;
   const hass: FakeHass = {
     sent: [],
     calls: [],
-    unsubscribed: 0,
     states: { ...STATES },
     responses: {
       "reolink_viewer/devices": devices,
       "reolink_viewer/device": makeDevice(),
       "reolink_viewer/catalog": CATALOG,
       "config/entity_registry/update": { reload_delay: 30 },
-      // The Devices page's "Learning what is normal" (Phase 8).
+      // The Devices page's "Learning what is normal".
       "reolink_viewer/journal/status": { enabled: false },
-      // The timetable's marks (Phase 8.3): learning off, nothing marked.
+      // The timetable's unusual marks: learning off, nothing marked.
       "reolink_viewer/unusual/marks": {
         enabled: false,
         marks: [],
         cameras: {},
       },
-      // A camera's Overview, "What it has learned" (Phase 8.3): learning off.
+      // A camera's Overview, "What it has learned": learning off.
       "reolink_viewer/unusual/profile": { enabled: false },
-      // The Wall (Phase 9): no layouts saved yet.
+      // The Wall: no layouts saved yet.
       "reolink_viewer/wall/layouts": { layouts: [] },
     },
     user: { is_admin: isAdmin },
-    emit: (event) => listener?.(event),
     emitEvent: (event) => eventListener?.(event),
     callWS: <T>(message: Record<string, unknown>) => {
       hass.sent.push(message);
@@ -337,21 +329,9 @@ export function makeHass(devices: DevicesResponse, isAdmin = true): FakeHass {
     },
     connection: {
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- HA's signature
-      subscribeMessage: <T>(
-        callback: (message: T) => void,
-        message: Record<string, unknown>,
-      ) => {
+      subscribeMessage: <T>(_callback: (message: T) => void, message: Record<string, unknown>) => {
         hass.sent.push(message);
-        if (hass.failSubscribe) {
-          // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
-          return Promise.reject(hass.failSubscribe);
-        }
-        listener = callback as (event: ProbeEvent) => void;
-        return Promise.resolve(() => {
-          hass.unsubscribed += 1;
-          listener = undefined;
-          return Promise.resolve();
-        });
+        return Promise.resolve(() => Promise.resolve());
       },
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- HA's signature
       subscribeEvents: <T>(callback: (event: T) => void, eventType: string) => {
@@ -479,52 +459,3 @@ export function fakePip(): {
     },
   };
 }
-
-const CLEAN_DECODE = { seconds: 180, frames: 1800, errors: 0, windows: 18, windows_with_errors: 0, lines: [], failed: null };
-
-/** A picture integrity report (Phase 13 step 1): live errors, a clean recording. */
-export const INTEGRITY_REPORT: IntegrityReport = {
-  camera: "Duo 3",
-  via: "nvr",
-  stream: "sub",
-  protocol: "rtsp",
-  against: "recording",
-  minutes: 3,
-  window_s: 10,
-  started: "2026-12-07T17:40:00+00:00",
-  live: {
-    bytes: 12_300_000,
-    frames: 1800,
-    seconds: 180,
-    fps: 10,
-    error: null,
-    decoded: {
-      ...CLEAN_DECODE,
-      errors: 3,
-      windows_with_errors: 2,
-      lines: ["[hevc] Could not find ref with POC 12"],
-    },
-    error_at: ["2026-12-07T17:40:10+00:00", "2026-12-07T17:41:30+00:00"],
-  },
-  reference: { stream: "sub", bytes: 11_900_000, why_none: null, decoded: CLEAN_DECODE, error_at: [], capture: null },
-  strips: [
-    { at: "2026-12-07T17:40:15+00:00", image: "data:image/jpeg;base64,AA==", with_reference: true },
-    { at: "2026-12-07T17:40:45+00:00", error: "a frame took too long" },
-  ],
-  verdict: "decoder errors live, none in the recording: live corruption suspected",
-};
-
-/** The same stream over RTSP against HTTP-FLV: errors over RTSP only. */
-export const INTEGRITY_FLV_REPORT: IntegrityReport = {
-  ...INTEGRITY_REPORT,
-  against: "flv",
-  reference: {
-    stream: "sub",
-    bytes: 12_200_000,
-    why_none: null,
-    decoded: CLEAN_DECODE,
-    error_at: [],
-    capture: { bytes: 12_200_000, frames: 1800, seconds: 180, fps: 10, error: null },
-  },
-  verdict: "decoder errors over RTSP, none over HTTP-FLV: reading this stream over RTSP breaks it; HTTP-FLV would not",
-};

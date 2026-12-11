@@ -97,8 +97,8 @@ def preceded(
     # Ours: each pool and kind's incident going on (what fired before it began, and
     # its last end). An event continuing one, on any camera within INCIDENT_SECONDS,
     # takes what fired before the incident: one person crossing five cameras is
-    # one arrival, not four rare camera-to-camera steps (the owner's "Person at
-    # 16:56" on five cameras was marked by them alone).
+    # one arrival, not four rare camera-to-camera steps (which alone would mark
+    # one person seen on five cameras unusual).
     going: dict[tuple[str, str], tuple[Event | None, float]] = {}
     for event in events:
         group = group_key(event.camera, scope, hosts)

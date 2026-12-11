@@ -1,4 +1,4 @@
-// Settings changed from factory (Phase 11.5): the server says each setting's
+// Settings changed from factory: the server says each setting's
 // factory value; these say whether HA's state differs, and how to set it back.
 import type { Action } from "./catalog";
 import { optionLabel } from "./format";

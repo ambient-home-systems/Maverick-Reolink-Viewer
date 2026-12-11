@@ -125,7 +125,7 @@ describe("PlaybackCheck", () => {
       changes.push(1),
     );
     const report = await check.run();
-    expect(report).toContain("Reolink Viewer playback check v0.9.1 · Desktop Chrome, LAN · Garage");
+    expect(report).toContain("Reolink Viewer playback check v0.10.0 · Desktop Chrome, LAN · Garage");
     expect(report).toContain("A1 Time to timeline, today (as the tab opened): 120 ms (server: memory, total 4 ms)");
     expect(report).toContain("A2/A3 skipped: no earlier recording day this month");
     expect(report).toContain("B  skipped: no events today");
@@ -137,7 +137,7 @@ describe("PlaybackCheck", () => {
     expect(report).toContain("K  SD skipped: nothing playing through MSE (the file player has no fragments to read)");
     expect(report).toContain("F  skipped: no recording on this day");
     expect(report).toContain("P  skipped: no timeline or recording on screen");
-    expect(report).toContain("V  skipped: no recording on screen");
+    expect(report).not.toContain("V  ");
     // The device list could not be read here: the versions are said, not judged.
     expect(report).toContain(`Reolink Viewer: this page ${VERSION}, Home Assistant not read`);
     expect(report).toContain('H  skipped: not asked for (tick "with HD")');
@@ -163,9 +163,9 @@ describe("PlaybackCheck", () => {
     expect(await noteInterruptedCheck(hass)).toBeUndefined();
   });
 
-  it("asks again when today's event search failed, and says so, not \"no events today\" (v0.8.8)", async () => {
-    // The owner's run just after a restart: the search the panel began as the tab opened, joined;
-    // its event search failed, and B said "no events today" of a day with events.
+  it("asks again when today's event search failed, and says so, not \"no events today\"", async () => {
+    // Just after a restart: the search the panel began as the tab opened is joined; its event
+    // search fails, and B must not say "no events today" of a day with events.
     const timing = { cache: "fresh", files_ms: 6158, events_ms: 9263, total_ms: 938 };
     const failedDay: TimelineDay = { ...emptyDay(), events_error: "ReolinkError 1", timing };
     const run = async (answer: TimelineDay) => {
@@ -361,7 +361,7 @@ describe("PlaybackCheck: scrubbing and HD", () => {
     expect(stream).toBe("sub");
   });
 
-  it("decodes the key frames of the recording playing, one at a time (Phase 10's gate)", async () => {
+  it("decodes the key frames of the recording playing, one at a time (the scrubbing gate)", async () => {
     vi.spyOn(PlaybackCheck.prototype as unknown as { _pause: () => Promise<void> }, "_pause").mockResolvedValue();
     const bytes = (base64: string) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
     const sample = MSE_SAMPLES.h264;
@@ -423,7 +423,7 @@ describe("PlaybackCheck: scrubbing and HD", () => {
     expect(report).toMatch(/gate 30 ms: (passes|fails) · from the cut/);
   });
 
-  it("asks the server for pictures over the day, twice (Phase 10 step 1)", async () => {
+  it("asks the server for pictures over the day, twice", async () => {
     vi.spyOn(PlaybackCheck.prototype as unknown as { _pause: () => Promise<void> }, "_pause").mockResolvedValue();
     const bytes = (base64: string) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
     const sample = MSE_SAMPLES.h264;
@@ -533,7 +533,7 @@ describe("PlaybackCheck: scrubbing and HD", () => {
         stream = next;
         metrics.firstFrameMs = undefined;
         setTimeout(() => {
-          // As Safari did (v0.61.1, the owner's Mac): HD plays, SD again fails.
+          // As Safari on a Mac does: HD plays, SD again fails.
           if (next === "sub") failure = "media error 4";
           else Object.assign(metrics, { stream: next, firstFrameMs: 744, codec: "avc1.640033" });
         }, 5);
@@ -642,89 +642,18 @@ describe("PlaybackCheck: starts that waited for the recorder", () => {
     expect(report).toContain("- Deep start (sub, 60.0 min recording): not cached not measured, cached 70 ms ✓");
   });
 
-  it("says on a start's own line that Home Assistant was held up during it (v0.63.2)", async () => {
-    const report = await run([{ complete: true, bytes: 1 }], {
-      vod: { filling: 0 },
-      loop: { held_10s_ms: 900, held_60s_ms: 900, period_ms: 250 },
-    });
-    expect(report).toMatch(/^B {2}MOTION at .*: first frame 70 ms .* · HOME ASSISTANT HELD UP 900 ms$/m);
-    // The note names the rows whose starts found it held (a row's own start line is not always printed: v0.63.3).
-    expect(report).toMatch(/Home Assistant itself was busy during starts in rows B, D(, [A-Z]+)*: its event loop was held up to 0\.9 s, so it answered late\./);
-  });
-
-  /** Home Assistant held up during each start (it just ended), by whose code. */
-  const heldBy = (by: string) => ({
-    vod: { filling: 0 },
-    loop: {
-      held_10s_ms: 1083,
-      held_10s_count: 2,
-      held_10s_total_ms: 2150,
-      held_60s_ms: 1292,
-      period_ms: 250,
-      held_by: [
-        {
-          ago_s: 0.1,
-          seen_ms: 1083,
-          by,
-          where: ["site-packages/jinja2/lexer.py:706 in tokeniter", "custom_components/spook/template_extraction.py:195 in _lexed"],
-        },
-      ],
-    },
-  });
-
-  it("says a start another integration held Home Assistant up during, and does not fail it (v0.63.5)", async () => {
-    // The owner's run of v0.63.4: a cached jump of 2.5 s, its server work 2 ms, Spook's template scan holding the loop.
+  it("says how busy Home Assistant was around a start, and judges a slow start as slow", async () => {
     const slow = { complete: true, bytes: 1, firstMs: 2457 };
-    const report = await run([slow, slow, slow], heldBy("custom_components/spook"));
-    // Who, on the start's own line and its Home Assistant line, with the holds counted and added up.
-    expect(report).toMatch(/^B {2}MOTION at .*: first frame 2457 ms .* · HOME ASSISTANT HELD UP 1083 ms \(by the Spook integration\)$/m);
-    expect(report).toContain("     Home Assistant: its event loop held up to 1083 ms in the last 10 s (2 holds, 2150 ms in all)");
-    expect(report).toContain(
-      "held by the Spook integration: site-packages/jinja2/lexer.py:706 in tokeniter ← custom_components/spook/template_extraction.py:195 in _lexed",
-    );
-    // Said, not failed.
-    expect(report).toContain("- Events → first frame (sub): 2457 ms (slowed by the Spook integration)");
-    expect(report).toContain("cached 2457 ms (slowed by the Spook integration)");
-    expect(report).not.toContain("2457 ms ✗");
-    const findings = report.split("\n");
-    expect(findings).toContain(
-      "- Note: Opening an event starts its video in 2.5 s, but the Spook integration held Home Assistant up meanwhile (not judged).",
-    );
-    expect(findings).toContain(
-      "- Note: Jumping into the middle of a long recording starts in 2.5 s, but the Spook integration held Home Assistant up 1.1 s meanwhile (not judged).",
-    );
-    expect(report).toMatch(
-      /- Note: Home Assistant itself was busy during starts in rows B, D[^:]*: its event loop was held up to 1\.1 s, by the Spook integration, not Reolink Viewer \(site-packages\/jinja2\/lexer\.py:706 in tokeniter ← custom_components\/spook\/template_extraction\.py:195 in _lexed\), so it answered late\./,
-    );
-  });
-
-  it("names the thread that ran while Home Assistant's loop waited, or the computer (v0.63.9)", async () => {
-    const slow = { complete: true, bytes: 1, firstMs: 2457 };
-    const radarr = heldBy("homeassistant/components/radarr");
-    Object.assign(radarr.loop.held_by[0], { thread: "SyncWorker_3" });
-    const report = await run([slow, slow, slow], radarr);
-    expect(report).toContain("held by Home Assistant's Radarr integration, in another thread (SyncWorker_3): ");
-    expect(report).toContain("(slowed by Home Assistant's Radarr integration, in another thread (SyncWorker_3))");
-    const system = await run([slow, slow, slow], heldBy("system"));
-    expect(system).toContain("held by the computer Home Assistant runs on (none of its threads was running): ");
-    expect(system).toContain("2457 ms (slowed by the computer Home Assistant runs on (none of its threads was running))");
-  });
-
-  it("fails a slow start Reolink Viewer itself held Home Assistant up during (v0.63.5)", async () => {
-    const slow = { complete: true, bytes: 1, firstMs: 2457 };
-    const report = await run([slow, slow, slow], heldBy("custom_components/reolink_viewer"));
+    const report = await run([slow, slow, slow], { vod: { filling: 2, prefetching: 1, rewriting: 1 } });
+    expect(report).toContain("     Home Assistant: 2 downloads from the recorder (1 for no viewer: next files, warm hours) · 1 plain-copy rewrite");
     expect(report).toContain("- Events → first frame (sub): 2457 ms ✗");
     expect(report).toContain("cached 2457 ms ✗");
-    expect(report).toMatch(/- Problem: Home Assistant itself was busy during starts in rows B, D[^:]*: its event loop was held up to 1\.1 s, by Reolink Viewer itself \(/);
+    expect(report).not.toContain("event loop");
+    expect(report).not.toContain("HELD UP");
+    expect(report).not.toContain("older Reolink Viewer");
   });
 
-  it("judges a start under its budget as ever, Home Assistant held up or not (v0.63.5)", async () => {
-    const report = await run([{ complete: true, bytes: 1 }], heldBy("custom_components/spook"));
-    expect(report).toContain("- Events → first frame (sub): 70 ms ✓");
-    expect(report).toContain("cached 70 ms ✓");
-  });
-
-  it("says a row that fails, and runs the rest (v0.63.2: a lost connection ended the check)", async () => {
+  it("says a row that fails, and runs the rest (a lost connection does not end the check)", async () => {
     // Home Assistant's connection gave up on a command: the result, its error inside.
     vi.spyOn(PlaybackCheck.prototype as unknown as { _drag: () => Promise<void> }, "_drag").mockRejectedValue({
       type: "result",
@@ -735,7 +664,7 @@ describe("PlaybackCheck: starts that waited for the recorder", () => {
     expect(report).toContain("P  FAILED: Connection lost");
     expect(report).not.toContain("[object Object]");
     // The rows after it ran, and the report ends as ever.
-    expect(report).toMatch(/^V {2}/m);
+    expect(report).toMatch(/^L {2}/m);
     expect(report).toContain("Summary:");
     expect(report).toContain("- Problem: The check's P row could not finish: Connection lost.");
   });
@@ -752,7 +681,7 @@ describe("PlaybackCheck: starts that waited for the recorder", () => {
   });
 });
 
-describe("a release that showed no first frame (v0.63.6)", () => {
+describe("a release that shows no first frame", () => {
   /** The tab's player as the check sees it: a paused video at 368 s, fed through ManagedMediaSource. */
   function stuckPlayer(answer: string | undefined, refusedAt?: number, time?: number): RvPlayer {
     const video = document.createElement("video");
@@ -802,8 +731,8 @@ describe("a release that showed no first frame (v0.63.6)", () => {
 });
 
 describe("the month's recording days", () => {
-  it("are asked of the server once a run, not taken from the tab's list alone (v0.9.1)", async () => {
-    // The tablet: today shown at once, the tab's month list not come yet.
+  it("are asked of the server once a run, not taken from the tab's list alone", async () => {
+    // A tablet: today shown at once, the tab's month list not come yet.
     const hass = reportingHass();
     const asked: Record<string, unknown>[] = [];
     const base = hass.callWS.bind(hass);
@@ -825,8 +754,8 @@ describe("the month's recording days", () => {
 });
 
 describe("the rates' recording", () => {
-  it("takes one long enough for every rate, from an earlier day when today has none (v0.9.0)", async () => {
-    // The tablet at 6:27 AM: today one 40 s recording; the 16th a 3.7 min one.
+  it("takes one long enough for every rate, from an earlier day when today has none", async () => {
+    // A tablet at 6:27 AM: today one 40 s recording; the 16th a 3.7 min one.
     const seg = (start: number, ms: number) => ({ id: String(start), start, end: start + ms, triggers: [], ambiguous: false });
     const today = { ...emptyDay(), segments: [seg(T0 + 3_600_000, 40_000)] };
     const earlier = { ...emptyDay(), date: "2026-10-16", now: T0, segments: [seg(T0 - 50_000_000, 222_000), seg(T0 - 40_000_000, 60_000)] };
@@ -854,7 +783,7 @@ describe("the rates' recording", () => {
 });
 
 describe("the drag beside a second viewer", () => {
-  it("says why the viewer did not start, and leaves the row to go on (v0.63.2)", async () => {
+  it("says why the viewer did not start, and leaves the row to go on", async () => {
     const hass = reportingHass();
     const target: CheckTarget = {
       ...stubTarget(hass),
@@ -877,7 +806,7 @@ describe("the drag beside a second viewer", () => {
     );
   });
 
-  it("names the recording, and what the server did where it did not start (v0.8.9: 27.5 s on the owner's iPhone)", async () => {
+  it("names the recording, and what the server did where it did not start (an iPhone can wait 27.5 s)", async () => {
     const hass = reportingHass();
     const base = hass.callWS.bind(hass);
     const asked: string[] = [];
@@ -913,7 +842,7 @@ describe("the drag beside a second viewer", () => {
 });
 
 describe("the request lines", () => {
-  it("give the server's own time beside each answer where the browser has it (v0.62.2)", () => {
+  it("give the server's own time beside each answer where the browser has it", () => {
     const base = "https://ha.example/api/reolink_viewer/mse/tok";
     const entry = (name: string, start: number, serverTiming?: { name: string; duration: number }[]) => ({
       name,

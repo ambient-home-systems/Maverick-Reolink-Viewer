@@ -1,4 +1,4 @@
-// Arranging the Wall (Phase 9 step 2): a layout's order of cameras, its
+// Arranging the Wall: a layout's order of cameras, its
 // pages, swapping two cells, and the cell next to another, as pure functions.
 import type { WallLayout } from "../types";
 import type { WallPlan } from "./geometry";

@@ -1,4 +1,4 @@
-"""Chromium watches live through Home Assistant (Phase 3 steps 1 and 2).
+"""Chromium watches live through Home Assistant.
 
 The browser talks to Home Assistant's websocket API: a WebRTC session through
 ``reolink_viewer/live/webrtc`` to our go2rtc (trickle ICE both ways), then MSE
@@ -7,10 +7,10 @@ fake camera's stream there is Opus audio only: the signaling, ICE and media
 paths are the same as for video. Then the panel's live grid, from the bundle
 Home Assistant serves: the camera's picture, then its stream starting over
 WebRTC (go2rtc sends only H.264 or H.265 video, which this Chromium cannot
-decode, so frames are left to the hardware runs). Then the dashboard card
-(Phase 7 step 1), from its module as Home Assistant serves it, for an admin
-and for a user who is not one. Then a camera entity (Phase 7.3) as Home
-Assistant's own cards play it, for a user who is not an admin.
+decode, so frames are left to the hardware runs). Then the dashboard card,
+from its module as Home Assistant serves it, for an admin and for a user who
+is not one. Then a camera entity as Home Assistant's own cards play it, for a
+user who is not an admin.
 
 Needs go2rtc, ffmpeg (libopus), node and Playwright with Chromium; skipped
 without them unless RV_BROWSER_TESTS=1 (CI), where it fails instead.
@@ -121,11 +121,6 @@ async def grid_live(
     """The Opus stream as sub, and the camera's picture a real JPEG."""
     picture = await hass.async_add_executor_job(_jpeg)
     reolink_host.get_snapshot = AsyncMock(return_value=picture)
-    # The soak's sampling started long ago (conftest stubs its start): the
-    # report takes a sample now.
-    service = opus_live.runtime_data.live
-    assert service is not None
-    service.soak._started_at = 0
     return opus_live
 
 
@@ -181,7 +176,7 @@ async def test_chromium_starts_the_live_grid(
     assert "error" not in result, result
     assert result["pageErrors"] == [], result
     # Each view beyond the home page is its own file, served beside the panel's.
-    assert set(result["views"]) == {"events", "list", "device", "live-check", "soak"}
+    assert set(result["views"]) == {"events", "list", "device", "live-check"}
     assert all(isinstance(ms, int) for ms in result["views"].values()), result
     assert result["tiles"] >= 1, result
     # The picture from the image cache (a signed URL, from memory).
@@ -195,21 +190,6 @@ async def test_chromium_starts_the_live_grid(
     assert result["debug"][0].startswith("test_reolink_cam · "), result
     assert result["debug"][1].startswith("SD (sub, kept warm): "), result
     assert result["debug"][2].startswith("  server: go2rtc "), result
-    # The soak report: the run the grid started on the server, its samples,
-    # what the tile counted (if anything yet), the verdicts.
-    soak = result["soak"]
-    assert soak[0].startswith("Reolink Viewer soak report v"), result
-    assert soak[1].startswith("Soak started "), soak
-    assert soak[1].endswith(" · opened 1 time"), soak
-    assert soak[2] == "Reported by: Linux · Chrome (now)", soak
-    assert soak[3].startswith("Home Assistant's samples: "), soak
-    assert any(line.startswith("go2rtc: running") for line in soak), soak
-    tiles = soak.index("Tiles (plays · drops · failed starts):")
-    assert soak[tiles + 1].startswith(("  test_reolink_cam: ", "  none counted")), soak
-    assert (
-        "✗ The grid has been visible 0.0 h of 8: open it whenever it suits;"
-        " the hours add up across sittings and devices"
-    ) in soak, soak
     # Full screen: the HD stream (the main, H.264 here) starts while the sub
     # stream's player keeps running, cold over WebRTC, or over MSE once WebRTC
     # has failed (this Chromium offers go2rtc no H.264); back from it, the main
@@ -339,7 +319,7 @@ async def test_chromium_plays_the_camera_entity(
     viewer_entry: MockConfigEntry,
     camera_live: str,
 ) -> None:
-    """Phase 7.3: a non-admin's dashboard shows its picture and plays it over WebRTC."""
+    """A non-admin's dashboard shows its picture and plays it over WebRTC."""
     node_path = await hass.async_add_executor_job(_node_path)
     if node_path is None:
         _missing("node with Playwright is not installed")
@@ -361,7 +341,7 @@ async def test_chromium_plays_the_camera_entity(
     assert "error" not in result, result
     assert result["steps"] == ["auth", "picture", "webrtc"], result
     assert result["state"] == "idle", result
-    assert result["name"].endswith(" (Reolink Viewer)"), result
+    assert result["name"].endswith(" Reolink Viewer"), result
     assert result["picture"]["status"] == 200, result
     assert result["picture"]["type"] == "image/jpeg", result
     assert result["picture"]["jpeg"] is True, result

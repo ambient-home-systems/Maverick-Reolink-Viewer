@@ -46,7 +46,7 @@ type Via = Literal["nvr", "direct"]
 # The live streams of a camera, and the camera entities that show them in
 # Home Assistant's own view (for the live check's comparison).
 LIVE_STREAMS: tuple[str, ...] = ("sub", "main", "ext")
-# How each live stream is read: Reolink serves no ext over RTSP (Phase 0).
+# How each live stream is read: Reolink serves no ext over RTSP.
 LIVE_PROTOCOLS: dict[str, bridge.LiveProtocol] = {
     "sub": bridge.LiveProtocol.RTSP,
     "main": bridge.LiveProtocol.RTSP,
@@ -77,7 +77,7 @@ LIVE_CONTROLS: dict[tuple[str, str], str] = {
 
 
 # The Reolink integration's detection binary sensors (their entity description
-# keys), which the journal records (Phase 8): what a camera saw. Not sleep, nor
+# keys), which the journal records: what a camera saw. Not sleep, nor
 # a camera's alarm input.
 DETECTION_KINDS: frozenset[str] = frozenset(
     {
@@ -132,7 +132,7 @@ class PlaybackSource:
     """Where a camera's recordings are: a host and channel (the NVR for merged).
 
     ``playable`` is False for a camera whose recordings are kept where this
-    integration cannot play them (Phase 6): the battery Doorbell speaks
+    integration cannot play them: the battery Doorbell speaks
     Baichuan only and records to its SD card. Its events are still listed,
     from the Baichuan event search alone (``async_event_sources``).
     """
@@ -392,7 +392,7 @@ def _mark_playback_source(camera: _Camera) -> None:
 
     One that records them where this integration fetches them over HTTP (an
     NVR, a camera's SD card with replay) comes first; else one whose SD card
-    plays by a cut over Home Assistant's session (the Doorbell, Phase 12b).
+    plays by a cut over Home Assistant's session (the battery Doorbell).
     """
     for plays in (_records_locally, _plays_by_cut):
         for conn in camera.connections:
@@ -621,8 +621,8 @@ def async_playback_source(hass: HomeAssistant, device_id: str) -> PlaybackSource
 def async_event_source(hass: HomeAssistant, device_id: str) -> PlaybackSource:
     """Return where a camera's events can be searched; ``device_id`` as above.
 
-    Its playback source, or for a camera whose recordings cannot be played here
-    (Phase 6), that connection, not playable. Unlike ``async_event_sources``, a
+    Its playback source, or for a camera whose recordings cannot be played here,
+    that connection, not playable. Unlike ``async_event_sources``, a
     camera on its battery is not left out: someone asked for it.
     """
     model = _async_build(hass, degraded=False)
@@ -709,26 +709,6 @@ def async_live_source(hass: HomeAssistant, connection_id: str) -> LiveSource:
                     raise DeviceNotFoundError(connection_id)
                 return source
     raise DeviceNotFoundError(connection_id)
-
-
-@callback
-def async_host_live_sources(hass: HomeAssistant, host_id: str) -> list[LiveSource]:
-    """Return the cameras of an NVR or Hub (by its device id) as live sources.
-
-    A camera added directly is its own host: its id gives its one connection.
-    """
-    model = _async_build(hass, degraded=False)
-    host = next((h for h in model.hosts if h.device.id == host_id), None)
-    sources: list[LiveSource] = []
-    for camera in model.cameras:
-        for conn in camera.connections:
-            if host is not None:
-                mine = conn.via == "nvr" and conn.entry_id == host.entry_id
-            else:
-                mine = conn.via == "direct" and conn.device.id == host_id
-            if mine and (source := _live_source(camera, conn)) is not None:
-                sources.append(source)
-    return sorted(sources, key=lambda s: s.channel)
 
 
 @callback
@@ -930,16 +910,10 @@ def async_camera_hosts(
     """Return each camera's host (its primary connection's Reolink entry), by camera id.
 
     An NVR's or Hub's cameras share its host; a camera added on its own is a
-    host of its own. Phase 8's model pools cameras by it ("each host").
+    host of its own. The unusual-activity model pools cameras by it ("each host").
     """
     model = _async_build(hass, degraded=degraded)
     return {camera.id: camera.primary.entry_id for camera in model.cameras}
-
-
-def async_playback_sources(hass: HomeAssistant) -> list[PlaybackSource]:
-    """Return the playback source of every camera that records."""
-    model = _async_build(hass, degraded=False)
-    return [s for c in model.cameras if (s := _playback_source(c)) is not None]
 
 
 @callback
@@ -989,10 +963,9 @@ def _details(
         return None
 
 
-@callback
 @dataclass(frozen=True, slots=True)
 class SettingsTarget:
-    """One camera connection's settings: its host, channel and entities (Phase 11.5)."""
+    """One camera connection's settings: its host, channel and entities."""
 
     handle: ReolinkHostHandle
     channel: int

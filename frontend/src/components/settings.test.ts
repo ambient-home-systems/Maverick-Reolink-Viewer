@@ -365,7 +365,7 @@ describe("rv-settings", () => {
   });
 });
 
-describe("Changed from factory (Phase 11.5)", () => {
+describe("Changed from factory", () => {
   afterEach(() => {
     document.body.innerHTML = "";
   });
@@ -548,7 +548,7 @@ describe("Changed from factory (Phase 11.5)", () => {
   });
 });
 
-describe("Copy to… (Phase 11 step 4)", () => {
+describe("Copy to…", () => {
   it("opens the copy dialog for a camera with another camera to copy to, and closes it", async () => {
     const el = await mount(makeHass(okDevices()));
     // No other camera: nothing to copy to.

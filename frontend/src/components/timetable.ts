@@ -42,7 +42,7 @@ const FIRST_MAX_AGE_S = 3600;
 const THUMB_BUCKET_S = 10;
 /** Fired with each feed read: `{ feed: RecentEvents }` (the Events view's filters). */
 export const FEED_EVENT = "rv-timetable-feed";
-/** Fired with each read of the day's marks: `{ marks: UnusualMarks }` (Phase 8.3). */
+/** Fired with each read of the day's marks: `{ marks: UnusualMarks }`. */
 export const MARKS_EVENT = "rv-timetable-marks";
 
 /**
@@ -87,12 +87,12 @@ export class RvTimetable extends LitElement {
   declare cameraFilter: ReadonlySet<string>;
   /** Only events showing one of these types (`shownTypes`; none: all). */
   declare typeFilter: ReadonlySet<string>;
-  /** Only the rows marked unusual (the Events view's filter, Phase 8.3). */
+  /** Only the rows marked unusual (the Events view's filter). */
   declare unusualOnly: boolean;
   /** Its own camera filter and a way to every event (the home view; the Events view has its own). */
   declare filters: boolean;
   declare _feed: RecentEvents | undefined;
-  /** The day's marks (Phase 8.3), joined to the rows. */
+  /** The day's unusual marks, joined to the rows. */
   declare _marks: MarkedRows | undefined;
   /** The cameras picked in its own filter. */
   declare _pick: ReadonlySet<string>;
@@ -705,7 +705,7 @@ export class RvTimetable extends LitElement {
       .ev .badge {
         flex: none;
       }
-      /* Why a row is unusual (Phase 8.3): a disclosure under it, in line with its event. */
+      /* Why a row is unusual: a disclosure under it, in line with its event. */
       .why {
         padding: 0 8px 10px 124px;
       }

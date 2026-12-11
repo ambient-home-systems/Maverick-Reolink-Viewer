@@ -29,7 +29,7 @@ served from the cache, with Range, by ``views.py``:
 - the MSE player reads the original as fragments made MSE-ready on the fly
   (``fmp4.py``), each as soon as it is on disk, so a start deep in a
   recording waits only for the bytes up to it;
-- with the Phase 5b option on, a start well past what the download has
+- with the deep-start option on, a start well past what the download has
   reached is served from a cut the device sends of that moment
   (``baichuan_source.py``): its fragments in a file of their own beside the
   original, numbered from ``CUT_FIRST`` so a window's ``first`` says which
@@ -37,12 +37,12 @@ served from the cache, with Range, by ``views.py``:
 - a start far from a recording's cut makes a new one; the cut it replaces is
   kept while a viewer still reads it (another viewer of the recording, within
   ``OLD_CUT_KEEP_S``), its windows numbered by its own generation, and let go
-  once none does (Phase 5c); the recording's last lease ending, released or
+  once none does; the recording's last lease ending, released or
   expired (a tab closed sends no release), stops its cuts; a window past a
   cut that ended short (unread between spans, stopped, failed) is served by a
   new cut or the download; a fill that fails stops its recording's cuts, and
   no cut ever writes a file another running cut holds;
-- such a recording is fetched once, in two pieces (Phase 5c): the download
+- such a recording is fetched once, in two pieces: the download
   stops where the cut's media begins (the original then holds the part
   before it, and a window past that part reads the cut), and gives its stream
   slot to the cut when the host has none free, resuming after it (the cut's
@@ -52,7 +52,7 @@ served from the cache, with Range, by ``views.py``:
   recording from its start again and skips the bytes on disk. Whatever needs the whole original
   (the file player, a clip, a part neither piece holds) resumes it to the
   end;
-- a scrub (Phase 10) reads the key frame showing a moment from what is on
+- a scrub reads the key frame showing a moment from what is on
   disk now, the original or a cut, without starting or waiting for a fill
   (:meth:`VodCache.async_key_frame`);
 - the file player (the fallback) gets a plain MP4 (``remux.py``), rewritten
@@ -85,7 +85,7 @@ from homeassistant.helpers.storage import Store
 
 from . import bridge
 from .baichuan_source import BaichuanSource, Cut, CutError
-from .bridge import VodFile, VodMethod
+from .bridge import VodFile
 from .cutstream import (
     FIRST_CHUNK_S,
     RESUME_FIRST_S,
@@ -119,7 +119,6 @@ from .timeconv import from_ms
 
 _LOGGER = logging.getLogger(__name__)
 
-VOD_METHOD = VodMethod.DOWNLOAD
 CHUNK = 256 * 1024
 WRITE_BATCH = 1024 * 1024
 URL_TIMEOUT = 20.0
@@ -140,7 +139,7 @@ MEDIA_STORE_KEY = "reolink_viewer.media"
 SUFFIX = ".mp4"
 PART_SUFFIX = ".part"
 FLAT_SUFFIX = ".flat.mp4"
-# A cut of a recording (Phase 5b): <cache id>.<n>.cut.mp4, this run only.
+# A cut of a recording (a deep start): <cache id>.<n>.cut.mp4, this run only.
 CUT_SUFFIX = ".cut.mp4"
 # Window indices of a recording's n-th cut start at n times this (the
 # original's below it), so a window asked of a cut since replaced is refused.
@@ -150,8 +149,8 @@ CUT_FIRST = 1_000_000
 DEEP_MARGIN_MS = 30_000
 # A download stopped at a cut reads the recording from its start again when
 # resumed (the device ignores Range): past this many bytes on disk, a start
-# near where it stopped is cut instead (v0.63.8: an HD start 0.1 min past a
-# stop re-read 244 MB, 4.2 s, and then fetched the hour's 2.4 GB).
+# near where it stopped is cut instead (an HD start 0.1 min past a stop
+# re-read 244 MB, 4.2 s, and then fetched the hour's 2.4 GB).
 REREAD_MAX_BYTES = 32 * 1024 * 1024
 # A start this far past what a running cut has received waits for it (ms).
 CUT_REACH_MS = 60_000
@@ -162,8 +161,8 @@ CUT_FIRST_WAIT_S = 6.0
 START_AHEAD_MS = 2_000
 START_AHEAD_WAIT_S = 1.0
 # Media a cut fetches at a time, per stream (ms; absent: to the recording's
-# end). An HD cut to the end fetched 1.9 GB beside the download (v0.36.0's
-# hardware check); a few minutes ahead of the viewer is enough.
+# end). An HD cut to the end fetches about 1.9 GB beside the download; a few
+# minutes ahead of the viewer is enough.
 CUT_SPAN_MS = {"main": 180_000}
 # The next span is asked for once a window comes this close to a cut's end.
 EXTEND_WITHIN_MS = 120_000
@@ -184,12 +183,12 @@ LAYOUT = 5
 # this long before the copy's end.
 COVER_MARGIN_MS = 60_000
 # A fill a viewer's click on another recording of its camera stopped (a
-# camera played by cut sends one at a time, Phase 12b).
+# camera played by cut sends one at a time).
 STOPPED_FOR_ANOTHER = (
     "stopped: another recording of this camera was asked for (it sends one at a time)"
 )
 # A scrub's key frame from the cache is at most this far before the moment (a
-# group of pictures is 1-4 s on the owner's cameras); else a cut answers.
+# group of pictures is typically 1-4 s); else a cut answers.
 KEY_FRAME_REACH_MS = 10_000
 # Fragments are read and made MSE-ready in batches of about this many bytes.
 FRAGMENT_BATCH = 4 * 1024 * 1024
@@ -287,14 +286,14 @@ class Entry:
     # The original's fragments found so far (the MSE player's reads).
     fragments: FragmentIndex | None = None
     index_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
-    # The device's cut of a moment deep in it (Phase 5b), if one was made.
+    # The device's cut of a moment deep in it, if one was made.
     cut: Cut | None = None
     cuts: int = 0
     cut_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     # Cuts a newer one replaced that a viewer still reads, by generation.
     old_cuts: dict[int, Cut] = field(default_factory=dict)
     # Where the download stopped (ms of media): the cut has what follows, and
-    # the original holds only what precedes it (Phase 5c).
+    # the original holds only what precedes it.
     stopped_ms: float | None = None
     # Something needs the whole original: the download no longer stops at a cut.
     whole: bool = False
@@ -512,10 +511,10 @@ class VodCache:
     def _take_turn(self, entry: Entry) -> None:
         """Stop the camera's other fills: a viewer's recording goes first.
 
-        A camera played by cut (the Doorbell, Phase 12b) sends one recording
-        at a time. v0.70.4: the panel's preload of the next recording, and
-        the recording left on screen, held its turn and its stream slots, so
-        the next event clicked never began. The newest click wins: the
+        A camera played by cut (the battery Doorbell) sends one recording at a
+        time. The panel's preload of the next recording, or the recording left
+        on screen, would otherwise hold its turn and its stream slots, and the
+        next event clicked would never begin. The newest click wins: the
         camera's other recordings still filling stop (their cuts end), but not
         one an event is being saved from.
         """
@@ -898,8 +897,8 @@ class VodCache:
         """Return the init segment and MIME type of the source serving ``window``.
 
         Sent ahead of the window's fragments when the player has the other
-        source's (v0.63.4): a jump from a cut into the downloaded part took a
-        second round trip for it. None if that source has none.
+        source's: a jump from a cut into the downloaded part would otherwise
+        take a second round trip for it. None if that source has none.
         """
         if window.source == "cut":
             cut = _cut_of(entry, window.first)
@@ -1024,7 +1023,7 @@ class VodCache:
                 cut.readers -= 1
                 cut.last_read = time.monotonic()
 
-    # ---- Saving an event (Phase 11 step 2) ----
+    # ---- Saving an event ----
 
     async def async_write_clip(
         self, entry: Entry, start_ms: float, end_ms: float, target: Path
@@ -1061,7 +1060,7 @@ class VodCache:
         end = index.fragments[last]
         return begin.start_ms, end.start_ms + end.duration_ms, size
 
-    # ---- Scrubbing (Phase 10) ----
+    # ---- Scrubbing ----
 
     async def async_key_frame(
         self, recording: Recording, at_ms: float
@@ -1132,7 +1131,7 @@ class VodCache:
             return None
         return sample, "cut" if cut is not None else "file"
 
-    # ---- Cuts (Phase 5b) ----
+    # ---- Cuts (deep starts) ----
 
     async def _cut_for(self, entry: Entry, at_ms: float) -> Cut | None:
         """Return the cut that serves a start at ``at_ms``, starting one if worth it.
@@ -1140,7 +1139,7 @@ class VodCache:
         None when the option is off, the original can serve it now or will
         soon (within ``DEEP_MARGIN_MS`` of what is indexed, while its download
         runs or would re-read little: ``REREAD_MAX_BYTES``), or the cut
-        failed: the original serves it then (the Phase 2 path).
+        failed: the original serves it then (the plain download path).
         """
         source = self._baichuan
         if (
@@ -1302,10 +1301,10 @@ class VodCache:
         if first is None and at_ms is not None:
             # A start or a seek: the window reaches a little past the moment,
             # and holds the fragment after the moment's, so the video shows
-            # it without asking again (v0.63.1: asked beside the init, a cut's
-            # first window held only the fragment of the moment, and the video
-            # waited a round trip for the next; v0.63.2: so did a window of
-            # one 4-second group of pictures on Front Yard Left).
+            # it without asking again (asked beside the init, a cut's first
+            # window holding only the fragment of the moment leaves the video
+            # waiting a round trip for the next; so does a window of one
+            # 4-second group of pictures).
             moment = at_ms
             ahead = at_ms + START_AHEAD_MS
 
@@ -1661,7 +1660,7 @@ class VodCache:
         """Open a recording's original: the device's HTTP download, or a cut.
 
         A camera with no HTTP download whose recordings play by a cut over
-        Home Assistant's session (the Doorbell, Phase 12b) sends the whole
+        Home Assistant's session (the battery Doorbell) sends the whole
         recording as one cut, muxed here into the MP4 its download would be.
         """
         rec = entry.recording
@@ -1689,7 +1688,7 @@ class VodCache:
         )
         _mime, url = await self._scheduler.run(
             rec.source.entry_id,
-            lambda: host.async_vod_url(rec.source.channel, vod_file, VOD_METHOD),
+            lambda: host.async_vod_url(rec.source.channel, vod_file),
             priority=Priority.PLAYBACK,
             timeout=URL_TIMEOUT,
         )
@@ -1709,7 +1708,7 @@ class VodCache:
     async def _cut_bytes(
         self, entry: Entry, host: bridge.ReolinkHostHandle
     ) -> AsyncIterator[AsyncIterator[bytes]]:
-        """Open a recording as one cut over HA's session, muxed (Phase 12b)."""
+        """Open a recording as one cut over HA's session, muxed."""
         rec = entry.recording
         tz = host.timezone()
         end = local_wall(rec.end_ms / 1000, tz)
@@ -2074,7 +2073,7 @@ def _offset_ms(index: FragmentIndex, cut_start: float) -> float | None:
     """Return how far the cut places its first key frame from the original.
 
     The original's key frame nearest it is the same picture when the two are
-    less than half a group of pictures apart (Phase 5c measures what is left).
+    less than half a group of pictures apart (the fill's timing records what is left).
     """
     starts = [f.start_ms for f in index.fragments if f.sync]
     if not starts:

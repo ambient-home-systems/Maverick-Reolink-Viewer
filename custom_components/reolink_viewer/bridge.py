@@ -27,7 +27,6 @@ import logging
 import re
 import time
 from typing import TYPE_CHECKING, Any, cast
-from xml.etree import ElementTree as ET
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
@@ -64,22 +63,17 @@ REQUIRED_HOST_ATTRS: tuple[str, ...] = (
     "camera_uid",
     "channels",
     "encoding",
-    "get_encoding",
     "get_flv_stream_source",
     "get_rtmp_stream_source",
     "get_rtsp_stream_source",
     "get_snapshot",
-    "get_state",
     "get_vod_source",
     "hardware_version",
-    "hide_password",
-    "is_battery",
     "is_doorbell",
     "is_hub",
     "is_nvr",
     "item_number",
     "model",
-    "nvr_name",
     "onvif_enabled",
     "protocol",
     "request_vod_files",
@@ -97,13 +91,7 @@ REQUIRED_BAICHUAN_ATTRS: tuple[str, ...] = (
     "search_vod_type",
     "snapshot_past",
 )
-REQUIRED_VOD_TYPES: tuple[str, ...] = (
-    "PLAYBACK",
-    "DOWNLOAD",
-    "NVR_DOWNLOAD",
-    "FLV",
-    "RTMP",
-)
+REQUIRED_VOD_TYPES: tuple[str, ...] = ("DOWNLOAD",)
 
 
 class BridgeError(Exception):
@@ -122,26 +110,12 @@ class NotApplicableError(BridgeError):
     """The requested operation does not apply to this device."""
 
 
-class RtmpDisabledError(NotApplicableError):
-    """RTMP is off on the device; the bridge never turns it on."""
-
-
 class LiveProtocol(StrEnum):
     """Live stream protocols."""
 
     RTSP = "rtsp"
     RTMP = "rtmp"
     FLV = "flv"
-
-
-class VodMethod(StrEnum):
-    """Recorded-video request methods (mirrors reolink_aio VodRequestType)."""
-
-    PLAYBACK = "PLAYBACK"
-    DOWNLOAD = "DOWNLOAD"
-    NVR_DOWNLOAD = "NVR_DOWNLOAD"
-    FLV = "FLV"
-    RTMP = "RTMP"
 
 
 @dataclass(frozen=True, slots=True)
@@ -172,11 +146,6 @@ class CameraUrl:
         return "CameraUrl(<redacted>)"
 
     __str__ = __repr__
-
-    @property
-    def scheme(self) -> str:
-        """Return the URL scheme."""
-        return self.value.split(":", 1)[0].lower()
 
 
 @dataclass(frozen=True, slots=True)
@@ -212,47 +181,8 @@ class ChannelInfo:
 
 
 @dataclass(frozen=True, slots=True)
-class HostInfo:
-    """Typed view of one Reolink host (camera, NVR or Home Hub)."""
-
-    entry_id: str
-    title: str
-    name: str
-    model: str
-    hardware_version: str
-    firmware_version: str
-    is_nvr: bool
-    is_hub: bool
-    is_battery: bool
-    baichuan_only: bool
-    protocol: str
-    rtsp_enabled: bool | None
-    rtmp_enabled: bool | None
-    onvif_enabled: bool | None
-    supports_rtsp: bool
-    supports_rtmp: bool
-    supports_flv: bool
-    channels: tuple[ChannelInfo, ...]
-
-    @property
-    def device_type(self) -> str:
-        """Return camera, nvr or hub."""
-        if self.is_hub:
-            return "hub"
-        if self.is_nvr:
-            return "nvr"
-        return "camera"
-
-    def as_dict(self) -> dict[str, Any]:
-        """Return a JSON-serializable dict."""
-        data = asdict(self)
-        data["device_type"] = self.device_type
-        return data
-
-
-@dataclass(frozen=True, slots=True)
 class BaichuanEndpoint:
-    """How to open our own Baichuan connection to a host (Phase 5a check).
+    """How to open our own Baichuan connection to a host (the replay check).
 
     Carries the credentials: it never leaves the server and is never logged.
     """
@@ -289,11 +219,6 @@ class VodFile:
         """Return the wall-clock start as YYYYMMDDHHMMSS (the events' file key)."""
         return _reolink_time_id(self.start)
 
-    @property
-    def nvr_download_name(self) -> str:
-        """Return the 'start_end' id NVR_DOWNLOAD expects (as HA's media source)."""
-        return f"{_reolink_time_id(self.start)}_{_reolink_time_id(self.end)}"
-
 
 @dataclass(frozen=True, slots=True)
 class VodEvent:
@@ -303,18 +228,6 @@ class VodEvent:
     end: datetime
     types: tuple[str, ...]
     file_id: str  # start_id of the recording it belongs to
-
-
-@dataclass(frozen=True, slots=True)
-class BaichuanClock:
-    """A device's own clock, as Baichuan's time query (104) answers it."""
-
-    # Its wall-clock time now, if the answer carries one.
-    wall: datetime | None
-    # Its ``timeZone`` field, if any (seconds west of UTC, as in GetTime).
-    time_zone: int | None
-    # The names of every field in the answer: where its DST rules may be.
-    fields: tuple[str, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -344,8 +257,8 @@ def _download_cut_xml(
     """Return a download cut's body (143), the fields reolink-aio 0.23.0 sends.
 
     reolink-aio's ``stream_mp4`` sends the camera's UID, all channels in the
-    bitmap and no sub stream flag; Phase 5 found the same fields (but the UID)
-    on the NVR.
+    bitmap and no sub stream flag; the NVR takes the same fields, all but the
+    UID.
     """
     kind = "mainStream" if stream == "main" else "subStream"
     return (
@@ -357,36 +270,6 @@ def _download_cut_xml(
         f"{_time_xml('startTime', start)}{_time_xml('endTime', end)}"
         "</FileInfo>\n</FileInfoList>\n</body>\n"
     )
-
-
-# Talk ability fields kept (plain values; the answer holds no identifiers).
-_TALK_TEXT_MAX = 40
-
-
-def talk_ability(root: ET.Element) -> dict[str, Any]:
-    """Return a ``TalkAbility`` answer's duplex modes, stream modes and formats."""
-
-    def texts(tag: str) -> list[str]:
-        return [
-            (el.text or "").strip()[:_TALK_TEXT_MAX]
-            for el in root.iter(tag)
-            if (el.text or "").strip()
-        ]
-
-    formats = [
-        {
-            child.tag: (child.text or "").strip()[:_TALK_TEXT_MAX]
-            for child in config
-            if len(child) == 0 and (child.text or "").strip()
-        }
-        for config in root.iter("audioConfig")
-    ]
-    return {
-        "duplex": texts("duplex"),
-        "stream_modes": texts("audioStreamMode"),
-        "formats": [f for f in formats if f],
-        "fields": sorted({el.tag for el in root.iter()}),
-    }
 
 
 def _cover_preview_xml(channel: int, stream: str, start: datetime) -> str:
@@ -682,11 +565,6 @@ class ReolinkHostHandle:
         """Return True for Home Hubs."""
         return bool(self._api.is_hub)
 
-    @property
-    def rtmp_enabled(self) -> bool | None:
-        """Return the cached RTMP port state (None = unknown)."""
-        return self._api.rtmp_enabled
-
     def timezone(self) -> tzinfo | None:
         """Return the device time zone, if known.
 
@@ -697,9 +575,9 @@ class ReolinkHostHandle:
 
         A Baichuan-only device (the battery Doorbell) answers no HTTP GetTime,
         so neither has a zone for it: it gets Home Assistant's own, as the
-        camera is at home. Phase 6 run 2 measured it on the Doorbell: its own
-        clock (Baichuan 104) read Home Assistant's local time within 11 s, and
-        its zone field (18000 s west) matched Home Assistant's UTC-5.
+        camera is at home. On a Doorbell its own clock (Baichuan 104) reads
+        Home Assistant's local time within 11 s, and its zone field (18000 s
+        west) matches Home Assistant's UTC-5.
         """
         settings = getattr(self._api, "_time_settings", None)
         if isinstance(settings, dict) and (tz := device_timezone(settings)) is not None:
@@ -710,31 +588,6 @@ class ReolinkHostHandle:
         if _safe(lambda: self._api.baichuan_only) is True:
             return dt_util.get_default_time_zone()
         return None
-
-    def info(self) -> HostInfo:
-        """Return a typed snapshot of the host from cached data (no I/O)."""
-        api = self._api
-        channels = tuple(self._channel_info(ch) for ch in api.channels)
-        return HostInfo(
-            entry_id=self._entry.entry_id,
-            title=self._entry.title,
-            name=api.nvr_name,
-            model=api.model,
-            hardware_version=api.hardware_version,
-            firmware_version=api.sw_version,
-            is_nvr=bool(api.is_nvr),
-            is_hub=bool(api.is_hub),
-            is_battery=bool(api.is_battery),
-            baichuan_only=bool(api.baichuan_only),
-            protocol=api.protocol,
-            rtsp_enabled=api.rtsp_enabled,
-            rtmp_enabled=api.rtmp_enabled,
-            onvif_enabled=api.onvif_enabled,
-            supports_rtsp=bool(api.supported(None, "RTSP")),
-            supports_rtmp=bool(api.supported(None, "RTMP")),
-            supports_flv=bool(api.supported(None, "FLV")),
-            channels=channels,
-        )
 
     def _encoding(self, channel: int, stream: str) -> StreamEncoding:
         api = self._api
@@ -804,11 +657,6 @@ class ReolinkHostHandle:
                 if _int_suffix(suffix, "chime") is not None:
                     return DeviceRef(DeviceRole.CHIME, None)
         return DeviceRef(DeviceRole.OTHER, None)
-
-    def cpu_usage(self) -> int | None:
-        """Return the host's CPU use (%) as last reported (cached data only)."""
-        value = _safe(lambda: self._api.cpu_usage)
-        return value if _positive(value) or value == 0 else None
 
     def host_details(self) -> dict[str, Any]:
         """Return a curated, client-safe summary of the host (cached data only)."""
@@ -918,7 +766,7 @@ class ReolinkHostHandle:
         return _safe(lambda: self._api.baichuan_only) is True
 
     def plays_by_cut(self, channel: int) -> bool:
-        """Return True for a channel played by a cut over HA's session (Phase 12b).
+        """Return True for a channel played by a cut over HA's session.
 
         A camera that keeps recordings this integration cannot fetch over HTTP
         (the battery Doorbell's SD card: Baichuan only, no replay) plays them
@@ -994,14 +842,10 @@ class ReolinkHostHandle:
             values.append(_safe(api.serial, channel))
         return [v for v in values if isinstance(v, str) and len(v) >= 3]
 
-    def hide_password(self, text: str) -> str:
-        """Redact credentials the library knows about."""
-        return str(self._api.hide_password(text))
-
     def baichuan_endpoint(self) -> BaichuanEndpoint:
         """Return the host's Baichuan address and the entry's credentials.
 
-        For the Phase 5a replay check only, which opens its own connection
+        For the replay check only, which opens its own connection
         because reolink-aio cannot receive the NVR's replay messages.
         """
         data = self._entry.data
@@ -1020,14 +864,10 @@ class ReolinkHostHandle:
 
     # ---- Device I/O. Call these through the scheduler. ----
 
-    async def async_get_encoding(self, channel: int, stream: str) -> str:
-        """Return the stream encoding, fetching GetEnc if needed."""
-        return str(await self._api.get_encoding(channel, stream))
-
     async def async_get_initial(
         self, cmd: str, param: dict[str, Any]
     ) -> dict[str, Any]:
-        """Ask one read command with ``"action": 1`` (Phase 11 step 5's research).
+        """Ask one read command with ``"action": 1``.
 
         Its reply holds the value and, where the firmware keeps them, the
         ``initial`` (factory) value and the ``range``. reolink-aio asks a few
@@ -1043,63 +883,8 @@ class ReolinkHostHandle:
         item = reply[0] if isinstance(reply, list) and reply else None
         return item if isinstance(item, dict) else {}
 
-    async def async_refresh_ports(self) -> bool | None:
-        """Read the network port state (read-only GetNetPort) and return RTMP state."""
-        await self._api.get_state("GetNetPort")
-        return self._api.rtmp_enabled
-
-    async def async_get_time(self) -> datetime:
-        """Return the device's current time."""
-        now = _safe(self._api.time)
-        if isinstance(now, datetime):
-            return now
-        return await self._api.async_get_time()
-
-    async def async_baichuan_clock(self) -> BaichuanClock:
-        """Read the device's own clock over Baichuan (command 104, read-only).
-
-        A Baichuan-only device (the battery Doorbell) answers no HTTP GetTime,
-        so reolink-aio holds no time settings for it and ``async_get_time``
-        fails. 104 is Baichuan's time query; reolink-aio sends it only inside
-        ``synchronize_time``, which also sets the time (105), so it is sent
-        here on its own. Nothing is set.
-        """
-        send = getattr(self._api.baichuan, "send", None)
-        if send is None:
-            raise NotApplicableError("reolink-aio's Baichuan has no send")
-        root = ET.fromstring(await send(cmd_id=104))  # noqa: S314 - the device's answer
-
-        def number(tag: str) -> int | None:
-            found = root.find(f".//{tag}")
-            try:
-                return int(str(found.text)) if found is not None else None
-            except ValueError:
-                return None
-
-        year, month, day, hour, minute, second = (
-            number(t) for t in ("year", "month", "day", "hour", "minute", "second")
-        )
-        wall: datetime | None = None
-        if (
-            year is not None
-            and month is not None
-            and day is not None
-            and hour is not None
-            and minute is not None
-            and second is not None
-        ):
-            try:
-                wall = datetime(year, month, day, hour, minute, second)
-            except ValueError:
-                wall = None
-        return BaichuanClock(
-            wall=wall,
-            time_zone=number("timeZone"),
-            fields=tuple(sorted({el.tag for el in root.iter()})),
-        )
-
     def baichuan_session(self) -> dict[str, Any]:
-        """Describe Home Assistant's own Baichuan session to the host (Phase 12a).
+        """Describe Home Assistant's own Baichuan session to the host.
 
         What reolink-aio holds of it, without I/O: how it connects (``tcp``,
         ``udp``), whether its push events flow and the session is up, and
@@ -1117,24 +902,10 @@ class ReolinkHostHandle:
             "library_version": library_version(),
         }
 
-    async def async_talk_ability(self, channel: int) -> dict[str, Any]:
-        """Read how the device takes talk (Baichuan 10 ``TalkAbility``, read-only).
-
-        reolink-aio asks 10 at start-up and keeps only whether the camera has
-        two-way audio. Asked again here for Phase 12a: the duplex modes, the
-        audio stream modes and the audio formats. Nothing is set and no talk is
-        started (talk is Home Assistant's own two-way audio, Phase 12c).
-        """
-        send = getattr(self._api.baichuan, "send", None)
-        if send is None:
-            raise NotApplicableError("reolink-aio's Baichuan has no send")
-        answer = await send(cmd_id=10, channel=channel)
-        return talk_ability(ET.fromstring(answer))  # noqa: S314 - the device's answer
-
     async def async_stream_cut(
         self, channel: int, start: datetime, end: datetime, stream: str
     ) -> AsyncGenerator[bytes]:
-        """Stream a download cut (143) over Home Assistant's own session (Phase 12a).
+        """Stream a download cut (143) over Home Assistant's own session.
 
         reolink-aio 0.23.0 streams a payload as it arrives
         (``send_payload_stream``) and sends the stop (144) when the reader
@@ -1189,141 +960,14 @@ class ReolinkHostHandle:
             url = api.get_flv_stream_source(channel, stream)
         return CameraUrl(url) if url else None
 
-    async def async_online_users(self) -> tuple[int | None, str | None]:
-        """Return how many clients the device lists as logged in, or why not.
-
-        The read-only ``GetOnline`` command, through reolink-aio's generic
-        request (it has no parser for it). Each logged-in client (Home
-        Assistant, the Reolink app, a browser) is one; how stream sessions
-        count is the device's business. Returns (count, None) or (None, why).
-        """
-        send = getattr(self._api, "send", None)
-        if send is None:
-            return None, "reolink-aio cannot send commands"
-        try:
-            response = await send(
-                [{"cmd": "GetOnline", "action": 0, "param": {}}],
-                expected_response_type="json",
-            )
-        except Exception as err:  # noqa: BLE001 - reported, never raised
-            return None, _search_error(err)
-        item = response[0] if isinstance(response, list) and response else {}
-        item = item if isinstance(item, dict) else {}
-        value = item.get("value")
-        users = value.get("User") if isinstance(value, dict) else None
-        if isinstance(users, list):
-            return len(users), None
-        error = item.get("error")
-        detail = error.get("detail") if isinstance(error, dict) else None
-        return None, str(detail or "no answer")
-
-    async def async_online_detail(self) -> dict[str, Any]:
-        """Describe what ``GetOnline`` exposes besides the count (Phase 5b, step 1).
-
-        Read-only, with ``action`` 1 so the device adds its ``range`` and
-        ``initial`` sections: the count, the field names of a logged-in
-        client's entry, the sections' keys, and every numeric field whose name
-        says it is a maximum or a limit (where a device states how many
-        clients may log in). Also the host's abilities about users or
-        logins. Names and numbers only: no user name, address or session id.
-        """
-        result: dict[str, Any] = {"count": None}
-        abilities = _safe(lambda: self._api.abilities)
-        if isinstance(abilities, dict):
-            result["abilities"] = {
-                key: value
-                for key, value in abilities.items()
-                if isinstance(key, str)
-                and any(w in key.lower() for w in ("user", "online", "login"))
-                and isinstance(value, dict | int | str)
-            }
-        send = getattr(self._api, "send", None)
-        if send is None:
-            result["error"] = "reolink-aio cannot send commands"
-            return result
-        try:
-            response = await send(
-                [{"cmd": "GetOnline", "action": 1, "param": {}}],
-                expected_response_type="json",
-            )
-        except Exception as err:  # noqa: BLE001 - reported, never raised
-            result["error"] = _search_error(err)
-            return result
-        item = response[0] if isinstance(response, list) and response else {}
-        item = item if isinstance(item, dict) else {}
-        sections: dict[str, list[str]] = {}
-        limits: dict[str, int | float] = {}
-        for name in ("value", "range", "initial"):
-            section = item.get(name)
-            if not isinstance(section, dict):
-                continue
-            sections[name] = sorted(str(k) for k in section)
-            _collect_limits(section, name, limits)
-        value = item.get("value")
-        users = value.get("User") if isinstance(value, dict) else None
-        if isinstance(users, list):
-            result["count"] = len(users)
-            first = users[0] if users and isinstance(users[0], dict) else {}
-            result["user_fields"] = sorted(str(k) for k in first)
-        else:
-            error = item.get("error")
-            detail = error.get("detail") if isinstance(error, dict) else None
-            result["error"] = str(detail or "no answer")
-        result["sections"] = sections
-        result["limits"] = limits
-        return result
-
-    async def async_vod_url(
-        self,
-        channel: int,
-        file: VodFile,
-        method: VodMethod,
-        *,
-        start_at: datetime | None = None,
-    ) -> tuple[str, CameraUrl]:
-        """Return (mime type, URL) for a recording.
-
-        Never changes device settings: reolink-aio's get_vod_source(RTMP) turns
-        the RTMP port on when it is off, so RTMP is refused unless the port is
-        known to be enabled.
-
-        ``start_at`` sets the ``start`` query parameter (device-local time) of
-        PLAYBACK/DOWNLOAD URLs, which reolink-aio fills with the file's start
-        when it can parse the file name; it may ask the device to begin there.
-        """
+    async def async_vod_url(self, channel: int, file: VodFile) -> tuple[str, CameraUrl]:
+        """Return (mime type, download URL) for a recording."""
         from reolink_aio.enums import VodRequestType  # noqa: PLC0415
 
-        api = self._api
-        filename = file.name
-        if method is VodMethod.NVR_DOWNLOAD:
-            if not api.is_nvr:
-                raise NotApplicableError("NVR_DOWNLOAD applies to NVRs only")
-            filename = file.nvr_download_name
-        if method is VodMethod.RTMP:
-            if api.is_nvr:
-                # reolink-aio silently substitutes FLV on NVRs.
-                raise NotApplicableError("NVRs do not support RTMP VOD")
-            if api.rtmp_enabled is not True:
-                raise RtmpDisabledError(
-                    "RTMP port is not enabled; the probe never enables it"
-                )
-        mime, url = await api.get_vod_source(
-            channel, filename, file.stream, VodRequestType[method.value]
+        mime, url = await self._api.get_vod_source(
+            channel, file.name, file.stream, VodRequestType.DOWNLOAD
         )
-        if start_at is not None:
-            if method not in (VodMethod.PLAYBACK, VodMethod.DOWNLOAD):
-                raise NotApplicableError("start_at applies to PLAYBACK and DOWNLOAD")
-            url = with_start_param(url, start_at, self.timezone())
         return mime, CameraUrl(url)
-
-    async def async_search_vod_files(
-        self, channel: int, start: datetime, end: datetime, stream: str
-    ) -> list[VodFile]:
-        """Search recordings (HTTP Search merged with Baichuan event search)."""
-        _statuses, files = await self._api.request_vod_files(
-            channel, start, end, stream=stream
-        )
-        return [_vod_file(f, stream) for f in files]
 
     async def async_search_day(
         self, channel: int, start: datetime, end: datetime, stream: str
@@ -1433,26 +1077,6 @@ class ReolinkHostHandle:
         }
         return sorted(d for d in days if start.date() <= d <= end.date())
 
-    async def async_search_vod_events(
-        self, channel: int, start: datetime, end: datetime, stream: str
-    ) -> dict[str, int]:
-        """Baichuan event search: number of recordings per trigger type."""
-        _by_id, by_trigger = await self._api.baichuan.search_vod_type(
-            channel=channel, start=start, end=end, stream=stream
-        )
-        return {
-            trig.name: len(files)
-            for trig, files in by_trigger.items()
-            if files and trig.name and trig.name != "NONE"
-        }
-
-    async def async_search_vod_days(
-        self, channel: int, start: datetime, end: datetime
-    ) -> int:
-        """Baichuan day search: number of days with recordings."""
-        statuses = await self._api.baichuan.search_vod_days(channel, start, end)
-        return sum(len(status.days) for status in statuses)
-
     async def async_snapshot(self, channel: int, stream: str) -> bytes | None:
         """Return the camera's current picture as a JPEG (None in privacy mode).
 
@@ -1467,7 +1091,7 @@ class ReolinkHostHandle:
         """Return a JPEG frame from a past recording (Baichuan cmd 298).
 
         reolink-aio before 0.23.0 reads the answer only when its stream header
-        is ``1001``; the battery Doorbell answers ``1002`` (Phase 6 run 2). So a
+        is ``1001``; the battery Doorbell answers ``1002``. So a
         Baichuan-only device's answer is read here, with this integration's own
         media reader (``baichuan_media``, which takes any ``100x`` header), and
         an answer reolink-aio refuses from any other device is asked again and
@@ -1643,16 +1267,6 @@ def async_camera_groups(
     return result
 
 
-_START_PARAM = re.compile(r"&start=\d*")
-
-
-def with_start_param(url: str, start_at: datetime, device_tz: tzinfo | None) -> str:
-    """Set (or replace) the ``start`` query parameter, in device-local time."""
-    if start_at.tzinfo is not None and device_tz is not None:
-        start_at = start_at.astimezone(device_tz)
-    return _START_PARAM.sub("", url) + "&start=" + _reolink_time_id(start_at)
-
-
 # reolink-aio's enums behind Home Assistant's Reolink selects (select.py turns
 # a device value into an option with ``Enum(value).name``).
 OPTION_ENUMS = frozenset(
@@ -1747,11 +1361,11 @@ EVENT_GAP_MAX = timedelta(seconds=10)
 def recordings_of_events(
     events: list[VodEvent], stream: str
 ) -> tuple[list[VodFile], list[VodEvent]]:
-    """Make the recordings of a camera whose search lists only events (Phase 12b).
+    """Make the recordings of a camera whose search lists only events.
 
     Each event names its recording's file (``file_id``, the file's 14-digit
     stamp), but not where the file ends; and a file can hold minutes of
-    events (the owner's Doorbell: 227 s), which a cut fetches from its start.
+    events (a battery Doorbell's: 227 s), which a cut fetches from its start.
     So a recording is a run of a file's events that overlap or come within
     ``EVENT_GAP_MAX`` of each other: from the run's first event (or the
     file's stamp, when that comes up to ``PRE_RECORD_MAX`` before it) to its
@@ -1799,25 +1413,6 @@ def _runs(events: list[VodEvent]) -> list[list[VodEvent]]:
             runs[-1].append(event)
             end = max(end, event.end)
     return runs
-
-
-def _collect_limits(section: Any, path: str, out: dict[str, int | float]) -> None:
-    """Gather numeric fields named like a maximum or a limit, by dotted path."""
-    if isinstance(section, dict):
-        for key, value in section.items():
-            name = str(key)
-            here = f"{path}.{name}"
-            if isinstance(value, bool):
-                continue
-            if isinstance(value, int | float) and any(
-                w in name.lower() for w in ("max", "limit", "num")
-            ):
-                out[here] = value
-            elif isinstance(value, dict | list):
-                _collect_limits(value, here, out)
-    elif isinstance(section, list) and section:
-        # One entry stands for the list (its entries share a layout).
-        _collect_limits(section[0], f"{path}[]", out)
 
 
 def _search_error(err: BaseException) -> str:

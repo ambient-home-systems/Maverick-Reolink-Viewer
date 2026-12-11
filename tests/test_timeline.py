@@ -291,10 +291,10 @@ async def test_future_day_and_errors(host: FakeHost, service: TimelineService) -
 async def test_today_kept_across_a_restart(
     hass: HomeAssistant, host: FakeHost, service: TimelineService, clock: Clock
 ) -> None:
-    """After a restart, today's last copy is shown at once and searched on (v0.63.13).
+    """After a restart, today's last copy is shown at once and searched on.
 
-    The owner's wall tablet waited 8 s for today after a restart: no copy in
-    memory, and the NVR's search of the whole day took 7.2 s.
+    Without it a wall tablet can wait 8 s for today after a restart: no copy in
+    memory, and an NVR's search of the whole day can take 7.2 s.
     """
     today = date(2026, 10, 17)
     host.files["sub"] = [
@@ -332,7 +332,7 @@ async def test_today_kept_across_a_restart(
 async def test_a_panel_joining_a_queued_warm_up_goes_first(
     hass: HomeAssistant, host: FakeHost, clock: Clock
 ) -> None:
-    """A panel's ask joining a search still queued to warm raises it (v0.63.13)."""
+    """A panel's ask joining a search still queued to warm raises it."""
     order: list[int] = []
     real = host.async_search_day
 
@@ -394,7 +394,7 @@ def _overlap(host: FakeHost) -> list[int]:
 async def test_today_is_kept_up_one_camera_at_a_time(
     host: FakeHost, service: TimelineService, clock: Clock
 ) -> None:
-    """Each playable camera's today, in turn; the battery Doorbell left alone (v0.63.14)."""
+    """Each playable camera's today, in turn; the battery Doorbell left alone."""
     most = _overlap(host)
     yard = PlaybackSource("cam2", "Yard", "entry1", 5)
     doorbell = PlaybackSource(
@@ -425,7 +425,7 @@ async def test_today_is_kept_up_one_camera_at_a_time(
 async def test_warm_searches_today_one_camera_at_a_time(
     host: FakeHost, service: TimelineService
 ) -> None:
-    """The warm-up no longer holds every request slot at once (v0.63.14)."""
+    """The warm-up holds one request slot at a time, not every slot at once."""
     most = _overlap(host)
     cameras = [PlaybackSource(f"cam{n}", f"Cam {n}", "entry1", n) for n in range(4)]
     await service.async_warm(cameras)
@@ -752,7 +752,7 @@ EVENTS_ONLY = PlaybackSource("door", "Doorbell", "entry2", 0, playable=False)
 async def test_a_camera_whose_recordings_cannot_be_played(
     host: FakeHost, service: TimelineService, clock: Clock
 ) -> None:
-    """Days of events and no recordings, from the event search alone (Phase 6)."""
+    """Days of events and no recordings, from the event search alone."""
     # Its recordings are never asked for.
     host.files["sub"] = [vf(wall(2026, 10, 16, 9, 0), 2)]
     host.events = [

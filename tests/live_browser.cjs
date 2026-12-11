@@ -1,4 +1,4 @@
-// Phase 3 step 1: a real browser through the live view's server side.
+// A real browser through the live view's server side.
 //
 // Run by tests/test_live_browser.py with: the HA test server's origin, an
 // access token and a camera connection id whose sub stream is the fake

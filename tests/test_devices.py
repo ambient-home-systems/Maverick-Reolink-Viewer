@@ -46,6 +46,11 @@ def assert_no_secrets(payload: Any) -> None:
     assert "://" not in text
 
 
+def _playback_sources(hass: HomeAssistant) -> list[devices.PlaybackSource]:
+    """The cameras whose recordings play here."""
+    return [s for s in devices.async_event_sources(hass) if s.playable]
+
+
 async def _ws(
     hass: HomeAssistant, client_factory: WebSocketGenerator, **msg: Any
 ) -> Any:
@@ -123,13 +128,19 @@ async def test_device_entities_and_details(
         )
         if d.via_device_id is not None
     }
-    expected = {
-        e.entity_id
+    on_devices = [
+        e
         for d in device_ids
         for e in er.async_entries_for_device(ent_reg, d, include_disabled_entities=True)
-    }
+    ]
+    expected = {e.entity_id for e in on_devices if e.platform == "reolink"}
     entities = {e["entity_id"]: e for e in conn["entities"]}
     assert set(entities) == expected
+    # Reolink Viewer's own entities sit on the camera's device too, but the
+    # Settings tab lists only the Reolink integration's.
+    ours = {e.entity_id for e in on_devices if e.platform == "reolink_viewer"}
+    assert ours
+    assert not ours & set(entities)
     for entity in entities.values():
         assert entity["key"] is not None, entity
         assert entity["category"] != OTHER_CATEGORY, entity
@@ -157,7 +168,7 @@ async def test_a_camera_records_without_playback(
         assert camera["records"] is True
         (source,) = devices.async_image_sources(hass).values()
         assert source.records is True
-        assert devices.async_playback_sources(hass) == []
+        assert _playback_sources(hass) == []
         with patch.object(handle, "stores_recordings", return_value=False):
             (camera,) = devices.async_live_cameras(hass)
             assert camera["records"] is False
@@ -172,7 +183,7 @@ async def test_event_sources(
 ) -> None:
     """Every camera that records has its events searched, playable or not."""
     (playable,) = devices.async_event_sources(hass)
-    assert playable == devices.async_playback_sources(hass)[0]
+    assert playable == _playback_sources(hass)[0]
     assert playable.playable is True
 
     handle = bridge.ReolinkHostHandle

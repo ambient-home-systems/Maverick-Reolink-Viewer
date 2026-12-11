@@ -101,7 +101,7 @@ def test_key_is_in_both_catalog_files(domain: str, key: str) -> None:
     assert CATALOG.category(domain, key) != OTHER_CATEGORY, (
         f"{domain}.{key} missing from catalog/categories.json"
     )
-    assert CATALOG.has_entry(domain, key), (
+    assert key in CATALOG.settings["entities"].get(domain, {}), (
         f"{domain}.{key} missing from catalog/settings-catalog.json"
     )
 
@@ -166,7 +166,6 @@ def test_catalog_key_fallbacks() -> None:
     assert catalog_key("sensor", None, "temperature") is None
     assert catalog_key("sensor", None, None) is None
     assert CATALOG.category("sensor", None) == OTHER_CATEGORY
-    assert not CATALOG.has_entry("sensor", None)
 
 
 @pytest.mark.parametrize(

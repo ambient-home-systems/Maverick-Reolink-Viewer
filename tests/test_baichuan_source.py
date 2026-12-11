@@ -474,7 +474,7 @@ async def _window(cache: VodCache, entry: Any, **query: Any) -> vodcache.Window:
 async def test_a_start_asks_its_init_and_first_window_together_and_one_cut_serves_both(
     cached: tuple[VodCache, Rig],
 ) -> None:
-    """The MSE player asks both at once (v0.63.0): they share the cut started."""
+    """The MSE player asks both at once: they share the cut started."""
     cache, _rig = cached
     entry = await cache.async_open(deep_rec())
     cache.lease(entry, 600, "token1")
@@ -485,7 +485,7 @@ async def test_a_start_asks_its_init_and_first_window_together_and_one_cut_serve
     assert init.startswith(b"\x00\x00\x00\x1cftyp")
     assert window.source == "cut"
     assert window.first == CUT_FIRST + 3
-    # Its source's init, for a player that had the download's (v0.63.4).
+    # Its source's init, for a player that had the download's.
     assert cache.window_init(entry, window) == (init, mime)
     # It reaches past the moment, with a fragment after the moment's (or holds
     # all the cut has): the video can show it.
@@ -504,8 +504,8 @@ async def test_a_starts_window_of_long_groups_holds_the_one_after_the_moment(
 ) -> None:
     """A 4 s group of pictures holds the moment and 2 s more: one more is awaited.
 
-    v0.63.2: on Front Yard Left, a first window of the moment's group alone
-    had the video wait a round trip for the next.
+    On a camera with 4 s groups, a first window of the moment's group alone
+    has the video wait a round trip for the next.
     """
     cache, rig = cached
     never = asyncio.Event()
@@ -563,7 +563,7 @@ async def test_a_deep_start_is_served_from_the_cut_while_the_download_goes_on(
     assert data[4:8] == b"moof"
     # The windows after it come from the cut too, each where the last ended.
     # How many there are depends on the cut's pace: on a slow runner the cut
-    # has sent every fragment before the first window is asked (CI, v0.62.0).
+    # has sent every fragment before the first window is asked (as on CI).
     served = window
     for _ in range(10):
         if served.last:
@@ -849,7 +849,7 @@ async def test_an_hd_deep_start_extends_its_cut_and_hands_over_to_the_download(
         assert handed.start_ms <= cut.end_ms
 
 
-# ---- One stream, the bytes once (Phase 5c) ----
+# ---- One stream, the bytes once ----
 
 
 async def _whole_copy(cache: VodCache) -> bytes:
@@ -917,7 +917,7 @@ async def test_a_start_just_past_a_stopped_download_is_cut_not_reread(
     cached: tuple[VodCache, Rig],
     media: Server,  # noqa: F811
 ) -> None:
-    """The owner's HD start 0.1 min past a stop: 4.2 s re-reading 244 MB (v0.63.8).
+    """An HD start 0.1 min past a stop: resumed, it re-reads 244 MB for 4.2 s.
 
     The device ignores Range: resuming reads the recording from its start
     again. With much on disk, a start near the stop is cut instead; with
@@ -1143,7 +1143,7 @@ def test_the_cut_is_measured_against_the_original_where_they_meet() -> None:
     assert vodcache._offset_ms(empty, 10.0) is None  # type: ignore[arg-type]
 
 
-# ---- The review of 5b/5c (v0.40.1) ----
+# ---- Ending, failing and sharing cuts ----
 
 
 async def test_an_abandoned_hd_cut_ends_and_the_host_logs_out(

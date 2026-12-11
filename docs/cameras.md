@@ -133,8 +133,8 @@ work like one. Reports are welcome: see [Add your model](#add-your-model).
 
 ### Battery cameras and doorbells
 
-They stay asleep until you tap their tile, are never kept warm, and are left out of
-the hardware probe unless you tick them, all to save their battery. Recordings kept on
+They stay asleep until you tap their tile and are never kept warm, to save their
+battery. Recordings kept on
 an NVR or Home Hub play without waking the camera.
 On wired power, a battery doorbell plays like any other camera.
 
@@ -188,10 +188,9 @@ them for you.
 
 To add your model to this page:
 
-1. As a Home Assistant administrator, open **Reolink → Devices → Hardware probe** and
-   press **Run probe** (tick **Test recordings** if the device records). It makes a
-   file. It only reads from your devices, and leaves passwords, addresses, serial
-   numbers and other private details out.
+1. As a Home Assistant administrator, open
+   **Settings → Devices & services → Reolink Viewer → ⋮ → Download diagnostics**. It saves a file that says what Reolink Viewer knows of your devices, and
+   leaves passwords, addresses, serial numbers and other private details out.
 2. Run the [live check](user-guide.md#the-live-check), and the
    [playback check](user-guide.md#the-playback-check) on a camera that records. Copy
    their reports.

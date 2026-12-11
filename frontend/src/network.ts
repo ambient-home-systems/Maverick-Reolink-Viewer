@@ -1,5 +1,5 @@
 // Where this page reaches Home Assistant from, and what full screen plays
-// there (Phase 4 step 3.3): HD at home, the lighter SD away from home or on
+// there: HD at home, the lighter SD away from home or on
 // mobile data, unless the viewer chose otherwise on this device. The choice
 // is remembered per device, for at home and for away, in the browser.
 

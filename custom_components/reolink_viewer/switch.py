@@ -1,42 +1,38 @@
-"""Switches: keep a camera's live view warm, one per mains-powered camera.
+"""Switches: "Keep live view warm", one per mains-powered camera, on its device.
 
 They are the setting behind keep warm (``live/warm.py``), held in Home
 Assistant's state like any other setting: the panel turns them on and off
 with ``switch.turn_on`` and ``switch.turn_off``, and automations can too.
 Their state is restored after a restart. A camera's switch is added once its
-Reolink entry has loaded (looked for again every DISCOVER_S); a camera that
-goes away leaves its switch unavailable, and so does a battery camera on
-wired power once it is unplugged.
+Reolink entry has loaded and its device is registered (``discovery.py``); a
+camera that goes away leaves its switch unavailable, and so does a battery
+camera on wired power once it is unplugged.
 
 By default a camera's switch is on, as many per host as its stream budget
 allows after one HD stream: a warm sub stream starts at once, a cold one
-waits for the camera's next key frame, up to 4 s (Phase 3 step 1). Battery
-cameras get none: they are never kept warm, so they can sleep. A camera that
-records nowhere (the E1 Zoom) is watched for its picture, its video only when
-asked for, so its switch is off by default.
+waits for the camera's next key frame, up to 4 s. Battery cameras get none:
+they are never kept warm, so they can sleep. A camera that records nowhere
+(the E1 Zoom) is watched for its picture, its video only when asked for, so
+its switch is off by default.
 """
 
-from datetime import datetime, timedelta
-import logging
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import STATE_OFF, STATE_ON, EntityCategory
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from . import devices
 from .devices import LiveSource
+from .discovery import camera_device, keep
 from .live.warm import WarmKeeper, keep_warm_unique_id
 from .models import ReolinkViewerConfigEntry
 from .scheduler import Scheduler
 
-_LOGGER = logging.getLogger(__name__)
-
 PARALLEL_UPDATES = 0
-DISCOVER_S = timedelta(seconds=60)
 
 
 async def async_setup_entry(
@@ -47,25 +43,23 @@ async def async_setup_entry(
     """Add a keep-warm switch per mains-powered camera, as cameras appear."""
     data = entry.runtime_data
     live = data.live
-    if live is None or not data.compat_ok:
-        return
     switches: dict[str, KeepWarmSwitch] = {}
 
     @callback
-    def discover(_now: datetime | None = None) -> None:
-        try:
-            sources = devices.async_image_sources(hass)
-        except Exception:
-            _LOGGER.exception("Cannot list the cameras to keep warm")
-            return
+    def discover() -> None:
+        if not data.compat_ok:
+            return  # degraded mode: none, until a Reolink entry loads that works
+        sources = devices.async_image_sources(hass)
         on = default_warm(sources, data.scheduler)
-        new = [
-            KeepWarmSwitch(live.warm, camera_id, source.name, camera_id in on)
-            for camera_id, source in sources.items()
-            if not source.is_battery and camera_id not in switches
-        ]
-        for switch in new:
-            switches[switch.camera_id] = switch
+        new = []
+        for camera_id, found in sources.items():
+            if found.is_battery or camera_id in switches:
+                continue
+            if (device := camera_device(hass, camera_id)) is None:
+                continue  # not in the device registry yet
+            switch = KeepWarmSwitch(live.warm, camera_id, device, camera_id in on)
+            keep(switches, camera_id, switch)
+            new.append(switch)
         if new:
             async_add_entities(new)
         for camera_id, switch in switches.items():
@@ -73,8 +67,7 @@ async def async_setup_entry(
             source = sources.get(camera_id)
             switch.set_present(source is not None and not source.is_battery)
 
-    discover()
-    entry.async_on_unload(async_track_time_interval(hass, discover, DISCOVER_S))
+    entry.async_on_unload(data.discovery.async_subscribe(discover))
 
 
 def default_warm(sources: dict[str, LiveSource], scheduler: Scheduler) -> set[str]:
@@ -103,13 +96,14 @@ class KeepWarmSwitch(SwitchEntity, RestoreEntity):
     _attr_should_poll = False
 
     def __init__(
-        self, keeper: WarmKeeper, camera_id: str, camera_name: str, default: bool
+        self, keeper: WarmKeeper, camera_id: str, device: dr.DeviceEntry, default: bool
     ) -> None:
         """Initialize (on or off by default, until a restored state says)."""
         self._keeper = keeper
         self.camera_id = camera_id
         self._attr_unique_id = keep_warm_unique_id(camera_id)
-        self._attr_translation_placeholders = {"camera": camera_name}
+        # On the camera's own device, which stays the Reolink integration's.
+        self.device_entry = device
         self._attr_is_on = default
         self._added = False
 

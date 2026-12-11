@@ -306,9 +306,9 @@ async def test_a_stuck_sensor_is_cut_at_the_limit_not_at_the_next_transition(
 ) -> None:
     """A sensor that sticks on and goes quiet must not invent an event as long as the silence.
 
-    It used to end the run wherever the next transition happened to land, so a real
-    installation recorded vehicle detections lasting two and a quarter hours — which then
-    scored as the rarest duration that camera had ever seen.
+    Ending the run wherever the next transition happens to land can record vehicle
+    detections lasting two and a quarter hours on a real installation, which then score
+    as the rarest duration that camera has ever seen.
     """
     events = derive(
         hass,

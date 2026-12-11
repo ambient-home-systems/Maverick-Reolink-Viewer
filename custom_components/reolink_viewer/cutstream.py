@@ -1,10 +1,10 @@
-"""A recording read as a cut over Home Assistant's session, muxed (Phase 12b).
+"""A recording read as a cut over Home Assistant's session, muxed.
 
 The battery Doorbell keeps its recordings on its SD card and has no HTTP
-download; Phase 12a found that a download cut (143) over Home Assistant's own
-session to it brings the first key frame in under half a second and the rest
-at about twice real time. So such a camera's recording is fetched as one cut
-from its start to its end (``bridge.ReolinkHostHandle.async_stream_cut``),
+download; a download cut (143) over Home Assistant's own session to it
+brings the first key frame in under half a second and the rest at about
+twice real time. So such a camera's recording is fetched as one cut from
+its start to its end (``bridge.ReolinkHostHandle.async_stream_cut``),
 its blocks are muxed into fragmented MP4 (``baichuan_mux.BaichuanMuxer``,
 the media time 0 at the recording's start) and the bytes stand where an
 NVR's HTTP download would: the cache writes and indexes them alike, and every
@@ -17,20 +17,19 @@ arrive here: reolink-aio routes a payload by its message), and its stats say
 which (``anchor``). The cut's start and end go to the device in its local
 time, as it keeps them.
 
-v0.70.1 (the owner's first try: "timeout", nothing played): the cut keeps
-time itself rather than wait out reolink-aio's 30 s per chunk.
+The cut keeps time itself rather than wait out reolink-aio's 30 s per
+chunk: waiting that long ends in a timeout with nothing played.
 
-v0.70.2 (the owner's second try: "the doorbell stopped after 31 of 227 s"):
-a cut that goes quiet for ``QUIET_S`` before the recording's end is asked
-again from a little before where its media stopped (``RESUME_LEAD_S``), and
-the muxer joins the new span to what it has by the frame counter (Phase 5's
-spans), so a pause, a lost packet or a stall of the device costs a few
-seconds, not the recording. It fails only when a span brings nothing: no
-chunk within ``FIRST_CHUNK_S`` (``RESUME_FIRST_S`` for a later span, which
-may wait for reolink-aio to end the one before), or twice no new media, or
-``MAX_SPANS``. A silence once the recording's length has come is its end (a
-device may not mark it). Pure stream work: the cache holds the stream slot
-and the disk space.
+A cut can go quiet part way (a Doorbell can stop after 31 of 227 s): one that
+goes quiet for ``QUIET_S`` before the recording's end is asked again from a
+little before where its media stopped (``RESUME_LEAD_S``), and the muxer
+joins the new span to what it has by the frame counter, so a pause, a lost
+packet or a stall of the device costs a few seconds, not the recording. It
+fails only when a span brings nothing: no chunk within ``FIRST_CHUNK_S``
+(``RESUME_FIRST_S`` for a later span, which may wait for reolink-aio to end
+the one before), or twice no new media, or ``MAX_SPANS``. A silence once
+the recording's length has come is its end (a device may not mark it). Pure
+stream work: the cache holds the stream slot and the disk space.
 """
 
 import asyncio
@@ -44,11 +43,11 @@ from .baichuan_client import StreamStats
 from .baichuan_media import Block
 from .baichuan_mux import BaichuanMuxer
 
-# The first bytes come within this, or the device sent nothing (12a: 315 ms).
+# The first bytes come within this, or the device sent nothing (typically 315 ms).
 FIRST_CHUNK_S = 20.0
 # A later span's: it may wait for reolink-aio to end the one before (144).
 RESUME_FIRST_S = 35.0
-# A silence this long ends a span (12a: twice real time, no gap).
+# A silence this long ends a span (a cut comes at twice real time, no gap).
 QUIET_S = 6.0
 # A silence counts as the end once the media has come within this of the end.
 END_TOLERANCE_S = 5.0
@@ -107,7 +106,7 @@ async def muxed_cut(
         while True:
             span_began = clock()
             before = muxer.last_time
-            stats = StreamStats(started=span_began, on_block=on_block, analyse=False)
+            stats = StreamStats(started=span_began, on_block=on_block)
             span: dict[str, Any] = {"from_s": round(start - origin_unix, 1)}
             spans.append(span)
             cut["spans"] = len(spans)
@@ -147,7 +146,11 @@ async def muxed_cut(
                         yield data
             span.update(
                 bytes=stats.total_bytes,
-                first_chunk_ms=stats.as_dict()["first_chunk_ms"],
+                first_chunk_ms=(
+                    None
+                    if stats.first_chunk is None
+                    else _ms(stats.started, stats.first_chunk)
+                ),
                 ended=ended,
             )
             if ended == "device":

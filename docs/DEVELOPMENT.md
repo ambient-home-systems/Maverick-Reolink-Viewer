@@ -5,45 +5,83 @@
 ```
 custom_components/reolink_viewer/
   manifest.json      # depends on reolink, ffmpeg, frontend, http, panel_custom, websocket_api
-  __init__.py        # setup: compat check, scheduler, static path, sidebar panel
-  config_flow.py     # single instance, no options
+  __init__.py        # setup and unload, as a short list of named steps
+  services.py        # builds the runtime data's services; prepares and shuts them down
+  panel.py           # static path, sidebar panel, the dashboard card's module
+  models.py          # runtime data of the config entry
+  config_flow.py     # single instance, needs the Reolink integration; options in sections
   const.py
   bridge.py          # ONLY module that touches the Reolink integration's internals
   devices.py         # device model: hosts, cameras (duplicates merged), entities
   catalog.py         # loads catalog/*.json; catalog keys for entities
   catalog/           # categories.json, settings-catalog.json (keyed by domain, key)
+  factory.py         # each setting's factory value, for Settings' "changed" marks
   scheduler.py       # per-host queue: concurrency limit, priorities, de-duplication
-  media.py           # ffmpeg time-to-first-frame, HTTP first byte / ranged and paced GET
-  mp4.py             # minimal MP4 box reader (layout from a few Range requests)
-  probe.py           # Phase 0 hardware probe
-  probe_playback.py  # Phase 2 gate: recording playback check (opt-in probe section)
   timeconv.py        # camera-local time -> UTC (device DST rules, repeated-hour hints)
   timeline.py        # day/month timelines: permanent cache for past days, 60 s for today
   events.py          # a day's events across cameras (the timetables), the days with
                      # recordings (events/days) and, per Home Assistant user, which are
                      # new (events/recent, events/seen)
+  # Recordings
   vodcache.py        # disk cache of recordings: fills under the stream budget, LRU
+  mp4.py             # minimal MP4 box reader (layout from a few Range requests)
   mp4index.py        # writes a sidx index into cached recordings (fast browser seeks)
   fmp4.py            # indexes a cached recording's fragments as it grows; makes each MSE-ready
   remux.py           # rewrites cached recordings as plain MP4 with ffmpeg (the file player)
+  baichuan_client.py # a minimal, read-only client of the Reolink protocol (download cuts)
+  baichuan_media.py  # the protocol's media blocks: reassembly, parameter sets
+  baichuan_mux.py    # those blocks to fragmented MP4 for Media Source Extensions
+  baichuan_source.py # deep starts and scrub cuts over the Reolink protocol (an option)
+  cutstream.py       # a recording read as a cut over Home Assistant's session (Doorbell)
+  scrub.py           # scrubbing that shows the picture: key frames from the server
+  clips.py           # "Save event": an MP4 of an event, kept a quarter of an hour
   thumbnails.py      # recording thumbnails: time buckets, de-duplication, disk LRU
-  checks.py          # saved check reports, playback and live (a phone's run, read on a desktop)
   views.py           # /mse (HA auth) and signed, short-lived /vod, /clip, /thumb URLs (no camera URLs)
-  websocket_api.py   # status, devices, catalog, probe, timeline/*, playback/*, thumbnail/*
-  live/              # live view (Phase 3):
+  # Unusual activity
+  journal.py         # the detection journal (SQLite) while "Learn what is normal" is on
+  backup.py          # writes the journal's log into its file before a backup
+  unusual/           # the model (ported from Reolink Stamina, MIT; see each file):
+    events.py        #   state changes to the events a person would recognise
+    rates.py         #   what each camera normally sees, by counting
+    score.py         #   how unusual an event is, and the sentence that says why
+    shapes.py        #   a learned profile in words
+    model.py         #   the model built from the journal, kept and scored against
+    live.py          #   scoring as detections happen: the event and the sensors
+    check.py         #   the learning check (notifications against marks, over days)
+    const.py         #   the model's numbers
+  # Everything else
+  wall.py            # each user's saved Wall layouts
+  checks.py          # saved check reports, playback and live (a phone's run, read on a desktop)
+  leftovers.py       # deletes what removed features left on disk
+  websocket_api/     # the panel's websocket commands (async_register_commands):
+    common.py        #   error codes, the loaded entry, a camera's playback source
+    device_info.py   #   status, devices, a device, factory values, the catalog
+    history.py       #   timeline/*, events/*
+    playback.py      #   playback/*, thumbnail/*, media info, the playback check
+    reports.py       #   the checks' saved reports
+    learning.py      #   journal and unusual/*
+    wall_layouts.py  #   wall/* (each user's Wall layouts)
+  live/              # live view:
     binary.py        #   go2rtc: HA's binary, else a pinned download (SHA-256 checked)
     go2rtc.py        #   our go2rtc: config (no secrets), supervision, its API
     streams.py       #   camera streams registered at runtime, held against the stream budget
     relay.py         #   the key-frame cache: one shared MSE feed per stream; keep warm
+    h26x.py          #   H.264/H.265 parameter sets: compare, picture size, rebuild an init
     images.py        #   each camera's last picture, taken while a live page watches
     warm.py          #   keeps warm what the cameras' keep-warm switches ask for
-    soak.py          #   the soak run and samples of what live view holds, for the soak report
+    webrtc.py        #   one WebRTC session with go2rtc, relayed through Home Assistant
     service.py       #   the above per entry; WebRTC sessions
     views.py         #   signed MSE websocket (from the cache), frames and pictures
-    websocket.py     #   live/* commands (WebRTC signaling, pictures, keep warm, capacity test)
-    capacity.py      #   how many streams a host serves at once
-  switch.py          # a "keep live view warm" switch per mains-powered camera
-  models.py          # runtime data of the config entry
+    websocket.py     #   live/* commands (WebRTC signaling, pictures, keep warm)
+  discovery.py       # one discovery of the cameras for every platform; stale entities
+  switch.py          # "Keep live view warm", per mains-powered camera, on its device
+  binary_sensor.py   # "Unusual activity", per camera, while learning is on
+  camera.py          # "<camera> Reolink Viewer" camera entities (an option)
+  sensor.py          # the recording cache's size (diagnostic, off by default)
+  device_trigger.py  # "Something unusual seen on <camera>", on Reolink Viewer's device
+  diagnostics.py     # Download diagnostics (redacted; no camera I/O)
+  issues.py          # repair issues: needs an update, live view unavailable
+  icons.json
   translations/en.json
   frontend_dist/     # built panel bundle (committed; CI checks it matches the source)
 frontend/            # Lit + TypeScript panel, built with Vite
@@ -66,7 +104,7 @@ frontend/            # Lit + TypeScript panel, built with Vite
                      # the timetable of a day's events (timetable.ts), under the board and
                      # in the Events view (events-view.ts)
                      # and the camera's controls (live-controls.ts) and debug view
-                     # (live-debug.ts) over them; the soak report (live-soak.ts)
+                     # (live-debug.ts) over them
   src/playback/      # timeline canvas + math, calendar, event list, player (MSE feeder in
                      # mse-feeder.ts, else a file URL), codec checks, the playback check
                      # (check.ts) and its MSE probe (mse-probe.ts, mse-sample.ts); why
@@ -76,23 +114,31 @@ frontend/            # Lit + TypeScript panel, built with Vite
                      # (player.ts); what the live views share (data.ts); which stream
                      # full screen plays in HD (hd.ts); a tile's debug text
                      # (debug.ts); why video cannot play, in plain words (explain.ts);
-                     # the soak report's text (soak.ts) and what a page
-                     # counts for the soak run (soak-tally.ts); the live check
+                     # the live check
+  src/card/          # the dashboard cards: Reolink camera (camera-card.ts) and Reolink
+                     # Wall (wall-card.ts), their editors, and the wall tablet's sleep
+                     # (tablet.ts); one module (index.ts) loaded on every page
+  src/wall/          # the Wall's layout maths (geometry.ts), arranging (arrange.ts),
+                     # HD in the large tiles (hd.ts) and each device's choice (remember.ts)
+  src/api.ts         # the websocket commands, typed (src/types.ts)
+  src/unusual.ts     # the incidents marked unusual, joined to the timetable's rows
 tests/               # pytest-homeassistant-custom-component; test_mse_browser.py and
                      # test_live_browser.py drive Playwright's Chromium (mse_append.cjs,
                      # live_browser.cjs, live_grid_browser.cjs: the panel's grid);
                      # go2rtc_fixtures.py runs go2rtc and a fake camera
-scripts/             # setup_dev.sh, probe_to_matrix.py, make_mse_sample.py (writes mse-sample.ts),
+scripts/             # setup_dev.sh, make_mse_sample.py (writes mse-sample.ts),
                      # build_release.py (the release package), bump_version.py,
                      # ha_requirements.py (what a Home Assistant release pins for us),
                      # fetch_go2rtc.py (the pinned go2rtc for the tests);
                      # playback_check.js and inspect_recording.js (paste into the browser console);
                      # desktop-check/ runs the playback check in Chrome without clicking;
                      # baichuan/ turns a Wireshark capture of the Reolink client into a
-                     # redacted Baichuan message log (Phase 5a, see its README);
+                     # redacted Baichuan message log (see its README);
                      # scrub_check.cjs drags the preview's timeline and counts long
                      # tasks, then pinches it with touch on a phone-sized page;
-                     # a11y_check.cjs checks every view with axe-core and the keyboard
+                     # a11y_check.cjs checks every view with axe-core and the keyboard;
+                     # preview_capture.cjs takes the docs' pictures from the preview;
+                     # install_check.py installs the release in a clean Home Assistant
 ```
 
 ## Environment
@@ -212,7 +258,7 @@ pytest tests/test_live_go2rtc.py tests/test_live_browser.py
 Tests set up HA's real Reolink integration on a mocked `reolink_aio.api.Host`.
 `tests/ha_reolink_mock.py` is a verbatim copy of `_init_host_mock` from HA core's
 `tests/components/reolink/conftest.py` (re-sync it when bumping the HA pin);
-`tests/conftest.py` adds what the bridge and the probe read. Media tests run real
+`tests/conftest.py` adds what the bridge reads. Media tests run real
 ffmpeg against a generated clip when ffmpeg is installed and skip otherwise.
 
 ## User docs

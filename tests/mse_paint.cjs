@@ -1,10 +1,10 @@
-// v0.63.10: does the drag painter (frontend/src/playback/scrub-paint.ts,
+// Does the drag painter (frontend/src/playback/scrub-paint.ts,
 // MsePainter: where there is no WebCodecs) show a lone key frame from a stream
 // whose decoder holds frames back?
 //
-// The owner's Chrome on the LAN showed no picture while dragging: each was
-// buffered at its time, but the video stayed at ready state 1 and never
-// seeked, as the Mac's decoder held the frame for more. Chromium's own decoder
+// Without it, Chrome on a Mac shows no picture while dragging: each is
+// buffered at its time, but the video stays at ready state 1 and never
+// seeks, as the Mac's decoder holds the frame for more. Chromium's own decoder
 // does the same when the stream's SPS says its frames are reordered (an x264
 // recording with B-frames), so that is what this runs, through the painter's
 // own code, built with the frontend's Vite.
@@ -77,8 +77,8 @@ async function run(pictures) {
   };
   // Drawn within a second of the painter saying so: it says so once the video
   // has the frame at its time, which a busy machine may draw a moment later
-  // (one run beside the other browser checks read black at once, v0.63.15).
-  // Code that never shows it (v0.63.9's) stays black for good.
+  // (beside the other browser checks, a check at once can read black).
+  // Code that never shows it stays black for good.
   const lit = async (video) => {
     for (let i = 0; i < 20; i += 1) {
       if (litNow(video)) return true;

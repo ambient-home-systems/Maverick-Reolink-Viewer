@@ -17,56 +17,26 @@
   its key-frame cache.
 - ``live/preload`` (admin): keep a stream warm (its feed open, a key frame
   cached), or stop.
-- ``live/capacity`` (admin): the capacity test of a host, as a subscription.
-- ``live/integrity`` (admin): the picture integrity check of one camera
-  stream (Phase 13 step 1, ``integrity.py``), as a subscription.
-- ``live/soak``: the soak run, the samples since it started (or a time;
-  with no run, every sample kept), and one taken now once live view is up
-  (``soak.py``).
-- ``live/soak/count``: what a grid counted since it last reported, added to
-  the soak run (which it starts if there is none).
-- ``live/soak/start``: start the soak run over.
 """
 
 from datetime import timedelta
 import logging
-from pathlib import Path
 from typing import Any
 
 import probatio
 
 from custom_components.reolink_viewer import devices
-from custom_components.reolink_viewer.const import DOMAIN, INTEGRITY_DIR
+from custom_components.reolink_viewer.const import DOMAIN
 from custom_components.reolink_viewer.models import ReolinkViewerConfigEntry
 from custom_components.reolink_viewer.unusual.events import SUBJECTS
 from custom_components.reolink_viewer.views import LiveGrant, LiveImageGrant, sign
 from homeassistant.components import websocket_api
-from homeassistant.components.ffmpeg import get_ffmpeg_manager
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.util.ssl import SSLCipherList
 
-from .capacity import (
-    MAX_MAINS,
-    CapacityError,
-    CapacityTest,
-    SlotsBusyError,
-    busy_reason,
-)
 from .go2rtc import Go2rtcError, redact
 from .images import CameraImage
-from .integrity import (
-    AGAINST,
-    AGAINST_RECORDING,
-    DEFAULT_MINUTES,
-    MAX_MINUTES,
-    MIN_MINUTES,
-    IntegrityCheck,
-    IntegrityError,
-)
 from .service import LiveService, WebRtcSession
-from .soak import KEEP, MAX_CAMERAS, SAMPLE_S, WARMUP_S
 from .streams import LiveError, LiveStream
 from .views import LIVE_FRAME_PATH, LIVE_IMAGE_PATH, LIVE_MSE_PATH
 from .warm import keep_warm_unique_id
@@ -96,14 +66,6 @@ def async_register_live_commands(hass: HomeAssistant) -> None:
         ws_live_images,
         ws_live_state,
         ws_live_preload,
-        ws_live_capacity,
-        ws_live_integrity,
-        ws_live_soak,
-        ws_live_soak_count,
-        ws_live_soak_start,
-        ws_live_card_log,
-        ws_live_card_log_add,
-        ws_live_card_log_clear,
     ):
         websocket_api.async_register_command(hass, command)
 
@@ -114,7 +76,7 @@ def _live(
     entries: list[ReolinkViewerConfigEntry] = hass.config_entries.async_loaded_entries(
         DOMAIN
     )
-    if not entries or entries[0].runtime_data.live is None:
+    if not entries:
         connection.send_error(msg_id, ERR_NOT_LOADED, "Reolink Viewer is not loaded")
         return None
     return entries[0], entries[0].runtime_data.live
@@ -140,7 +102,7 @@ _STREAM_SCHEMA: dict[probatio.Marker | str, Any] = {
     probatio.Required("connection_id"): str,
     probatio.Required("stream"): STREAM,
 }
-# HD in a Wall tile (Phase 9 step 3): a stream not running yet starts only on a
+# HD in a Wall tile: a stream not running yet starts only on a
 # free stream slot, and ends when another stream needs the slot.
 _SPARE: dict[probatio.Marker | str, Any] = {
     probatio.Optional("spare", default=False): bool,
@@ -176,8 +138,8 @@ def ws_live_cameras(
         hass, warm=lambda source, kind: LiveStream(source, kind).name in warm
     )
     entities = er.async_get(hass)
-    # Phase 9 step 4: each camera's detection sensors, by entity id, with the
-    # event type each stands for, so a Wall tile lights up while one is on.
+    # Each camera's detection sensors, by entity id, with the event type
+    # each stands for, so a Wall tile lights up while one is on.
     detection: dict[str, dict[str, str]] = {}
     for sensor in devices.async_detection_sensors(hass).values():
         detection.setdefault(sensor.camera_id, {})[sensor.entity_id] = event_type(
@@ -381,174 +343,6 @@ def ws_live_images(
 
 
 @websocket_api.websocket_command(
-    {
-        probatio.Required("type"): f"{DOMAIN}/live/soak",
-        probatio.Optional("since"): int,
-    }
-)
-@websocket_api.async_response
-async def ws_live_soak(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Return the soak run, the samples since it started (or a time), and one now.
-
-    While live view may still be coming up after Home Assistant started, no
-    sample is taken now (``now`` is None): it would count what is not up yet.
-    """
-    if (resolved := _live(hass, connection, msg["id"])) is None:
-        return
-    soak = resolved[1].soak
-    now = None if soak.warming_up else await soak.async_sample()
-    run = soak.run
-    # Since the run started; with no run yet, every sample kept.
-    since = msg.get("since", run["started_at"] if run else 0)
-    connection.send_result(
-        msg["id"],
-        {
-            "sample_s": SAMPLE_S,
-            "keep_s": KEEP * SAMPLE_S,
-            "warmup_s": WARMUP_S,
-            "started_at": soak.started_at,
-            "run": run,
-            "samples": soak.samples(since),
-            "now": now,
-        },
-    )
-
-
-# What a page may say about itself, and what one report may add.
-_SOAK_DEVICE = probatio.All(str, probatio.Length(min=1, max=64))
-_SOAK_MS = probatio.All(int, probatio.Range(min=0, max=7 * 24 * 3_600_000))
-_SOAK_COUNT = probatio.All(int, probatio.Range(min=0, max=100_000))
-
-
-@callback
-@websocket_api.websocket_command(
-    {
-        probatio.Required("type"): f"{DOMAIN}/live/soak/count",
-        probatio.Required("device"): _SOAK_DEVICE,
-        probatio.Optional("opens", default=0): _SOAK_COUNT,
-        probatio.Optional("open_ms", default=0): _SOAK_MS,
-        probatio.Optional("visible_ms", default=0): _SOAK_MS,
-        probatio.Optional("tiles", default=list): probatio.All(
-            [
-                {
-                    probatio.Required("camera"): probatio.All(
-                        str, probatio.Length(min=1, max=128)
-                    ),
-                    probatio.Optional("plays", default=0): _SOAK_COUNT,
-                    probatio.Optional("drops", default=0): _SOAK_COUNT,
-                    probatio.Optional("failures", default=0): _SOAK_COUNT,
-                }
-            ],
-            probatio.Length(max=MAX_CAMERAS),
-        ),
-    }
-)
-def ws_live_soak_count(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Add what a grid counted since it last reported to the soak run."""
-    if (resolved := _live(hass, connection, msg["id"])) is None:
-        return
-    run = resolved[1].soak.count(
-        msg["device"],
-        opens=msg["opens"],
-        open_ms=msg["open_ms"],
-        visible_ms=msg["visible_ms"],
-        tiles=msg["tiles"],
-    )
-    connection.send_result(msg["id"], {"started_at": run["started_at"]})
-
-
-@callback
-@websocket_api.websocket_command(
-    {
-        probatio.Required("type"): f"{DOMAIN}/live/soak/start",
-        probatio.Required("device"): _SOAK_DEVICE,
-        probatio.Optional("grid_open", default=False): bool,
-    }
-)
-def ws_live_soak_start(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Start the soak run over (the grid open on the page asking, or not)."""
-    if (resolved := _live(hass, connection, msg["id"])) is None:
-        return
-    run = resolved[1].soak.start_over(msg["device"], grid_open=msg["grid_open"])
-    connection.send_result(msg["id"], {"run": run})
-
-
-# One event a dashboard card's page saw (live/card_log.py): when (epoch ms),
-# what, which card, and a few words.
-_CARD_EVENT = probatio.Schema(
-    {
-        probatio.Required("at"): probatio.All(int, probatio.Range(min=0)),
-        probatio.Required("what"): probatio.All(str, probatio.Length(min=1, max=40)),
-        probatio.Optional("card"): probatio.All(str, probatio.Length(max=80)),
-        probatio.Optional("detail"): probatio.All(str, probatio.Length(max=200)),
-    }
-)
-
-
-@callback
-@websocket_api.websocket_command({probatio.Required("type"): f"{DOMAIN}/live/card_log"})
-def ws_live_card_log(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Return what the dashboard cards saw, per device."""
-    if (resolved := _live(hass, connection, msg["id"])) is None:
-        return
-    connection.send_result(msg["id"], {"devices": resolved[1].card_log.logs()})
-
-
-@callback
-@websocket_api.websocket_command(
-    {
-        probatio.Required("type"): f"{DOMAIN}/live/card_log/add",
-        probatio.Required("device"): _SOAK_DEVICE,
-        probatio.Required("events"): probatio.All(
-            [_CARD_EVENT], probatio.Length(max=300)
-        ),
-    }
-)
-def ws_live_card_log_add(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Add what a page's dashboard cards saw since its last report."""
-    if (resolved := _live(hass, connection, msg["id"])) is None:
-        return
-    resolved[1].card_log.add(msg["device"], msg["events"])
-    connection.send_result(msg["id"])
-
-
-@callback
-@websocket_api.websocket_command(
-    {probatio.Required("type"): f"{DOMAIN}/live/card_log/clear"}
-)
-def ws_live_card_log_clear(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Start the cards' log over (before a night's check, say)."""
-    if (resolved := _live(hass, connection, msg["id"])) is None:
-        return
-    resolved[1].card_log.clear()
-    connection.send_result(msg["id"])
-
-
-@websocket_api.websocket_command(
     {probatio.Required("type"): f"{DOMAIN}/live/state", **_STREAM_SCHEMA}
 )
 @websocket_api.async_response
@@ -613,166 +407,3 @@ async def ws_live_preload(
     connection.send_result(
         msg["id"], {"preloaded": live.relay.warm_streams(), "key_frame": key_frame}
     )
-
-
-@websocket_api.websocket_command(
-    {
-        probatio.Required("type"): f"{DOMAIN}/live/capacity",
-        probatio.Required("host_id"): str,
-        probatio.Optional("include_main", default=True): bool,
-        probatio.Optional("include_fill", default=True): bool,
-        probatio.Optional("mains", default=1): probatio.All(
-            int, probatio.Range(min=1, max=MAX_MAINS)
-        ),
-    }
-)
-@websocket_api.require_admin
-@websocket_api.async_response
-async def ws_live_capacity(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Run the capacity test of a host; events: progress, then result or error."""
-    if (resolved := _live(hass, connection, msg["id"])) is None:
-        return
-    entry, live = resolved
-    sources = devices.async_host_live_sources(hass, msg["host_id"])
-    if not sources:
-        connection.send_error(
-            msg["id"], websocket_api.ERR_NOT_FOUND, "No cameras on that host"
-        )
-        return
-
-    if live.capacity_lock.locked():
-        connection.send_error(msg["id"], ERR_LIVE, "A capacity test is running")
-        return
-
-    def send(event: dict[str, Any]) -> None:
-        connection.send_message(websocket_api.event_message(msg["id"], event))
-
-    async def run() -> None:
-        async with live.capacity_lock:
-            await test()
-
-    host_id = sources[0].entry_id
-    scheduler = entry.runtime_data.scheduler
-
-    async def test() -> None:
-        try:
-            server = await live.async_server()
-            test = CapacityTest(
-                hass,
-                scheduler,
-                server,
-                async_get_clientsession(
-                    hass, verify_ssl=False, ssl_cipher=SSLCipherList.INSECURE
-                ),
-                sources,
-                include_main=msg["include_main"],
-                include_fill=msg["include_fill"],
-                mains=msg["mains"],
-                progress=lambda text: send({"type": "progress", "message": text}),
-            )
-            # The cameras kept warm hold most of the host's slots: set aside.
-            async with live.relay.async_set_aside(host_id) as aside:
-                if aside:
-                    cameras = f"{aside} camera{'s' if aside > 1 else ''}"
-                    send(
-                        {
-                            "type": "progress",
-                            "message": f"set aside the {cameras} kept warm until "
-                            "the test ends",
-                        }
-                    )
-                report = await test.async_run()
-            report["warm_set_aside"] = aside
-            send({"type": "result", "report": report})
-        except SlotsBusyError:
-            in_use = scheduler.host(host_id).streams.stats()["streams"]
-            message, advice = busy_reason(live.registry.held(host_id), in_use)
-            send({"type": "error", "message": message, "advice": advice})
-        except (CapacityError, LiveError, Go2rtcError) as err:
-            send({"type": "error", "message": redact(str(err))})
-        except Exception as err:
-            _LOGGER.exception("Live capacity test failed")
-            send({"type": "error", "message": redact(str(err) or type(err).__name__)})
-
-    connection.send_result(msg["id"])
-    task = hass.async_create_background_task(run(), "reolink_viewer live capacity")
-    connection.subscriptions[msg["id"]] = task.cancel
-
-
-@websocket_api.websocket_command(
-    {
-        probatio.Required("type"): f"{DOMAIN}/live/integrity",
-        probatio.Required("connection_id"): str,
-        probatio.Required("stream"): STREAM,
-        probatio.Optional("minutes", default=DEFAULT_MINUTES): probatio.All(
-            int, probatio.Range(min=MIN_MINUTES, max=MAX_MINUTES)
-        ),
-        # The recording of the same minutes, or the stream over HTTP-FLV too.
-        probatio.Optional("against", default=AGAINST_RECORDING): probatio.In(AGAINST),
-    }
-)
-@websocket_api.require_admin
-@websocket_api.async_response
-async def ws_live_integrity(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Check one camera stream's live picture (Phase 13.1).
-
-    Against its recording, or against the same stream read over HTTP-FLV.
-
-    Events: progress, then result (the report) or error. Unsubscribing stops it.
-    """
-    if (resolved := _live(hass, connection, msg["id"])) is None:
-        return
-    entry, live = resolved
-    try:
-        source = devices.async_live_source(hass, msg["connection_id"])
-    except devices.DeviceNotFoundError:
-        connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Unknown camera")
-        return
-    if live.integrity_lock.locked():
-        connection.send_error(
-            msg["id"], ERR_LIVE, "A picture integrity check is running"
-        )
-        return
-
-    def send(event: dict[str, Any]) -> None:
-        connection.send_message(websocket_api.event_message(msg["id"], event))
-
-    data = entry.runtime_data
-    check = IntegrityCheck(
-        hass,
-        registry=live.registry,
-        server=live.async_server,
-        timeline=data.timeline,
-        baichuan=data.baichuan,
-        ffmpeg=get_ffmpeg_manager(hass).binary,
-        directory=Path(hass.config.cache_path(DOMAIN)) / INTEGRITY_DIR,
-        source=source,
-        stream=msg["stream"],
-        minutes=msg["minutes"],
-        progress=lambda text: send({"type": "progress", "message": text}),
-        against=msg["against"],
-    )
-
-    async def run() -> None:
-        async with live.integrity_lock:
-            try:
-                send({"type": "result", "report": await check.async_run()})
-            except (IntegrityError, LiveError, Go2rtcError) as err:
-                send({"type": "error", "message": redact(str(err))})
-            except Exception as err:
-                _LOGGER.exception("Picture integrity check failed")
-                send(
-                    {"type": "error", "message": redact(str(err) or type(err).__name__)}
-                )
-
-    connection.send_result(msg["id"])
-    task = hass.async_create_background_task(run(), "reolink_viewer live integrity")
-    connection.subscriptions[msg["id"]] = task.cancel

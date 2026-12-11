@@ -5,7 +5,6 @@ import {
   deviceTypeLabel,
   encodingLabel,
   portLabel,
-  probeFilename,
 } from "./format";
 
 describe("format", () => {
@@ -37,11 +36,5 @@ describe("format", () => {
     expect(portLabel(true)).toBe("on");
     expect(portLabel(false)).toBe("off");
     expect(portLabel(null)).toBe("unknown");
-  });
-
-  it("builds a filesystem-safe probe filename", () => {
-    expect(probeFilename(new Date("2026-10-17T12:34:56.789Z"))).toBe(
-      "reolink-viewer-probe-2026-10-17T12-34-56.json",
-    );
   });
 });

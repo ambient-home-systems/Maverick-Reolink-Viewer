@@ -1,4 +1,4 @@
-"""Saving an event (Phase 11 step 2): an MP4 of it, with a margin either side.
+"""Saving an event: an MP4 of it, with a margin either side.
 
 "Save event" on the Playback page asks for the stretch of the recording from
 the event's start minus the margin before it to its end plus the margin after

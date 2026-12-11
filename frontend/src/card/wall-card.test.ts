@@ -9,7 +9,6 @@ vi.mock("../live/player", async () => {
   class FakePlayer {
     running = false;
     events: { at: number; text: string }[] = [];
-    onCount: () => void = () => undefined;
     state = { kind: "idle" };
     constructor(
       _hass: unknown,

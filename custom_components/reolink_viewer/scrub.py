@@ -1,4 +1,4 @@
-"""Scrubbing that shows the picture (Phase 10 step 1): key frames from the server.
+"""Scrubbing that shows the picture: key frames from the server.
 
 While the pointer is held down on the timeline, the browser asks over a scrub
 session (``views.ScrubView``, a websocket behind a signed path) for the
@@ -16,12 +16,12 @@ fastest first:
 2. **the disk cache** (``VodCache.async_key_frame``): the recording's
    original, or a cut of it, as on disk now: a file read, no device I/O;
 3. **a scrub cut** (``BaichuanSource.async_key_frame``): 2 s of the sub stream
-   from the device, its first key frame (166-182 ms back to back on the
-   owner's NVR);
+   from the device, its first key frame (166-182 ms back to back on an
+   NVR);
 4. **the thumbnail** (``snapshot_past``, a JPEG) where the Reolink protocol
    cannot be used (the option off, a device that refuses it).
 
-Always the sub stream, whichever plays (H.264 on every owned camera). The
+Always the sub stream, whichever plays (H.264 on every camera tested). The
 recording is found in the day the browser shows, as the timeline has it: a
 moment between recordings has no picture, and asks the device nothing.
 """
@@ -52,12 +52,12 @@ _LOGGER = logging.getLogger(__name__)
 
 STREAM = "sub"
 # A key frame found earlier answers a moment up to the camera's key-frame
-# interval after it, and this much more; 4 s (five of the owner's six
-# cameras) until a cut has shown the camera's.
+# interval after it, and this much more; 4 s (five of six
+# cameras tested) until a cut has shown the camera's.
 DEFAULT_INTERVAL_MS = 4_000
 INTERVAL_SLACK_MS = 500
 # A picture is answered within this (s), found or not: under the browser's
-# 5 s (scrub-client's ASK_TIMEOUT_MS), so a late one says why (v0.63.1).
+# 5 s (scrub-client's ASK_TIMEOUT_MS), so a late one says why.
 ANSWER_S = 4.0
 # The scrub store's size on disk.
 STORE_BYTES = 64 * 1024**2
@@ -260,8 +260,8 @@ class ScrubService:
         Raises :class:`ScrubError` when there is none (between recordings, no
         key frame in time, the device busy or refusing), within ``ANSWER_S``:
         a picture that waits longer (the camera's channel or the cache held by
-        something else) is answered as late, never left unanswered (v0.63.1:
-        in the owner's run every ask waited past the browser's 5 s).
+        something else) is answered as late, never left unanswered (on
+        an NVR under load, every ask can wait past the browser's 5 s).
         """
         try:
             async with asyncio.timeout(ANSWER_S):

@@ -1,4 +1,4 @@
-// Phase 8.3: the incidents marked unusual (unusual/marks), joined to the
+// The incidents marked unusual (unusual/marks), joined to the
 // timetable's rows. The camera's own events are the rows; a mark's events (one
 // per camera that saw its incident) are joined to them by camera and
 // overlapping time, a little slack either side. An event of a marked incident

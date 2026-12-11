@@ -4,7 +4,6 @@ go2rtc starts on first use (the panel's first live request), not with the
 entry, so an installation that never watches live never runs it.
 """
 
-import asyncio
 from collections.abc import Callable
 from dataclasses import dataclass, field
 import logging
@@ -17,11 +16,9 @@ from aiohttp import ClientSession, ClientWebSocketResponse
 from custom_components.reolink_viewer.scheduler import Scheduler
 from homeassistant.core import HomeAssistant
 
-from .card_log import CardLog
 from .go2rtc import Go2rtcServer
 from .images import LiveImages
 from .relay import MseRelay
-from .soak import SoakRecorder
 from .streams import StreamRegistry
 from .warm import WarmKeeper
 
@@ -67,15 +64,7 @@ class LiveService:
         self.relay = MseRelay(hass, self.registry, self.async_server)
         # Keeps warm what the cameras' switches ask for (started by setup).
         self.warm = WarmKeeper(hass, self.relay)
-        # Samples for the soak report (started by setup).
-        self.soak = SoakRecorder(hass, self)
-        # What the dashboard cards saw, per device (call card_log.async_load).
-        self.card_log = CardLog(hass)
         self.sessions: dict[str, WebRtcSession] = {}
-        # One capacity test at a time (it holds a host for itself).
-        self.capacity_lock = asyncio.Lock()
-        # Phase 13 step 1: one picture integrity check at a time.
-        self.integrity_lock = asyncio.Lock()
 
     async def async_server(self) -> Go2rtcServer:
         """Start go2rtc if needed and wait until it answers."""
@@ -104,7 +93,6 @@ class LiveService:
             if session.ws is not None:
                 await session.ws.close()
         self.sessions.clear()
-        await self.soak.async_shutdown()
         await self.warm.async_shutdown()
         await self.images.async_shutdown()
         await self.relay.async_shutdown()

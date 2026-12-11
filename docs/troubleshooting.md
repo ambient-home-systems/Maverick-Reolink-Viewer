@@ -42,6 +42,10 @@ What still works: your cameras keep recording, the Reolink app works as before, 
 your devices and their settings are still on the **Devices** page. Live view,
 recordings and events are off until Reolink Viewer is updated.
 
+Home Assistant's **Settings → System → Repairs** shows the same message. Reolink
+Viewer checks again each time a Reolink entry loads or reloads, so the message goes
+away by itself once the cause is gone.
+
 What to do:
 
 1. In HACS, look for an update to Reolink Viewer. Install it and restart Home
@@ -82,6 +86,17 @@ Nothing is wrong: Home Assistant's Reolink integration has no devices yet. Add t
 under **Settings → Devices & services → Add integration → Reolink**, with the NVR's or
 camera's address, user name and password. An NVR brings all of its cameras with it.
 They appear in Reolink Viewer once the integration has loaded them.
+
+### Reolink Viewer is retrying setup
+
+> **Reolink Viewer cannot use its cache folder …: No space left on device.**
+
+**Settings → Devices & services → Reolink Viewer** says **Retrying setup** with this
+message when Reolink Viewer cannot create or read one of the folders where it keeps
+copies of recordings, pictures and saved clips. The folder named is inside Home
+Assistant's configuration folder. The usual causes are a full disk, or a folder that
+Home Assistant is not allowed to write to. Free some space (or fix the folder's
+permissions), and Reolink Viewer sets itself up on its next try, without a restart.
 
 ### After an update
 
@@ -179,6 +194,13 @@ video to the panel. Restart Home Assistant. If the message comes back, run the
 runs. Home Assistant's log (**Settings → System → Logs**, search for "go2rtc") says
 why it stopped; include those lines when you report it.
 
+When the service cannot run at all, **Settings → System → Repairs** also says **Live
+view is unavailable**, with the reason. Usually Home Assistant could not download it:
+the first time live view is used, Reolink Viewer downloads a fixed version of go2rtc
+from GitHub, unless Home Assistant already has one. Check that Home Assistant can
+reach the internet. Reolink Viewer tries again every minute, and the repair goes
+away once live view runs. Recordings, events and settings work meanwhile.
+
 > **This browser cannot play this camera's video.**
 
 The camera sends its video in a format this browser cannot play, usually H.265 (also
@@ -229,8 +251,8 @@ briefly loses its network. The tile starts again by itself.
 > **Live video stopped.**
 
 Live video stopped for another reason. The tile tries again by itself. If it keeps
-happening, open the tile's **ⓘ** view, press **Copy**, and include that text when
-you ask for help.
+happening, an administrator can open the tile's **ⓘ** view, press **Copy**, and
+include that text when you ask for help.
 
 In full screen, **HD cannot play:** followed by one of these messages means the HD
 video could not start; full screen keeps playing the smaller stream meanwhile.
@@ -261,8 +283,7 @@ that is not kept warm takes 1 to 4 seconds to start, depending on when you open 
 Some networks cut long video connections every few minutes. When the page sees that
 happen twice, it switches its cameras to another way of streaming (WebRTC) for an
 hour, which these networks leave alone. Nothing needs doing. If video still drops,
-run the live check on that network, and the [soak report](user-guide.md#the-soak-report)
-to see how live view holds up over a day.
+run the live check on that network.
 
 ### Full screen shows SD, not HD
 
@@ -282,10 +303,7 @@ stream cannot play, full screen stays in SD.
 ### Battery cameras and doorbells
 
 To save their battery, battery cameras stay asleep until you tap them, are never kept
-warm, and are skipped by the hardware probe unless you ask for them. A doorbell on
-wired power is watched like any other camera. The
-[soak report](user-guide.md#the-soak-report) checks that battery cameras slept while
-nobody was watching.
+warm. A doorbell on wired power is watched like any other camera.
 
 ### No Talk button
 
@@ -427,7 +445,8 @@ The recorder has the recording, but nothing in it. Pick another event.
 Reolink Viewer fetches a battery doorbell's recordings from its SD card over Home
 Assistant's own connection to it, and the doorbell sent nothing, or stopped part way.
 Check that it is online and on wired power, then play the recording again. If it keeps
-happening, open **Details** under the player: it says how far the recording came.
+happening, an administrator can open **Details** under the player: it says how far
+the recording came.
 
 The doorbell sends one recording at a time. The one you pick goes first, and stops any
 other it was sending; meanwhile the player says "Waiting for the doorbell to finish
@@ -464,9 +483,10 @@ and goes back to SD.
 
 ### A start deep in a recording is still slow
 
-With **Start deep in recordings over the Reolink protocol** on (the default; see the user guide,
+With **Faster seeking in recordings** on (the default; see the user guide,
 Playback), a start more than 30 seconds past what is copied should show its first
-picture in about a second. When it does not, **Details** under the player says why, on
+picture in about a second. When it does not, **Details** under the player (shown to
+administrators) says why, on
 the line about the recording, after **Reolink protocol cut not used:**
 
 - **"no stream slot within 5 s …"**: the recorder had no stream to spare. The start
@@ -524,7 +544,7 @@ off stops it being tried.
 
 ## Checks and reports
 
-The live check, the playback check and the soak report say first, in a headline, how
+The live check and the playback check say first, in a headline, how
 things went. Each line under it starts with a word:
 
 | Word | Means |
@@ -558,9 +578,8 @@ with:
 - the camera or NVR model and its firmware (its **Overview**);
 - the device and network you watched from ("iPhone app through Nabu Casa");
 - the message you saw, and the text under its **Details**;
-- for live view, the tile's **ⓘ** view: press **Copy** and paste it;
+- for live view, the tile's **ⓘ** view (administrators): press **Copy** and paste it;
 - the check's report: press its **Copy** button and paste it;
-- for a problem with a camera model, the hardware probe's file (administrators:
-  **Devices → Hardware probe → Run probe**). The probe only reads from your cameras,
-  and leaves passwords, addresses, serial numbers and other private details out of
-  the file.
+- Reolink Viewer's diagnostics file (administrators:
+  **Settings → Devices & services → Reolink Viewer → ⋮ → Download diagnostics**). It leaves passwords, addresses, serial numbers and other private details
+  out.

@@ -1,9 +1,9 @@
-"""Deep starts over the Reolink protocol (Phase 5b step 2, an opt-in prototype).
+"""Deep starts over the Reolink protocol (an opt-in prototype).
 
-A start deep in a recording that is not cached yet waits, on the Phase 2 path,
-for the download to reach it (6.9 to 13.0 s 45 minutes into an hour). Here the
+A start deep in a recording that is not cached yet waits, on the plain download
+path, for the download to reach it (6.9 to 13.0 s 45 minutes into an hour). Here the
 device is asked for that moment instead: a download cut by time range
-(command 143, chosen in step 1, docs/baichuan-playback.md §6.3) from a few
+(command 143, docs/baichuan-playback.md §6.3) from a few
 seconds before it to the recording's end. Its first key frame comes in about
 200 ms and the rest at many times real time; :class:`BaichuanMuxer` makes
 fragments of it, written to a file of their own beside the recording's and
@@ -13,7 +13,7 @@ indexed like it (``fmp4.FragmentIndex``), so the MSE view serves both alike.
   out ``IDLE_LOGOUT_S`` after the last one ends: at most one extra logged-in
   user per host, whatever the number of viewers.
 - Cuts of one channel take turns (the device tells streams apart by channel,
-  so one downloads at a time; Phase 5c): a new cut never stops another. One
+  so one downloads at a time): a new cut never stops another. One
   that must wait asks the channel's current cut to give its turn up, which it
   does once it has a fragment: it ends its span there (144) and joins on
   later, by the counter, as spans join. A new cut (its viewer waits for the
@@ -30,9 +30,9 @@ indexed like it (``fmp4.FragmentIndex``), so the MSE view serves both alike.
   a word: a tab closed), and with it the login.
 - Each cut holds a slot of the host's stream budget, at playback priority, and
   gives up if none is free within ``SLOT_TIMEOUT_S``. With none free at once
-  it first asks for its recording's download's (``borrow``, Phase 5c): a
+  it first asks for its recording's download's (``borrow``): a
   deep start costs the device one stream. The login runs as a scheduler job.
-- The method per host (Phase 5c): a device that refuses the protocol (its
+- The method per host: a device that refuses the protocol (its
   port closed, the login or the download cut refused, no nonce) before any
   cut of it came through is not asked again for ``UNSUPPORTED_RETRY_S``; its
   starts go straight to the download, and ``stats()`` says why. Timeouts, a lost connection or no free stream
@@ -40,21 +40,21 @@ indexed like it (``fmp4.FragmentIndex``), so the MSE view serves both alike.
 - Each camera's counter rate, once a cut has measured it over
   ``KEEP_RATE_SPAN_S``, is kept (an HA store) and given to the muxer of its
   next cut, so its frames are on the right clock from the first one. The time
-  the muxer takes is counted (``mux_ms``: the HA host's load, Phase 5c).
+  the muxer takes is counted (``mux_ms``: the HA host's load).
 - The media times are the recording's (0 at its start); the cut's start and
   end are sent in the device's local time (``timeconv``'s zone, from the
   bridge), as the device keeps them.
 
-Scrub cuts (Phase 10 step 1, :meth:`BaichuanSource.async_key_frame`): for a
+Scrub cuts (:meth:`BaichuanSource.async_key_frame`): for a
 moment a drag passes that is not on disk, a 2-second cut of the sub stream
 from that moment, ended (144) as soon as a key frame past the moment is in,
 and the last key frame at or before it handed back alone (``fmp4.key_sample``;
-the device starts a cut a few seconds early, v0.58.1). It takes
+the device starts a cut a few seconds early). It takes
 its channel's turn as a cut's first span does (the cut downloading gives way
 at its next block, and asks again after it), a stream slot within
 ``SCRUB_SLOT_WAIT_S`` (never the download's), and the host's connection; it
-gives up ``SCRUB_KEY_TIMEOUT_S`` after the device's reply (the owner's probe:
-13 of 343 cuts sent none within 5 s, the rest within 0.3 s). The device tells
+gives up ``SCRUB_KEY_TIMEOUT_S`` after the device's reply (of 343 cuts,
+13 sent none within 5 s, the rest within 0.3 s). The device tells
 a channel's cuts apart by channel only, so a key frame of another cut, still
 arriving, is told apart by its time; and before handing the turn back to a
 cut that waits, the scrub lets its own last blocks pass (``SCRUB_DRAIN_S``;
@@ -91,7 +91,7 @@ from .scheduler import Priority, Scheduler
 _LOGGER = logging.getLogger(__name__)
 
 # The cut starts this long before the asked moment (its first key frame comes
-# 3 s before to 1 s after the asked second, step 1).
+# 3 s before to 1 s after the asked second).
 LEAD_S = 4.0
 IDLE_LOGOUT_S = 30.0
 SLOT_TIMEOUT_S = 5.0
@@ -119,13 +119,13 @@ UNSUPPORTED_RETRY_S = 6 * 3600.0
 KEEP_RATE_SPAN_S = 120
 RATES_STORE_KEY = "reolink_viewer.baichuan_rates"
 ANY_CHANNEL_BITMAP = 255
-# A scrub cut (Phase 10): this much from the moment; its key frame within
+# A scrub cut: this much from the moment; its key frame within
 # this long of the device's reply; a stream slot within this long.
 SCRUB_CUT_S = 2.0
 SCRUB_KEY_TIMEOUT_S = 1.0
 SCRUB_SLOT_WAIT_S = 1.0
 # A key frame this far before or after the moment (s) is the scrub's (the
-# probe: 3 s before to 2 s after); farther, another cut's still arriving.
+# scrub's own comes 3 s before to 2 s after); farther, another cut's still arriving.
 SCRUB_KEY_BEFORE_S = 10
 SCRUB_KEY_AFTER_S = 5
 # Before a waiting cut gets the turn back, a scrub's last blocks pass by.
@@ -184,7 +184,7 @@ class Cut:
     turn_fragments: int = 0
     # Wakes the span's pump (to give way at once).
     waker: asyncio.Event | None = None
-    # A scrub's cut (Phase 10): one key frame, never written to a file.
+    # A scrub's cut: one key frame, never written to a file.
     scrub: bool = False
     _more: asyncio.Event = field(default_factory=asyncio.Event)
 
@@ -360,7 +360,7 @@ class BaichuanSource:
 
         Never of a device that speaks Baichuan over UDP only (the battery
         Doorbell): this client speaks TCP. Its recordings come by a cut over
-        Home Assistant's session instead (Phase 12b, ``cutstream``).
+        Home Assistant's session instead (``cutstream``).
         """
         if not self.enabled or _udp_only(self._hass, entry_id):
             return False
@@ -424,7 +424,7 @@ class BaichuanSource:
         end_ms: int,
         at_ms: float,
     ) -> KeySample:
-        """Cut the sub stream's key frame showing ``at_ms`` (a scrub, Phase 10).
+        """Cut the sub stream's key frame showing ``at_ms`` (a scrub).
 
         Of the recording (UTC ``start_ms``-``end_ms``) at ``at_ms`` (ms of
         media). Raises :class:`CutError` when there is none to give: the
@@ -448,8 +448,8 @@ class BaichuanSource:
         muxer = BaichuanMuxer(origin, asked, rate=rates.get(f"{entry_id}|{channel}"))
         # The picture is answered as soon as it is made; the cut's end, and the
         # drain owed to a cut waiting for the channel, go on after it in the
-        # background, still holding the turn (Phase 10 step 3: a picture waited
-        # for the drain, 0.3 s more each while a recording played the camera).
+        # background, still holding the turn (waiting for the drain would add 0.3 s
+        # to each picture while a recording plays the camera).
         ready: asyncio.Future[KeySample] = asyncio.get_running_loop().create_future()
 
         async def run() -> None:
@@ -512,8 +512,8 @@ class BaichuanSource:
         ``ready`` gets the picture as soon as it is made, before the cut's end
         and the drain (the caller answers with it; this goes on to the end).
 
-        The device starts a cut a few seconds before the moment asked (the
-        owner's CX410, a key frame a second, from 3 s before), so the cut's
+        The device starts a cut a few seconds before the moment asked (a
+        CX410, with a key frame a second, from 3 s before), so the cut's
         key frames near the moment are kept as they come until one is past
         the moment (or the cut ends, or its time is up), and the last at or
         before the moment is the picture: within one key-frame interval of
@@ -552,7 +552,6 @@ class BaichuanSource:
             "support_sub": 1,
             "on_block": on_block,
             "on_chunk": on_chunk,
-            "analyse": False,
         }
         start, end = times
         stream_type = STREAM_TYPES["sub"]
@@ -860,11 +859,10 @@ class BaichuanSource:
         feed = _Feed(muxer, cut)
         cut.waker = feed.arrived
         options: dict[str, Any] = {
-            # With 1 the RLN36 sent the sub stream for a mainStream cut (run 1).
+            # With 1 the RLN36 sends the sub stream for a mainStream cut.
             "support_sub": 1 if cut.stream == "sub" else 0,
             "on_block": feed.block,
             "on_chunk": feed.chunk,
-            "analyse": False,
         }
         start, end = times
         stream_type = STREAM_TYPES.get(cut.stream, STREAM_TYPES["main"])

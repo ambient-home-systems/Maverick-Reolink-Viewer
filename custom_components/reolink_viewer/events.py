@@ -1,13 +1,13 @@
 """A day's events across cameras, for the home view's and Events view's timetables.
 
-And each camera's newest event, for the Wall's strip (``async_latest``, Phase
-9 step 4): today's, else the newest it saw on a day kept here.
+And each camera's newest event, for the Wall's strip (``async_latest``):
+today's, else the newest it saw on a day kept here.
 
 Every camera that records gives that day (by default its camera-local today)
 from the timeline service (cached, and searched through the scheduler like
 any other day), and the events are merged newest first. That includes a camera
-whose recordings cannot be played here (Phase 6: the battery Doorbell's SD
-card), from its event search alone, unless it runs on its battery
+whose recordings cannot be played here (the battery Doorbell's SD card),
+from its event search alone, unless it runs on its battery
 (``devices.async_event_sources``). An event is new for a Home Assistant user
 until they open it or mark everything seen: from the first time a user reads
 the feed, events after that moment count, so a first visit is not a wall of

@@ -1,5 +1,7 @@
 # Hardware matrix
 
+A record: this page was filled by the hardware probe, which was removed in v0.77.0.
+
 Measured behavior of each owned Reolink model, filled from the Phase 0 probe
 (`reolink_viewer/probe`, the panel's **Run probe** button). Later phases pick live
 sources, VOD methods and concurrency limits from this table rather than from

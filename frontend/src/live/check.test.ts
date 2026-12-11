@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { parseInShort } from "../plain";
-import type { CapacityEvent, HomeAssistant, LiveCamera, LiveImagesEvent } from "../types";
+import type { HomeAssistant, LiveCamera, LiveImagesEvent } from "../types";
 import type { SessionResult } from "./session";
 
 // Sessions that play at once (the browser parts are tested in session.test.ts).
@@ -101,7 +101,7 @@ const CAMERAS: LiveCamera[] = [
   },
 ];
 
-function fakeHass(admin: boolean, capacity?: CapacityEvent) {
+function fakeHass(admin: boolean) {
   const calls: Record<string, unknown>[] = [];
   const saved: { setup: string; text: string; done: boolean }[] = [];
   const unsubscribed: string[] = [];
@@ -181,33 +181,6 @@ function fakeHass(admin: boolean, capacity?: CapacityEvent) {
             return Promise.resolve();
           });
         }
-        const report = callback as (event: CapacityEvent) => void;
-        setTimeout(() => {
-          report({ type: "progress", message: "level 1" });
-          if (capacity) {
-            report(capacity);
-            return;
-          }
-          report({
-            type: "result",
-            report: {
-              online_users_before: 2,
-              online_users_after: 2,
-              fill: { channel: 0, duration_s: 3600 },
-              fill_alone_mbit_s: 400,
-              levels: [
-                {
-                  level: 1,
-                  added: "Front Yard Right sub",
-                  first_frame_s: 1.1,
-                  streams: [{ stream: "Front Yard Right sub", fps: 15, expected_fps: 15, longest_gap_s: 0.1 }],
-                  online_users: 2,
-                },
-              ],
-              verdict: { first_failing_level: null, reasons: [] },
-            },
-          });
-        }, 0);
         return Promise.resolve(() => Promise.resolve());
       }),
     },
@@ -236,13 +209,13 @@ afterEach(() => {
 });
 
 describe("LiveCheck", () => {
-  it("measures every connection and stream, warm and stock, and the capacity", async () => {
+  it("measures every connection and stream, warm and stock", async () => {
     outcome.set("webrtc:main", { ok: false, error: "codecs not matched: video:H265" });
     const { hass, calls, saved, unsubscribed } = fakeHass(true);
     const stage = document.createElement("div");
     const check = new LiveCheck(
       hass,
-      { setup: "Desktop Chrome, LAN", streams: ["sub", "main"], warm: true, stock: true, capacity: true },
+      { setup: "Desktop Chrome, LAN", streams: ["sub", "main"], warm: true, stock: true },
       stage,
     );
     vi.spyOn(check as unknown as { _pause(ms: number): Promise<void> }, "_pause").mockResolvedValue();
@@ -263,7 +236,6 @@ describe("LiveCheck", () => {
           grade: "note",
           text: "Compared with Home Assistant's own camera view: this viewer was quicker on 1 of 1 stream (typically 0.8 s against 3.0 s).",
         },
-        { grade: "good", text: "RLN36 kept up with 1 video stream at once." },
       ],
     });
     expect(text).toContain("Reolink Viewer live check v");
@@ -279,13 +251,10 @@ describe("LiveCheck", () => {
     );
     expect(text).toContain("go2rtc log (last 1 lines):\n  WRN [rtsp] error=EOF url=<url>");
     expect(text).toContain("warm: not measured (battery camera: never kept warm)");
-    expect(text).toContain("Capacity test: RLN36");
-    expect(text).toContain("  verdict: every level kept up");
     expect(text).toContain("- WebRTC connected 10 of 10 sessions (10× host/udp ↔ host/udp)");
     expect(text).toContain("- cold WebRTC, main/ext: median –, 0 of 3 played");
     expect(text).toContain("- Home Assistant's view: median 3.00 s, 1 of 1 played; ours (best of cold/warm) faster on 1 of 1");
     expect(text).toContain("- Front Yard Right: via NVR cold sub 0.80 s vs direct cold sub 0.80 s");
-    expect(text).toContain("- capacity RLN36: kept up at every level (1)");
     expect(text).toContain("- first image, HA snapshot: median");
     // Our pictures: listed, then loaded; the Doorbell's was waited for.
     expect(text).toContain("First images (ours, kept on the server): listed in");
@@ -304,141 +273,19 @@ describe("LiveCheck", () => {
     expect(saved.at(-1)?.setup).toBe(`${LIVE_REPORT_PREFIX}Desktop Chrome, LAN`);
   });
 
-  it("says plainly why a capacity test could not run, and what to do", async () => {
-    const { hass } = fakeHass(true, {
-      type: "error",
-      message: "Every stream slot of this host stayed in use for 2 minutes: live view of Garage is open.",
-      advice: "Close live view on other screens and let playback finish, then run the check again.",
-    });
-    const check = new LiveCheck(
-      hass,
-      { setup: "Other", streams: ["sub"], warm: false, stock: false, capacity: true, cameraIds: ["cam1"] },
-      document.createElement("div"),
-    );
-    const text = await check.run();
-    expect(text).toContain(
-      "- Note: RLN36's capacity test could not run. Every stream slot of this host stayed in use for 2 minutes: " +
-        "live view of Garage is open. What to do: Close live view on other screens and let playback finish, then run the check again.",
-    );
-    expect(text).toContain(
-      "  failed: Every stream slot of this host stayed in use for 2 minutes: live view of Garage is open. Close live view",
-    );
-    // Any other failure, as the server words it.
-    const other = new LiveCheck(
-      fakeHass(true, { type: "error", message: "go2rtc is not running" }).hass,
-      { setup: "Other", streams: ["sub"], warm: false, stock: false, capacity: true, cameraIds: ["cam1"] },
-      document.createElement("div"),
-    );
-    expect(await other.run()).toContain("- Note: RLN36's capacity test could not run: go2rtc is not running.");
-  });
-
-  it("says a main the capacity test left out sent no video, not that the host struggled", async () => {
-    const level = {
-      level: 1,
-      added: "Garage sub",
-      first_frame_s: 0.8,
-      streams: [{ stream: "Garage sub", fps: 15, expected_fps: 15, longest_gap_s: 0.1 }],
-      online_users: 2,
-    };
-    const { hass } = fakeHass(true, {
-      type: "result",
-      report: {
-        online_users_before: 2,
-        online_users_after: 2,
-        fill: "no recording in the last 24 h",
-        levels: [level],
-        main_left_out: [
-          { camera: "Back Yard", why: "no frame in 15 s" },
-          { camera: "Garage", why: "no URL" },
-        ],
-        verdict: { first_failing_level: null, reasons: [] },
-      },
-    });
-    const check = new LiveCheck(
-      hass,
-      { setup: "Other", streams: ["sub"], warm: false, stock: false, capacity: true, cameraIds: ["cam1"] },
-      document.createElement("div"),
-    );
-    const text = await check.run();
-    expect(text).toContain("- Good: RLN36 kept up with 1 video stream at once.");
-    expect(text).toContain(
-      "- Note: RLN36's capacity test left out the full-resolution streams of Back Yard and Garage: they sent no video, even on their own. " +
-        "What to do: If their full pictures do not play in the Reolink app either, restart those cameras.",
-    );
-    expect(text).toContain("  main left out: Back Yard main (no frame in 15 s, on its own)");
-    expect(text).not.toContain("struggled");
-    // One camera: its stream.
-    const one = new LiveCheck(
-      fakeHass(true, {
-        type: "result",
-        report: {
-          online_users_before: 2,
-          online_users_after: 2,
-          fill: "no recording in the last 24 h",
-          levels: [level],
-          main_left_out: [{ camera: "Back Yard", why: "no frame in 15 s" }],
-          verdict: { first_failing_level: null, reasons: [] },
-        },
-      }).hass,
-      { setup: "Other", streams: ["sub"], warm: false, stock: false, capacity: true, cameraIds: ["cam1"] },
-      document.createElement("div"),
-    );
-    expect(await one.run()).toContain(
-      "- Note: RLN36's capacity test left out Back Yard's full-resolution stream: it sent no video, even on its own. " +
-        "What to do: If its full picture does not play in the Reolink app either, restart the camera.",
-    );
-  });
-
-  it("says a main that sent nothing while a later one played is the camera's, not the host's limit", async () => {
-    // The owner's 2026-11-06 run: Back Yard's main silent at its level, Garage's main after it at its rate.
-    const sub = { stream: "Garage sub", fps: 15, expected_fps: 15, longest_gap_s: 0.1 };
-    const duo = { stream: "Back Yard main", fps: 0, expected_fps: 20, longest_gap_s: 6 };
-    const garage = { stream: "Garage main", fps: 30, expected_fps: 30, longest_gap_s: 0.1 };
-    const { hass } = fakeHass(true, {
-      type: "result",
-      report: {
-        online_users_before: 2,
-        online_users_after: 2,
-        fill: "no recording in the last 24 h",
-        levels: [
-          { level: 1, added: "Garage sub", first_frame_s: 0.8, streams: [sub], online_users: 2 },
-          { level: 2, added: "Back Yard main", streams: [sub, duo], online_users: 2 },
-          { level: 3, added: "Garage main", first_frame_s: 0.82, streams: [sub, duo, garage], online_users: 2 },
-        ],
-        no_video: ["Back Yard main"],
-        verdict: { first_failing_level: null, reasons: [] },
-      },
-    });
-    const check = new LiveCheck(
-      hass,
-      { setup: "Other", streams: ["sub"], warm: false, stock: false, capacity: true, cameraIds: ["cam1"] },
-      document.createElement("div"),
-    );
-    const text = await check.run();
-    // Two streams kept up: the silent one is not counted.
-    expect(text).toContain("- Good: RLN36 kept up with 2 video streams at once.");
-    expect(text).toContain(
-      "- Note: Back Yard's full-resolution stream sent no video in RLN36's capacity test, while a stream added after it played: " +
-        "the camera's, not RLN36's limit. What to do: If its picture does not play in the Reolink app either, restart the camera.",
-    );
-    expect(text).toContain("  no video: Back Yard main, at its level, while a stream added after it played (the camera's, not the NVR's)");
-    expect(text).not.toContain("struggled");
-  });
-
   it("leaves out what a non-admin cannot run, and stops when asked", async () => {
     const { hass, calls } = fakeHass(false);
     const check = new LiveCheck(
       hass,
-      { setup: "iPhone app, Nabu Casa", streams: ["sub"], warm: true, stock: false, capacity: true, cameraIds: ["cam2"] },
+      { setup: "iPhone app, Nabu Casa", streams: ["sub"], warm: true, stock: false, cameraIds: ["cam2"] },
       document.createElement("div"),
     );
     const text = await check.run();
     expect(text).toContain("warm: no (not an admin)");
-    expect(text).toContain("Capacity test: not run (admins only).");
     expect(calls.some((c) => c.type === "reolink_viewer/live/preload")).toBe(false);
     expect(text).toContain("Cameras: Doorbell");
 
-    const stopped = new LiveCheck(hass, { setup: "Other", streams: ["sub"], warm: false, stock: false, capacity: false }, document.createElement("div"));
+    const stopped = new LiveCheck(hass, { setup: "Other", streams: ["sub"], warm: false, stock: false }, document.createElement("div"));
     stopped.stop();
     expect(await stopped.run()).toContain("Stopped.");
   });
@@ -450,7 +297,7 @@ describe("LiveCheck", () => {
     outcome.set("mse-video:sub", { firstFrameMs: 300, steps: { appended: 150 } });
     const check = new LiveCheck(
       hass,
-      { setup: "Other", streams: ["sub"], warm: true, stock: false, capacity: false, cameraIds: ["cam1"] },
+      { setup: "Other", streams: ["sub"], warm: true, stock: false, cameraIds: ["cam1"] },
       document.createElement("div"),
     );
     vi.spyOn(check as unknown as { _pause(ms: number): Promise<void> }, "_pause").mockResolvedValue();
@@ -469,7 +316,7 @@ describe("LiveCheck", () => {
     (hass.states as Record<string, unknown>)["switch.fyr_keep_live_view_warm"] = { state: "on" };
     const check = new LiveCheck(
       hass,
-      { setup: "Other", streams: ["sub"], warm: false, stock: false, capacity: false, cameraIds: ["cam1"] },
+      { setup: "Other", streams: ["sub"], warm: false, stock: false, cameraIds: ["cam1"] },
       document.createElement("div"),
     );
     vi.spyOn(check as unknown as { _cameras(): Promise<LiveCamera[]> }, "_cameras").mockResolvedValue([switched]);
@@ -487,7 +334,7 @@ describe("LiveCheck", () => {
       if (camera) (hass.states as Record<string, unknown>)["switch.fyr_keep_live_view_warm"] = { state: "off" };
       const check = new LiveCheck(
         hass,
-        { setup: "Other", streams: ["sub"], warm: false, stock: false, capacity: false, cameraIds },
+        { setup: "Other", streams: ["sub"], warm: false, stock: false, cameraIds },
         document.createElement("div"),
       );
       if (camera) vi.spyOn(check as unknown as { _cameras(): Promise<LiveCamera[]> }, "_cameras").mockResolvedValue([camera]);
@@ -530,7 +377,7 @@ describe("LiveCheck", () => {
     const { hass, calls } = fakeHass(true);
     const check = new LiveCheck(
       hass,
-      { setup: "Other", streams: ["ext"], warm: true, stock: true, capacity: false, cameraIds: ["cam2"] },
+      { setup: "Other", streams: ["ext"], warm: true, stock: true, cameraIds: ["cam2"] },
       document.createElement("div"),
     );
     const text = await check.run();

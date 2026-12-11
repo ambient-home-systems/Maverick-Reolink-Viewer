@@ -1,5 +1,5 @@
 // When Reolink Viewer cannot work with Home Assistant's Reolink integration,
-// in plain words, and what to do (Phase 4 step 4.3). The panel shows it over
+// in plain words, and what to do. The panel shows it over
 // every view; the technical text stays under Details, for support.
 import type { Explained } from "./live/explain";
 import type { CompatReport, DevicesResponse } from "./types";

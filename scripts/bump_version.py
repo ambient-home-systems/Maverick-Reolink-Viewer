@@ -2,7 +2,7 @@
 
     python -m scripts.bump_version 0.32.0
 
-manifest.json (what Home Assistant and HACS read), frontend/package.json and its
+manifest.json (what Home Assistant and HACS read), pyproject.toml, frontend/package.json and its
 lockfile, and the panel's frontend/src/version.ts (its reports carry it, and its
 help opens the docs of this release). Then add the
 version's entry to CHANGELOG.md, rebuild the panel (`npm run build` in
@@ -40,6 +40,7 @@ def bump(version: str, root: Path = ROOT) -> None:
     _set(
         root / "custom_components" / "reolink_viewer" / "manifest.json", field, version
     )
+    _set(root / "pyproject.toml", r'(?m)(^version = ")[^"]+(")', version)
     _set(root / "frontend" / "package.json", field, version)
     # The lockfile's own version, then its root package's: its first two.
     lock = root / "frontend" / "package-lock.json"

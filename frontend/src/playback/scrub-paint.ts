@@ -1,11 +1,11 @@
-// Painting a scrub's pictures (Phase 10 step 2): a key frame from the server
+// Painting a scrub's pictures: a key frame from the server
 // (an init segment and a one-sample fragment, scrub-client.ts) decoded on its
 // own and drawn where the player's video is. With WebCodecs, one VideoDecoder,
 // kept while the stream's configuration stays the same, decodes each key
 // frame and is flushed so it gives it up at once; where the browser has no
 // VideoDecoder, a video element of its own plays it through Media Source
 // Extensions, its buffer holding that one picture, and its stream ended so
-// the decoder gives that up at once too (v0.63.10).
+// the decoder gives that up at once too.
 
 import {
   keyFrames,
@@ -214,17 +214,16 @@ function reached(video: HTMLVideoElement, target: number, timeoutMs: number): Pr
  * segment (when it changes) and its one-sample fragment are appended, the
  * picture before it removed, and the video set to its time.
  *
- * The owner's Chrome on the LAN (plain HTTP: no WebCodecs) showed no picture
- * in a whole drag (v0.63.8), and a failure said nothing: the last one's
- * reason is kept (`lastFailure`, v0.63.9) for the check and the debug panel.
+ * Chrome on the LAN (plain HTTP: no WebCodecs) takes this path, and a failure
+ * here would say nothing: the last one's reason is kept (`lastFailure`) for
+ * the check and the debug panel.
  *
- * That reason (v0.63.9) was the video at the picture's time with the picture
+ * Left open, the video can sit at the picture's time with the picture
  * buffered, but at ready state 1 and never seeked: a decoder that may reorder
  * frames (the Mac's, for a camera's stream that does not say it doesn't)
  * holds a frame until more come, and a picture is one frame alone. So the
- * stream is ended after each picture (v0.63.10), which makes the decoder give
- * up what it holds, as WebCodecs' flush does; the next append or removal
- * opens it again.
+ * stream is ended after each picture, which makes the decoder give up what it
+ * holds, as WebCodecs' flush does; the next append or removal opens it again.
  */
 export class MsePainter {
   private _source: MediaSourceLike | undefined;

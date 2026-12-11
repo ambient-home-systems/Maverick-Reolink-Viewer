@@ -3,10 +3,10 @@
 // position, trimming what lies behind it. ManagedMediaSource where it exists
 // (the iOS Companion app has nothing else), else MediaSource. A start deep in
 // a recording costs one window, sent once the bytes up to it are on the
-// server's disk (Phase 2B step 2), or (Phase 5b, an option) cut from the
-// device for that moment: each answer names its source (X-RV-Source), and a
-// window from another source than the last brings that source's init segment
-// ahead of its fragments (v0.63.4: the player says which it has, `have=`).
+// server's disk, or (the deep-start option) cut from the device for that
+// moment: each answer names its source (X-RV-Source), and a window from
+// another source than the last brings that source's init segment ahead of its
+// fragments (the player says which it has, `have=`).
 
 export type MseApi = "ManagedMediaSource" | "MediaSource";
 
@@ -43,17 +43,16 @@ export const JOIN_S = 0.5;
 /**
  * Windows asked for a time in a row that did not buffer it: then the
  * recording's fragments do not hold it, and asking again would not either
- * (v0.63.1: a cut placed past its recording's end had the player ask 2,353
- * windows for a time none of them held). The player fails, and the tab
+ * (a cut placed past its recording's end can have the player ask thousands
+ * of windows for a time none of them holds). The player fails, and the tab
  * starts it afresh.
  */
 export const OFF_TARGET_MAX = 3;
 /**
  * A video that says it plays, with this much loaded ahead (s), whose time
- * stands still this long (ms), is nudged on (v0.63.7): Safari's stood at the
- * moment it jumped to, 8 s loaded ahead (the owner's runs of v0.7.0 and
- * v0.63.6). Each nudge goes `NUDGE_S` further than the last, up to
- * `NUDGES_MAX` at one place; then it is left.
+ * stands still this long (ms), is nudged on: Safari's can stand at the
+ * moment it jumped to, 8 s loaded ahead. Each nudge goes `NUDGE_S` further
+ * than the last, up to `NUDGES_MAX` at one place; then it is left.
  */
 export const STALL_AHEAD_S = 0.5;
 export const STALL_MS = 1_500;
@@ -73,7 +72,7 @@ export interface FeederStats {
   mime: string;
   /**
    * What serves the windows: "file" (the recording's download) or "cut" (the
-   * device's cut of a moment deep in it, Phase 5b); and what served the first.
+   * device's cut of a moment deep in it); and what served the first.
    */
   source: string;
   firstSource: string | undefined;
@@ -89,7 +88,7 @@ export interface FeederStats {
   trims: number;
   /** A window is on its way. */
   fetching: boolean;
-  /** Times the video stood still with video ahead and was nudged on (v0.63.7). */
+  /** Times the video stood still with video ahead and was nudged on. */
   nudges: number;
 }
 
@@ -243,10 +242,10 @@ export class MseFeeder {
     if (!api) throw new MseUnsupported("this browser has no MediaSource");
     this.stats.api = api;
     const Ctor = ctorOf(api);
-    // The init of the source that will serve this start (Phase 5b: a cut),
-    // and its first window, asked together (v0.63.0): through a relay such as
-    // Nabu Casa each request is a round trip of 0.2-0.5 s, and the window
-    // waited for the init's. The server decides both the same way (a cut it
+    // The init of the source that will serve this start (perhaps a cut),
+    // and its first window, asked together: through a relay such as Nabu Casa
+    // each request is a round trip of 0.2-0.5 s, and the window would wait for
+    // the init's. The server decides both the same way (a cut it
     // starts serves both); a window from another source brings that source's
     // init (`_switch`).
     const initAsked = this._get(`init?at=${Math.round(offsetMs)}`);
@@ -388,8 +387,8 @@ export class MseFeeder {
    * Ask for a window: its answer and body, and when it was asked (`_fetch`
    * appends it). Once an init is appended, the window says whose (`have`):
    * one from the other source then starts with that source's init. Through
-   * a relay a second request for it was a round trip of 0.15-0.2 s, on every
-   * jump from a cut into the downloaded part (v0.63.4). The start's first
+   * a relay a second request for it is a round trip of 0.15-0.2 s, on every
+   * jump from a cut into the downloaded part. The start's first
    * window is asked beside its init, before either is in: it says nothing.
    */
   private async _ask(query: WindowQuery, ms: number, controller: AbortController): Promise<Asked> {
@@ -473,7 +472,7 @@ export class MseFeeder {
    * The next window comes from another source (the recording's download or
    * the device's cut): append that source's init segment first, changing the
    * buffer's type if its codecs differ. The window's answer carries it
-   * (`carried`, v0.63.4); else it is asked for.
+   * (`carried`); else it is asked for.
    */
   private async _switch(source: string, signal: AbortSignal, carried?: Init): Promise<void> {
     let init = carried;

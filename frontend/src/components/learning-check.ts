@@ -1,4 +1,4 @@
-// The learning check (Phase 8's hand checks, automated at the owner's ask):
+// The learning check (the unusual-activity model's hand checks, automated):
 // what the server's reolink_viewer/unusual/check says, as lines that pass or
 // fail, and as a report to copy. Pure, for the Learning card and the tests.
 
@@ -17,7 +17,7 @@ type Check = Extract<UnusualCheck, { enabled: true }>;
 const plural = (n: number, noun: string) => `${n.toLocaleString("en-US")} ${noun}${n === 1 ? "" : "s"}`;
 const kindText = (kind: string) => kind.replace(/_/g, " ");
 
-/** The check's lines, in the order the owner's checklist had them. */
+/** The check's lines, in the checklist's order. */
 export function learningCheckLines(check: UnusualCheck, zone: string | undefined, names: ReadonlyMap<string, string>): CheckLine[] {
   if (!check.enabled) {
     return [{ ok: false, text: "Learning is off: turn on Learn what is normal in Reolink Viewer's options." }];
@@ -34,7 +34,7 @@ export function learningCheckLines(check: UnusualCheck, zone: string | undefined
   // The house-wide signals chosen: each there, and learned with.
   if (!check.signals.length) {
     lines.push({
-      text: "No house-wide signal is chosen (optional: Reolink Viewer's options → House-wide signals to learn with).",
+      text: "No context from your home is chosen (optional: Reolink Viewer's options → Unusual activity → Context from your home).",
     });
   } else {
     for (const signal of check.signals) {
@@ -56,9 +56,9 @@ export function learningCheckLines(check: UnusualCheck, zone: string | undefined
   } else {
     const once = marks.filter((m) => m.fired === 1);
     // A detection before the relearn the marks are scored with was judged, as it
-    // happened, by the model before: it may not have fired (v0.63.13).
+    // happened, by the model before: it may not have fired.
     const built = check.built_at ?? undefined;
-    // Kept quiet: its camera's visit had fired already (one alert per visit, v0.63.14).
+    // Kept quiet: its camera's visit had fired already (one alert per visit).
     const keptQuiet = marks.filter((m) => m.fired === 0 && (m.quiet ?? 0) > 0);
     const silent = marks.filter((m) => m.fired === 0 && !(m.quiet ?? 0));
     const notFired = silent.filter((m) => built === undefined || m.start >= built);
@@ -91,7 +91,7 @@ export function learningCheckLines(check: UnusualCheck, zone: string | undefined
     }
   }
   // Fired before the relearn the marks are scored with: it judged them again
-  // with what it learned since, so a few now and then are expected (v0.63.13).
+  // with what it learned since, so a few now and then are expected.
   const unmarked = check.unmarked.filter((e) => !e.relearned);
   const relearned = check.unmarked.filter((e) => e.relearned);
   const firedText = (e: Check["unmarked"][number]) => `${when(e.start)}, ${kindText(e.kind)} on ${camera(e.camera)}`;

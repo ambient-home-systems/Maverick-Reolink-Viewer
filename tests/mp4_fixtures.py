@@ -261,9 +261,8 @@ def mse_ready(
 
     One fragment per ``fragment_s`` (each starting with a key frame). With
     ``reordered`` (libx264), B-frames: the SPS says frames are reordered, so a
-    decoder holds each frame until more come, as the owner's Mac did with a
-    lone key frame (v0.63.10). Returns False when ffmpeg or the encoders are
-    missing.
+    decoder holds each frame until more come, as a Mac's decoder does with a
+    lone key frame. Returns False when ffmpeg or the encoders are missing.
     """
     import shutil
     import subprocess

@@ -14,7 +14,6 @@ const players = vi.hoisted(
     [] as {
       ref: { connectionId: string; stream: string; spare?: boolean };
       options: PlayerOptions;
-      onCount(kind: "plays" | "drops" | "failures"): void;
       running: boolean;
       starts: number;
       retries: number;
@@ -29,7 +28,6 @@ vi.mock("../live/player", async () => {
     starts = 0;
     retries = 0;
     events: { at: number; text: string }[] = [];
-    onCount: (kind: "plays" | "drops" | "failures") => void = () => undefined;
     state: PlayerState = { kind: "idle" };
     constructor(
       _hass: unknown,
@@ -102,7 +100,7 @@ const CAMERAS: LiveCamera[] = [
         via: "direct",
         entry_title: "Doorbell",
         is_battery: true,
-        // Home Assistant offers talk on its camera (Phase 12c): fakeHass says so.
+        // Home Assistant offers talk on its camera: fakeHass says so.
         streams: { sub: { encoding, entity_id: "camera.doorbell_fluent" } },
       },
     ],
@@ -125,15 +123,14 @@ const CAMERAS: LiveCamera[] = [
   },
 ];
 
-function fakeHass(fail = false) {
+function fakeHass(fail = false, admin = true) {
   const sent: Record<string, unknown>[] = [];
   const services: unknown[][] = [];
   let failService = false;
-  let failSoak = false;
   let unsubscribed = 0;
   let images: ((event: LiveImagesEvent) => void) | undefined;
   const hass = {
-    user: { is_admin: false },
+    user: { is_admin: admin },
     states: { "switch.garage_keep_live_view_warm": { state: "on" } },
     callService: vi.fn((...args: unknown[]) => {
       services.push(args);
@@ -154,27 +151,6 @@ function fakeHass(fail = false) {
       if (message.type === "reolink_viewer/live/state") {
         return Promise.resolve({ state: null, holds: 1, preloaded: false, cache: null });
       }
-      if (message.type === "reolink_viewer/live/soak") {
-        if (failSoak) return Promise.reject(new Error("not loaded"));
-        const now = {
-          at: Date.now(),
-          go2rtc: { state: "running", restarts: 0, memory_kb: 40_960 },
-          webrtc_sessions: 0,
-          feeds: { feeds: 1, warm: 1, viewers: 1, ends: 0 },
-          hosts: [{ name: "RLN36", streams: 1, limit: 7, waiting: 0, cpu: null }],
-          battery: [],
-        };
-        const run = {
-          started_at: Date.now() - 4 * 3_600_000,
-          opens: 2,
-          open_ms: 4 * 3_600_000,
-          visible_ms: 3 * 3_600_000,
-          tiles: { Garage: { plays: 2, drops: 0, failures: 0 } },
-          devices: { "Mac · Chrome": Date.now() },
-        };
-        return Promise.resolve({ sample_s: 300, keep_s: 129_600, warmup_s: 300, started_at: 0, run, samples: [], now });
-      }
-      if (message.type === "reolink_viewer/live/soak/count") return Promise.resolve({ started_at: 0 });
       return Promise.resolve(null);
     }),
     connection: {
@@ -197,9 +173,6 @@ function fakeHass(fail = false) {
     services,
     failService: () => {
       failService = true;
-    },
-    failSoak: () => {
-      failSoak = true;
     },
     unsubscribed: () => unsubscribed,
     image: (event: LiveImagesEvent) => images?.(event),
@@ -475,6 +448,14 @@ describe("rv-live-grid", () => {
       "Network: it cut MSE's connections twice, so WebRTC goes first until",
     );
     pageCuts.giveUp();
+  });
+
+  it("shows the info button to administrators only", async () => {
+    const { hass } = fakeHass(false, false);
+    const { tiles } = await mountGrid(hass);
+    const garage = tiles().at(0);
+    if (!garage) throw new Error("no tile");
+    expect(garage.shadowRoot?.querySelector(".corner-button.info")).toBeNull();
   });
 
   it("plays again when a tile is attached again", async () => {
@@ -889,54 +870,6 @@ describe("full screen", () => {
   });
 });
 
-describe("soak run", () => {
-  const visibility = (state: "visible" | "hidden") => {
-    Object.defineProperty(document, "visibilityState", { value: state, configurable: true });
-    document.dispatchEvent(new Event("visibilitychange"));
-  };
-  const counts = (sent: Record<string, unknown>[]) =>
-    sent
-      .filter((m) => m.type === "reolink_viewer/live/soak/count")
-      .map((m) => ({ opens: m.opens, open_ms: m.open_ms, visible_ms: m.visible_ms, tiles: m.tiles }));
-
-  it("sends what its tiles counted, and how long it was open and visible, to the run that outlives it", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    const opened = new Date(2026, 9, 22, 16, 0).getTime();
-    vi.setSystemTime(opened);
-    const fake = fakeHass();
-    const { el } = await mountGrid(fake.hass);
-    // Opening starts (or joins) the run at once.
-    expect(counts(fake.sent)).toEqual([{ opens: 1, open_ms: 0, visible_ms: 0, tiles: [] }]);
-    const garage = players.find((p) => p.ref.connectionId === "nvr1");
-    if (!garage) throw new Error("no player");
-    garage.onCount("plays");
-    garage.onCount("plays");
-    garage.onCount("drops");
-
-    // An hour visible, then hidden: what it counted goes before Home Assistant unloads it.
-    vi.setSystemTime(opened + 3_600_000);
-    visibility("hidden");
-    await flush();
-    expect(counts(fake.sent).at(-1)).toEqual({
-      opens: 0,
-      open_ms: 3_600_000,
-      visible_ms: 3_600_000,
-      tiles: [{ camera: "Garage", plays: 2, drops: 1, failures: 0 }],
-    });
-    // Unloaded after 5 minutes hidden, attached again when the page shows.
-    vi.setSystemTime(opened + 3_900_000);
-    el.remove();
-    await flush();
-    expect(counts(fake.sent).at(-1)).toEqual({ opens: 0, open_ms: 300_000, visible_ms: 0, tiles: [] });
-    vi.setSystemTime(opened + 7_200_000);
-    visibility("visible");
-    document.body.appendChild(el);
-    await flush();
-    expect(counts(fake.sent).at(-1)).toEqual({ opens: 1, open_ms: 0, visible_ms: 0, tiles: [] });
-    expect(counts(fake.sent)).toHaveLength(4);
-  });
-});
-
 describe("the board", () => {
   const camera = (id: string, width?: number, height?: number): LiveCamera => ({
     id,
@@ -1069,7 +1002,7 @@ describe("routes", () => {
   });
 });
 
-describe("a large Wall tile in HD (Phase 9 step 3)", () => {
+describe("a large Wall tile in HD", () => {
   type RvLiveTile = HTMLElementTagNameMap["rv-live-tile"];
   const settle = async (tile: RvLiveTile) => {
     await flush();
@@ -1145,7 +1078,7 @@ describe("a large Wall tile in HD (Phase 9 step 3)", () => {
     expect(hd()?.ref.spare).toBe(true);
   });
 
-  it("zooms into the picture in full screen only, from the keyboard anywhere, and forgets it on the way out (Phase 11 step 1)", async () => {
+  it("zooms into the picture in full screen only, from the keyboard anywhere, and forgets it on the way out", async () => {
     const tile = await mountTile({ hd: false, reason: "" });
     const key = (k: string) => document.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
     const why = () => tile.shadowRoot?.querySelector(".hd-status .small")?.textContent ?? null;

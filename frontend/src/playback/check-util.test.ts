@@ -13,9 +13,6 @@ import {
   describeDrag,
   describeRate,
   deviceSetup,
-  heldByName,
-  heldByUs,
-  holdsDuring,
   isMacSafari,
   loginReport,
   longRecordings,
@@ -110,8 +107,8 @@ describe("setups", () => {
     expect(setupMismatch("Other", IPHONE_APP)).toBe(false);
   });
 
-  it("knows Safari on a Mac from Chrome there (v0.63.6)", () => {
-    // The owner's Safari run of v0.63.5, as "Desktop Chrome, LAN": there was no Safari setup.
+  it("knows Safari on a Mac from Chrome there", () => {
+    // Without its own setup, a run in Safari on a Mac would be reported as "Desktop Chrome, LAN".
     const MAC_SAFARI =
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5.2 Safari/605.1.15";
     expect(isMacSafari(MAC_SAFARI)).toBe(true);
@@ -163,7 +160,7 @@ describe("rates and sums", () => {
   });
 
   it("says rates measured with the page behind as not measured, never as a stutter", () => {
-    // The owner's Mac (v0.61.1): 2× to 8× with the window behind played nothing.
+    // On a Mac, 2× to 8× with the window behind plays nothing.
     const behind = (rate: number) => sample({ rate, mediaS: 0, painted: 0, decoded: 0, focused: false });
     expect(rateFindings([sample({ rate: 0.5, mediaS: 3 }), sample({ rate: 1, mediaS: 6 }), behind(2), behind(4), behind(8)])).toEqual([
       { grade: "good", text: "Slow motion and fast forward (0.5× to 1×) play smoothly." },
@@ -199,7 +196,7 @@ describe("rates and sums", () => {
     const mac = sample({ rate: 1, wallMs: 6000, mediaS: 6, decoded: 90, dropped: 90, painted: 90, maxGapMs: 70 });
     expect(smooth(mac)).toBe(true);
     expect(describeRate(mac)).toContain("disagrees");
-    // Frames missed: fewer painted, and a gap of more than a frame (v0.8.9: a gap of one frame is none skipped).
+    // Frames missed: fewer painted, and a gap of more than a frame (a gap of one frame is none skipped).
     expect(smooth({ ...mac, painted: 70, maxGapMs: 200 })).toBe(false);
     // WebKit: the counter lags (60 counted, 90 painted).
     expect(smooth(sample({ rate: 1, wallMs: 6000, mediaS: 6, decoded: 60, dropped: 0, painted: 90, maxGapMs: 100 }))).toBe(true);
@@ -211,12 +208,12 @@ describe("rates and sums", () => {
     expect(clamped).not.toContain("painted");
   });
 
-  it("judges 0.5× by the frame rate at 1× where WebKit's counter disagrees (v0.8.9: the owner's iPhone)", () => {
+  it("judges 0.5× by the frame rate at 1× where WebKit's counter disagrees (an iPhone)", () => {
     // 0.5×: 7 frames a second painted, each one frame apart (136 ms); WebKit counted 96 for the 45 there were.
     const half = sample({ rate: 0.5, applied: 0.5, mediaS: 3, decoded: 96, dropped: 0, painted: 44, maxGapMs: 136, frameS: 1 / 15 });
     // 1×: its counter agrees with the frames painted (94 and 90): the reference is its count.
     const one = sample({ rate: 1, applied: 1, mediaS: 6, decoded: 94, dropped: 0, painted: 90, maxGapMs: 103, frameS: 1 / 15 });
-    // By the counter alone, as v0.8.8 judged it: a stutter.
+    // By the counter alone: a stutter.
     expect(smooth(half)).toBe(false);
     const reference = referenceFps([half, one]);
     expect(reference).toBeCloseTo(94 / 6);
@@ -240,8 +237,8 @@ describe("rates and sums", () => {
     expect(smooth(sample({ rate: 1, mediaS: 6, decoded: 90, dropped: 9, painted: 81, maxGapMs: 120 }), reference)).toBe(false);
   });
 
-  it("takes the 1× frame rate from the counter when it agrees (v0.9.0: the tablet's median step read 17 fps for 15)", () => {
-    // The tablet's 1×: 2 of 90 dropped, 84 painted (the counter agrees), the median step 1/17 s.
+  it("takes the 1× frame rate from the counter when it agrees (a median step can read 17 fps for 15)", () => {
+    // A tablet's 1×: 2 of 90 dropped, 84 painted (the counter agrees), the median step 1/17 s.
     const one = sample({ rate: 1, applied: 1, mediaS: 6, decoded: 90, dropped: 2, painted: 84, maxGapMs: 134, frameS: 1 / 17 });
     expect(referenceFps([one])).toBeCloseTo(15);
     // Its 2×: 24 of 30 painted, the counter disagreeing: a stutter, against 30 (not 34).
@@ -257,7 +254,7 @@ describe("rates and sums", () => {
     expect(frameStep([])).toBeUndefined();
   });
 
-  it("says a rate whose recording ran out was not measured, never a stutter (v0.9.0: the tablet's 4×)", () => {
+  it("says a rate whose recording ran out was not measured, never a stutter (a tablet's 4×)", () => {
     const ran = sample({ rate: 4, applied: 4, mediaS: 11, wallMs: 6000, painted: 120, decoded: 159, dropped: 24, ended: true });
     expect(rateFindings([sample({ rate: 2, applied: 2 }), ran])).toEqual([
       { grade: "good", text: "Slow motion and fast forward (2× to 2×) play smoothly." },
@@ -300,7 +297,7 @@ describe("rates and sums", () => {
   });
 });
 
-describe("Phase 5b reports", () => {
+describe("Reolink protocol cut reports", () => {
   it("names the source, describes a cut and the logins", () => {
     expect(sourceLabel("cut")).toBe("the Reolink protocol cut");
     expect(sourceLabel("file")).toBe("the recording's download");
@@ -328,19 +325,19 @@ describe("Phase 5b reports", () => {
       "Reolink protocol cut: 0 fragments, 0.0 MB, error no stream slot within 5 s (7 of 7 in use), placed by ?, counter ?/s",
     );
     expect(cutReport({})).toBe("Reolink protocol cut: 0 fragments, 0.0 MB, stopped");
-    // Phase 5c: no slot was free, so it took its recording's download's.
+    // No slot was free, so it took its recording's download's.
     expect(cutReport({ slot_ms: 35, borrowed: 1, complete: true })).toBe(
       "Reolink protocol cut: slot 35 ms (the download's), 0 fragments, 0.0 MB, complete",
     );
-    // Phase 5c: it paused for another viewer's new cut of the camera.
+    // It paused for another viewer's new cut of the camera.
     expect(cutReport({ gave_way: 2, complete: true })).toBe(
       "Reolink protocol cut: gave way to another viewer 2×, 0 fragments, 0.0 MB, complete",
     );
-    // Phase 5c: the camera's rate kept from an earlier cut, and the muxer's time.
+    // The camera's rate kept from an earlier cut, and the muxer's time.
     expect(
       cutReport({ complete: true, mux_ms: 41.6, mux: { anchor: "key frame time", counter_rate: 999_790, rate_source: "stored" } }),
     ).toBe("Reolink protocol cut: 0 fragments, 0.0 MB, complete, placed by key frame time, counter 999790/s (stored), mux 42 ms");
-    // v0.63.1: the cut before's last blocks, skipped at the start.
+    // The cut before's last blocks, skipped at the start.
     expect(cutReport({ complete: true, mux: { anchor: "key frame time", counter_rate: 999_790, foreign_skipped: 9 } })).toBe(
       "Reolink protocol cut: 0 fragments, 0.0 MB, complete, placed by key frame time, counter 999790/s, 9 blocks of another cut skipped",
     );
@@ -417,7 +414,7 @@ describe("the P row: pictures while dragging", () => {
   it("says a drag that showed nothing, with the last answer", () => {
     const pass: DragPass = { movedMs: 500, rest: 0, asked: 3, missed: 3, lastMiss: "no picture from the device: busy", paints: [] };
     expect(describeDrag(summarizeDrag(pass), pass)).toBe("no picture in 3 asked (3 missed, last: no picture from the device: busy)");
-    // v0.63.9: pictures came, and the browser could not show them (MSE): why.
+    // Pictures came, and the browser could not show them (MSE): why.
     const shown = { ...pass, missed: 0, paintFailure: "the picture was refused (video error 4)" };
     expect(describeDrag(summarizeDrag(shown), shown)).toBe(
       "no picture in 3 asked; they could not be shown: the picture was refused (video error 4)",
@@ -457,42 +454,5 @@ describe("the P row: pictures while dragging", () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-});
-
-describe("whose code held Home Assistant (v0.63.5)", () => {
-  it("names the integration in plain words", () => {
-    expect(heldByName("custom_components/spook")).toBe("the Spook integration");
-    expect(heldByName("custom_components/frigate_proxy")).toBe("the Frigate Proxy integration");
-    expect(heldByName("homeassistant/components/recorder")).toBe("Home Assistant's Recorder integration");
-    expect(heldByName("homeassistant")).toBe("Home Assistant's own code");
-    // v0.63.9: its loop waited, and none of its threads ran.
-    expect(heldByName("system")).toBe("the computer Home Assistant runs on (none of its threads was running)");
-    expect(heldByName("custom_components/reolink_viewer")).toBe("Reolink Viewer itself");
-    expect(heldByName(null)).toBeUndefined();
-    expect(heldByName(undefined)).toBeUndefined();
-    expect(heldByName("site-packages/jinja2")).toBeUndefined();
-    expect(heldByUs("custom_components/reolink_viewer")).toBe(true);
-    expect(heldByUs("custom_components/spook")).toBe(false);
-  });
-
-  it("counts the holds that touched a start, not those before or after it", () => {
-    const hold = (ago: number, held: number) => ({ ago_s: ago, seen_ms: held, where: ["x.py:1 in f"] });
-    // The start began 3 s ago and showed its first frame 0.5 s ago.
-    const { totalMs, longest } = holdsDuring(
-      [
-        hold(1, 1100), // during it
-        hold(2.5, 400), // during it
-        hold(8, 1300), // over before it began
-        hold(0.1, 300), // after its first frame: began 0.4 s ago, ended 0.1 s ago
-      ],
-      3,
-      0.5,
-    );
-    expect(totalMs).toBe(1500);
-    expect(longest?.seen_ms).toBe(1100);
-    // A hold that began before the start and ended in it counts.
-    expect(holdsDuring([hold(2.9, 2000)], 3, 0.5).totalMs).toBe(2000);
-    expect(holdsDuring([], 3, 0.5)).toEqual({ totalMs: 0, longest: undefined });
   });
 });

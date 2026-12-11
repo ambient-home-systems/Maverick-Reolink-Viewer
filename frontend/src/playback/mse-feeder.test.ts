@@ -126,7 +126,7 @@ class FakeMediaSource extends EventTarget {
  */
 function fakeServer(count = 30, shortBy = 0, fragment = 2, lateLast = false) {
   const requests: string[] = [];
-  // Windows at or past `cutFrom` (s) come from the device's cut (Phase 5b).
+  // Windows at or past `cutFrom` (s) come from the device's cut.
   const state: {
     status: number;
     text: string;
@@ -135,7 +135,7 @@ function fakeServer(count = 30, shortBy = 0, fragment = 2, lateLast = false) {
     aborted: number;
     /** Media placed this many seconds from where the headers say (a misplaced cut). */
     misplaced: number;
-    /** A window from another source than `have` starts with its init (v0.63.4); off: an older server. */
+    /** A window from another source than `have` starts with its init; off: an older server. */
     carriesInit: boolean;
   } = {
     status: 200,
@@ -286,7 +286,7 @@ describe("MseFeeder", () => {
     f.destroy();
   });
 
-  it("says when ManagedMediaSource asks for a pause in fetching (v0.63.6)", async () => {
+  it("says when ManagedMediaSource asks for a pause in fetching", async () => {
     const server = fakeServer(60);
     const { f } = feeder(server, fakeVideo(), 120_000);
     await f.start(0);
@@ -298,7 +298,7 @@ describe("MseFeeder", () => {
     f.destroy();
   });
 
-  it("nudges on a video that says it plays but stands still with video ahead (v0.63.7)", async () => {
+  it("nudges on a video that says it plays but stands still with video ahead", async () => {
     const server = fakeServer(60);
     const video = fakeVideo();
     const { f } = feeder(server, video, 120_000);
@@ -386,7 +386,7 @@ describe("MseFeeder", () => {
     expect(f.stats.mime).toBe('video/mp4; codecs="avc1.640033"');
     expect(f.stats.switches).toBe(0);
     // A seek back before the cut: the recording's download serves, its init
-    // ahead of its fragments in the one answer (v0.63.4: not asked after it).
+    // ahead of its fragments in the one answer, not asked for after it.
     video.currentTime = 10;
     video.dispatchEvent(new Event("seeking"));
     await settle();
@@ -528,9 +528,9 @@ describe("MseFeeder", () => {
     f.destroy();
   });
 
-  it("fails, not asks forever, when the windows do not hold the time asked (v0.63.1)", async () => {
+  it("fails, not asks forever, when the windows do not hold the time asked", async () => {
     const server = fakeServer(60);
-    // A cut placed 731 s from where it says (the owner's run).
+    // A cut placed 731 s from where it says.
     server.state.misplaced = 731;
     const { f, errors } = feeder(server, fakeVideo(), 120_000);
     await f.start(10_500);

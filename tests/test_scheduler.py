@@ -165,7 +165,7 @@ async def test_dedup_raises_priority_of_queued_job() -> None:
 
 
 async def test_raise_priority_by_key() -> None:
-    """A queued job moves up by its key; a running or unknown one does not (v0.63.13)."""
+    """A queued job moves up by its key; a running or unknown one does not."""
     sched = Scheduler(default_limit=1)
     host = sched.host("h")
     log: list[str] = []
@@ -283,33 +283,6 @@ async def test_cancel_one_of_two_waiters_keeps_job() -> None:
         await a
     gate.release.set()
     assert await b == 42
-
-
-async def test_exclusive_runs_alone() -> None:
-    """An exclusive job waits for the host to drain and blocks others."""
-    sched = HostScheduler("h", limit=3)
-    log: list[str] = []
-    normal = Gate(log, "normal")
-    exclusive = Gate(log, "exclusive")
-    after = Gate(log, "after")
-    t1 = asyncio.create_task(sched.run(normal, priority=Priority.LIVE))
-    await normal.started.wait()
-    t2 = asyncio.create_task(
-        sched.run(exclusive, priority=Priority.PREFETCH, exclusive=True)
-    )
-    t3 = asyncio.create_task(sched.run(after, priority=Priority.PREFETCH))
-    await _settle()
-    # Head-of-line: the exclusive job waits and nothing overtakes it at its level.
-    assert log == ["normal"]
-    normal.release.set()
-    await exclusive.started.wait()
-    await _settle()
-    assert log == ["normal", "exclusive"]
-    assert sched.running == 1
-    exclusive.release.set()
-    await after.started.wait()
-    after.release.set()
-    await asyncio.gather(t1, t2, t3)
 
 
 async def test_shutdown() -> None:
@@ -449,15 +422,17 @@ async def test_a_waiting_ticket_defers_to_those_queued_since() -> None:
     assert budget.stats()["streams"] == 0
 
 
-async def test_stream_slot_context_and_close() -> None:
-    """slot() holds and frees; close() fails waiters; closed budgets refuse."""
+async def test_stream_budget_close() -> None:
+    """close() fails waiters; closed budgets refuse."""
     budget = StreamBudget("h", limit=1)
-    async with budget.slot(Priority.PLAYBACK) as ticket:
-        assert ticket.granted
-        waiting = budget.request(Priority.PLAYBACK)
-        budget.close()
-        with pytest.raises(SchedulerClosedError):
-            await waiting.wait()
+    ticket = budget.request(Priority.PLAYBACK)
+    await ticket.wait()
+    assert ticket.granted
+    waiting = budget.request(Priority.PLAYBACK)
+    budget.close()
+    with pytest.raises(SchedulerClosedError):
+        await waiting.wait()
+    ticket.release()
     with pytest.raises(SchedulerClosedError):
         budget.request(Priority.PLAYBACK)
     with pytest.raises(ValueError, match="at least 1"):

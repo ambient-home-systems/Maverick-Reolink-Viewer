@@ -1,8 +1,8 @@
-"""The detection journal (Phase 8 step 1): what each camera saw, and when.
+"""The detection journal: what each camera saw, and when.
 
 "Learn what is normal" (an option, off by default) records every state
 change of every Reolink detection binary sensor (``devices.DETECTION_KINDS``),
-so Phase 8's model can learn when each camera usually sees people, vehicles
+so the unusual-activity model can learn when each camera usually sees people, vehicles
 and animals, and mark what is unusual. History collects from the day it is
 turned on; a one-time import from Home Assistant's recorder (IMPORT_DAYS) gives
 it a head start.
@@ -11,23 +11,23 @@ it a head start.
   has a sensor on each; both are journaled under the camera's id, and the
   model reads them as one.
 - **Offline is not quiet:** ``unavailable`` and ``unknown`` are recorded too.
-- **Motion as bursts** (the owner's choice, 2026-11-03): motion was 85% of
-  the journal, mostly trees, shadows and headlights, so a motion sensor's
+- **Motion as bursts:** motion is about 85% of a raw
+  journal, mostly trees, shadows and headlights, so a motion sensor's
   "off" is held for QUIET_S and dropped with the "on" that follows within
   it: a burst runs from its first "on" to its last "off". The AI kinds
   (person, vehicle, animal, doorbell...) are kept change by change.
-- **A year of it** (the owner's choice): changes older than KEEP_DAYS go,
+- **A year of it:** changes older than KEEP_DAYS go,
   at start and daily. The model weighs history with a 90-day half-life.
 - **Its own SQLite file** in the config folder (JOURNAL_FILE), written in
   batches (every FLUSH_S, or FLUSH_ROWS changes) off the event loop, in
   write-ahead mode; and at once when a detection that can be marked begins or
-  ends, for the live check of what is unusual (Phase 8 step 4). Before Home Assistant's backup, the log is checkpointed
-  into the file (backup.py).
+  ends, for the live check of what is unusual. Before Home Assistant's backup,
+  the log is checkpointed into the file (backup.py).
 - **It stays on this machine.** Turning the option off deletes it, and so
   does removing the integration.
 
 Raw state changes only; events (a detection's start and end) are derived when
-the model reads them (step 2).
+the model reads them.
 
 - **House-wide signals** (chosen in the options: anyone home, the alarm, a
   door...) are kept beside the detections, as their states changed
@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS signal_changes (
 ) WITHOUT ROWID;
 """
 # Keyed by sensor and time, with no row id or second index: about 20 bytes a
-# change on disk. The owner's 7 cameras: 18,400 changes a day as they came,
+# change on disk. 7 cameras: 18,400 changes a day as they came,
 # 85% of them motion (11 MB a month); with motion merged into bursts, less.
 
 # A motion sensor's "off" followed by its "on" within the quiet time: both
@@ -239,8 +239,8 @@ class _Store:
         db.execute("PRAGMA journal_mode=WAL")
         db.execute("PRAGMA synchronous=NORMAL")
         # The write-ahead file is cut back to this after each checkpoint; left
-        # alone it stays as large as the largest write ever made (v0.47.0's
-        # compaction left about 4 MB at the owner's).
+        # alone it stays as large as the largest write ever made (the one-time
+        # compaction of motion into bursts can leave about 4 MB).
         db.execute(f"PRAGMA journal_size_limit={WAL_LIMIT}")
         db.executescript(_SCHEMA)
         with db:
@@ -262,7 +262,7 @@ class _Store:
             with db:
                 db.execute("UPDATE meta SET value = '2' WHERE key = 'schema'")
             db.execute("VACUUM")
-        # Into the file, the write-ahead file emptied (a v0.47.0 compaction's too).
+        # Into the file, the write-ahead file emptied (the one-time compaction's too).
         db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         self._sources = dict(db.execute("SELECT entity_id, id FROM sources"))
         self._signals = dict(db.execute("SELECT entity_id, id FROM signals"))
@@ -447,7 +447,7 @@ class Journal:
         self._signal_held: dict[str, SignalChange] = {}
         self._signal_task: asyncio.Task[None] | None = None
         # Told of each detection change as it is recorded (camera, kind, on, when
-        # in seconds): the live check for what is unusual (Phase 8 step 4).
+        # in seconds): the live check for what is unusual.
         self._detection_listeners: list[Callable[[str, str, bool, float], None]] = []
 
     @property

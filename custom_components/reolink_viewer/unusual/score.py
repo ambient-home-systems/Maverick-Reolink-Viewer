@@ -303,7 +303,7 @@ def _terms(
         )
 
     # Ours: the time of day and the time from sunset are two readings of one clock
-    # (they agreed 95% of the time on the owner's first 11 days), so where both
+    # (they agreed 95% of the time over one property's first 11 days), so where both
     # are known each counts half (TIME_WEIGHT): time is counted once. Sunset
     # still moves the score as it shifts through the seasons.
     halved = TIME_WEIGHT if event.solar_offset is not None else 1.0
@@ -521,7 +521,7 @@ def score(
     # of the floor does not look like a mark that failed to appear. (Ours: and the daily cap.)
     against = None if threshold is None else max(threshold, model.floor, model.cap)
     # Ours: motion is learned from (what fired first, each camera's mix) but never
-    # marked: on the owner's property it was 10 of the first 25 marks.
+    # marked: on one property it was 10 of the first 25 marks.
     unusual = (
         against is not None and summed > against and event.kind not in UNMARKED_KINDS
     )

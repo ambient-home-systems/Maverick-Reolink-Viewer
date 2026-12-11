@@ -1,4 +1,4 @@
-// A scrub session (Phase 10 step 1): the picture at each moment the pointer
+// A scrub session: the picture at each moment the pointer
 // passes, from the server (views.ScrubView, scrub.py). The session is a
 // websocket behind a signed path for one camera's day; each `ask` sends the
 // moment, and the server answers it with the key frame showing it (an init
@@ -142,7 +142,7 @@ export class ScrubClient {
 
   /**
    * Ask for the picture at `at` (UTC ms, sent as whole milliseconds: a drag's
-   * time has fractions, which the server did not take before v0.60.0); a
+   * time has fractions, which older servers refuse); a
    * newer ask supersedes this one, and one unanswered in `timeoutMs` is a miss.
    */
   async ask(time: number, timeoutMs = ASK_TIMEOUT_MS): Promise<ScrubAnswer> {

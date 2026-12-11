@@ -1,4 +1,4 @@
-"""Tests for the Doorbell's recordings played by a cut (Phase 12 step b)."""
+"""Tests for the Doorbell's recordings played by a cut."""
 
 import asyncio
 from collections.abc import AsyncGenerator
@@ -13,6 +13,7 @@ from xml.etree import ElementTree as ET
 from aiohttp import ClientSession
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+from reolink_aio.exceptions import ReolinkError
 from reolink_aio.typings import VOD_trigger
 
 from custom_components.reolink_viewer import bridge, devices, vodcache
@@ -42,7 +43,43 @@ from .test_baichuan_media import (
     info_block,
     video,
 )
-from .test_probe_doorbell import FakeCut, chunked
+
+
+def chunked(data: bytes, size: int = 1000) -> list[bytes]:
+    """The data in chunks, as the device sends a cut."""
+    return [data[i : i + size] for i in range(0, len(data), size)]
+
+
+class FakeCut:
+    """reolink-aio 0.23.0's ``send_payload_stream``: yields the chunks given."""
+
+    def __init__(self, chunks: list[bytes], *, fail_after: int | None = None) -> None:
+        self.chunks = chunks
+        self.fail_after = fail_after
+        self.calls: list[dict[str, Any]] = []
+        self.closed = False
+        self.sent = 0
+
+    def __call__(self, **kwargs: Any) -> AsyncGenerator[bytes]:
+        self.calls.append(kwargs)
+        return self._stream()
+
+    async def _stream(self) -> AsyncGenerator[bytes]:
+        try:
+            for index, chunk in enumerate(self.chunks):
+                if self.fail_after is not None and index >= self.fail_after:
+                    raise ReolinkError("the device went quiet")
+                await asyncio.sleep(0)
+                self.sent += 1
+                yield chunk
+        finally:
+            self.closed = True
+
+
+def _playback_sources(hass: HomeAssistant) -> list[devices.PlaybackSource]:
+    """The cameras whose recordings play here."""
+    return [s for s in devices.async_event_sources(hass) if s.playable]
+
 
 # A recording that starts at this UTC moment, 10 s long.
 ORIGIN = datetime(2026, 11, 19, 18, 30, 0, tzinfo=UTC)
@@ -246,7 +283,7 @@ async def test_a_cameras_cuts_take_turns(hass: HomeAssistant, tmp_path: Path) ->
 async def test_a_click_takes_the_doorbells_turn(
     hass: HomeAssistant, tmp_path: Path
 ) -> None:
-    """v0.70.5: the recording left on screen and the preload stop for a click."""
+    """The recording left on screen and the preload stop for a click."""
     host = QueueHost()
     source = MagicMock(entry_id="door", channel=0, key="door|0")
     first_ms = int(ORIGIN.timestamp() * 1000)
@@ -361,7 +398,7 @@ async def test_a_cut_after_one_was_left_waits_longer_for_its_first_bytes(
 
 
 def test_the_tcp_deep_start_never_asks_a_udp_only_host(hass: HomeAssistant) -> None:
-    """Phase 5's client speaks TCP: a UDP-only device is never asked a cut by it."""
+    """The deep-start client speaks TCP: a UDP-only device is never asked a cut."""
     source = BaichuanSource(hass, MagicMock(), enabled=lambda: True)
     udp = MagicMock(baichuan_only=True)
     tcp = MagicMock(baichuan_only=False)
@@ -412,7 +449,7 @@ def test_recordings_of_events() -> None:
 
 
 def test_a_files_events_far_apart_are_recordings_of_their_own() -> None:
-    """A long file is cut into its runs of events (the owner's: 227 s)."""
+    """A long file (a Doorbell's can last 227 s) is cut into its runs of events."""
     at = datetime(2026, 11, 19, 7, 30, 45)
     events = [
         _event(at, 21, "20261119073015", "VEHICLE"),
@@ -504,9 +541,9 @@ async def test_the_doorbell_is_a_playback_source_on_wired_power(
     """Played by cut, its Playback tab plays video, not pictures."""
     handle = bridge.ReolinkHostHandle
     with patch.object(handle, "records_locally", return_value=False):
-        assert devices.async_playback_sources(hass) == []
+        assert _playback_sources(hass) == []
         with patch.object(handle, "plays_by_cut", return_value=True):
-            (source,) = devices.async_playback_sources(hass)
+            (source,) = _playback_sources(hass)
             assert source.playable is True
             (event_source,) = devices.async_event_sources(hass)
             assert event_source == source
@@ -673,7 +710,7 @@ async def test_a_far_clock_is_placed_at_once() -> None:
 async def test_a_picture_asked_during_a_cut_is_not_held_up(
     hass: HomeAssistant, tmp_path: Path
 ) -> None:
-    """The cut does not hold the host (v0.70.1 did: the first picture waited 52 s)."""
+    """The cut does not hold the host (held, the first picture can wait 52 s)."""
     host = QueueHost()
     source = MagicMock(entry_id="door", channel=0, key="door|0")
     first_ms = int(ORIGIN.timestamp() * 1000)

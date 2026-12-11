@@ -1,6 +1,6 @@
 // Full screen's layout, from the tile's own stylesheet: the browsers that run
-// these tests do not lay out shadow roots, and Chromium's check of it is in
-// docs/IMPLEMENTATION_PLAN.md (Phase 4, the owner's iPhone, 2026-10-28).
+// these tests do not lay out shadow roots, and Chromium's check of it, and an
+// iPhone's, are in docs/IMPLEMENTATION_PLAN.md.
 import type { CSSResult } from "lit";
 import { describe, expect, it } from "vitest";
 

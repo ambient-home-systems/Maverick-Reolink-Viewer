@@ -49,7 +49,6 @@ vi.mock("../live/check", async (original) => {
   return { ...actual, LiveCheck: FakeCheck };
 });
 
-const { capacityByDefault } = await import("./live-check");
 await import("./live-check");
 
 const CAMERAS: LiveCamera[] = [
@@ -113,7 +112,6 @@ describe("rv-live-check", () => {
     expect(text).toContain("go2rtc is not installed");
     expect(text).toContain("Its log");
     expect(text).toContain("Kept warm too");
-    expect(text).toContain("NVR capacity test");
     expect(text).toContain("Garage");
     expect(text).toContain("Saved reports (1)");
     // Where each report was made, so a desktop report is not taken for an iPhone one.
@@ -179,7 +177,6 @@ describe("rv-live-check", () => {
     const { el } = await mount(false);
     const text = deepText(el);
     expect(text).not.toContain("Kept warm too");
-    expect(text).not.toContain("NVR capacity test");
   });
 
   it("runs the check with the options chosen", async () => {
@@ -195,8 +192,6 @@ describe("rv-live-check", () => {
       streams: ["sub", "main", "ext"],
       warm: true,
       stock: true,
-      capacity: false, // remote: no recording download over the link
-      capacityMains: 1,
       cameraIds: ["cam2"],
     });
     expect(runs[0]?.stage.classList.contains("stage")).toBe(true);
@@ -207,13 +202,11 @@ describe("rv-live-check", () => {
     expect(el.renderRoot.querySelector("details.support pre")?.textContent).toBe("Reolink Viewer live check v0 · report");
     expect(deepText(el)).toContain("Run it again");
     await el.runCheck({ setup: "Desktop Chrome, LAN", streams: ["sub"] });
-    expect(runs[1]?.options).toMatchObject({ capacity: true, streams: ["sub"] });
+    expect(runs[1]?.options).toMatchObject({ setup: "Desktop Chrome, LAN", streams: ["sub"] });
   });
 
-  it("routes and defaults", () => {
+  it("routes", () => {
     expect(routeFromHash("#live-check")).toEqual({ view: "live-check" });
     expect(routeToHash({ view: "live-check" })).toBe("#live-check");
-    expect(capacityByDefault("Desktop Chrome, LAN")).toBe(true);
-    expect(capacityByDefault("iPhone app, Tailscale")).toBe(false);
   });
 });

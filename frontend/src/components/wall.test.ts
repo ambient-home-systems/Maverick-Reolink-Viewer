@@ -10,7 +10,6 @@ vi.mock("../live/player", async () => {
   class FakePlayer {
     running = false;
     events: { at: number; text: string }[] = [];
-    onCount: () => void = () => undefined;
     state = { kind: "idle" };
     constructor(
       _hass: unknown,
@@ -326,7 +325,7 @@ describe("rv-wall", () => {
     await el.updateComplete;
     // The grid shows the choice at once.
     expect(cells()).toHaveLength(4);
-    // Step 4: the wall tablet's layout leaves out the feeds' siren buttons.
+    // A wall tablet's layout leaves out the feeds' siren buttons.
     const siren = [...(form?.querySelectorAll<HTMLLabelElement>(".shows label") ?? [])].find((l) =>
       l.textContent.includes("Siren buttons"),
     );
@@ -386,7 +385,7 @@ describe("rv-wall", () => {
   });
 });
 
-describe("the latest detections, and what a layout shows (step 4)", () => {
+describe("the latest detections, and what a layout shows", () => {
   const NOW = Date.parse("2026-11-09T15:00:00Z");
   const sensored = CAMERAS.map((c) => ({
     ...c,
@@ -510,7 +509,7 @@ describe("the latest detections, and what a layout shows (step 4)", () => {
   });
 });
 
-describe("the Wall as a kiosk (step 5)", () => {
+describe("the Wall as a kiosk", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
