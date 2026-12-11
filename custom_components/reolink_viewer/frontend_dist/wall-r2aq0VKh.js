@@ -1,6 +1,6 @@
 import { a as e, i as t, n, r, t as i } from "./lit-DdRjbP0M.js";
-import { At as a, I as o, L as s, M as c, P as l, Pt as u, St as d, X as f, Z as p, _t as m, d as h, h as g, m as _, st as v, wt as y, xt as b } from "./live-BLh1Wilv.js";
-import { K as x, X as S, d as C, et as w, l as T, m as E, nt as ee, p as D, q as O, tt as k } from "./home-DpAWd1kh.js";
+import { Ct as a, I as o, L as s, M as c, Mt as l, P as u, X as d, Y as f, bt as p, d as m, gt as h, h as g, kt as _, m as v, ot as y, xt as b } from "./live-CSYdma0i.js";
+import { K as x, X as S, d as C, et as w, l as T, m as E, nt as ee, p as D, q as O, tt as k } from "./home-Jc5pQVXR.js";
 import { t as A } from "./tablet-dVcWiyCf.js";
 //#region src/wall/arrange.ts
 function te(e, t) {
@@ -277,7 +277,7 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
 		if (!t) return;
 		let n = ++this._seq;
 		try {
-			let r = await v(t, e ? { background: e } : { maxAge: G });
+			let r = await y(t, e ? { background: e } : { maxAge: G });
 			if (n !== this._seq) return;
 			this._feed = r, this._loadThumbs(t, r.events), this._loadMarks(t, r, n);
 		} catch {}
@@ -287,7 +287,7 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
 		for (let e of n) this._asked.add(E(e));
 		await Promise.all(n.map(async (t) => {
 			try {
-				let { urls: n } = await m(e, t.camera_id, [t.start], K), r = n[0]?.url;
+				let { urls: n } = await h(e, t.camera_id, [t.start], K), r = n[0]?.url;
 				r && (this._thumbs = new Map(this._thumbs).set(E(t), r));
 			} catch {}
 		}));
@@ -296,7 +296,7 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
 		if (!t.events.length) return;
 		let r = t.now, i = Math.max(Math.min(...t.events.map((e) => e.start)), r - q);
 		try {
-			let { marks: a } = await b(e, i, r);
+			let { marks: a } = await p(e, i, r);
 			if (n !== this._seq) return;
 			this._marked = new Set(D(t.events, a, i, r).marks.keys());
 		} catch {}
@@ -326,7 +326,7 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
 		let t = e.event, n = this.hass;
 		if (t) {
 			if (n && t.new) {
-				y(n, t.camera_id, t.start).catch(() => void 0);
+				a(n, t.camera_id, t.start).catch(() => void 0);
 				let e = this._feed;
 				e && (this._feed = {
 					...e,
@@ -345,13 +345,13 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
 		}
 	}
 	render() {
-		let e = this._cards, t = this.hass?.config?.time_zone, n = this._feed ? h(this._feed.now, t) : void 0;
+		let e = this._cards, t = this.hass?.config?.time_zone, n = this._feed ? m(this._feed.now, t) : void 0;
 		return r`<ul class="strip" aria-label="Latest detections">
       ${e.length ? e.map((e) => this._renderCard(e, t, n)) : r`<li class="none">${this._feed ? "No detections yet" : "Loading the latest detections…"}</li>`}
     </ul>`;
 	}
 	_renderCard(e, t, i) {
-		let { camera: a, now: o, event: s } = e, c = o ? o.types : s?.types ?? [], l = o ? o.since : s?.start ?? 0, u = T(c), d = o || i === void 0 || h(l, t) === i ? _(l, t) : g(l, t), p = o ? this.pictures[a.id]?.url : s ? this._thumbs.get(E(s)) : void 0, m = !o && s !== void 0 && this._marked.has(E(s)), v = o ? "Now" : s?.new ? "New" : void 0, y = this.numbers.get(a.id);
+		let { camera: a, now: o, event: s } = e, c = o ? o.types : s?.types ?? [], l = o ? o.since : s?.start ?? 0, u = T(c), d = o || i === void 0 || m(l, t) === i ? v(l, t) : g(l, t), p = o ? this.pictures[a.id]?.url : s ? this._thumbs.get(E(s)) : void 0, h = !o && s !== void 0 && this._marked.has(E(s)), _ = o ? "Now" : s?.new ? "New" : void 0, y = this.numbers.get(a.id);
 		return r`<li>
       <button
         class="card ${o ? "now" : ""}"
@@ -364,8 +364,8 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
         <span class="text">
           <span class="what">
             ${f(C(c))} <span class="label">${u}</span>
-            ${v ? r`<span class="tag">${v}</span>` : n}
-            ${m ? r`<span class="badge unusual">Unusual</span>` : n}
+            ${_ ? r`<span class="tag">${_}</span>` : n}
+            ${h ? r`<span class="badge unusual">Unusual</span>` : n}
           </span>
           <span class="where">
             ${y === void 0 ? n : r`<span class="num" aria-hidden="true">${y}</span>`}
@@ -543,7 +543,7 @@ var X = 3e3, Z = class extends i {
 		_said: { state: !0 },
 		_over: { state: !0 }
 	};
-	_data = new l(this);
+	_data = new u(this);
 	_resize;
 	_clock;
 	_tour;
@@ -633,9 +633,9 @@ var X = 3e3, Z = class extends i {
 	}
 	async _loadLayouts(e) {
 		try {
-			this._layouts = (await d(e)).layouts;
+			this._layouts = (await b(e)).layouts;
 		} catch (e) {
-			this._layouts = [], this._error = `The saved layouts could not be read: ${u(e).message}`;
+			this._layouts = [], this._error = `The saved layouts could not be read: ${l(e).message}`;
 		}
 	}
 	get _layout() {
@@ -706,7 +706,7 @@ var X = 3e3, Z = class extends i {
 		let n = this._layout, r = this._draft.name.trim();
 		if (!r) this._error = "Give the layout a name.";
 		else try {
-			let { layout: i } = await a(t, {
+			let { layout: i } = await _(t, {
 				...n.id && !e ? { id: n.id } : {},
 				name: r,
 				grid: this._draft.grid,
@@ -721,15 +721,15 @@ var X = 3e3, Z = class extends i {
 				layout: i.id
 			});
 		} catch (e) {
-			this._error = `Could not save it: ${u(e).message}`;
+			this._error = `Could not save it: ${l(e).message}`;
 		}
 	}
 	async _delete() {
 		let e = this.hass, t = this._layout;
 		if (e && t.id) try {
-			await p(e, t.id), await this._loadLayouts(e), this._editing = !1, this._show("");
+			await d(e, t.id), await this._loadLayouts(e), this._editing = !1, this._show("");
 		} catch (e) {
-			this._error = `Could not delete it: ${u(e).message}`;
+			this._error = `Could not delete it: ${l(e).message}`;
 		}
 	}
 	get _view() {
@@ -764,13 +764,13 @@ var X = 3e3, Z = class extends i {
 	async _keep(e) {
 		let t = this.hass, n = this._layout;
 		if (t && n.id) try {
-			let { layout: r } = await a(t, {
+			let { layout: r } = await _(t, {
 				...n,
 				cameras: e
 			});
 			this._layouts = (this._layouts ?? []).map((e) => e.id === r.id ? r : e);
 		} catch (e) {
-			this._error = `Could not keep the new order: ${u(e).message}`;
+			this._error = `Could not keep the new order: ${l(e).message}`;
 		}
 	}
 	_enlarge(e) {
@@ -859,7 +859,7 @@ var X = 3e3, Z = class extends i {
             </button>` : n}
         ${this._order && !e.id ? r`<span class="note">Save it as a layout to keep this order</span>` : n}
         ${i ? r`<span class="note">No layout “${this.layoutId}”: every camera instead</span>` : n}
-        <time class="clock" aria-label="Time">${_(this._now, this.hass?.config?.time_zone)}</time>
+        <time class="clock" aria-label="Time">${v(this._now, this.hass?.config?.time_zone)}</time>
         <button
           class="text"
           aria-pressed=${this._arranging ? "true" : "false"}
@@ -927,7 +927,7 @@ var X = 3e3, Z = class extends i {
       <span class="name">${e.name}</span>
       ${t.pages > 1 ? this._renderPages(t) : n}
       ${i ? r`<span class="note">No layout “${this.layoutId ?? ""}” of yours: every camera instead</span>` : n}
-      <time class="clock" aria-label="Time">${_(this._now, this.hass?.config?.time_zone)}</time>
+      <time class="clock" aria-label="Time">${v(this._now, this.hass?.config?.time_zone)}</time>
       ${a ? this._renderFullButton() : n}
     </div>` : n;
 	}

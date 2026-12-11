@@ -1,6 +1,6 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { M as i, Pt as a, X as o, et as s, tt as c } from "./live-BLh1Wilv.js";
-import { X as l, r as u } from "./home-DpAWd1kh.js";
+import { $ as i, M as a, Mt as o, Y as s, et as c } from "./live-CSYdma0i.js";
+import { X as l, r as u } from "./home-Jc5pQVXR.js";
 //#region src/render-filter.ts
 function d(e, t, n) {
 	if (e === t) return !1;
@@ -11,10 +11,10 @@ function d(e, t, n) {
 //#endregion
 //#region src/components/device-page.ts
 var f = {
-	overview: () => import("./overview-BNQzrPLH.js"),
-	playback: () => import("./playback-BXpl2BNX.js"),
-	pictures: () => import("./event-pictures-Cw7mxMyS.js"),
-	settings: () => import("./settings-Di2dKMqi.js")
+	overview: () => import("./overview-C5F901y_.js"),
+	playback: () => import("./playback-BIOGJFh4.js"),
+	pictures: () => import("./event-pictures-VrXV3QTo.js"),
+	settings: () => import("./settings-CLHEFNN1.js")
 }, p = 1e3, m = class extends r {
 	static properties = {
 		hass: { attribute: !1 },
@@ -59,7 +59,7 @@ var f = {
 	}
 	_loadTab(e) {
 		e !== "live" && e !== "no-recordings" && (this._tabError = void 0, f[e]().catch((e) => {
-			this._tabError = a(e).message;
+			this._tabError = o(e).message;
 		}));
 	}
 	updated() {
@@ -74,12 +74,12 @@ var f = {
 		let n = ++this._loadSeq;
 		e || (this._device = void 0, this._error = void 0);
 		try {
-			let [e, r] = await Promise.all([c(t, this.deviceId), s(t)]);
+			let [e, r] = await Promise.all([c(t, this.deviceId), i(t)]);
 			if (n !== this._loadSeq) return;
 			this._catalog = r, this._device = e, this._error = void 0, this._watched = w(e);
 		} catch (e) {
 			if (n !== this._loadSeq) return;
-			this._error = a(e).message;
+			this._error = o(e).message;
 		}
 	}
 	_subscribeRegistry(e) {
@@ -98,7 +98,7 @@ var f = {
       <div class="header">
         <button class="text with-icon back" @click=${() => {
 			l(this, { view: "list" });
-		}}>${o("back")}All devices</button>
+		}}>${s("back")}All devices</button>
       </div>
       ${this._error ? n`<div class="banner error" role="alert">Could not load the device: ${this._error}</div>` : t}
       ${r ? n`<div class="title">
@@ -171,7 +171,7 @@ var f = {
             </div>` : this._error ? t : n`<p class="muted">Loading…</p>`}
     `;
 	}
-	static styles = [i, e`
+	static styles = [a, e`
       :host {
         display: flex;
         flex-direction: column;

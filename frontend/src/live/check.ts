@@ -15,17 +15,15 @@
 //   camera's HA entity is enabled;
 // - how WebRTC connected (host, server-reflexive or relayed candidates).
 //
-// And, for admins, the capacity test of each NVR (server side). Reports are
-// saved on the server as the check runs (with the playback check's).
+// Reports are saved on the server as the check runs (with the playback
+// check's).
 import {
-  fetchDevices,
   fetchIceServers,
   fetchLiveCameras,
   fetchLiveFramePath,
   fetchLiveState,
   fetchLiveStatus,
   setLivePreload,
-  subscribeCapacity,
   subscribeLiveImages,
   toError,
   type LiveRef,
@@ -33,12 +31,11 @@ import {
 import { browserLabel, classifyHost } from "../playback/check-util";
 import { mseApiName } from "../playback/mse-feeder";
 import { count, inShortLines, middle, secondsText, speed, type Finding, type InShort } from "../plain";
-import type { CapacityReport, HomeAssistant, LiveCamera, LiveConnection, LiveImage, LiveStreamKind } from "../types";
+import type { HomeAssistant, LiveCamera, LiveConnection, LiveImage, LiveStreamKind } from "../types";
 import { VERSION } from "../version";
 import {
   LIVE_REPORT_PREFIX,
   cacheLabel,
-  capacityLines,
   describeIceServers,
   median,
   mseCodecs,
@@ -79,10 +76,6 @@ export interface LiveCheckOptions {
   warm: boolean;
   /** Compare with Home Assistant's own camera view. */
   stock: boolean;
-  /** The NVRs' capacity test (admin). */
-  capacity: boolean;
-  /** Main streams the capacity test opens at once, 1 to 3 (Phase 9 step 3: HD in the Wall's tiles). */
-  capacityMains?: number;
   /** Only these cameras (ids); all when empty. */
   cameraIds?: string[];
 }
@@ -127,9 +120,6 @@ export class LiveCheck {
   private _ice: RTCIceServer[] = [];
   private readonly _measured: Measured[] = [];
   private readonly _posters: { kind: PosterKind; ms: number; cameraId?: string }[] = [];
-  private readonly _capacity: { host: string; report: CapacityReport }[] = [];
-  /** The capacity tests that could not run, and what to do. */
-  private readonly _capacityFailed: { host: string; message: string; advice?: string }[] = [];
   private _chosen: LiveCamera[] = [];
 
   constructor(
@@ -168,10 +158,6 @@ export class LiveCheck {
             await this._measureStream(camera, connection, stream);
           }
         }
-      }
-      if (this.options.capacity) {
-        this.plainStatus = "Testing how many streams each NVR serves at once";
-        await this._capacityTests();
       }
       this._summary(cameras);
     } catch (err) {
@@ -254,7 +240,7 @@ export class LiveCheck {
     const options = this.options;
     this._log(
       `Streams: ${options.streams.join(", ")} · warm: ${options.warm && admin ? "yes" : admin ? "no" : "no (not an admin)"}` +
-        ` · Home Assistant's view: ${options.stock ? "yes" : "no"} · capacity test: ${options.capacity && admin ? `yes${(options.capacityMains ?? 1) > 1 ? ` (${String(options.capacityMains)} mains)` : ""}` : "no"}`,
+        ` · Home Assistant's view: ${options.stock ? "yes" : "no"}`,
     );
     const began = performance.now();
     const status = await fetchLiveStatus(this._hass);
@@ -509,69 +495,6 @@ export class LiveCheck {
     }
   }
 
-  private async _capacityTests(): Promise<void> {
-    if (!this._hass.user?.is_admin) {
-      this._log("");
-      this._log("Capacity test: not run (admins only).");
-      return;
-    }
-    const devices = await fetchDevices(this._hass);
-    for (const host of devices.hosts) {
-      this._checkStopped();
-      const name = host.name ?? host.id;
-      this._log("");
-      const mains = this.options.capacityMains ?? 1;
-      this._log(
-        `Capacity test: ${name} (sub streams one by one, then ${mains > 1 ? `${String(mains)} mains` : "a main"}, then a recording download)`,
-      );
-      this._status(`capacity test: ${name}`);
-      const report = await this._capacity_(host.id, (message) => {
-        this._status(`capacity test: ${name}: ${message}`);
-      });
-      if ("message" in report) {
-        this._log(`  failed: ${report.message}${report.advice ? ` ${report.advice}` : ""}`);
-        this._capacityFailed.push({ host: name, ...report });
-        continue;
-      }
-      this._capacity.push({ host: name, report });
-      for (const line of capacityLines(report)) this._log(line);
-    }
-  }
-
-  private _capacity_(
-    hostId: string,
-    progress: (message: string) => void,
-  ): Promise<CapacityReport | { message: string; advice?: string }> {
-    return new Promise((resolve) => {
-      let unsubscribe: (() => Promise<void>) | undefined;
-      let settled = false;
-      const finish = (value: CapacityReport | { message: string; advice?: string }) => {
-        if (settled) return;
-        settled = true;
-        void unsubscribe?.().catch(() => undefined);
-        resolve(value);
-      };
-      const mains = this.options.capacityMains ?? 1;
-      subscribeCapacity(
-        this._hass,
-        hostId,
-        (event) => {
-          if (event.type === "progress") progress(event.message);
-          else if (event.type === "result") finish(event.report);
-          else finish(event.advice ? { message: event.message, advice: event.advice } : { message: event.message });
-        },
-        mains > 1 ? { mains } : {},
-      )
-        .then((unsub) => {
-          unsubscribe = unsub;
-          if (settled) void unsub().catch(() => undefined);
-        })
-        .catch((err: unknown) => {
-          finish({ message: toError(err).message });
-        });
-    });
-  }
-
   // ---- Summary ----
 
   /**
@@ -664,51 +587,6 @@ export class LiveCheck {
       });
     }
 
-    for (const { host, report } of this._capacity) {
-      const failing = report.verdict.first_failing_level;
-      // A stream that sent no video while a later one played is the camera's: not counted.
-      const silent = new Set(report.no_video ?? []);
-      if (failing === null) {
-        const most = Math.max(0, ...report.levels.map((l) => l.streams.filter((s) => !silent.has(s.stream)).length));
-        findings.push({ grade: "good", text: `${host} kept up with ${count(most, "video stream")} at once.` });
-      } else {
-        const at = report.levels.find((l) => l.level === failing)?.streams.length;
-        findings.push({
-          grade: "slow",
-          text: `${host} struggled with ${at === undefined ? "several streams" : count(at, "video stream")} at once.`,
-          advice: "Keep fewer of its cameras warm, or watch fewer of them in full screen at the same time.",
-        });
-      }
-      for (const stream of silent) {
-        const [, camera = stream, kind] = /^(.*) (main|ext|sub)$/.exec(stream) ?? [];
-        const which = kind === "main" ? "full-resolution stream" : kind === "sub" ? "lighter stream" : "stream";
-        findings.push({
-          grade: "note",
-          text: `${camera}'s ${which} sent no video in ${host}'s capacity test, while a stream added after it played: the camera's, not ${host}'s limit.`,
-          advice: "If its picture does not play in the Reolink app either, restart the camera.",
-        });
-      }
-      const left = (report.main_left_out ?? []).map((m) => m.camera);
-      if (left.length) {
-        findings.push({
-          grade: "note",
-          text:
-            left.length === 1
-              ? `${host}'s capacity test left out ${left.join("")}'s full-resolution stream: it sent no video, even on its own.`
-              : `${host}'s capacity test left out the full-resolution streams of ${joinNames(left)}: they sent no video, even on their own.`,
-          advice: `If ${left.length === 1 ? "its full picture does" : "their full pictures do"} not play in the Reolink app either, restart ${left.length === 1 ? "the camera" : "those cameras"}.`,
-        });
-      }
-    }
-    for (const { host, message, advice } of this._capacityFailed) {
-      findings.push({
-        grade: "note",
-        // The server's words as they are: a sentence, or a phrase after a colon.
-        text: `${host}'s capacity test could not run${/^[A-Z]/.test(message) ? "." : ":"} ${message}${/[.!?]$/.test(message) ? "" : "."}`,
-        ...(advice ? { advice } : {}),
-      });
-    }
-
     const typical = middle(starts);
     const ok = measured - failed;
     const started = failed
@@ -793,12 +671,6 @@ export class LiveCheck {
       });
       this._log(`- ${camera.name}: ${parts.join(" vs ")}`);
     }
-    for (const { host, report } of this._capacity) {
-      const verdict = report.verdict;
-      this._log(
-        `- capacity ${host}: ${verdict.first_failing_level === null ? `kept up at every level (${report.levels.length})` : `level ${verdict.first_failing_level} fails or slows down (${verdict.reasons.join("; ")})`}`,
-      );
-    }
   }
 }
 
@@ -822,10 +694,6 @@ export function describe(result: SessionResult): string {
 }
 
 /** "A", "A and B", "A, B and C". */
-function joinNames(names: string[]): string {
-  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1) ?? ""}`;
-}
-
 function countBy(values: string[]): string {
   const counts = new Map<string, number>();
   for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);

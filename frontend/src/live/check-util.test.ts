@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { CapacityReport } from "../types";
 import {
-  capacityLines,
   describeIceServers,
   median,
   mseCodecs,
@@ -99,45 +97,6 @@ describe("live check helpers", () => {
       "main (h265, 7680×2160, 20 fps)",
     );
     expect(streamLabel("main", { codec: null, frame_rate: null, bit_rate: null })).toBe("main");
-  });
-
-  it("writes the capacity test's report", () => {
-    const report: CapacityReport = {
-      online_users_before: 2,
-      online_users_after: "n/a (not support)",
-      fill: { channel: 1, duration_s: 3600 },
-      fill_alone_mbit_s: 410.5,
-      levels: [
-        {
-          level: 1,
-          added: "Garage sub",
-          first_frame_s: 1.2,
-          streams: [{ stream: "Garage sub", fps: 15, expected_fps: 15, longest_gap_s: 0.1 }],
-          online_users: 3,
-        },
-        {
-          level: 2,
-          added: "recording download",
-          streams: [{ stream: "Garage sub", fps: 9, expected_fps: 15, longest_gap_s: 1.4, error: "ended" }],
-          online_users: null,
-          fill: { mbit_s: 200 },
-        },
-      ],
-      verdict: { first_failing_level: 2, reasons: ["Garage sub at 9 of 15 fps"] },
-    };
-    expect(capacityLines(report)).toEqual([
-      "  logged-in clients (GetOnline) before: 2, after: n/a (not support)",
-      "  download: ch2, 60 min recording, alone 410.5 Mbit/s",
-      "  L1 + Garage sub, first frame 1.2 s · clients 3: Garage sub 15/15 fps",
-      "  L2 + recording download, download 200 Mbit/s: Garage sub 9/15 fps gap 1.4 s (ended)",
-      "  verdict: level 2 fails or slows down: Garage sub at 9 of 15 fps",
-    ]);
-    const ok = { ...report, fill: "no recording in the last 24 h", fill_alone_mbit_s: null, levels: [], verdict: { first_failing_level: null, reasons: [] } };
-    expect(capacityLines(ok).at(-1)).toBe("  verdict: every level kept up");
-    expect(capacityLines(ok)[1]).toBe("  download: no recording in the last 24 h");
-    expect(capacityLines({ ...ok, warm_set_aside: 6 })[0]).toBe("  cameras kept warm, set aside while it ran: 6");
-    const left = capacityLines({ ...ok, main_left_out: [{ camera: "Back Yard", why: "no frame in 15 s" }] });
-    expect(left[2]).toBe("  main left out: Back Yard main (no frame in 15 s, on its own)");
   });
 
   it("builds websocket URLs on the page's server", () => {

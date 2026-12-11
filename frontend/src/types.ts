@@ -820,45 +820,6 @@ export type StockSignal =
   | { type: "candidate"; candidate: RTCIceCandidateInit }
   | { type: "error"; code: string; message: string };
 
-export interface CapacityStream {
-  stream: string;
-  fps: number;
-  expected_fps: number | null;
-  longest_gap_s: number;
-  error?: string;
-}
-
-export interface CapacityLevel {
-  level: number;
-  added: string;
-  first_frame_s?: number | null;
-  streams: CapacityStream[];
-  online_users: number | null;
-  fill?: { mbit_s?: number | null; ttfb_ms?: number | null; error?: string };
-}
-
-export interface CapacityReport {
-  levels: CapacityLevel[];
-  online_users_before: number | string;
-  online_users_after: number | string;
-  fill?: { channel: number; duration_s: number } | string;
-  fill_alone_mbit_s?: number | null;
-  verdict: { first_failing_level: number | null; reasons: string[] };
-  /** The cameras kept warm on the host, set aside while the test ran. */
-  warm_set_aside?: number;
-  /** Mains left out of the main level: they sent no video on their own. */
-  main_left_out?: { camera: string; why: string }[];
-  /** Asked for more than one main (Phase 9 step 3): how many, and how many played on their own. */
-  mains?: { asked: number; playing: number };
-  /** Streams that sent no video at their level while one added after played: the camera's, left out of the verdict. */
-  no_video?: string[];
-}
-
-export type CapacityEvent =
-  | { type: "progress"; message: string }
-  | { type: "result"; report: CapacityReport }
-  | { type: "error"; message: string; advice?: string };
-
 /** The Wall's grids (Phase 9): Auto packs every camera; 1+5 and 1+7 have one large slot. */
 export type WallGrid = "auto" | "1" | "2x2" | "3x3" | "4x4" | "1+5" | "1+7";
 

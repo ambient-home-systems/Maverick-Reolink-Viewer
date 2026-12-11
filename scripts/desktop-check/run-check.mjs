@@ -33,8 +33,6 @@ Live check:
   --streams <list>     sub,main,ext (default: all three)
   --no-warm            skip the kept-warm measurements
   --no-stock           skip Home Assistant's own camera view
-  --capacity <which>   the NVR capacity test: "local" (default: LAN only),
-                       "all" or "none". It downloads a recording at full speed.
 
 Playback check:
   --session <minutes>  then play for this long (memory and disk), on the
@@ -58,7 +56,6 @@ const { values } = parseArgs({
     streams: { type: "string", default: "sub,main,ext" },
     "no-warm": { type: "boolean", default: false },
     "no-stock": { type: "boolean", default: false },
-    capacity: { type: "string", default: "local" },
     session: { type: "string", default: "0" },
     hd: { type: "string", default: "local" },
     browser: { type: "string", default: "chrome" },
@@ -184,16 +181,14 @@ async function runLiveAt(browser, base, options) {
       if (!camera) throw new Error(`no camera named "${options.camera}" (${cameras.map((c) => c.name).join(", ")})`);
       cameraIds = [camera.id];
     }
-    const capacity = options.capacity === "all" || (options.capacity === "local" && setup.endsWith("LAN"));
     const run = {
       setup,
       streams: options.streams.split(",").map((s) => s.trim()).filter(Boolean),
       warm: !options.noWarm,
       stock: !options.noStock,
-      capacity,
       cameraIds,
     };
-    console.log(`Running the live check (${run.streams.join(", ")}${run.warm ? ", kept warm" : ""}${run.stock ? ", HA's view" : ""}${capacity ? ", capacity test" : ""})…`);
+    console.log(`Running the live check (${run.streams.join(", ")}${run.warm ? ", kept warm" : ""}${run.stock ? ", HA's view" : ""})…`);
     let shown = 0;
     const progress = setInterval(() => {
       page
@@ -298,7 +293,6 @@ try {
         streams: values.streams,
         noWarm: values["no-warm"],
         noStock: values["no-stock"],
-        capacity: values.capacity,
         out: values.out,
       };
       ok = (await runLiveAt(browser, base, options)) && ok;

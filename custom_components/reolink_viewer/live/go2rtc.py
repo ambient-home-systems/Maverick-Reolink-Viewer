@@ -54,7 +54,7 @@ USERNAME = "reolink_viewer"
 PASSWORD_ENV = "REOLINK_VIEWER_GO2RTC_PASSWORD"  # noqa: S105 - a variable name
 CONFIG_NAME = "go2rtc.json"
 # The modules the integration uses: sources (rtsp, http for HTTP-FLV, rtmp),
-# outputs (webrtc, mp4 for MSE and stream.mp4, mjpeg for frame.jpeg), the API
+# outputs (webrtc, mp4 for MSE, mjpeg for frame.jpeg), the API
 # and websocket, and ffmpeg (with exec, limited to ffmpeg) for transcoding.
 MODULES = (
     "api",
@@ -73,7 +73,6 @@ API_PATHS = (
     "/api/streams",  # register streams, read their state
     "/api/ws",  # WebRTC signaling and MSE
     "/api/frame.jpeg",  # a frame from a running stream
-    "/api/stream.mp4",  # the capacity test reads streams with it
 )
 BOOT_MESSAGE = "[api] listen addr="
 START_TIMEOUT = 30.0
@@ -222,26 +221,6 @@ class Go2rtcServer:
                     wait.cancel()
         if not self._ready.is_set():
             raise Go2rtcError(self.error or "go2rtc did not start")
-
-    def memory_kb(self) -> int | None:
-        """Return go2rtc's resident memory (kB) from /proc (Linux), if it runs.
-
-        Blocking (a file read): call it in the executor.
-        """
-        process = self._process
-        if process is None or process.returncode is not None:
-            return None
-        try:
-            status = Path(f"/proc/{process.pid}/status").read_text(encoding="ascii")
-        except OSError:
-            return None
-        for line in status.splitlines():
-            if line.startswith("VmRSS:"):
-                fields = line.split()
-                return (
-                    int(fields[1]) if len(fields) > 1 and fields[1].isdigit() else None
-                )
-        return None
 
     def status(self, *, log: bool = False) -> dict[str, Any]:
         """Return the state for the panel (no secret, no address)."""

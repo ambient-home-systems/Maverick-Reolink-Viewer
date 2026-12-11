@@ -712,26 +712,6 @@ def async_live_source(hass: HomeAssistant, connection_id: str) -> LiveSource:
 
 
 @callback
-def async_host_live_sources(hass: HomeAssistant, host_id: str) -> list[LiveSource]:
-    """Return the cameras of an NVR or Hub (by its device id) as live sources.
-
-    A camera added directly is its own host: its id gives its one connection.
-    """
-    model = _async_build(hass, degraded=False)
-    host = next((h for h in model.hosts if h.device.id == host_id), None)
-    sources: list[LiveSource] = []
-    for camera in model.cameras:
-        for conn in camera.connections:
-            if host is not None:
-                mine = conn.via == "nvr" and conn.entry_id == host.entry_id
-            else:
-                mine = conn.via == "direct" and conn.device.id == host_id
-            if mine and (source := _live_source(camera, conn)) is not None:
-                sources.append(source)
-    return sorted(sources, key=lambda s: s.channel)
-
-
-@callback
 def async_image_sources(hass: HomeAssistant) -> dict[str, LiveSource]:
     """Return, per camera id, the connection its picture is taken through.
 

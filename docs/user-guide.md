@@ -788,36 +788,7 @@ on this network.
    takes a few minutes: keep the page open and in front.
 
 Run it on each device you use, at home and away, and compare. Each run is saved
-(**Saved reports**), so you can read it later on any device. Administrators can add
-the **NVR capacity test**, which finds how many videos each NVR serves at once (at
-home only). **Full-resolution streams in it** opens 2 or 3 HD videos at once instead
-of 1: whether an NVR could play more than one HD tile on the Wall.
-
-**Picture integrity** (administrators, at the bottom of the live check) checks whether
-a camera's live picture arrives intact. Choose a camera, a stream, the minutes (3 by
-default) and what to compare it with, and press **Check the picture**. Home Assistant
-records those minutes of the live picture as live view plays it (RTSP for the low and
-high streams, HTTP-FLV for the medium one) and compares it with one of:
-
-- **The same stream over HTTP-FLV, at the same time** (low and high streams, where the
-  camera's connection serves HTTP-FLV): the stream is read both ways at once. Errors
-  over RTSP but none over HTTP-FLV mean that reading it over RTSP damages it; errors
-  over both mean the camera's picture, or its link to the recorder, is at fault. It
-  needs no recording, and uses two of the host's stream slots for the minutes.
-- **The recording of the same minutes:** Home Assistant cuts the recorder's recording
-  of those minutes (the recorder writes over its own link to the camera, so its copy is
-  the reference). A camera that records only on motion has one to compare with only if
-  something moves during the check; the comparison then covers the part it recorded.
-
-It decodes both, counting the decoder's errors in each 10-second window and when they
-came, and shows frames of both at six moments, the live one above the other. It takes
-the minutes chosen and up to about two more; nothing is kept but the report, saved
-with the live check's. Errors that come seldom (once in a few minutes) need the
-longest run, 10 minutes, to tell the two apart.
-
-Look at the frames as well as the counts: smears, grey or green blocks, or frozen
-parts in the top frame that the bottom one lacks mean the live picture is damaged on
-its way. The decoder can count no error on visibly broken video.
+(**Saved reports**), so you can read it later on any device.
 
 ### The playback check
 

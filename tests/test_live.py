@@ -24,7 +24,7 @@ from webrtc_models import RTCIceServer
 from custom_components.reolink_viewer import devices
 from custom_components.reolink_viewer.bridge import CameraUrl, LiveProtocol
 from custom_components.reolink_viewer.devices import LiveSource
-from custom_components.reolink_viewer.live import binary, capacity, go2rtc
+from custom_components.reolink_viewer.live import binary, go2rtc
 from custom_components.reolink_viewer.live.binary import Binary, BinaryError
 from custom_components.reolink_viewer.live.go2rtc import Go2rtcError, Go2rtcServer
 from custom_components.reolink_viewer.live.streams import (
@@ -41,7 +41,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 
 from .conftest import TEST_PASSWORD
-from .mp4_fixtures import fragmented_av
 
 SOURCE = LiveSource("cam", "conn1", "Garage", "entry1", 0, "nvr")
 
@@ -263,134 +262,6 @@ async def test_a_binary_that_will_not_run(
         await server.async_stop()
 
 
-# ---- The capacity test's arithmetic ----
-
-
-def test_frames_are_counted_from_fragments() -> None:
-    """Each moof's trun sample counts are frames; boxes may arrive in pieces."""
-    data = fragmented_av(4)
-    counter = capacity.BoxCounter()
-    frames = sum(counter.feed(data[i : i + 1000]) for i in range(0, len(data), 1000))
-    # fragmented_av: every fragment has a video and an audio trun.
-    expected = sum(
-        capacity.moof_samples(payload)
-        for kind, payload in _top_boxes(data)
-        if kind == b"moof"
-    )
-    assert frames == expected > 0
-    with pytest.raises(ValueError, match="bad box"):
-        capacity.BoxCounter().feed(b"\x00\x00\x00\x01moof")
-
-
-def _top_boxes(data: bytes) -> list[tuple[bytes, bytes]]:
-    return capacity._children(data)
-
-
-def test_reader_window() -> None:
-    """Frames per second and the longest gap in a window."""
-    reader = capacity.Reader("cam sub", "rv_x_sub", 15.0, began=0.0)
-    reader.first_frame = 0.5
-    reader.frames = [0.5 + i / 15 for i in range(60)] + [6.0]
-    assert reader.first_frame_s() == 0.5
-    assert reader.fps(1.0, 4.0) == pytest.approx(15, abs=0.5)
-    assert reader.longest_gap(4.0, 7.0) > 1.5
-
-
-def test_verdict() -> None:
-    """The first level that fails or slows down, and why."""
-    stream = {"stream": "a sub", "fps": 15.0, "expected_fps": 15.0}
-    ok = {"level": 1, "added": "a sub", "first_frame_s": 1.0, "streams": [stream]}
-    slow = {
-        "level": 2,
-        "added": "b sub",
-        "first_frame_s": 8.0,
-        "streams": [stream, {**stream, "stream": "b sub", "fps": 11.0}],
-    }
-    report = {"levels": [ok, slow]}
-    result = capacity.verdict(report, None)
-    assert result["first_failing_level"] == 2
-    assert result["reasons"] == [
-        "b sub at 11.0 of 15.0 fps",
-        "first frame 8.0 s (past a 4.5 s key-frame wait and 3.0 s)",
-    ]
-    # A first frame anywhere within a key-frame interval is no slowdown (run 9:
-    # level 1 started in 0.38 s, level 6 in 3.47 s, every stream at its rate).
-    lucky = {**ok, "first_frame_s": 0.38}
-    unlucky = {**ok, "level": 2, "first_frame_s": 3.47}
-    assert capacity.verdict({"levels": [lucky, unlucky]}, None) == {
-        "first_failing_level": None,
-        "reasons": [],
-    }
-    fill = {"level": 3, "added": "recording download", "streams": [stream]}
-    fill["fill"] = {"mbit_s": 100.0}
-    assert capacity.verdict({"levels": [ok, fill]}, 400.0)["reasons"] == [
-        "download at 100.0 of 400.0 Mbit/s alone"
-    ]
-    dead = {**ok, "first_frame_s": None, "streams": [{**stream, "fps": 0}]}
-    assert capacity.verdict({"levels": [dead]}, None)["reasons"] == [
-        "a sub delivered no frame",
-        "a sub: no first frame",
-    ]
-    assert capacity.verdict(report | {"levels": [ok]}, None) == {
-        "first_failing_level": None,
-        "reasons": [],
-    }
-    # The owner's 2026-11-06 run: a main sent nothing at its level, but the main
-    # added after it played at its rate: the camera's, not the host's limit.
-    duo = [stream, {**stream, "stream": "duo main", "fps": 0}]
-    silent = {"level": 2, "added": "duo main", "streams": duo}
-    later = {
-        "level": 3,
-        "added": "garage main",
-        "first_frame_s": 0.82,
-        "streams": [*duo, {**stream, "stream": "garage main"}],
-    }
-    levels = {"levels": [ok, silent, later]}
-    assert capacity.silent_streams(levels) == ["duo main"]
-    assert capacity.verdict(levels, None) == {
-        "first_failing_level": None,
-        "reasons": [],
-    }
-    # Nothing played after it: the host's limit, as before.
-    assert capacity.silent_streams({"levels": [ok, silent]}) == []
-    assert capacity.verdict({"levels": [ok, silent]}, None)["first_failing_level"] == 2
-
-
-def test_busy_slots_are_explained() -> None:
-    """When the slots stay in use, the report says what holds them, plainly."""
-    dogs = LiveSource("dogs", "conn2", "Dogs", "entry1", 1, "nvr")
-    head = "Every stream slot of this host stayed in use for 2 minutes"
-    then = (
-        "Close live view on other screens and let playback finish, "
-        "then run the check again."
-    )
-    held = [LiveStream(SOURCE, "sub"), LiveStream(SOURCE, "main")]
-    assert capacity.busy_reason(held, 2) == (
-        f"{head}: live view of Garage is open.",
-        then,
-    )
-    held.append(LiveStream(dogs, "sub"))
-    assert capacity.busy_reason(held, 5) == (
-        f"{head}: live view of Dogs and Garage is open and 2 recordings are "
-        "downloading.",
-        then,
-    )
-    assert capacity.busy_reason([], 1) == (
-        f"{head}: 1 recording is downloading.",
-        then,
-    )
-    assert capacity.busy_reason([], 0) == (
-        f"{head}.",
-        "Run the check again in a few minutes.",
-    )
-    assert capacity._join(["A", "B", "C"]) == "A, B and C"
-    assert [capacity._duration(s) for s in (1, 45, 120)] == [
-        "1 second",
-        "45 seconds",
-        "2 minutes",
-    ]
-
-
 # ---- The stream registry ----
 
 
@@ -485,32 +356,6 @@ async def test_a_running_stream_holds_one_slot(
     with pytest.raises(LiveError, match="no none stream"):
         await reg.async_hold(LiveStream(SOURCE, "none"))
     assert budget.stats()["streams"] == 0
-
-
-async def test_a_stream_read_over_another_protocol_is_its_own(
-    registry: tuple[StreamRegistry, FakeServer, FakeHost, Scheduler],
-) -> None:
-    """sub over RTSP and over HTTP-FLV at once: two streams, two slots."""
-    reg, server, host, scheduler = registry
-    rtsp = LiveStream(SOURCE, "sub")
-    flv = LiveStream(SOURCE, "sub", LiveProtocol.FLV)
-    # Asked for the kind's own protocol, it is the same stream.
-    assert LiveStream(SOURCE, "sub", LiveProtocol.RTSP).name == rtsp.name
-    assert LiveStream(SOURCE, "ext", LiveProtocol.FLV).name == f"rv_{SOURCE.key}_ext"
-    assert flv.name == f"{rtsp.name}_flv"
-    assert flv.protocol is LiveProtocol.FLV
-    # Asked for at once: each its own address (not one lookup shared).
-    holds = await asyncio.gather(reg.async_hold(rtsp), reg.async_hold(flv))
-    assert sorted(host.calls) == [
-        (0, LiveProtocol.FLV, "sub"),
-        (0, LiveProtocol.RTSP, "sub"),
-    ]
-    assert server.streams[rtsp.name].startswith("rtsp://")
-    assert server.streams[flv.name] == f"flv://u:{TEST_PASSWORD}@cam/sub"
-    assert scheduler.host("entry1").streams.stats()["streams"] == 2
-    for hold in holds:
-        hold.release()
-    assert scheduler.host("entry1").streams.stats()["streams"] == 0
 
 
 async def test_registered_again_after_a_restart(
@@ -712,28 +557,8 @@ async def test_live_commands_when_go2rtc_cannot_run(
     msg = await _ws(client, {"type": "reolink_viewer/live/status"})
     assert msg["result"]["go2rtc"]["state"] in ("failed", "restarting")
     assert "sparc" in msg["result"]["go2rtc"]["error"]
-    # The capacity test: one at a time, for a known host, admins only.
-    msg = await _ws(client, {"type": "reolink_viewer/live/capacity", "host_id": "x"})
-    assert msg["error"]["code"] == "not_found"
-    devices = await _ws(client, {"type": "reolink_viewer/devices"})
-    host_id = devices["result"]["hosts"][0]["id"]
-    async with service.capacity_lock:
-        msg = await _ws(
-            client, {"type": "reolink_viewer/live/capacity", "host_id": host_id}
-        )
-        assert msg["error"]["message"] == "A capacity test is running"
-    await client.send_json_auto_id(
-        {"type": "reolink_viewer/live/capacity", "host_id": host_id}
-    )
-    assert (await client.receive_json())["success"]
-    event = (await client.receive_json())["event"]
-    assert event["type"] == "error"
-    assert "sparc" in event["message"]
     reader = await hass_ws_client(hass, hass_read_only_access_token)
-    for payload in (
-        {"type": "reolink_viewer/live/preload", **ref, "enabled": True},
-        {"type": "reolink_viewer/live/capacity", "host_id": host_id},
-    ):
+    for payload in ({"type": "reolink_viewer/live/preload", **ref, "enabled": True},):
         msg = await _ws(reader, payload)
         assert msg["error"]["code"] == "unauthorized"
     msg = await _ws(reader, {"type": "reolink_viewer/live/status"})
@@ -874,14 +699,6 @@ async def test_hd_in_a_tile_over_webrtc_gives_its_slot_back(
     for ticket in (*held, needed):
         ticket.release()
     assert budget.stats()["streams"] == 0
-    # The capacity test opens 1 to 3 mains.
-    devices = await _ws(client, {"type": "reolink_viewer/devices"})
-    host_id = devices["result"]["hosts"][0]["id"]
-    msg = await _ws(
-        client,
-        {"type": "reolink_viewer/live/capacity", "host_id": host_id, "mains": 4},
-    )
-    assert msg["error"]["code"] == "invalid_format"
 
 
 async def test_live_images(
@@ -947,26 +764,21 @@ async def test_live_images(
     assert service.images.stats()["watches"] == 0
 
 
-async def test_live_sources_of_a_host(
+async def test_live_sources(
     hass: HomeAssistant,
     direct_camera: MagicMock,
     direct_camera_entry: MockConfigEntry,
     loaded_with_entities: MockConfigEntry,
 ) -> None:
-    """An NVR's cameras, a camera added directly, and a merged camera's two ways."""
+    """A merged camera's two ways: through its NVR and added directly."""
     cameras = devices.async_live_cameras(hass)
     (merged,) = [c for c in cameras if len(c["connections"]) == 2]
     vias = [c["via"] for c in merged["connections"]]
     assert vias == ["nvr", "direct"]
-    nvr = next(h for h in devices.async_device_list(hass, degraded=False)["hosts"])
-    sources = devices.async_host_live_sources(hass, nvr["id"])
-    assert [s.via for s in sources] == ["nvr"]
     direct_id = merged["connections"][1]["connection_id"]
-    (direct,) = devices.async_host_live_sources(hass, direct_id)
+    direct = devices.async_live_source(hass, direct_id)
     assert direct.via == "direct"
     assert direct.entry_id == direct_camera_entry.entry_id
-    assert devices.async_live_source(hass, direct_id) == direct
-    assert devices.async_host_live_sources(hass, "nope") == []
     with pytest.raises(devices.DeviceNotFoundError):
         devices.async_live_source(hass, "nope")
     # Pictures are taken through the NVR where a camera has both.

@@ -1,6 +1,6 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { M as i, X as a, d as o, p as s, rt as c } from "./live-BLh1Wilv.js";
-import { E as l, F as u, P as d, T as f, V as p, X as m, b as h, d as g } from "./home-DpAWd1kh.js";
+import { M as i, Y as a, d as o, nt as s, p as c } from "./live-CSYdma0i.js";
+import { E as l, F as u, P as d, T as f, V as p, X as m, b as h, d as g } from "./home-Jc5pQVXR.js";
 //#region src/playback/calendar.ts
 var _ = [
 	0,
@@ -238,7 +238,7 @@ var b = class extends r {
 			month: t
 		}, this._daysLoading = !0;
 		try {
-			let { days: i } = await c(n, e, t);
+			let { days: i } = await s(n, e, t);
 			r === this._monthSeq && (this._days = new Set(i));
 		} catch {
 			r === this._monthSeq && (this._days = /* @__PURE__ */ new Set());
@@ -335,7 +335,7 @@ var b = class extends r {
         .days=${this._days}
         .selected=${e}
         .today=${this._today}
-        .firstDay=${s(this.hass?.locale?.language)}
+        .firstDay=${c(this.hass?.locale?.language)}
         ?loading=${this._daysLoading}
         @rv-month=${(e) => void this._loadMonth(e.detail.year, e.detail.month)}
         @rv-day=${(e) => {

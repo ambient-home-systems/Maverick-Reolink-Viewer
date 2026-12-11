@@ -1,6 +1,5 @@
 import type {
   CacheStatusResult,
-  CapacityEvent,
   IceServer,
   JournalStatus,
   UnusualCheck,
@@ -461,20 +460,6 @@ export const subscribeLiveImages = (
   hass.connection.subscribeMessage<LiveImagesEvent>(onEvent, {
     type: "reolink_viewer/live/images",
     ...(cameraIds ? { camera_ids: [...cameraIds] } : {}),
-  });
-
-/** Run the capacity test of a host (admin). Resolves with the unsubscribe. */
-export const subscribeCapacity = (
-  hass: HomeAssistant,
-  hostId: string,
-  onEvent: (event: CapacityEvent) => void,
-  /** `mains`: 1 to 3 main streams at once (Phase 9 step 3 asks whether more than one fits). */
-  options: { include_main?: boolean; include_fill?: boolean; mains?: number } = {},
-): Promise<() => Promise<void>> =>
-  hass.connection.subscribeMessage<CapacityEvent>(onEvent, {
-    type: "reolink_viewer/live/capacity",
-    host_id: hostId,
-    ...options,
   });
 
 /** This user's saved Wall layouts (Phase 9). */

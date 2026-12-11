@@ -4,7 +4,6 @@ go2rtc starts on first use (the panel's first live request), not with the
 entry, so an installation that never watches live never runs it.
 """
 
-import asyncio
 from collections.abc import Callable
 from dataclasses import dataclass, field
 import logging
@@ -66,10 +65,6 @@ class LiveService:
         # Keeps warm what the cameras' switches ask for (started by setup).
         self.warm = WarmKeeper(hass, self.relay)
         self.sessions: dict[str, WebRtcSession] = {}
-        # One capacity test at a time (it holds a host for itself).
-        self.capacity_lock = asyncio.Lock()
-        # Phase 13 step 1: one picture integrity check at a time.
-        self.integrity_lock = asyncio.Lock()
 
     async def async_server(self) -> Go2rtcServer:
         """Start go2rtc if needed and wait until it answers."""

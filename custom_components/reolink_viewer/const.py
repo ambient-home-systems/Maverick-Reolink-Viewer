@@ -23,21 +23,21 @@ FRONTEND_DIST_DIR: Final = "frontend_dist"
 # bridge expects.
 ISSUE_INCOMPATIBLE: Final = "reolink_incompatible"
 
-# Per-host scheduler limits (Phase 0 decisions, hardware-matrix.md): request
-# slots, and a separate budget for long-lived streams (recording downloads).
+# Per-host scheduler limits, measured on real hardware (hardware-matrix.md):
+# request slots, and a separate budget for long-lived streams (live streams and
+# recording downloads).
 DEFAULT_HOST_CONCURRENCY: Final = 2
 NVR_HOST_CONCURRENCY: Final = 6
 CAMERA_HOST_CONCURRENCY: Final = 3
-# Phase 3 step 1: the NVR kept up with six subs, a main and a download at once
-# (the capacity test, runs 5-10). Phase 9 step 3 (2026-11-06): six subs, three
-# mains and a download at once, every level kept up; one fewer for headroom.
+# An NVR kept up with six subs, three mains and a download at once; one fewer
+# for headroom.
 NVR_STREAM_BUDGET: Final = 9
 DEFAULT_STREAM_BUDGET: Final = 2
 PREFETCH_STREAM_BUDGET: Final = 1
-# Phase 9 step 3: the Wall's tiles in HD at once through an NVR: two of the
-# three slots beyond its six subs, one left for a full screen or a recording
-# (the owner's choice, 2026-11-06). HD in a tile only takes a free stream slot
-# and gives it back when one is needed. A camera added directly plays its own.
+# The Wall's tiles in HD at once through an NVR: two of the three slots beyond
+# its six subs, one left for a full screen or a recording. HD in a tile only
+# takes a free stream slot and gives it back when one is needed. A camera added
+# directly plays its own.
 NVR_TILE_HD_STREAMS: Final = 2
 
 # Probe safety limits.
@@ -80,8 +80,6 @@ THUMB_CACHE_DIR: Final = "thumbs"
 SCRUB_CACHE_DIR: Final = "scrub"
 # Each camera's last picture (live tiles show it at once).
 LIVE_IMAGES_DIR: Final = "live_images"
-# Phase 13 step 1: the picture integrity check's files, deleted once measured.
-INTEGRITY_DIR: Final = "integrity"
 # Phase 11 step 2: saved events' clips, each kept for a quarter of an hour.
 EVENT_CLIPS_DIR: Final = "event_clips"
 VOD_CACHE_MAX_BYTES: Final = 8 * 1024**3
