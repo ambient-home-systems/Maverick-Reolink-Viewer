@@ -107,7 +107,7 @@ async def muxed_cut(
         while True:
             span_began = clock()
             before = muxer.last_time
-            stats = StreamStats(started=span_began, on_block=on_block, analyse=False)
+            stats = StreamStats(started=span_began, on_block=on_block)
             span: dict[str, Any] = {"from_s": round(start - origin_unix, 1)}
             spans.append(span)
             cut["spans"] = len(spans)
@@ -147,7 +147,11 @@ async def muxed_cut(
                         yield data
             span.update(
                 bytes=stats.total_bytes,
-                first_chunk_ms=stats.as_dict()["first_chunk_ms"],
+                first_chunk_ms=(
+                    None
+                    if stats.first_chunk is None
+                    else _ms(stats.started, stats.first_chunk)
+                ),
                 ended=ended,
             )
             if ended == "device":

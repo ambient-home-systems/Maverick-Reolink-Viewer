@@ -8,11 +8,7 @@ import struct
 
 import pytest
 
-from custom_components.reolink_viewer.baichuan_media import (
-    Block,
-    blocks_of,
-    parse_h264_sps,
-)
+from custom_components.reolink_viewer.baichuan_media import Block, parse_h264_sps
 from custom_components.reolink_viewer.baichuan_mux import (
     AAC_FRAME,
     HOLD_KEYS,
@@ -47,6 +43,7 @@ from .test_baichuan_media import (
     BitWriter,
     adts_frame,
     annexb,
+    blocks_of,
 )
 
 # 2026-10-30 02:00:00 UTC: a recording's start; the cut asks 45 minutes in.

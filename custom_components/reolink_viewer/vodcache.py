@@ -85,7 +85,7 @@ from homeassistant.helpers.storage import Store
 
 from . import bridge
 from .baichuan_source import BaichuanSource, Cut, CutError
-from .bridge import VodFile, VodMethod
+from .bridge import VodFile
 from .cutstream import (
     FIRST_CHUNK_S,
     RESUME_FIRST_S,
@@ -119,7 +119,6 @@ from .timeconv import from_ms
 
 _LOGGER = logging.getLogger(__name__)
 
-VOD_METHOD = VodMethod.DOWNLOAD
 CHUNK = 256 * 1024
 WRITE_BATCH = 1024 * 1024
 URL_TIMEOUT = 20.0
@@ -1689,7 +1688,7 @@ class VodCache:
         )
         _mime, url = await self._scheduler.run(
             rec.source.entry_id,
-            lambda: host.async_vod_url(rec.source.channel, vod_file, VOD_METHOD),
+            lambda: host.async_vod_url(rec.source.channel, vod_file),
             priority=Priority.PLAYBACK,
             timeout=URL_TIMEOUT,
         )

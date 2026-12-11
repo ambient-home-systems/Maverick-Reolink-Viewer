@@ -552,7 +552,6 @@ class BaichuanSource:
             "support_sub": 1,
             "on_block": on_block,
             "on_chunk": on_chunk,
-            "analyse": False,
         }
         start, end = times
         stream_type = STREAM_TYPES["sub"]
@@ -864,7 +863,6 @@ class BaichuanSource:
             "support_sub": 1 if cut.stream == "sub" else 0,
             "on_block": feed.block,
             "on_chunk": feed.chunk,
-            "analyse": False,
         }
         start, end = times
         stream_type = STREAM_TYPES.get(cut.stream, STREAM_TYPES["main"])

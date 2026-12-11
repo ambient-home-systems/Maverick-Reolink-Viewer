@@ -1,7 +1,9 @@
 """Tests for setup, the panel and degraded mode."""
 
 from datetime import timedelta
+from pathlib import Path
 import re
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from pytest_homeassistant_custom_component.common import (
@@ -171,3 +173,23 @@ async def test_host_limits(
     reolink_host.is_nvr = False
     camera = scheduler.host(reolink_entry.entry_id)
     assert (camera.limit, camera.streams.limit) == (3, 2)
+
+
+async def test_leftovers_of_removed_features_are_deleted(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    loaded_reolink: MockConfigEntry,
+    viewer_entry: MockConfigEntry,
+) -> None:
+    """The soak and card-log stores and the integrity files go at setup."""
+    hass_storage["reolink_viewer.soak"] = {"version": 1, "data": {"runs": []}}
+    hass_storage["reolink_viewer.card_log"] = {"version": 1, "data": {"events": []}}
+    integrity = Path(hass.config.cache_path(DOMAIN)) / "integrity"
+    await hass.async_add_executor_job(
+        lambda: (integrity / "run").mkdir(parents=True, exist_ok=True)
+    )
+    assert await hass.config_entries.async_setup(viewer_entry.entry_id)
+    await hass.async_block_till_done()
+    assert "reolink_viewer.soak" not in hass_storage
+    assert "reolink_viewer.card_log" not in hass_storage
+    assert not await hass.async_add_executor_job(integrity.exists)

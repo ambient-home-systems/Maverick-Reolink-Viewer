@@ -1,23 +1,18 @@
-"""A minimal Baichuan client for the Phase 5 measurements (read-only).
+"""A minimal Baichuan client for download cuts (read-only).
 
 Opens its own TCP connection to a device and does what the Reolink desktop
-client was seen to (docs/baichuan-playback.md §3.4 and §3.5): login, then
-either a replay (123 ``ReplaySeek``, 5 ``FileInfoList`` with ``playSpeed``,
-the frames, 7 stop) or a download cut by time range (143 ``FileInfoList``
-with ``startTime``/``endTime``, the data, a 143 with status 300 at the end,
-144 to close). It exists because reolink-aio drops the message class the NVR
-sends its media in, so the frames cannot be received through Home Assistant's
-session.
+client was seen to (docs/baichuan-playback.md §3.5): login, then a download
+cut by time range (143 ``FileInfoList`` with ``startTime``/``endTime``, the
+data, a 143 with status 300 at the end, 144 to close). It exists because
+reolink-aio drops the message class the NVR sends its media in, so the
+frames cannot be received through Home Assistant's session.
 
-Several streams can run on one connection at once, each on its own command
-and handle byte (the channel + 1, as the client sends it): a replay and a
-download, or two replays of different channels. Each stream's chunks are
-reassembled into media blocks and analysed as they arrive
-(``baichuan_media``), without keeping any media.
+Several cuts can run on one connection at once, each on its own command and
+handle byte (the channel + 1, as the client sends it). Each stream's chunks
+are reassembled into media blocks as they arrive (``baichuan_media``).
 
 Ciphers and the login hashes come from reolink-aio (``reolink_aio.baichuan.util``).
-Nothing here changes a setting; the only commands sent are 1, 123, 5, 7, 143,
-144 and 2.
+Nothing here changes a setting; the only commands sent are 1, 143, 144 and 2.
 """
 
 import asyncio
@@ -38,7 +33,7 @@ from reolink_aio.baichuan.util import (
     md5_str_modern,
 )
 
-from .baichuan_media import Block, BlockReader, StreamAnalysis
+from .baichuan_media import Block, BlockReader
 from .bridge import BaichuanEndpoint
 
 _LOGGER = logging.getLogger(__name__)
@@ -49,9 +44,6 @@ CLASS_LEGACY = bytes.fromhex("1465")
 SHORT_CLASSES = (bytes.fromhex("1465"), bytes.fromhex("1466"))
 CMD_LOGIN = 1
 CMD_LOGOUT = 2
-CMD_REPLAY_START = 5
-CMD_REPLAY_STOP = 7
-CMD_REPLAY_SEEK = 123
 CMD_DOWNLOAD = 143
 CMD_DOWNLOAD_END = 144
 HOST_CHANNEL = 250
@@ -70,22 +62,6 @@ LOGIN_XML = (
 LOGOUT_XML = (
     '<?xml version="1.0" encoding="UTF-8" ?>\n<body>\n<LoginUser version="1.1">\n'
     "<userVer>1</userVer>\n</LoginUser>\n</body>\n"
-)
-SEEK_XML = (
-    '<?xml version="1.0" encoding="UTF-8" ?>\n<body>\n<ReplaySeek version="1.1">\n'
-    "<channelId>{channel}</channelId>\n<seq>{seq}</seq>\n<seekTime>\n{time}"
-    "</seekTime>\n</ReplaySeek>\n</body>\n"
-)
-START_XML = (
-    '<?xml version="1.0" encoding="UTF-8" ?>\n<body>\n<FileInfoList version="1.1">\n'
-    "<FileInfo>\n<channelId>{channel}</channelId>\n<Id>{file_id}</Id>\n<uid>{uid}</uid>\n"
-    "<supportSub>1</supportSub>\n<playSpeed>{speed}</playSpeed>\n"
-    "<streamType>{stream}</streamType>\n</FileInfo>\n</FileInfoList>\n</body>\n"
-)
-STOP_XML = (
-    '<?xml version="1.0" encoding="UTF-8" ?>\n<body>\n<FileInfoList version="1.1">\n'
-    "<FileInfo>\n<channelId>{channel}</channelId>\n<name>{name}</name>\n"
-    "<streamType>{stream}</streamType>\n</FileInfo>\n</FileInfoList>\n</body>\n"
 )
 # The download cut, as reolink-downloader (MIT) describes it and the capture
 # showed it: a FileInfoList with the channel, the stream and the time range.
@@ -151,43 +127,9 @@ class StreamStats:
     end_status: int | None = None
     ended_at: float | None = None
     chunks_after_end: int = 0
-    analysis: StreamAnalysis = field(default_factory=StreamAnalysis)
-    # Each block as it completes (the deep-start source muxes them); the
-    # analysis can be left out where only the media matters.
+    # Each block as it completes (the deep-start source muxes them).
     on_block: Callable[[Block], None] | None = None
-    analyse: bool = True
     _reader: BlockReader = field(default_factory=BlockReader)
-
-    def as_dict(self) -> dict[str, object]:
-        """Redaction-safe numbers, and the media analysis."""
-        wall = None
-        if self.first_chunk is not None and self.last_chunk is not None:
-            wall = self.last_chunk - self.first_chunk
-        return {
-            "first_chunk_ms": _since(self.started, self.first_chunk),
-            "last_chunk_ms": _since(self.started, self.last_chunk),
-            "first_key_frame_ms": _since(self.started, self.first_key_frame),
-            "first_key_frame_time": _iso(self.first_key_time),
-            "last_key_frame_time": _iso(self.last_key_time),
-            "chunks": self.chunks,
-            "bytes": self.total_bytes,
-            "mbit_s": (round(self.total_bytes * 8 / wall / 1e6, 2) if wall else None),
-            "key_frames": self.key_frames,
-            "frames": self.frames,
-            "audio_blocks": self.audio,
-            "end_status": self.end_status,
-            "ended_ms": _since(self.started, self.ended_at),
-            "chunks_after_end": self.chunks_after_end,
-            "resyncs": self._reader.resyncs,
-            "skipped_bytes": self._reader.skipped_bytes,
-            "media": self.analysis.as_dict(),
-        }
-
-    def media_seconds(self) -> float | None:
-        """Return the media time received, by the key frames' POSIX times."""
-        if self.first_key_time is None or self.last_key_time is None:
-            return None
-        return (self.last_key_time - self.first_key_time).total_seconds()
 
     def feed(self, data: bytes, now: float) -> None:
         """Account a chunk and the blocks it completes (across chunk boundaries)."""
@@ -202,8 +144,6 @@ class StreamStats:
             self._block(block, now)
 
     def _block(self, block: Block, now: float) -> None:
-        if self.analyse:
-            self.analysis.feed(block)
         if self.on_block is not None:
             self.on_block(block)
         if block.kind == "key":
@@ -238,14 +178,6 @@ class _Stream:
     on_chunk: Callable[[StreamStats], None] | None
 
 
-def _since(start: float, mark: float | None) -> float | None:
-    return None if mark is None else round((mark - start) * 1000, 1)
-
-
-def _iso(value: datetime | None) -> str | None:
-    return None if value is None else value.isoformat(timespec="seconds")
-
-
 class BaichuanReplayClient:
     """One connection, one login, any number of streams by handle."""
 
@@ -261,7 +193,6 @@ class BaichuanReplayClient:
         self._counter = 0
         # Streams by (cmd, channel byte): what the device sends them on.
         self._streams: dict[tuple[int, int], _Stream] = {}
-        self._stats: StreamStats | None = None
         self.device_type: str | None = None
         # Set once the connection is closed or lost.
         self.lost = asyncio.Event()
@@ -331,60 +262,6 @@ class BaichuanReplayClient:
         finally:
             await self.close()
 
-    # ---- replay ----
-
-    async def seek(self, channel: int, when: datetime) -> float:
-        """123 ReplaySeek; returns the acknowledgement latency in ms."""
-        xml = SEEK_XML.format(
-            channel=channel, seq=int(time.time()), time=TIME_XML.format(t=when)
-        )
-        began = time.monotonic()
-        reply = await self._request(CMD_REPLAY_SEEK, xml.encode(), channel=channel)
-        if reply.status != 200:
-            raise BaichuanClientError(f"seek refused with status {reply.status}")
-        return _ms(began, reply.at)
-
-    async def start(
-        self,
-        channel: int,
-        file_id: str,
-        uid: str,
-        stream: str,
-        *,
-        speed: int = 1,
-        on_chunk: Callable[[StreamStats], None] | None = None,
-    ) -> tuple[float, StreamStats]:
-        """5 FileInfoList: start the replay; frames then arrive on the stream."""
-        xml = START_XML.format(
-            channel=channel, file_id=file_id, uid=uid, speed=speed, stream=stream
-        )
-        stats = self._open_stream(CMD_REPLAY_START, channel, on_chunk)
-        try:
-            reply = await self._request(CMD_REPLAY_START, xml.encode(), channel=channel)
-        except BaseException:
-            self._streams.pop((CMD_REPLAY_START, channel + 1), None)
-            raise
-        if reply.status != 200:
-            self._streams.pop((CMD_REPLAY_START, channel + 1), None)
-            raise BaichuanClientError(
-                f"replay start refused with status {reply.status}"
-            )
-        # The reply's own binary (the stream header) was fed by the reader, in
-        # order with the chunks that may already have followed it.
-        return _ms(stats.started, reply.at), stats
-
-    async def stop(self, channel: int, name: str, stream: str) -> float:
-        """7 stop; returns the acknowledgement latency in ms."""
-        xml = STOP_XML.format(channel=channel, name=name, stream=stream)
-        began = time.monotonic()
-        try:
-            reply = await self._request(CMD_REPLAY_STOP, xml.encode(), channel=channel)
-        finally:
-            self._streams.pop((CMD_REPLAY_START, channel + 1), None)
-        if reply.status != 200:
-            raise BaichuanClientError(f"replay stop refused with status {reply.status}")
-        return _ms(began, reply.at)
-
     # ---- download by time range ----
 
     async def download(
@@ -398,7 +275,6 @@ class BaichuanReplayClient:
         support_sub: int = 1,
         on_chunk: Callable[[StreamStats], None] | None = None,
         on_block: Callable[[Block], None] | None = None,
-        analyse: bool = True,
     ) -> tuple[float, StreamStats, dict[str, str]]:
         """143: a cut of the recording between two times, on the stream.
 
@@ -419,7 +295,6 @@ class BaichuanReplayClient:
         )
         stats = self._open_stream(CMD_DOWNLOAD, channel, on_chunk)
         stats.on_block = on_block
-        stats.analyse = analyse
         try:
             reply = await self._request(CMD_DOWNLOAD, xml.encode(), channel=channel)
         except BaseException:
@@ -446,22 +321,11 @@ class BaichuanReplayClient:
                 del self._streams[key]
         return _ms(began, reply.at), reply.status
 
-    @property
-    def stats(self) -> StreamStats | None:
-        """The statistics of the stream opened last."""
-        return self._stats
-
-    @property
-    def open_streams(self) -> int:
-        """Return how many streams are registered on the connection."""
-        return len(self._streams)
-
     def _open_stream(
         self, cmd: int, channel: int, on_chunk: Callable[[StreamStats], None] | None
     ) -> StreamStats:
         stats = StreamStats(started=time.monotonic())
         self._streams[(cmd, channel + 1)] = _Stream(stats, on_chunk)
-        self._stats = stats
         return stats
 
     # ---- framing ----
@@ -635,8 +499,3 @@ def _xml(text: str) -> ET.Element | None:
 
 def _ms(start: float, end: float) -> float:
     return round((end - start) * 1000, 1)
-
-
-def stop_name(channel: int, start: datetime) -> str:
-    """Name a file as the client does in a stop: channel + 1, then the local start."""
-    return f"{channel + 1:02d}{start:%Y%m%d%H%M%S}"

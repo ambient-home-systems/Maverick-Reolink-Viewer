@@ -17,7 +17,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from custom_components.reolink_viewer import bridge, vodcache
-from custom_components.reolink_viewer.bridge import CameraUrl, VodFile, VodMethod
+from custom_components.reolink_viewer.bridge import CameraUrl, VodFile
 from custom_components.reolink_viewer.devices import PlaybackSource
 from custom_components.reolink_viewer.mp4index import OffsetShifter, OffsetShiftError
 from custom_components.reolink_viewer.remux import is_plain
@@ -105,17 +105,15 @@ class FakeHost:
 
     def __init__(self, server: TestServer) -> None:
         self.server = server
-        self.calls: list[tuple[int, VodFile, VodMethod]] = []
+        self.calls: list[tuple[int, VodFile]] = []
         # An NVR: its recordings come by HTTP, not by a cut (Phase 12b).
         self.baichuan_only = False
 
     def plays_by_cut(self, channel: int) -> bool:
         return False
 
-    async def async_vod_url(
-        self, channel: int, file: VodFile, method: VodMethod
-    ) -> tuple[str, CameraUrl]:
-        self.calls.append((channel, file, method))
+    async def async_vod_url(self, channel: int, file: VodFile) -> tuple[str, CameraUrl]:
+        self.calls.append((channel, file))
         return "video/mp4", CameraUrl(str(self.server.make_url(f"/{file.name}")))
 
 
@@ -154,13 +152,8 @@ async def test_fill_and_read(
     assert entry.timing["cache"] == "fill"
     assert entry.timing["ttfb_ms"] >= 0
     assert "mbit_s" in entry.timing
-    (channel, file, method) = host.calls[0]
-    assert (channel, file.name, file.stream, method) == (
-        16,
-        rec().name,
-        "sub",
-        VodMethod.DOWNLOAD,
-    )
+    (channel, file) = host.calls[0]
+    assert (channel, file.name, file.stream) == (16, rec().name, "sub")
     assert await _read(vc, entry) == BODY
     assert await _read(vc, entry, 10, 20) == BODY[10:20]
     assert await _read(vc, entry, len(BODY)) == b""

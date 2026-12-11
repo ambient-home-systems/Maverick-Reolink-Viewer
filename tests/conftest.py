@@ -117,9 +117,8 @@ def _supported(channel: int | None, capability: str, *_args: Any) -> bool:
     return capability != "battery"
 
 
-def _init_probe_mock(host_mock: MagicMock) -> None:
-    """Additions on top of HA's mock: what the bridge and the probe read."""
-    host_mock.async_get_time = AsyncMock(return_value=TEST_NOW)
+def _init_bridge_mock(host_mock: MagicMock) -> None:
+    """Additions on top of HA's mock: what the bridge reads."""
     host_mock.time.return_value = TEST_NOW
     host_mock.timezone.return_value = None
     host_mock.encoding.return_value = "h264"
@@ -141,7 +140,6 @@ def _init_probe_mock(host_mock: MagicMock) -> None:
     host_mock.rtmp_port = 1935
     host_mock.onvif_port = 8000
     host_mock.ai_supported_types.return_value = ["people", "vehicle"]
-    host_mock.set_net_port = AsyncMock()
     host_mock.get_vod_source = AsyncMock(
         side_effect=lambda ch, filename, stream, request_type: (
             "video/mp4",
@@ -164,9 +162,6 @@ def _init_probe_mock(host_mock: MagicMock) -> None:
     host_mock.get_flv_stream_source.side_effect = lambda ch, stream=None: (
         f"https://{TEST_HOST}:{TEST_PORT}/flv?port=1935&app=bcs&stream=channel{ch}"
         f"_{stream}.bcs&user={TEST_USERNAME}&password={TEST_PASSWORD}"
-    )
-    host_mock.hide_password.side_effect = lambda text: (
-        str(text).replace(TEST_PASSWORD, "<password>").replace(TEST_TOKEN, "<token>")
     )
     host_mock.baichuan.search_vod_type = AsyncMock(
         return_value=(
@@ -195,7 +190,7 @@ def reolink_host_class() -> Generator[MagicMock]:
         "homeassistant.components.reolink.host.Host", autospec=False
     ) as host_mock_class:
         _init_host_mock(host_mock_class.return_value)
-        _init_probe_mock(host_mock_class.return_value)
+        _init_bridge_mock(host_mock_class.return_value)
         yield host_mock_class
 
 
@@ -204,7 +199,7 @@ def direct_camera(reolink_host_class: MagicMock) -> MagicMock:
     """A camera added directly that is also NVR channel 0 (same UID)."""
     camera = MagicMock()
     _init_host_mock(camera)
-    _init_probe_mock(camera)
+    _init_bridge_mock(camera)
     camera.is_nvr = False
     camera.uid = TEST_UID_CAM
     camera.mac_address = TEST_MAC_CAM

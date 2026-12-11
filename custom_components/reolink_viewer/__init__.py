@@ -59,6 +59,7 @@ from .const import (
 from .events import SeenStore
 from .factory import FactoryValues
 from .journal import Journal, delete_journal, journal_path
+from .leftovers import async_remove_leftovers
 from .live.service import LiveService
 from .live.views import LiveFrameView, LiveImageView, LiveMseView
 from .live.websocket import async_register_live_commands
@@ -279,6 +280,9 @@ async def async_setup_entry(
         hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, stop_live)
     )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_create_background_task(
+        hass, async_remove_leftovers(hass, cache_dir), "reolink_viewer leftovers"
+    )
 
     @callback
     def started(_hass: HomeAssistant) -> None:
