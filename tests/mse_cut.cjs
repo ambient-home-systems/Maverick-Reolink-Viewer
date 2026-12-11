@@ -1,4 +1,4 @@
-// Phase 5b step 2: does Chromium play a deep start the device's cut serves?
+// Does Chromium play a deep start the device's cut serves?
 //
 // Run by tests/test_mse_browser.py with: the HA test server's origin, the MSE
 // path of a recording (playback/mse), an access token and the start (ms into

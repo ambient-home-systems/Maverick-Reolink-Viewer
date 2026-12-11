@@ -228,7 +228,7 @@ describe("painting a key frame through MSE", () => {
       expect(await painter.paint(picture({ time: 8000 }), video)).toBe(true);
       expect(sources[0]?.buffer.removed).toBe(1);
       expect(sources[0]?.buffer.appended).toHaveLength(3);
-      // Each picture's stream is ended once it is appended; the removal opens it again (v0.63.10).
+      // Each picture's stream is ended once it is appended; the removal opens it again.
       expect(sources[0]?.buffer.steps).toEqual(["append", "append", "end", "remove", "append", "end"]);
       expect(created).toHaveLength(1);
       // Another codec: a new source.
@@ -259,7 +259,7 @@ describe("painting a key frame through MSE", () => {
     }
   }
 
-  it("keeps why a picture could not be shown (v0.63.9: the owner's Chrome on HTTP showed none)", async () => {
+  it("keeps why a picture could not be shown (Chrome on HTTP can show none)", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "setInterval"] });
     try {
       // The browser refuses the picture.
@@ -292,9 +292,9 @@ describe("painting a key frame through MSE", () => {
     }
   });
 
-  it("ends the stream after the picture, and says so where it could not (v0.63.10: the owner's Mac held the frame)", async () => {
-    // The owner's Chrome: the picture buffered at its time, but ready state 1 and never seeked,
-    // as the decoder held the lone frame for more. Ended, it gives it up.
+  it("ends the stream after the picture, and says so where it could not (a Mac can hold the frame)", async () => {
+    // Chrome on a Mac: the picture buffered at its time, but ready state 1 and never seeked,
+    // as the decoder holds the lone frame for more. Ended, it gives it up.
     const video = document.createElement("video");
     let time = 0;
     let ended = false;

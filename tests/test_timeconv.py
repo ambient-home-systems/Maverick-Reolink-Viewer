@@ -352,7 +352,7 @@ def test_the_device_zone_matches_the_tz_database(
 
 
 def test_reolink_aio_ends_dst_a_week_late_in_november_2026() -> None:
-    """Why the device zone is built here: the owner's playback on 1 November."""
+    """Why the device zone is built here: reolink-aio is an hour off on 1 November."""
     first = datetime(2026, 11, 1, 18, 44, tzinfo=UTC)  # 1:44 PM in New York
     assert first.astimezone(REOLINK_EASTERN).hour == 14  # still DST
     assert first.astimezone(DEVICE_EASTERN).hour == 13

@@ -1,4 +1,4 @@
-"""Saving an event (Phase 11 step 2): playback/save_event and its download."""
+"""Saving an event: playback/save_event and its download."""
 
 import asyncio
 from collections.abc import Generator

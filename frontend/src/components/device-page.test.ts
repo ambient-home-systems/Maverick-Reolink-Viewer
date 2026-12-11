@@ -204,7 +204,7 @@ describe("rv-device-page", () => {
     expect(why()).toContain("it has no SD card, and it is not on a Reolink NVR");
     expect(why()).toContain("put a microSD card in it");
     // Kept where they cannot be played here (the battery Doorbell's SD card):
-    // its events, with pictures (Phase 6), opened at the time asked.
+    // its events, with pictures, opened at the time asked.
     const elsewhere = makeDevice({
       node: makeCamera({
         connections: [{ ...nvrConnection, via: "direct", host_id: null, host_name: null, playback_source: false }],

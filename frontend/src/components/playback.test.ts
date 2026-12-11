@@ -225,7 +225,7 @@ describe("rv-playback", () => {
     // Where it starts goes along (a copy of a growing recording may not reach it).
     expect(urls[0]?.at).toBe(event.start);
     // The next recording is preloaded, from its start, said to be ahead of
-    // need (a doorbell sends it after what is asked for, v0.70.5).
+    // need (a doorbell sends it after what is asked for).
     expect(urls[0]?.preload).toBeUndefined();
     expect(urls[1]).toMatchObject({ segment_id: "s2", at: T0 + 62 * MIN, preload: true });
     const player = el.renderRoot.querySelector("rv-player");
@@ -257,7 +257,7 @@ describe("rv-playback", () => {
     expect(clipSize(12)).toBe("1 KB");
   });
 
-  describe("filters that start useful (Phase 11 step 3)", () => {
+  describe("filters that start useful", () => {
     /** A camera recording all the time: an hour's recording, mostly motion. */
     function continuousDay(): TimelineDay {
       const at = (minutes: number) => T0 + 60 * MIN + minutes * MIN;
@@ -351,7 +351,7 @@ describe("rv-playback", () => {
     });
   });
 
-  it("saves the event playing as an MP4, and keeps its link (Phase 11 step 2)", async () => {
+  it("saves the event playing as an MP4, and keeps its link", async () => {
     const hass = playbackHass();
     let answer: (clip: unknown) => void = () => undefined;
     let fail: (err: unknown) => void = () => undefined;
@@ -765,11 +765,11 @@ describe("rv-playback", () => {
     expect(describeCache({ complete: true, bytes: 12_345_678, error: null })).toBe("cached (12.3 MB)");
     expect(describeCache({ complete: false, bytes: 500_000, error: null })).toBe("filling (0.5 MB so far)");
     expect(describeCache({ complete: false, bytes: 0, error: "HTTP 500" })).toBe("failed: HTTP 500");
-    // Phase 5c: the download stopped where the cut begins.
+    // The download stopped where the cut begins.
     expect(describeCache({ complete: false, bytes: 240_000_000, error: null, stopped_ms: 3_420_000, cut: { login: "shared" } })).toBe(
       "copied to 57.0 min (240.0 MB) · Reolink protocol cut: no fragment, shared login",
     );
-    // Phase 5b: a deep start the device's cut served.
+    // A deep start the device's cut served.
     expect(
       describeCache({ complete: false, bytes: 500_000, error: null, cut: { first_fragment_ms: 380.4, login: "new" } }),
     ).toBe("filling (0.5 MB so far) · Reolink protocol cut: first fragment 380 ms, new login");
@@ -782,7 +782,7 @@ describe("rv-playback", () => {
     expect(
       describeCache({ complete: false, bytes: 0, error: null, cut: {}, cut_error: "no stream slot within 5 s (7 of 7 in use)" }),
     ).toBe("filling (0.0 MB so far) · Reolink protocol cut not used: no stream slot within 5 s (7 of 7 in use)");
-    // Phase 12b: a doorbell's recording fetched from its SD card, in spans.
+    // A doorbell's recording fetched from its SD card, in spans.
     expect(
       describeCache({
         complete: false,
@@ -797,7 +797,7 @@ describe("rv-playback", () => {
     expect(
       describeCache({ complete: false, bytes: 0, error: "the doorbell sent nothing within 20 s", sd_cut: { length_s: 21 } }),
     ).toBe("failed: the doorbell sent nothing within 20 s · from the doorbell: nothing yet");
-    // v0.70.5: behind another recording of the doorbell (one at a time).
+    // Waiting behind another recording of the doorbell (one at a time).
     expect(describeCache({ complete: false, bytes: 0, error: null, source: "cut", cut_waiting: true })).toBe(
       "filling (0.0 MB so far) · from the doorbell: waiting while it sends another recording",
     );
@@ -813,7 +813,7 @@ describe("rv-playback", () => {
       message.type === "reolink_viewer/timeline/day"
         ? Promise.reject(new Error("day search failed: TimeoutError"))
         : callWS<T>(message);
-    // v0.70.5: the Doorbell's event search, busy sending a recording.
+    // The Doorbell's event search fails while it is busy sending a recording.
     await el._loadDay(shown.date, { keepView: true, quiet: true });
     expect(el._day).toBe(shown);
     expect(el._error).toBeUndefined();
@@ -1032,7 +1032,7 @@ describe("rv-playback with MSE", () => {
     await el.updateComplete;
     expect(el.renderRoot.textContent).toContain("1× (last: MSE cannot play hvc1)");
 
-    // The file player cannot decode it either: the format is named (Phase 12b).
+    // The file player cannot decode it either: the format is named.
     el.renderRoot.querySelector("rv-player")?.dispatchEvent(
       new CustomEvent("rv-player-error", {
         detail: { message: "media error 4", segmentId: "s1", played: false },
@@ -1106,7 +1106,7 @@ describe("rv-playback with MSE", () => {
   });
 });
 
-describe("rv-playback while dragging (Phase 10)", () => {
+describe("rv-playback while dragging", () => {
   /** A scrub session that answers each moment with the key frame half a second before it. */
   class ScrubSocket implements SocketLike {
     binaryType = "blob";
@@ -1211,7 +1211,7 @@ describe("rv-playback while dragging (Phase 10)", () => {
     expect(el.renderRoot.querySelector(".hover img, .hover .noimg")).toBeNull();
     expect(sentOf(hass, "reolink_viewer/thumbnail/urls")).toHaveLength(thumbs);
     // How long the picture took is measured on the real clock: "0 ms" here, a few on a busy
-    // machine (CI read 2 ms, v0.68.0).
+    // machine (2 ms on CI).
     expect(el._metrics.scrub).toMatchObject({
       asked: 1,
       shown: 1,

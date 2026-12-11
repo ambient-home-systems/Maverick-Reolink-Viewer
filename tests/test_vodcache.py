@@ -106,7 +106,7 @@ class FakeHost:
     def __init__(self, server: TestServer) -> None:
         self.server = server
         self.calls: list[tuple[int, VodFile]] = []
-        # An NVR: its recordings come by HTTP, not by a cut (Phase 12b).
+        # An NVR: its recordings come by HTTP, not by a cut.
         self.baichuan_only = False
 
     def plays_by_cut(self, channel: int) -> bool:
@@ -518,7 +518,7 @@ async def test_failed_rewrite_keeps_the_original(
     await scheduler.async_shutdown()
 
 
-# ---- Disk accounting, eviction and leases (Phase 2B step 0) ----
+# ---- Disk accounting, eviction and leases ----
 
 
 class Usage(NamedTuple):
@@ -876,7 +876,7 @@ async def test_a_recording_still_being_written_is_cached_anew(
     assert await vc.async_open(short) is first  # the exact copy still exists
 
 
-# ---- MSE fragments (Phase 2B step 2) ----
+# ---- MSE fragments ----
 
 # A minute of NVR-shaped recording: 30 fragments of 2 s, absolute offsets, no
 # tfdt. /slownvr stops after its first 100 KB (about 17 fragments) until the

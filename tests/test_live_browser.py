@@ -1,4 +1,4 @@
-"""Chromium watches live through Home Assistant (Phase 3 steps 1 and 2).
+"""Chromium watches live through Home Assistant.
 
 The browser talks to Home Assistant's websocket API: a WebRTC session through
 ``reolink_viewer/live/webrtc`` to our go2rtc (trickle ICE both ways), then MSE
@@ -7,10 +7,10 @@ fake camera's stream there is Opus audio only: the signaling, ICE and media
 paths are the same as for video. Then the panel's live grid, from the bundle
 Home Assistant serves: the camera's picture, then its stream starting over
 WebRTC (go2rtc sends only H.264 or H.265 video, which this Chromium cannot
-decode, so frames are left to the hardware runs). Then the dashboard card
-(Phase 7 step 1), from its module as Home Assistant serves it, for an admin
-and for a user who is not one. Then a camera entity (Phase 7.3) as Home
-Assistant's own cards play it, for a user who is not an admin.
+decode, so frames are left to the hardware runs). Then the dashboard card,
+from its module as Home Assistant serves it, for an admin and for a user who
+is not one. Then a camera entity as Home Assistant's own cards play it, for a
+user who is not an admin.
 
 Needs go2rtc, ffmpeg (libopus), node and Playwright with Chromium; skipped
 without them unless RV_BROWSER_TESTS=1 (CI), where it fails instead.
@@ -319,7 +319,7 @@ async def test_chromium_plays_the_camera_entity(
     viewer_entry: MockConfigEntry,
     camera_live: str,
 ) -> None:
-    """Phase 7.3: a non-admin's dashboard shows its picture and plays it over WebRTC."""
+    """A non-admin's dashboard shows its picture and plays it over WebRTC."""
     node_path = await hass.async_add_executor_job(_node_path)
     if node_path is None:
         _missing("node with Playwright is not installed")

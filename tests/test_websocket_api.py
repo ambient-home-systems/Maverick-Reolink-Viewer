@@ -135,7 +135,7 @@ async def test_a_click_takes_the_doorbells_turn_and_a_preload_waits(
     hass_ws_client: WebSocketGenerator,
     loaded_viewer: MockConfigEntry,
 ) -> None:
-    """v0.70.5: a recording asked for takes the turn; one loaded ahead waits behind."""
+    """A recording asked for takes the turn; one loaded ahead waits behind."""
     source = MagicMock(entry_id="door", channel=0)
     recording = MagicMock()
     client = await hass_ws_client(hass)

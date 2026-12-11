@@ -100,7 +100,7 @@ const CAMERAS: LiveCamera[] = [
         via: "direct",
         entry_title: "Doorbell",
         is_battery: true,
-        // Home Assistant offers talk on its camera (Phase 12c): fakeHass says so.
+        // Home Assistant offers talk on its camera: fakeHass says so.
         streams: { sub: { encoding, entity_id: "camera.doorbell_fluent" } },
       },
     ],
@@ -1002,7 +1002,7 @@ describe("routes", () => {
   });
 });
 
-describe("a large Wall tile in HD (Phase 9 step 3)", () => {
+describe("a large Wall tile in HD", () => {
   type RvLiveTile = HTMLElementTagNameMap["rv-live-tile"];
   const settle = async (tile: RvLiveTile) => {
     await flush();
@@ -1078,7 +1078,7 @@ describe("a large Wall tile in HD (Phase 9 step 3)", () => {
     expect(hd()?.ref.spare).toBe(true);
   });
 
-  it("zooms into the picture in full screen only, from the keyboard anywhere, and forgets it on the way out (Phase 11 step 1)", async () => {
+  it("zooms into the picture in full screen only, from the keyboard anywhere, and forgets it on the way out", async () => {
     const tile = await mountTile({ hd: false, reason: "" });
     const key = (k: string) => document.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
     const why = () => tile.shadowRoot?.querySelector(".hd-status .small")?.textContent ?? null;

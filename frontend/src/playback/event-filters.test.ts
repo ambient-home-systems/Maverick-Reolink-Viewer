@@ -14,7 +14,7 @@ function memory(): Pick<Storage, "getItem" | "setItem"> & { data: Map<string, st
   };
 }
 
-describe("each camera's event filters, kept in this browser (Phase 11 step 3)", () => {
+describe("each camera's event filters, kept in this browser", () => {
   it("keeps and gives back a camera's filters; none for a camera never seen", () => {
     const store = memory();
     expect(loadFilters("cam-a", store)).toBeUndefined();

@@ -299,17 +299,17 @@ export function makeHass(devices: DevicesResponse, isAdmin = true): FakeHass {
       "reolink_viewer/device": makeDevice(),
       "reolink_viewer/catalog": CATALOG,
       "config/entity_registry/update": { reload_delay: 30 },
-      // The Devices page's "Learning what is normal" (Phase 8).
+      // The Devices page's "Learning what is normal".
       "reolink_viewer/journal/status": { enabled: false },
-      // The timetable's marks (Phase 8.3): learning off, nothing marked.
+      // The timetable's unusual marks: learning off, nothing marked.
       "reolink_viewer/unusual/marks": {
         enabled: false,
         marks: [],
         cameras: {},
       },
-      // A camera's Overview, "What it has learned" (Phase 8.3): learning off.
+      // A camera's Overview, "What it has learned": learning off.
       "reolink_viewer/unusual/profile": { enabled: false },
-      // The Wall (Phase 9): no layouts saved yet.
+      // The Wall: no layouts saved yet.
       "reolink_viewer/wall/layouts": { layouts: [] },
     },
     user: { is_admin: isAdmin },

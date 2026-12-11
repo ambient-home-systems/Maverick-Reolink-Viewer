@@ -179,7 +179,7 @@ def _init_bridge_mock(host_mock: MagicMock) -> None:
     )
     host_mock.baichuan.snapshot_past = AsyncMock(return_value=b"\xff\xd8jpegdata")
     # As the reolink-aio of the dev environment (before 0.23.0): no cut is
-    # streamed over Home Assistant's session; tests of Phase 12 set one.
+    # streamed over Home Assistant's session; the cut playback tests set one.
     del host_mock.baichuan.send_payload_stream
 
 
@@ -330,7 +330,7 @@ async def loaded_viewer(
 def picture_answer(header: bytes = b"1002", frame: bytes | None = None) -> bytes:
     """A device's answer to a past-picture request (298): a stream header, a key frame.
 
-    The battery Doorbell's header is ``1002`` (Phase 6 run 2), which reolink-aio's
+    The battery Doorbell's header is ``1002``, which reolink-aio's
     ``snapshot_past`` refuses; the key frame carries an 8-byte extra header.
     ``frame`` None leaves the key frame out.
     """
