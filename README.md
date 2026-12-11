@@ -9,19 +9,27 @@ It adds a **Reolink** panel to Home Assistant's sidebar:
 - **Live:** every camera on one board, each starting from its last picture; full
   screen in HD; picture-in-picture; the camera's own controls (pan and tilt, zoom,
   presets, floodlight, siren).
+- **The Wall:** the Live page as a security monitor, in saved layouts, with HD in the
+  large tiles and a strip of the latest detections.
 - **On dashboards:** the **Reolink camera** card shows a camera live on any
   dashboard, as fast as the panel does: on a wall tablet, for instance. As an option,
   other cards can use a camera entity of its own, "Front Door Reolink Viewer",
-  whose picture shows at once.
+  whose picture shows at once. It sits on the camera's own device page, with the
+  camera's "Keep live view warm" switch.
 - **Events:** today's events from every camera under the board, and any day's in the
   Events tab, filtered by camera and by what was seen (person, vehicle, animal,
   package, a doorbell press).
 - **Recordings:** each day on a timeline with the camera's own detections and
   thumbnails, from the NVR or the camera's SD card, in HD or SD, from half speed to 8×.
+- **Unusual activity (optional):** turn on **Learn what is normal**, and Reolink
+  Viewer learns each camera's usual detections, marks the unusual ones, and fires an
+  event and a sensor that automations can use.
 - **Devices and settings:** every detail and setting the Reolink integration has,
   each explained in plain words.
 - **Checks:** for administrators, a live check and a playback check say in plain words
-  how well it works on your devices, and what to do when it does not.
+  how well it works on your devices, and what to do when it does not. For a problem
+  report, Home Assistant's **Download diagnostics** gives a file without passwords or
+  addresses.
 - On a computer and in the Home Assistant app on a phone, light and dark, from the
   keyboard and with a screen reader. No accounts, passwords or cloud service of its
   own: it works through Home Assistant's Reolink integration and Home Assistant's
@@ -57,10 +65,9 @@ Something not working? Open an issue on the
 
 ## Home Assistant versions
 
-Each release is tested on every Home Assistant release from the oldest it supports to
-the newest of its day: v0.33.0 on 2026.10.1 to 2026.10.4 (2026.10.0's Reolink library
-is too old for its recordings). A weekly check tries each
-new Home Assistant release. If one changes the Reolink integration in a way Reolink
+Each release is tested on the oldest Home Assistant release it supports, 2026.10.1
+(2026.10.0's Reolink library is too old for its recordings), and on the newest of its
+day. A weekly check tries each new Home Assistant release. If one changes the Reolink integration in a way Reolink
 Viewer cannot read, the panel says so on every page ("Reolink Viewer needs an
 update"), and your devices and their settings keep working until an update is out.
 
