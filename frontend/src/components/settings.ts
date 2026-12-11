@@ -68,7 +68,7 @@ export class RvSettings extends LitElement {
   declare hass: HomeAssistant | undefined;
   declare device: DeviceResponse | undefined;
   declare catalog: Catalog | undefined;
-  /** Every camera, for "Copy to…" (Phase 11 step 4). */
+  /** Every camera, for "Copy to…". */
   declare cameras: readonly CameraNode[];
   declare _connection: number | undefined;
   declare _copying: boolean;
@@ -77,7 +77,7 @@ export class RvSettings extends LitElement {
   declare _open: ReadonlySet<string>;
   declare _confirm: ConfirmState | undefined;
   declare _enabling: ReadonlySet<string>;
-  /** The shown connection's factory values (Phase 11.5); undefined until known. */
+  /** The shown connection's factory values; undefined until known. */
   declare _factory: FactoryValues | undefined;
   declare _onlyChanged: boolean;
 
@@ -329,7 +329,7 @@ export class RvSettings extends LitElement {
     </li>`;
   }
 
-  /** "Changed from factory", with the value and a way back (Phase 11.5). */
+  /** "Changed from factory", with the value and a way back. */
   private _renderFactory(entity: EntityInfo, label: string): TemplateResult | typeof nothing {
     const factory = this._changedFrom(entity);
     const state = this.hass?.states[entity.entity_id];

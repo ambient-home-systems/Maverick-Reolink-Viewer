@@ -1,7 +1,7 @@
 """One WebRTC session with go2rtc, relayed through Home Assistant.
 
-The panel's ``live/webrtc`` command and the camera entities (``camera.py``,
-Phase 7.3) both play this way: the browser's offer goes to go2rtc with Home
+The panel's ``live/webrtc`` command and the camera entities (``camera.py``)
+both play this way: the browser's offer goes to go2rtc with Home
 Assistant's ICE servers (``web_rtc``, which adds Nabu Casa's TURN for
 subscribers); go2rtc's answer and ICE candidates come back as events, and the
 browser's candidates go to go2rtc through the session (trickle ICE). The

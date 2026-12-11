@@ -1,13 +1,14 @@
-"""The Wall's saved layouts (Phase 9 step 1), per Home Assistant user.
+"""The Wall's saved layouts, per Home Assistant user.
 
 A layout is what the Wall shows: its name, its grid (GRIDS), the camera in
 each cell in order (``None`` for a cell left empty), a tour's seconds per
-page (step 2; ``None`` for none), and (step 4) whether its feeds show their
-floodlight and siren buttons and the strip of latest detections shows (all
-of them by default, so a layout kept before reads as it did). Kept on the server, so a layout made on the
-desktop shows on the wall tablet signed in as the same user; each device
-remembers which one it shows (in the browser). Ids are slugs of the name, so
-a kiosk's start page can be ``#wall/<id>``.
+page (``None`` for none), and whether its feeds show their floodlight and
+siren buttons and the strip of latest detections shows (all of them by
+default, so a layout saved without these fields reads as it did). Kept on
+the server, so a layout made on the desktop shows on the wall tablet signed
+in as the same user; each device remembers which one it shows (in the
+browser). Ids are slugs of the name, so a kiosk's start page can be
+``#wall/<id>``.
 """
 
 from __future__ import annotations
@@ -27,8 +28,8 @@ MAX_LAYOUTS = 50
 MAX_NAME = 60
 MAX_CAMERAS = 64
 MAX_TOUR_S = 3600
-# What a layout may leave out (step 4), each shown unless said: the feeds'
-# floodlight and siren buttons (the owner's ask), and the strip.
+# What a layout may leave out, each shown unless said: the feeds'
+# floodlight and siren buttons, and the strip.
 SHOWN = ("floodlight", "siren", "strip")
 
 

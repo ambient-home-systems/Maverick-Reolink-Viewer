@@ -1,4 +1,4 @@
-// Zooming into the picture (Phase 11 step 1): on the playing recording and in
+// Zooming into the picture: on the playing recording and in
 // live full screen. A transform only, on a layer holding the picture, so the
 // layout and the decoding are untouched. Home Assistant's viewport turns the
 // browser's own pinch off (user-scalable=no), so this is ours:
@@ -246,7 +246,7 @@ export class ZoomController implements ReactiveController {
   /**
    * Whether a press is on a control over the picture (Reset, HD): its own, not
    * a pan. Capturing it for a pan would send its click to the surface instead
-   * (v0.64.1: Reset did nothing in Chrome).
+   * (in Chrome, Reset would do nothing).
    */
   private _onControl(e: Event): boolean {
     for (const node of e.composedPath()) {

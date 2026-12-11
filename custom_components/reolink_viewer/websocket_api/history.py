@@ -176,7 +176,7 @@ async def ws_events_latest(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Return each recording camera's newest event (the Wall's strip, Phase 9.4)."""
+    """Return each recording camera's newest event (the Wall's strip)."""
     if (entry := _loaded_entry(hass)) is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "Reolink Viewer is not loaded")
         return

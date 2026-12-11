@@ -16,9 +16,9 @@ user waits on, ``PREFETCH`` for warming), de-duplicated while in flight. All
 times sent to the browser are UTC epoch milliseconds (``timeconv``).
 
 A camera whose recordings cannot be played here (``PlaybackSource.playable``
-False, Phase 6: the battery Doorbell's SD card) has days of events and no
+False: the battery Doorbell's SD card) has days of events and no
 recordings, from the Baichuan event search alone. Over the Doorbell's UDP a
-whole past day takes 13 to 16 s (Phase 6 run 2), so the caching matters more.
+whole past day takes 13 to 16 s, so the caching matters more.
 """
 
 import asyncio
@@ -51,19 +51,19 @@ _LOGGER = logging.getLogger(__name__)
 
 STORAGE_VERSION = 1
 STORAGE_KEY = "reolink_viewer.timeline.{key}"
-# Each camera's last copy of today, kept across restarts (v0.63.13): small, and
+# Each camera's last copy of today, kept across restarts: small, and
 # saved apart from the camera's days so a minute's refresh does not write them all.
 TODAY_STORAGE_KEY = "reolink_viewer.timeline_today"
 TODAY_SAVE_DELAY = 30.0
-# Each playable camera's today is caught up this often in the background
-# (v0.63.14), so the panel has a recent copy to show at once at any time, the
-# first open of a day included (the owner's tablet waited 5.8 s at 6:27 AM).
+# Each playable camera's today is caught up this often in the background, so
+# the panel has a recent copy to show at once at any time, the first open of a
+# day included (without it, that first open can wait 5.8 s).
 KEEP_TODAY_INTERVAL = timedelta(minutes=15)
 # Stored days of an older format are searched again (months are kept).
 # 2: the NVR's per-type alarm records for one moment are merged into one event.
-# 3: a battery Doorbell's days have its recordings (v0.70.0: it plays by cut),
-#    one per run of events (v0.70.2); days kept from before had none, or one
-#    per file of minutes.
+# 3: a battery Doorbell's days have its recordings (it plays by cut), one per
+#    run of events; days of an older format have none, or one per file of
+#    minutes.
 DAYS_FORMAT = 3
 # Past days fetched in the background when the panel opens.
 WARM_PAST_DAYS = 7
@@ -440,9 +440,9 @@ class TimelineService:
 
         is_today = day == now_local.date()
         if is_today and cached is None:
-            # Today's last copy, kept across a restart (v0.63.13): shown at once
-            # to a caller that accepts a stale copy, and searched on from where
-            # it ended (the owner's tablet waited 8 s for today after a restart).
+            # Today's last copy, kept across a restart: shown at once to a
+            # caller that accepts a stale copy, and searched on from where it
+            # ended (without it, today can take 8 s after a restart).
             cached = await self._kept_today(source.key, stream, iso)
             if cached is not None:
                 self._remember(mkey, cached)
@@ -470,7 +470,7 @@ class TimelineService:
         dkey = ("day", *mkey)
         if (queued := self._fetching.get(dkey)) is not None:
             # Joining a search still queued at a lower priority (a panel's ask
-            # behind its warm-up of every camera, v0.63.13): it goes first now.
+            # behind its warm-up of every camera): it goes first now.
             self._scheduler.raise_priority(*queued, priority)
         result, timing = await self._dedupe(dkey, fetch)
         timing["total_ms"] = _ms(began)
@@ -484,7 +484,7 @@ class TimelineService:
         """Return the newest day before ``before`` kept here with events, or None.
 
         No search: what the memory and the store hold. What a camera saw last
-        when its today is quiet (the Wall's strip, Phase 9 step 4).
+        when its today is quiet (the Wall's strip).
         """
         limit = before.isoformat()
         data = await self._data(source.key)
@@ -539,7 +539,7 @@ class TimelineService:
                 return await host.async_search_day(
                     source.channel, window_start, window_end, stream
                 )
-            # Recordings this integration cannot play (Phase 6): the events
+            # Recordings this integration cannot play: the events
             # alone. A failed search is a failed event search, as on the
             # playable path: the events found before are kept.
             try:
@@ -666,8 +666,8 @@ class TimelineService:
         """Fetch today for each camera, then recent past days not stored yet.
 
         All at prefetch priority, one search at a time; errors are logged.
-        Today first, for every camera (v0.63.14: no longer all at once, which
-        held the NVR's request slots while the panel's own search waited).
+        Today first, for every camera, one at a time: all at once holds the
+        NVR's request slots while the panel's own search waits.
         Past days with recordings (last WARM_PAST_DAYS) follow, yesterday
         first for every camera: a day search on the NVR takes several
         seconds, and past days are kept for good, so each is searched once.
@@ -716,7 +716,7 @@ class TimelineService:
             self._warming_past = False
 
     async def async_keep_today(self, sources: list[PlaybackSource]) -> None:
-        """Catch up each playable camera's today, one at a time (v0.63.14).
+        """Catch up each playable camera's today, one at a time.
 
         At prefetch priority; what it has is searched on from where it ended
         (incremental), so each search is short. Cameras whose recordings

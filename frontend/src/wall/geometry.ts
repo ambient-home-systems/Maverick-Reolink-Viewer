@@ -1,4 +1,4 @@
-// The Wall's grids (Phase 9 step 1): where each camera's cell is, fitted to
+// The Wall's grids: where each camera's cell is, fitted to
 // the screen's width and height, with no page scroll.
 import type { WallGrid } from "../types";
 

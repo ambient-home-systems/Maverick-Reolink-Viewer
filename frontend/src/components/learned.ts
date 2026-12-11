@@ -31,7 +31,7 @@ export function clockSummary(clock: LearnedKind["clock"]): string {
 }
 
 /**
- * What one camera has learned (Phase 8.3), on its Overview: per kind of thing
+ * What one camera has learned, on its Overview: per kind of thing
  * it sees, when (each hour), on which days, for how long and what fired first.
  * Values seen fewer times than it takes to know them are marked: they can
  * still make an event stand out. The way to spot a camera that learned

@@ -18,7 +18,7 @@ type LearningState = "loading" | JournalStatus | { error: string };
 type CheckState = "idle" | "running" | { lines: CheckLine[]; report: string } | { error: string };
 
 /**
- * "Learning what is normal" (Phase 8), on the Devices page: whether the
+ * "Learning what is normal", on the Devices page: whether the
  * detection journal records, since when, and how much, per camera, or how to
  * turn it on (Reolink Viewer's options); whether each camera marks what is
  * unusual yet, or what it is short of; the last week's marks with their

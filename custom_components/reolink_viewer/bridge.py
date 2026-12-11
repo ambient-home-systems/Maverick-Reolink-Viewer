@@ -182,7 +182,7 @@ class ChannelInfo:
 
 @dataclass(frozen=True, slots=True)
 class BaichuanEndpoint:
-    """How to open our own Baichuan connection to a host (Phase 5a check).
+    """How to open our own Baichuan connection to a host (the replay check).
 
     Carries the credentials: it never leaves the server and is never logged.
     """
@@ -257,8 +257,8 @@ def _download_cut_xml(
     """Return a download cut's body (143), the fields reolink-aio 0.23.0 sends.
 
     reolink-aio's ``stream_mp4`` sends the camera's UID, all channels in the
-    bitmap and no sub stream flag; Phase 5 found the same fields (but the UID)
-    on the NVR.
+    bitmap and no sub stream flag; the NVR takes the same fields, all but the
+    UID.
     """
     kind = "mainStream" if stream == "main" else "subStream"
     return (
@@ -575,9 +575,9 @@ class ReolinkHostHandle:
 
         A Baichuan-only device (the battery Doorbell) answers no HTTP GetTime,
         so neither has a zone for it: it gets Home Assistant's own, as the
-        camera is at home. Phase 6 run 2 measured it on the Doorbell: its own
-        clock (Baichuan 104) read Home Assistant's local time within 11 s, and
-        its zone field (18000 s west) matched Home Assistant's UTC-5.
+        camera is at home. On a Doorbell its own clock (Baichuan 104) reads
+        Home Assistant's local time within 11 s, and its zone field (18000 s
+        west) matches Home Assistant's UTC-5.
         """
         settings = getattr(self._api, "_time_settings", None)
         if isinstance(settings, dict) and (tz := device_timezone(settings)) is not None:
@@ -766,7 +766,7 @@ class ReolinkHostHandle:
         return _safe(lambda: self._api.baichuan_only) is True
 
     def plays_by_cut(self, channel: int) -> bool:
-        """Return True for a channel played by a cut over HA's session (Phase 12b).
+        """Return True for a channel played by a cut over HA's session.
 
         A camera that keeps recordings this integration cannot fetch over HTTP
         (the battery Doorbell's SD card: Baichuan only, no replay) plays them
@@ -845,7 +845,7 @@ class ReolinkHostHandle:
     def baichuan_endpoint(self) -> BaichuanEndpoint:
         """Return the host's Baichuan address and the entry's credentials.
 
-        For the Phase 5a replay check only, which opens its own connection
+        For the replay check only, which opens its own connection
         because reolink-aio cannot receive the NVR's replay messages.
         """
         data = self._entry.data
@@ -867,7 +867,7 @@ class ReolinkHostHandle:
     async def async_get_initial(
         self, cmd: str, param: dict[str, Any]
     ) -> dict[str, Any]:
-        """Ask one read command with ``"action": 1`` (Phase 11 step 5's research).
+        """Ask one read command with ``"action": 1``.
 
         Its reply holds the value and, where the firmware keeps them, the
         ``initial`` (factory) value and the ``range``. reolink-aio asks a few
@@ -884,7 +884,7 @@ class ReolinkHostHandle:
         return item if isinstance(item, dict) else {}
 
     def baichuan_session(self) -> dict[str, Any]:
-        """Describe Home Assistant's own Baichuan session to the host (Phase 12a).
+        """Describe Home Assistant's own Baichuan session to the host.
 
         What reolink-aio holds of it, without I/O: how it connects (``tcp``,
         ``udp``), whether its push events flow and the session is up, and
@@ -905,7 +905,7 @@ class ReolinkHostHandle:
     async def async_stream_cut(
         self, channel: int, start: datetime, end: datetime, stream: str
     ) -> AsyncGenerator[bytes]:
-        """Stream a download cut (143) over Home Assistant's own session (Phase 12a).
+        """Stream a download cut (143) over Home Assistant's own session.
 
         reolink-aio 0.23.0 streams a payload as it arrives
         (``send_payload_stream``) and sends the stop (144) when the reader
@@ -1091,7 +1091,7 @@ class ReolinkHostHandle:
         """Return a JPEG frame from a past recording (Baichuan cmd 298).
 
         reolink-aio before 0.23.0 reads the answer only when its stream header
-        is ``1001``; the battery Doorbell answers ``1002`` (Phase 6 run 2). So a
+        is ``1001``; the battery Doorbell answers ``1002``. So a
         Baichuan-only device's answer is read here, with this integration's own
         media reader (``baichuan_media``, which takes any ``100x`` header), and
         an answer reolink-aio refuses from any other device is asked again and
@@ -1361,11 +1361,11 @@ EVENT_GAP_MAX = timedelta(seconds=10)
 def recordings_of_events(
     events: list[VodEvent], stream: str
 ) -> tuple[list[VodFile], list[VodEvent]]:
-    """Make the recordings of a camera whose search lists only events (Phase 12b).
+    """Make the recordings of a camera whose search lists only events.
 
     Each event names its recording's file (``file_id``, the file's 14-digit
     stamp), but not where the file ends; and a file can hold minutes of
-    events (the owner's Doorbell: 227 s), which a cut fetches from its start.
+    events (a battery Doorbell's: 227 s), which a cut fetches from its start.
     So a recording is a run of a file's events that overlap or come within
     ``EVENT_GAP_MAX`` of each other: from the run's first event (or the
     file's stamp, when that comes up to ``PRE_RECORD_MAX`` before it) to its

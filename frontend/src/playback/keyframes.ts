@@ -1,8 +1,8 @@
 // Key frames out of the MSE player's fragments, and how long this device takes
-// to decode one on its own (Phase 10 step 0, the gate's browser half).
-// Scrubbing that shows the picture would decode each key frame a drag reaches
+// to decode one on its own (the scrubbing gate's browser half).
+// Scrubbing that shows the picture decodes each key frame a drag reaches
 // onto a canvas over the video (WebCodecs' VideoDecoder); the playback check
-// measures it here on the recording it plays, before any of that is built.
+// measures it here on the recording it plays.
 //
 // The server's fragments are MSE-ready (fmp4.py: moof-relative data offsets
 // and a tfdt in every traf), so a key frame is read straight out of a window.
@@ -327,7 +327,7 @@ export async function decodeKeyFrames(
 
 // ---- The playback check's K line ----
 
-/** The gate (docs/IMPLEMENTATION_PLAN.md, step 10.0): a key frame decoded in this much or less. */
+/** The scrubbing gate (docs/IMPLEMENTATION_PLAN.md): a key frame decoded in this much or less. */
 export const DECODE_GATE_MS = 30;
 
 const tenth = (value: number): string => `${value.toFixed(1)} ms`;

@@ -2,10 +2,10 @@
 
 Each stream is one camera stream on one connection, named
 ``rv_<key>_<kind>`` (``key`` reveals no identifier; ``kind`` is sub, main or
-ext). Sources follow the Phase 0 decision: RTSP for main and sub, HTTP-FLV for
-ext (Reolink serves no ext over RTSP). The camera URL comes from the Reolink
-integration's connection, through the scheduler, and goes straight to go2rtc's
-API: it is never written to disk or sent to a browser.
+ext). Sources: RTSP for main and sub, HTTP-FLV for ext (Reolink serves no
+ext over RTSP). The camera URL comes from the Reolink integration's
+connection, through the scheduler, and goes straight to go2rtc's API: it is
+never written to disk or sent to a browser.
 
 A running stream is one connection to the camera, whoever watches it. The
 first *hold* on a stream (a WebRTC session, an MSE feed) takes a slot of the
@@ -14,7 +14,7 @@ stream is registered again each time it starts from idle, so a reloaded
 Reolink entry (new address or password) is picked up, and when go2rtc has
 restarted since (it forgets its streams).
 
-A **spare** hold (HD in a Wall tile, Phase 9 step 3) starts a stream only on
+A **spare** hold (HD in a Wall tile) starts a stream only on
 a slot free now (the scheduler's ``request_spare``), and is ended through its
 ``on_yield`` when the slot is asked back; once anyone holds the stream
 otherwise, it keeps its slot as any other.

@@ -1,6 +1,6 @@
 // Can this browser play fragments appended through Media Source Extensions,
-// and which fragment shapes does it accept? Phase 2B weighs an MSE player
-// against plain <video>; this answers it on each device, with a 1 s clip
+// and which fragment shapes does it accept? The choice between an MSE
+// player and plain <video> rests on it; this answers it on each device, with a 1 s clip
 // (mse-sample.ts) in the shape MSE requires and in the NVR's shapes.
 import { MSE_SAMPLES, type MseSample } from "./mse-sample";
 

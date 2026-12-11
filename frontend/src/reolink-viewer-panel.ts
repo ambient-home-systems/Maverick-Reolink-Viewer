@@ -144,7 +144,7 @@ export class ReolinkViewerPanel extends LitElement {
     }
   }
 
-  /** Live opens what this device showed last: the board, or the Wall (Phase 9). */
+  /** Live opens what this device showed last: the board, or the Wall. */
   private _start(route: Route): Route {
     if (route.view !== "live" || rememberedMode() !== "wall") return route;
     const layout = rememberedLayout();
@@ -202,7 +202,7 @@ export class ReolinkViewerPanel extends LitElement {
 
   protected override render(): TemplateResult {
     const route = this._route;
-    // The Wall is feeds only: its own thin bar, no band (Phase 9).
+    // The Wall is feeds only: its own thin bar, no band.
     if (route.view === "wall") {
       return html`<main class="wall" tabindex="-1" aria-label=${VIEW_NAMES.wall}>${this._renderView()}</main>`;
     }

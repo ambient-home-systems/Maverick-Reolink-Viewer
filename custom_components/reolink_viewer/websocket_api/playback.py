@@ -103,7 +103,7 @@ async def _open_for_playback(
     if (resolved := _playback_source(hass, connection, msg)) is None:
         return None
     entry, source = resolved
-    # A camera played by cut sends one recording at a time (Phase 12b): the
+    # A camera played by cut sends one recording at a time: the
     # one a viewer asks for takes its turn; what the panel loads ahead
     # (``preload``) waits behind it and stops when another is asked for.
     by_cut = _plays_by_cut(hass, source)
@@ -247,7 +247,7 @@ def ws_playback_scrub(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Open a scrub session for a camera's day (Phase 10): its signed path.
+    """Open a scrub session for a camera's day: its signed path.
 
     The browser opens it as a websocket and asks it for the picture at each
     moment the pointer passes (``views.ScrubView``).
@@ -281,8 +281,8 @@ async def ws_playback_prefetch(
     try:
         recording, segment_id = await _recording(entry, source, msg)
         if _plays_by_cut(hass, source):
-            # One recording at a time comes from such a camera (the Doorbell,
-            # Phase 12b): one fetched ahead would hold up the one asked next.
+            # One recording at a time comes from such a camera (the battery
+            # Doorbell): one fetched ahead would hold up the one asked next.
             connection.send_result(
                 msg["id"],
                 {"segment_id": segment_id, "cache": None, "skipped": "played by cut"},
@@ -328,7 +328,7 @@ async def ws_playback_save_event(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Save an event (Phase 11 step 2): an MP4 of it, with a margin either side.
+    """Save an event: an MP4 of it, with a margin either side.
 
     Answers once the clip is made (waiting, if need be, for the recording's
     download to reach the event's end) with its signed download URL.

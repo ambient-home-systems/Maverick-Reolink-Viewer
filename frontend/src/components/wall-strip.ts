@@ -36,9 +36,9 @@ interface Card {
 }
 
 /**
- * The Wall's strip (Phase 9 step 4): along the bottom, one card per camera
- * with its newest detection: its picture, pictogram and type, camera and
- * time, "New" in red until opened, and "Unusual" when Phase 8 marked it. A
+ * The Wall's strip: along the bottom, one card per camera with its newest
+ * detection: its picture, pictogram and type, camera and time, "New" in red
+ * until opened, and "Unusual" when the unusual-activity model marked it. A
  * tap opens the recording. A detection going on now (the camera's sensors,
  * at once) comes first as "Now" with the camera's last picture; a tap shows
  * the camera large. Asked for every 2 minutes, and when a detection ends.
@@ -66,7 +66,7 @@ export class RvWallStrip extends LitElement {
   declare pictures: Readonly<Partial<Record<string, LiveImage>>>;
   declare _feed: RecentEvents | undefined;
   declare _thumbs: ReadonlyMap<string, string>;
-  /** The newest events that Phase 8 marked unusual, by rowKey. */
+  /** The newest events the unusual-activity model marked, by rowKey. */
   declare _marked: ReadonlySet<string>;
 
   private _timer: ReturnType<typeof setInterval> | undefined;

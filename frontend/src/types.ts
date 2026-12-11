@@ -249,7 +249,7 @@ export interface DeviceResponse {
   connections: DeviceConnection[];
 }
 
-/** reolink_viewer/settings/factory: a camera connection's factory values (Phase 11.5). */
+/** reolink_viewer/settings/factory: a camera connection's factory values. */
 export interface FactoryValues {
   /** Entity id → its factory value as the entity's state: a number, an option, "on"/"off". */
   values: Record<string, number | string>;
@@ -336,7 +336,7 @@ export interface RecentEvent {
   segment: string | null;
   /** Not yet opened by this Home Assistant user, and after their first look. */
   new: boolean;
-  /** Seen only by the detection journal (Phase 8.3): no event of the camera's matched it. */
+  /** Seen only by the detection journal: no event of the camera's matched it. */
   journal?: boolean;
 }
 
@@ -403,7 +403,7 @@ export interface PlaybackUrl {
   timing?: Timing;
 }
 
-/** An event saved as an MP4 (playback/save_event, Phase 11 step 2). */
+/** An event saved as an MP4 (playback/save_event). */
 export interface SavedClip {
   /** Signed: the file, as a download, for `expires_in` seconds. */
   url: string;
@@ -445,7 +445,7 @@ export interface LiveConnection {
   entry_title: string;
   /** Its host's stream budget (the NVR, or the camera itself), as a key that names nothing. */
   host?: string;
-  /** How many of the Wall's tiles its host plays in HD at once (Phase 9 step 3). */
+  /** How many of the Wall's tiles its host plays in HD at once. */
   hd_tiles?: number;
   is_battery: boolean;
   /** An entity of the camera: "unavailable" while Home Assistant cannot reach it. */
@@ -464,8 +464,8 @@ export interface LiveStreamInfo {
   warm?: boolean;
 }
 
-/** The detection journal (Phase 8, journal/status): off, or what it holds. */
-/** The learning check (Phase 8's hand checks, automated): reolink_viewer/unusual/check. */
+/** The detection journal (journal/status): off, or what it holds. */
+/** The learning check (the model's hand checks, automated): reolink_viewer/unusual/check. */
 export type UnusualCheck =
   | { enabled: false }
   | {
@@ -486,7 +486,7 @@ export type UnusualCheck =
         reason: string | null;
         /** How many events fired for it (one is right), the first's delay (s) and when it came. */
         fired: number;
-        /** How many were kept quiet, as part of a visit already said (v0.63.14). */
+        /** How many were kept quiet, as part of a visit already said. */
         quiet?: number;
         delay: number | null;
         when: "start" | "end" | "late" | null;
@@ -497,7 +497,7 @@ export type UnusualCheck =
        * marks are scored with was built (the nightly relearn may judge it otherwise).
        */
       unmarked: { camera: string; kind: string; start: number; delay: number; relearned?: boolean }[];
-      /** When the model the panel's marks are scored with was built (epoch ms, v0.63.13). */
+      /** When the model the panel's marks are scored with was built (epoch ms). */
       built_at?: number | null;
       /** The automations listening, and how. */
       automations: { entity_id: string; name: string; how: string; on: boolean; last_triggered: string | null }[];
@@ -520,7 +520,7 @@ export type JournalStatus =
       cameras: { id: string; name: string; changes: number; detections: number; first: number; last: number }[];
       /** The house-wide signals learned with (chosen in the options), as Home Assistant names them. */
       signals?: { entity_id: string; name: string; changes: number; first: number; last: number }[];
-      /** Phase 8 step 2: what the model makes of it (absent on an older server). */
+      /** What the unusual-activity model makes of it (absent on an older server). */
       unusual?: UnusualStatus;
     };
 
@@ -558,7 +558,7 @@ export interface UnusualEvent {
   members?: { camera: string; start: number; end: number | null }[];
 }
 
-/** The incidents marked unusual in a window (unusual/marks), for the panel (Phase 8.3). */
+/** The incidents marked unusual in a window (unusual/marks), for the panel. */
 export interface UnusualMarks {
   /** Learn what is normal is on. */
   enabled: boolean;
@@ -596,7 +596,7 @@ export interface LearnedKind {
   signals?: { entity_id: string; label: string; values: LearnedValue[] }[];
 }
 
-/** What one camera has learned (unusual/profile, Phase 8.3). */
+/** What one camera has learned (unusual/profile). */
 export interface LearnedProfile {
   enabled: boolean;
   built?: boolean;
@@ -657,7 +657,7 @@ export interface LiveCamera {
   controls?: LiveControls;
   /** A doorbell's visitor sensor: on while it rings. */
   visitor_entity?: string | null;
-  /** Its detection sensors (Phase 9 step 4), by entity id, with the event type each stands for. */
+  /** Its detection sensors, by entity id, with the event type each stands for. */
   detection?: Record<string, string>;
 }
 
@@ -780,7 +780,7 @@ export type StockSignal =
   | { type: "candidate"; candidate: RTCIceCandidateInit }
   | { type: "error"; code: string; message: string };
 
-/** The Wall's grids (Phase 9): Auto packs every camera; 1+5 and 1+7 have one large slot. */
+/** The Wall's grids: Auto packs every camera; 1+5 and 1+7 have one large slot. */
 export type WallGrid = "auto" | "1" | "2x2" | "3x3" | "4x4" | "1+5" | "1+7";
 
 /** A saved Wall layout (wall/layouts), per Home Assistant user. */
@@ -791,9 +791,9 @@ export interface WallLayout {
   grid: WallGrid;
   /** The camera in each cell, in order (null: empty); none: every camera, in the board's order. */
   cameras: (string | null)[];
-  /** A tour's seconds per page (step 2); null for none. */
+  /** A tour's seconds per page; null for none. */
   tour_s: number | null;
-  /** Step 4: the feeds' floodlight and siren buttons, and the strip of latest detections (shown unless false). */
+  /** The feeds' floodlight and siren buttons, and the strip of latest detections (shown unless false). */
   floodlight?: boolean;
   siren?: boolean;
   strip?: boolean;

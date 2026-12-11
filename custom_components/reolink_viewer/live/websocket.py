@@ -102,7 +102,7 @@ _STREAM_SCHEMA: dict[probatio.Marker | str, Any] = {
     probatio.Required("connection_id"): str,
     probatio.Required("stream"): STREAM,
 }
-# HD in a Wall tile (Phase 9 step 3): a stream not running yet starts only on a
+# HD in a Wall tile: a stream not running yet starts only on a
 # free stream slot, and ends when another stream needs the slot.
 _SPARE: dict[probatio.Marker | str, Any] = {
     probatio.Optional("spare", default=False): bool,
@@ -138,8 +138,8 @@ def ws_live_cameras(
         hass, warm=lambda source, kind: LiveStream(source, kind).name in warm
     )
     entities = er.async_get(hass)
-    # Phase 9 step 4: each camera's detection sensors, by entity id, with the
-    # event type each stands for, so a Wall tile lights up while one is on.
+    # Each camera's detection sensors, by entity id, with the event type
+    # each stands for, so a Wall tile lights up while one is on.
     detection: dict[str, dict[str, str]] = {}
     for sensor in devices.async_detection_sensors(hass).values():
         detection.setdefault(sensor.camera_id, {})[sensor.entity_id] = event_type(

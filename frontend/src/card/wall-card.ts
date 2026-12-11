@@ -1,5 +1,5 @@
 // The Wall's dashboard card's body (custom:reolink-viewer-wall, see
-// ./index.ts, Phase 9 step 5): the panel's Wall showing a saved layout, as the
+// ./index.ts): the panel's Wall showing a saved layout, as the
 // panel shows it but for its bar (a short one, or none) and its editing (done
 // in the panel). Fetched the first time a Wall card is shown. A tap that
 // opens something (a detection's recording) opens it in the panel.

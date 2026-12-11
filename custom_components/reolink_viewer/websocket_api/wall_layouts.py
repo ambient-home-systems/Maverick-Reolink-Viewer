@@ -19,7 +19,7 @@ def ws_wall_layouts(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Return this user's saved Wall layouts (Phase 9)."""
+    """Return this user's saved Wall layouts."""
     entry = _loaded_entry(hass)
     if entry is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "Reolink Viewer is not loaded")
@@ -40,7 +40,7 @@ def ws_wall_layouts(
         probatio.Required("grid"): probatio.In(GRIDS),
         probatio.Optional("cameras", default=[]): [probatio.Any(str, None)],
         probatio.Optional("tour_s"): probatio.Any(int, None),
-        # Phase 9 step 4: the feeds' floodlight and siren buttons, the strip.
+        # The feeds' floodlight and siren buttons, the strip.
         probatio.Optional("floodlight"): bool,
         probatio.Optional("siren"): bool,
         probatio.Optional("strip"): bool,
