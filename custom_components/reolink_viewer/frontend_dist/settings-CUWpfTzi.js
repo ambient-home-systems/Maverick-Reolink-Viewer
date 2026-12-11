@@ -1,6 +1,6 @@
-import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { M as i, Y as a, Z as o, et as s, jt as c, rt as l } from "./live-ePbjRVU3.js";
-import { J as u } from "./home-wB5Cwcvf.js";
+import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
+import { Mt as i, N as a, Q as o, X as s, it as c, tt as l } from "./live-YEN98qPF.js";
+import { Q as u } from "./home-B8wwKOdy.js";
 import { i as d, t as f } from "./format-PkS7ugEv.js";
 //#region src/catalog.ts
 var p = {
@@ -295,7 +295,7 @@ function K(e) {
 	for (let n of e) (!t || n.entities.length > t.entities.length) && (t = n);
 	return t;
 }
-var q = class extends r {
+var q = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		source: { attribute: !1 },
@@ -354,7 +354,7 @@ var q = class extends r {
 		let n = I(t.entities, e.states, this._categories), r = this._otherCameras.filter((e) => this._targets.has(e.id));
 		this._plans = await Promise.all(r.map(async (t) => {
 			try {
-				let r = K((await s(e, t.id)).connections);
+				let r = K((await l(e, t.id)).connections);
 				return {
 					camera: t,
 					items: H(n, r?.entities ?? [], this.hass?.states ?? e.states)
@@ -363,7 +363,7 @@ var q = class extends r {
 				return {
 					camera: t,
 					items: [],
-					error: c(e).message
+					error: i(e).message
 				};
 			}
 		}));
@@ -378,7 +378,7 @@ var q = class extends r {
 				try {
 					await e.callService(n.domain, n.service, n.data, { entity_id: t.target.entity_id }, !1), r = { at: performance.now() };
 				} catch (e) {
-					r = { refused: c(e).message };
+					r = { refused: i(e).message };
 				}
 				this._sent = new Map([...this._sent, [t.target.entity_id, r]]);
 			}
@@ -388,7 +388,7 @@ var q = class extends r {
 		}
 	}
 	render() {
-		return n`<div class="scrim">
+		return e`<div class="scrim">
       <div class="dialog card" role="dialog" aria-modal="true" aria-labelledby="copy-title">
         <h2 id="copy-title" tabindex="-1">Copy settings from ${this.sourceName}</h2>
         ${this._stage === "choose" ? this._renderChoose() : this._renderPlans()}
@@ -396,41 +396,41 @@ var q = class extends r {
     </div>`;
 	}
 	_renderChoose() {
-		let e = this.hass && this.source ? L(this.source.entities, this.hass.states) : /* @__PURE__ */ new Map(), r = g(this.catalog).filter((t) => O.includes(t.id) && e.get(t.id)), i = this._otherCameras, a = (e, t, n) => {
+		let t = this.hass && this.source ? L(this.source.entities, this.hass.states) : /* @__PURE__ */ new Map(), n = g(this.catalog).filter((e) => O.includes(e.id) && t.get(e.id)), i = this._otherCameras, a = (e, t, n) => {
 			let r = new Set(e);
 			return n ? r.add(t) : r.delete(t), r;
 		};
-		return n`
+		return e`
       <p class="muted small">Choose what to copy, and to which cameras. Nothing changes until you have seen what will.</p>
       <fieldset>
         <legend>What</legend>
-        ${r.length ? r.map((t) => n`<label class="choice">
+        ${n.length ? n.map((n) => e`<label class="choice">
                 <input
                   type="checkbox"
-                  .checked=${this._categories.has(t.id)}
+                  .checked=${this._categories.has(n.id)}
                   @change=${(e) => {
-			this._categories = a(this._categories, t.id, e.target.checked);
+			this._categories = a(this._categories, n.id, e.target.checked);
 		}}
                 />
-                <span>${t.title} <span class="muted">${e.get(t.id)}</span></span>
-              </label>`) : n`<p class="muted small">This camera has no settings that can be copied.</p>`}
+                <span>${n.title} <span class="muted">${t.get(n.id)}</span></span>
+              </label>`) : e`<p class="muted small">This camera has no settings that can be copied.</p>`}
       </fieldset>
       <fieldset>
         <legend>To</legend>
-        ${i.length ? i.map((e) => n`<label class="choice">
+        ${i.length ? i.map((t) => e`<label class="choice">
                 <input
                   type="checkbox"
-                  .checked=${this._targets.has(e.id)}
-                  @change=${(t) => {
-			this._targets = a(this._targets, e.id, t.target.checked);
+                  .checked=${this._targets.has(t.id)}
+                  @change=${(e) => {
+			this._targets = a(this._targets, t.id, e.target.checked);
 		}}
                 />
                 <span
-                  >${e.name ?? e.id}
-                  ${e.model ? n`<span class="muted small">${e.model}</span>` : t}
-                  ${this.sourceModel !== null && e.model === this.sourceModel ? n`<span class="badge">Same model</span>` : t}</span
+                  >${t.name ?? t.id}
+                  ${t.model ? e`<span class="muted small">${t.model}</span>` : r}
+                  ${this.sourceModel !== null && t.model === this.sourceModel ? e`<span class="badge">Same model</span>` : r}</span
                 >
-              </label>`) : n`<p class="muted small">There is no other camera to copy to.</p>`}
+              </label>`) : e`<p class="muted small">There is no other camera to copy to.</p>`}
       </fieldset>
       <p class="muted small">
         Never copied: the camera's name and on-screen text, and its pan, tilt and zoom, privacy and system settings.
@@ -450,35 +450,35 @@ var q = class extends r {
     `;
 	}
 	_renderPlans() {
-		let e = this._plans;
-		if (!e) return n`<p class="muted" role="status">Reading the other cameras' settings…</p>`;
-		let t = e.reduce((e, t) => e + t.items.filter((e) => e.verdict.kind === "change").length, 0), r = this._stage;
-		return n`
-      ${r === "preview" ? n`<p class="muted small">
-            ${t ? `${String(t)} ${t === 1 ? "setting changes" : "settings change"}, each through Home Assistant, one at a time.` : "Nothing to change: these cameras already have these settings, or cannot take them."}
-          </p>` : this._renderSummary(e)}
-      <div class="plans">${e.map((e) => this._renderPlan(e))}</div>
+		let t = this._plans;
+		if (!t) return e`<p class="muted" role="status">Reading the other cameras' settings…</p>`;
+		let n = t.reduce((e, t) => e + t.items.filter((e) => e.verdict.kind === "change").length, 0), r = this._stage;
+		return e`
+      ${r === "preview" ? e`<p class="muted small">
+            ${n ? `${String(n)} ${n === 1 ? "setting changes" : "settings change"}, each through Home Assistant, one at a time.` : "Nothing to change: these cameras already have these settings, or cannot take them."}
+          </p>` : this._renderSummary(t)}
+      <div class="plans">${t.map((e) => this._renderPlan(e))}</div>
       <div class="actions">
-        ${r === "preview" ? n`<button @click=${() => {
+        ${r === "preview" ? e`<button @click=${() => {
 			this._stage = "choose";
 		}}>Back</button>
-              <button class="primary" ?disabled=${!t} @click=${() => void this._apply()}>
-                ${t ? `Copy ${String(t)} ${t === 1 ? "change" : "changes"}` : "Nothing to copy"}
-              </button>` : n`<button class="primary" ?disabled=${r === "applying"} @click=${() => {
+              <button class="primary" ?disabled=${!n} @click=${() => void this._apply()}>
+                ${n ? `Copy ${String(n)} ${n === 1 ? "change" : "changes"}` : "Nothing to copy"}
+              </button>` : e`<button class="primary" ?disabled=${r === "applying"} @click=${() => {
 			this._close();
 		}}>Done</button>`}
       </div>
     `;
 	}
-	_renderSummary(e) {
-		let t = 0, r = 0, i = 0;
-		for (let n of e) for (let e of n.items) {
-			if (e.verdict.kind !== "change" || !e.target) continue;
-			let n = this._status(e);
-			n.kind === "changed" ? t += 1 : n.kind === "refused" || n.kind === "unchanged" ? r += 1 : i += 1;
+	_renderSummary(t) {
+		let n = 0, r = 0, i = 0;
+		for (let e of t) for (let t of e.items) {
+			if (t.verdict.kind !== "change" || !t.target) continue;
+			let e = this._status(t);
+			e.kind === "changed" ? n += 1 : e.kind === "refused" || e.kind === "unchanged" ? r += 1 : i += 1;
 		}
-		let a = [`${String(t)} changed`];
-		return r && a.push(`${String(r)} not`), i && a.push(`${String(i)} waiting for the camera`), n`<p class="small" role="status">${this._stage === "applying" ? "Copying… " : ""}${a.join(", ")}.</p>`;
+		let a = [`${String(n)} changed`];
+		return r && a.push(`${String(r)} not`), i && a.push(`${String(i)} waiting for the camera`), e`<p class="small" role="status">${this._stage === "applying" ? "Copying… " : ""}${a.join(", ")}.</p>`;
 	}
 	_status(e) {
 		let t = e.target;
@@ -495,40 +495,40 @@ var q = class extends r {
 			shows: r ? this._value(t, r.state) : "nothing"
 		};
 	}
-	_renderPlan(e) {
-		let r = e.items.filter((e) => e.verdict.kind === "change"), i = e.items.filter((e) => e.verdict.kind === "same").length, a = e.items.filter((e) => e.verdict.kind === "cannot"), o = this.sourceModel !== null && e.camera.model === this.sourceModel;
-		return n`<section class="plan">
+	_renderPlan(t) {
+		let n = t.items.filter((e) => e.verdict.kind === "change"), i = t.items.filter((e) => e.verdict.kind === "same").length, a = t.items.filter((e) => e.verdict.kind === "cannot"), o = this.sourceModel !== null && t.camera.model === this.sourceModel;
+		return e`<section class="plan">
       <h3>
-        ${e.camera.name ?? e.camera.id}
-        ${o ? n`<span class="badge">Same model</span>` : t}
+        ${t.camera.name ?? t.camera.id}
+        ${o ? e`<span class="badge">Same model</span>` : r}
       </h3>
-      ${e.error ? n`<p class="small fault">Its settings could not be read: ${e.error}</p>` : n`
-            ${r.length ? n`<ul class="changes">
-                  ${r.map((e) => this._renderChange(e))}
-                </ul>` : t}
-            ${i ? n`<p class="muted small">${i} already the same.</p>` : t}
-            ${a.length ? n`<p class="small cannot-head">Cannot take</p>
+      ${t.error ? e`<p class="small fault">Its settings could not be read: ${t.error}</p>` : e`
+            ${n.length ? e`<ul class="changes">
+                  ${n.map((e) => this._renderChange(e))}
+                </ul>` : r}
+            ${i ? e`<p class="muted small">${i} already the same.</p>` : r}
+            ${a.length ? e`<p class="small cannot-head">Cannot take</p>
                   <ul class="cannot">
-                    ${a.map((e) => n`<li class="small">
-                        ${this._label(e.setting.entity)}:
-                        <span class="muted">${e.verdict.kind === "cannot" ? e.verdict.reason : ""}</span>
+                    ${a.map((t) => e`<li class="small">
+                        ${this._label(t.setting.entity)}:
+                        <span class="muted">${t.verdict.kind === "cannot" ? t.verdict.reason : ""}</span>
                       </li>`)}
-                  </ul>` : t}
+                  </ul>` : r}
           `}
     </section>`;
 	}
-	_renderChange(e) {
-		let r = e.setting.entity, i = e.verdict.kind === "change" ? e.verdict.from : "", a = _(m(this.catalog, r.domain, r.key), G(r.domain, e.setting.value)), o = this._stage === "preview" ? void 0 : this._status(e);
-		return n`<li data-entity-id=${e.target?.entity_id ?? ""}>
-      <span class="what">${this._label(r)}</span>
+	_renderChange(t) {
+		let n = t.setting.entity, i = t.verdict.kind === "change" ? t.verdict.from : "", a = _(m(this.catalog, n.domain, n.key), G(n.domain, t.setting.value)), o = this._stage === "preview" ? void 0 : this._status(t);
+		return e`<li data-entity-id=${t.target?.entity_id ?? ""}>
+      <span class="what">${this._label(n)}</span>
       <span class="values">
-        <span class="muted">${this._value(r, i)}</span> → <strong>${this._value(r, e.setting.value)}</strong>
+        <span class="muted">${this._value(n, i)}</span> → <strong>${this._value(n, t.setting.value)}</strong>
       </span>
-      ${o ? n`<span class="status ${o.kind}">${J(o)}</span>` : t}
-      ${a ? n`<span class="warning small">${a}</span>` : t}
+      ${o ? e`<span class="status ${o.kind}">${J(o)}</span>` : r}
+      ${a ? e`<span class="warning small">${a}</span>` : r}
     </li>`;
 	}
-	static styles = [i, e`
+	static styles = [a, n`
       .scrim {
         position: fixed;
         inset: 0;
@@ -639,7 +639,7 @@ function J(e) {
 customElements.get("rv-copy-settings") || customElements.define("rv-copy-settings", q);
 //#endregion
 //#region src/components/settings.ts
-var Y = 1, X = class extends r {
+var Y = 1, X = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		device: { attribute: !1 },
@@ -674,7 +674,7 @@ var Y = 1, X = class extends r {
 	async _loadFactory(e, t) {
 		let n;
 		try {
-			n = await l(e, t);
+			n = await c(e, t);
 		} catch (e) {
 			console.debug("Reolink Viewer: no factory values", e);
 		}
@@ -711,10 +711,10 @@ var Y = 1, X = class extends r {
 		return t;
 	}
 	render() {
-		let e = this.connection;
-		if (!this.device || !e) return n`<p class="muted">No settings.</p>`;
-		let r = this._rows(e), i = e.entities.filter((e) => e.disabled_by !== null).length, a = e.entities.filter((e) => this._changedFrom(e) !== void 0).length, o = g(this.catalog).filter((e) => r.has(e.id));
-		return n`
+		let t = this.connection;
+		if (!this.device || !t) return e`<p class="muted">No settings.</p>`;
+		let n = this._rows(t), i = t.entities.filter((e) => e.disabled_by !== null).length, a = t.entities.filter((e) => this._changedFrom(e) !== void 0).length, o = g(this.catalog).filter((e) => n.has(e.id));
+		return e`
       <div class="toolbar">
         <input
           class="search"
@@ -736,7 +736,7 @@ var Y = 1, X = class extends r {
           />
           Show disabled entities (${i})
         </label>
-        ${a || this._onlyChanged ? n`<label class="small">
+        ${a || this._onlyChanged ? e`<label class="small">
               <input
                 type="checkbox"
                 .checked=${this._onlyChanged}
@@ -745,30 +745,30 @@ var Y = 1, X = class extends r {
 		}}
               />
               Only changed from factory (${a})
-            </label>` : t}
-        ${this._factory?.skipped ? n`<span class="small muted">Factory values not asked: ${this._factory.skipped}.</span>` : t}
-        ${this._canCopy() ? n`<button class="copy" @click=${() => {
+            </label>` : r}
+        ${this._factory?.skipped ? e`<span class="small muted">Factory values not asked: ${this._factory.skipped}.</span>` : r}
+        ${this._canCopy() ? e`<button class="copy" @click=${() => {
 			this._copying = !0;
-		}}>Copy to…</button>` : t}
+		}}>Copy to…</button>` : r}
       </div>
       ${this._renderConnections()}
-      ${this._showDisabled ? n`<p class="banner info small">
+      ${this._showDisabled ? e`<p class="banner info small">
             Home Assistant creates some Reolink entities disabled.
             ${this.hass?.user?.is_admin ? "Enabling one makes Home Assistant reload the Reolink integration entry for this device after about 30 seconds; its entities are briefly unavailable and the new one appears then." : "An administrator can enable them."}
-          </p>` : t}
-      ${o.length ? o.map((e) => n`<section class="category">
-              <h2>${e.title}</h2>
-              <p class="muted small">${e.description}</p>
+          </p>` : r}
+      ${o.length ? o.map((t) => e`<section class="category">
+              <h2>${t.title}</h2>
+              <p class="muted small">${t.description}</p>
               <ul class="rows">
-                ${(r.get(e.id) ?? []).map((e) => this._renderRow(e))}
+                ${(n.get(t.id) ?? []).map((e) => this._renderRow(e))}
               </ul>
-            </section>`) : n`<p class="muted">
+            </section>`) : e`<p class="muted">
             ${this._onlyChanged && !this._search ? "No setting differs from factory." : `No settings match “${this._search}”.`}
           </p>`}
       ${this._renderConfirm()}
-      ${this._copying && this.device.node.kind === "camera" ? n`<rv-copy-settings
+      ${this._copying && this.device.node.kind === "camera" ? e`<rv-copy-settings
             .hass=${this.hass}
-            .source=${e}
+            .source=${t}
             .sourceId=${this.device.node.id}
             .sourceName=${this.device.node.name ?? "this camera"}
             .sourceModel=${this.device.node.model}
@@ -777,7 +777,7 @@ var Y = 1, X = class extends r {
             @rv-close=${() => {
 			this._copying = !1;
 		}}
-          ></rv-copy-settings>` : t}
+          ></rv-copy-settings>` : r}
     `;
 	}
 	_canCopy() {
@@ -785,69 +785,69 @@ var Y = 1, X = class extends r {
 		return e?.kind === "camera" && this.cameras.some((t) => t.id !== e.id && t.connections.length > 0);
 	}
 	_renderConnections() {
-		let e = this.device?.connections ?? [];
-		if (e.length < 2) return t;
-		let r = this.connection;
-		return n`<div class="connections" role="radiogroup" aria-label="Settings through">
+		let t = this.device?.connections ?? [];
+		if (t.length < 2) return r;
+		let n = this.connection;
+		return e`<div class="connections" role="radiogroup" aria-label="Settings through">
       <span class="small muted">Settings through</span>
-      ${e.map((e, t) => n`<button
+      ${t.map((t, r) => e`<button
           role="radio"
-          aria-checked=${e === r ? "true" : "false"}
-          class=${e === r ? "primary" : ""}
+          aria-checked=${t === n ? "true" : "false"}
+          class=${t === n ? "primary" : ""}
           @click=${() => {
-			this._connection = t;
+			this._connection = r;
 		}}
         >
-          ${f(e)} · ${e.entities.length} settings
+          ${f(t)} · ${t.entities.length} settings
         </button>`)}
       <span class="small muted">
         Both connections reach the same camera; a change made through either applies to it.
       </span>
     </div>`;
 	}
-	_renderRow(e) {
-		let { entity: r, entry: i, label: o } = e, s = this._open.has(r.entity_id);
-		return n`<li class="row" data-entity-id=${r.entity_id}>
+	_renderRow(t) {
+		let { entity: n, entry: i, label: a } = t, o = this._open.has(n.entity_id);
+		return e`<li class="row" data-entity-id=${n.entity_id}>
       <div class="info">
         <div class="label">
-          ${o}
-          ${r.sub_device ? n`<span class="badge">${r.sub_device}</span>` : t}
-          ${r.disabled_by === null ? t : n`<span class="badge">Turned off</span>`}
-          ${r.hidden_by === null ? t : n`<span class="badge">Hidden</span>`}
-          ${r.entity_category === "diagnostic" ? n`<span class="badge">Read only</span>` : t}
-          ${i?.impact === "disruptive" ? n`<span class="badge warning" title=${i.impact_note ?? ""}>Asks first</span>` : t}
+          ${a}
+          ${n.sub_device ? e`<span class="badge">${n.sub_device}</span>` : r}
+          ${n.disabled_by === null ? r : e`<span class="badge">Turned off</span>`}
+          ${n.hidden_by === null ? r : e`<span class="badge">Hidden</span>`}
+          ${n.entity_category === "diagnostic" ? e`<span class="badge">Read only</span>` : r}
+          ${i?.impact === "disruptive" ? e`<span class="badge warning" title=${i.impact_note ?? ""}>Asks first</span>` : r}
         </div>
-        ${i ? n`<div class="muted small">${i.summary}</div>` : t}
-        ${this._renderFactory(r, o)}
+        ${i ? e`<div class="muted small">${i.summary}</div>` : r}
+        ${this._renderFactory(n, a)}
       </div>
-      <div class="control">${this._renderControl(r, o)}</div>
-      ${i ? n`<details
+      <div class="control">${this._renderControl(n, a)}</div>
+      ${i ? e`<details
             class="about"
-            .open=${s}
+            .open=${o}
             @toggle=${(e) => {
-			this._setOpen(r.entity_id, e.target.open);
+			this._setOpen(n.entity_id, e.target.open);
 		}}
           >
-            <summary class="small" aria-label=${`About this setting: ${o}`}>About this setting${a("chevronDown")}</summary>
-            ${s ? this._renderAbout(i) : t}
-          </details>` : t}
+            <summary class="small" aria-label=${`About this setting: ${a}`}>About this setting${s("chevronDown")}</summary>
+            ${o ? this._renderAbout(i) : r}
+          </details>` : r}
     </li>`;
 	}
-	_renderFactory(e, r) {
-		let i = this._changedFrom(e), a = this.hass?.states[e.entity_id];
-		if (i === void 0 || !a) return t;
-		let o = C(e.domain, a, i);
-		return n`<div class="factory small">
+	_renderFactory(t, n) {
+		let i = this._changedFrom(t), a = this.hass?.states[t.entity_id];
+		if (i === void 0 || !a) return r;
+		let o = C(t.domain, a, i);
+		return e`<div class="factory small">
       <span class="badge">Changed from factory</span>
-      <span class="muted">Factory value: ${S(e.domain, a, i)}</span>
-      ${o ? n`<button
+      <span class="muted">Factory value: ${S(t.domain, a, i)}</span>
+      ${o ? e`<button
             class="link"
-            aria-label=${`Back to factory: ${r}`}
-            ?disabled=${this.writes.isPending(e.entity_id)}
-            @click=${() => void this._write(e, r, o.value, o.action)}
+            aria-label=${`Back to factory: ${n}`}
+            ?disabled=${this.writes.isPending(t.entity_id)}
+            @click=${() => void this._write(t, n, o.value, o.action)}
           >
             Back to factory
-          </button>` : t}
+          </button>` : r}
     </div>`;
 	}
 	_setOpen(e, t) {
@@ -855,108 +855,108 @@ var Y = 1, X = class extends r {
 		let n = new Set(this._open);
 		t ? n.add(e) : n.delete(e), this._open = n;
 	}
-	_renderAbout(e) {
-		let r = e.related.map((e) => h(this.catalog, e)?.title).filter((e) => e !== void 0);
-		return n`<div class="about-body small">
-      ${e.verification === "unverified" ? n`<p class="unverified">
+	_renderAbout(t) {
+		let n = t.related.map((e) => h(this.catalog, e)?.title).filter((e) => e !== void 0);
+		return e`<div class="about-body small">
+      ${t.verification === "unverified" ? e`<p class="unverified">
             <span class="badge warning">unverified</span> Reolink does not document exactly what
             this does; the text says only what is known.
-          </p>` : t}
-      <p>${e.what_it_does}</p>
-      ${e.tradeoffs ? n`<p><strong>Trade-offs:</strong> ${e.tradeoffs}</p>` : t}
-      ${e.impact === "disruptive" ? n`<p><strong>Impact:</strong> ${e.impact_note}</p>` : t}
-      <p><strong>Requires:</strong> ${e.requires}</p>
-      ${e.notes ? n`<p>${e.notes}</p>` : t}
-      ${r.length ? n`<p><strong>Related:</strong> ${r.join(", ")}</p>` : t}
+          </p>` : r}
+      <p>${t.what_it_does}</p>
+      ${t.tradeoffs ? e`<p><strong>Trade-offs:</strong> ${t.tradeoffs}</p>` : r}
+      ${t.impact === "disruptive" ? e`<p><strong>Impact:</strong> ${t.impact_note}</p>` : r}
+      <p><strong>Requires:</strong> ${t.requires}</p>
+      ${t.notes ? e`<p>${t.notes}</p>` : r}
+      ${n.length ? e`<p><strong>Related:</strong> ${n.join(", ")}</p>` : r}
       <p>
         <strong>Sources:</strong>
-        ${e.sources.map((e, t) => n`${t ? ", " : ""}<a href=${e.url} target="_blank" rel="noreferrer"
-              >${e.title}</a
+        ${t.sources.map((t, n) => e`${n ? ", " : ""}<a href=${t.url} target="_blank" rel="noreferrer"
+              >${t.title}</a
             >`)}
       </p>
     </div>`;
 	}
-	_renderControl(e, t) {
-		if (e.disabled_by !== null) {
-			if (!this.hass?.user?.is_admin) return n`<span class="muted small">Disabled</span>`;
-			let r = this._enabling.has(e.entity_id);
-			return n`<button ?disabled=${r} @click=${() => void this._enable(e, t)}>
+	_renderControl(t, n) {
+		if (t.disabled_by !== null) {
+			if (!this.hass?.user?.is_admin) return e`<span class="muted small">Disabled</span>`;
+			let r = this._enabling.has(t.entity_id);
+			return e`<button ?disabled=${r} @click=${() => void this._enable(t, n)}>
         ${r ? "Enabling…" : "Enable"}
       </button>`;
 		}
-		let r = this.hass?.states[e.entity_id];
-		if (!r) return n`<span class="muted small">Not loaded yet</span>`;
-		let i = e.entity_id, a = this.writes.isPending(i), o = this.writes.valueFor(i), s = r.state === "unavailable" || a;
-		switch (e.domain) {
+		let r = this.hass?.states[t.entity_id];
+		if (!r) return e`<span class="muted small">Not loaded yet</span>`;
+		let i = t.entity_id, a = this.writes.isPending(i), o = this.writes.valueFor(i), s = r.state === "unavailable" || a;
+		switch (t.domain) {
 			case "switch":
-			case "siren": return this._toggle(e, t, o ?? r.state === "on", s && !a);
-			case "light": return this._light(e, t, r, o, s && !a);
-			case "number": return this._number(e, t, r, o, s);
-			case "select": return this._select(e, t, r, o, s);
-			case "time": return n`<input
+			case "siren": return this._toggle(t, n, o ?? r.state === "on", s && !a);
+			case "light": return this._light(t, n, r, o, s && !a);
+			case "number": return this._number(t, n, r, o, s);
+			case "select": return this._select(t, n, r, o, s);
+			case "time": return e`<input
           type="time"
           step="1"
-          aria-label=${t}
+          aria-label=${n}
           .value=${String(o ?? (/^\d\d:\d\d/.test(r.state) ? r.state : ""))}
           ?disabled=${s}
-          @change=${(n) => {
-				let r = n.target.value;
-				r && this._write(e, t, r, "any");
+          @change=${(e) => {
+				let r = e.target.value;
+				r && this._write(t, n, r, "any");
 			}}
         />`;
-			case "button": return n`<button
+			case "button": return e`<button
           ?disabled=${s}
-          @click=${() => void this._write(e, t, "press", "any")}
+          @click=${() => void this._write(t, n, "press", "any")}
         >
-          ${a ? "Working…" : t}
+          ${a ? "Working…" : n}
         </button>`;
-			case "update": return this._update(e, t, r, a);
-			default: return n`<span class="value">${Q(r, e.domain)}</span>`;
+			case "update": return this._update(t, n, r, a);
+			default: return e`<span class="value">${Q(r, t.domain)}</span>`;
 		}
 	}
-	_toggle(e, t, r, i) {
+	_toggle(t, n, r, i) {
 		let a = r === !0;
-		return n`<button
+		return e`<button
       class="toggle ${a ? "on" : ""}"
       role="switch"
-      aria-label=${t}
+      aria-label=${n}
       aria-checked=${a ? "true" : "false"}
       ?disabled=${i}
-      @click=${() => void this._write(e, t, !a, a ? "off" : "on")}
+      @click=${() => void this._write(t, n, !a, a ? "off" : "on")}
     >
       <span class="knob"></span>
     </button>`;
 	}
-	_light(e, r, i, a, o) {
+	_light(t, n, i, a, o) {
 		let s = i.attributes.supported_color_modes, c = Array.isArray(s) && s.some((e) => e !== "onoff"), l = i.attributes.brightness, u = typeof l == "number" ? Math.round(l / 255 * 100) : 0, d = typeof a == "boolean" ? a : i.state === "on";
-		return n`<span class="light">
-      ${c && d ? n`<input
+		return e`<span class="light">
+      ${c && d ? e`<input
             type="range"
             min="1"
             max="100"
-            aria-label="${r} brightness"
+            aria-label="${n} brightness"
             .value=${String(typeof a == "number" ? a : u)}
             ?disabled=${o}
-            @change=${(t) => {
-			let n = Number(t.target.value);
-			this._write(e, r, n, "on", T(n));
+            @change=${(e) => {
+			let r = Number(e.target.value);
+			this._write(t, n, r, "on", T(r));
 		}}
-          />` : t}
-      ${this._toggle(e, r, d, o)}
+          />` : r}
+      ${this._toggle(t, n, d, o)}
     </span>`;
 	}
-	_number(e, r, i, a, o) {
-		let s = i.attributes, c = Z(s.min, 0), l = Z(s.max, 100), u = Z(s.step, 1), d = typeof s.unit_of_measurement == "string" ? s.unit_of_measurement : "", f = Number(i.state), p = typeof a == "number" ? a : f, m = Number.isFinite(p) ? String(p) : "", h = (t) => {
-			let n = t.target, i = Number(n.value);
-			n.value === "" || !Number.isFinite(i) || i < c || i > l ? n.value = m : i !== p && this._write(e, r, i, "any");
+	_number(t, n, i, a, o) {
+		let s = i.attributes, c = Z(s.min, 0), l = Z(s.max, 100), u = Z(s.step, 1), d = typeof s.unit_of_measurement == "string" ? s.unit_of_measurement : "", f = Number(i.state), p = typeof a == "number" ? a : f, m = Number.isFinite(p) ? String(p) : "", h = (e) => {
+			let r = e.target, i = Number(r.value);
+			r.value === "" || !Number.isFinite(i) || i < c || i > l ? r.value = m : i !== p && this._write(t, n, i, "any");
 		};
-		return n`<span class="number">
-      ${s.mode === "box" ? t : n`<input
+		return e`<span class="number">
+      ${s.mode === "box" ? r : e`<input
             type="range"
             min=${c}
             max=${l}
             step=${u}
-            aria-label=${r}
+            aria-label=${n}
             .value=${m}
             ?disabled=${o}
             @input=${(e) => {
@@ -971,54 +971,54 @@ var Y = 1, X = class extends r {
         min=${c}
         max=${l}
         step=${u}
-        aria-label="${r} value"
+        aria-label="${n} value"
         .value=${m}
         ?disabled=${o}
         @change=${h}
       />
-      ${d ? n`<span class="unit muted small">${d}</span>` : t}
+      ${d ? e`<span class="unit muted small">${d}</span>` : r}
     </span>`;
 	}
-	_select(e, r, i, a, o) {
+	_select(t, n, i, a, o) {
 		let s = Array.isArray(i.attributes.options) ? i.attributes.options.map(String) : [], c = typeof a == "string" ? a : i.state;
-		return n`<select
-      aria-label=${r}
+		return e`<select
+      aria-label=${n}
       ?disabled=${o}
-      @change=${(t) => {
-			let n = t.target, i = n.value;
-			n.value = c, this._write(e, r, i, { option: i });
+      @change=${(e) => {
+			let r = e.target, i = r.value;
+			r.value = c, this._write(t, n, i, { option: i });
 		}}
     >
-      ${s.includes(c) ? t : n`<option value="" selected>—</option>`}
-      ${s.map((e) => n`<option value=${e} ?selected=${e === c}>${d(e)}</option>`)}
+      ${s.includes(c) ? r : e`<option value="" selected>—</option>`}
+      ${s.map((t) => e`<option value=${t} ?selected=${t === c}>${d(t)}</option>`)}
     </select>`;
 	}
-	_update(e, r, i, a) {
+	_update(t, n, i, a) {
 		let o = i.attributes, s = typeof o.installed_version == "string" ? o.installed_version : "?", c = typeof o.latest_version == "string" ? o.latest_version : null, l = typeof o.supported_features == "number" ? o.supported_features : 0, u = o.in_progress === !0 || a, d = i.state === "on" && (l & Y) !== 0;
-		return n`<span class="update small">
+		return e`<span class="update small">
       <span>
-        ${s}${c && c !== s ? n` → <strong>${c}</strong>` : t}
-        ${i.state === "off" ? n`<span class="muted">(up to date)</span>` : t}
+        ${s}${c && c !== s ? e` → <strong>${c}</strong>` : r}
+        ${i.state === "off" ? e`<span class="muted">(up to date)</span>` : r}
       </span>
-      ${d || u ? n`<button
+      ${d || u ? e`<button
             ?disabled=${u}
-            @click=${() => void this._write(e, r, "install", "any")}
+            @click=${() => void this._write(t, n, "install", "any")}
           >
             ${u ? "Installing…" : "Install"}
-          </button>` : t}
+          </button>` : r}
     </span>`;
 	}
-	async _write(e, t, n, r, i) {
-		let a = this.hass;
-		if (!a) return;
-		let o = _(m(this.catalog, e.domain, e.key), r);
-		if (o !== null && !await this.confirm(t, o)) return;
-		let s = i ?? w(e.domain, e.domain === "button" ? "press" : e.domain === "update" ? "install" : n), l = e.entity_id, d = this.writes.begin(l, n, a.states[l]);
+	async _write(e, t, n, r, a) {
+		let o = this.hass;
+		if (!o) return;
+		let s = _(m(this.catalog, e.domain, e.key), r);
+		if (s !== null && !await this.confirm(t, s)) return;
+		let c = a ?? w(e.domain, e.domain === "button" ? "press" : e.domain === "update" ? "install" : n), l = e.entity_id, d = this.writes.begin(l, n, o.states[l]);
 		this.requestUpdate();
 		try {
-			await a.callService(s.domain, s.service, s.data, { entity_id: l }, !1), this.writes.confirm(l, d), this._scheduleSettle();
+			await o.callService(c.domain, c.service, c.data, { entity_id: l }, !1), this.writes.confirm(l, d), this._scheduleSettle();
 		} catch (e) {
-			this.writes.fail(l, d) && u(this, `Could not change ${t}: ${c(e).message}`, "error");
+			this.writes.fail(l, d) && u(this, `Could not change ${t}: ${i(e).message}`, "error");
 		}
 		this.requestUpdate();
 	}
@@ -1039,9 +1039,9 @@ var Y = 1, X = class extends r {
 		});
 	}
 	_renderConfirm() {
-		let e = this._confirm;
-		return e ? n`<div class="scrim" @click=${() => {
-			e.resolve(!1);
+		let t = this._confirm;
+		return t ? e`<div class="scrim" @click=${() => {
+			t.resolve(!1);
 		}}>
       <div
         class="dialog card"
@@ -1052,19 +1052,19 @@ var Y = 1, X = class extends r {
 			e.stopPropagation();
 		}}
       >
-        <h2 id="confirm-title">${e.title}</h2>
-        <p>${e.message}</p>
+        <h2 id="confirm-title">${t.title}</h2>
+        <p>${t.message}</p>
         <p class="muted small">Do you want to continue?</p>
         <div class="actions">
           <button @click=${() => {
-			e.resolve(!1);
+			t.resolve(!1);
 		}}>Cancel</button>
           <button class="danger" @click=${() => {
-			e.resolve(!0);
+			t.resolve(!0);
 		}}>Continue</button>
         </div>
       </div>
-    </div>` : t;
+    </div>` : r;
 	}
 	async _enable(e, t) {
 		let n = this.hass;
@@ -1077,14 +1077,14 @@ var Y = 1, X = class extends r {
 					composed: !0
 				}));
 			} catch (e) {
-				u(this, `Could not enable ${t}: ${c(e).message}`, "error");
+				u(this, `Could not enable ${t}: ${i(e).message}`, "error");
 			} finally {
 				let t = new Set(this._enabling);
 				t.delete(e.entity_id), this._enabling = t;
 			}
 		}
 	}
-	static styles = [i, e`
+	static styles = [a, n`
       :host {
         display: flex;
         flex-direction: column;

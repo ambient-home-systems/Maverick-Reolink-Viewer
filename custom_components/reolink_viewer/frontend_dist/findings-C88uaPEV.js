@@ -1,5 +1,5 @@
-import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { M as i } from "./live-ePbjRVU3.js";
+import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
+import { N as i } from "./live-YEN98qPF.js";
 //#region src/plain.ts
 var a = {
 	good: "Good",
@@ -326,31 +326,31 @@ async function te(e) {
 	} catch {}
 	return r;
 }
-var ne = (e) => e.callWS({ type: "reolink_viewer/playback/check_reports" }), re = class extends r {
+var ne = (e) => e.callWS({ type: "reolink_viewer/playback/check_reports" }), re = class extends t {
 	static properties = { summary: { attribute: !1 } };
 	render() {
-		let e = this.summary;
-		if (!e) return t;
-		let r = [
+		let t = this.summary;
+		if (!t) return r;
+		let n = [
 			"good",
 			"fine",
 			"slow",
 			"problem",
 			"pending"
-		].filter((t) => e.findings.some((e) => e.grade === t));
-		return n`<p class="headline">${e.headline}</p>
-      ${e.findings.length ? n`<ul>
-            ${e.findings.map((e) => n`<li class=${e.grade}>
-                <span class="grade">${a[e.grade]}</span>
+		].filter((e) => t.findings.some((t) => t.grade === e));
+		return e`<p class="headline">${t.headline}</p>
+      ${t.findings.length ? e`<ul>
+            ${t.findings.map((t) => e`<li class=${t.grade}>
+                <span class="grade">${a[t.grade]}</span>
                 <span class="what">
-                  <span>${e.text}</span>
-                  ${e.advice ? n`<span class="advice">${e.advice}</span>` : t}
+                  <span>${t.text}</span>
+                  ${t.advice ? e`<span class="advice">${t.advice}</span>` : r}
                 </span>
               </li>`)}
           </ul>
-          ${r.length > 1 ? n`<p class="key">${r.map((e) => `${a[e]}: ${o[e]}`).join(" · ")}</p>` : t}` : t}`;
+          ${n.length > 1 ? e`<p class="key">${n.map((e) => `${a[e]}: ${o[e]}`).join(" · ")}</p>` : r}` : r}`;
 	}
-	static styles = [i, e`
+	static styles = [i, n`
       :host {
         display: block;
       }

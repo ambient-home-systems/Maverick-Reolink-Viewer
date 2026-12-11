@@ -7,7 +7,7 @@
 // &fail=board,events,day,tiles,devices to fail the board's, the events', a
 // day's recordings', the tiles' or the device list's requests;
 // the view is the URL hash, as in Home Assistant (none for Live, #devices,
-// #device/cam-fyr/playback). &dashboard=1 shows a dashboard instead, with the
+// #playback/cam-fyr). &dashboard=1 shows a dashboard instead, with the
 // Reolink camera card (Phase 7) and its editor.
 import "../src/reolink-viewer-panel";
 import "../src/card/index";

@@ -12,7 +12,9 @@ import "./components/timetable";
 import { boardCameras, type BoardCamera } from "./components/live-grid";
 import {
   NAVIGATE_EVENT,
+  REPLACE_EVENT,
   TOAST_EVENT,
+  isOldPlaybackHash,
   routeFromHash,
   routeToHash,
   type Route,
@@ -38,6 +40,7 @@ export { loadView };
 /** What each view is called, for a screen reader arriving on it. */
 const VIEW_NAMES: Record<Route["view"], string> = {
   live: "Live",
+  playback: "Playback",
   events: "Events",
   list: "Devices",
   device: "Device",
@@ -77,7 +80,7 @@ export class ReolinkViewerPanel extends LitElement {
   private _toastTimer: ReturnType<typeof setTimeout> | undefined;
   private _clockTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly _onHashChange = () => {
-    this._route = routeFromHash(window.location.hash);
+    this._route = this._fromHash();
   };
 
   constructor() {
@@ -89,6 +92,9 @@ export class ReolinkViewerPanel extends LitElement {
     this.addEventListener(NAVIGATE_EVENT, (e) => {
       this.navigate((e as CustomEvent<Route>).detail);
     });
+    this.addEventListener(REPLACE_EVENT, (e) => {
+      this._replace((e as CustomEvent<Route>).detail);
+    });
     this.addEventListener(TOAST_EVENT, (e) => {
       this.showToast((e as CustomEvent<ToastDetail>).detail);
     });
@@ -97,7 +103,7 @@ export class ReolinkViewerPanel extends LitElement {
   override connectedCallback(): void {
     super.connectedCallback();
     loadFonts(import.meta.url);
-    this._route = this._start(routeFromHash(window.location.hash));
+    this._route = this._start(this._fromHash());
     window.addEventListener("hashchange", this._onHashChange);
     this._tick();
   }
@@ -142,6 +148,29 @@ export class ReolinkViewerPanel extends LitElement {
       const active = document.activeElement;
       if (!active || active === document.body) this.shadowRoot?.querySelector("main")?.focus({ preventScroll: true });
     }
+  }
+
+  /**
+   * The view in the address. A camera page's former Playback address
+   * (#device/<id>/playback) opens the Playback tab, and the address becomes
+   * its own, adding no history entry (Back does not bounce through it).
+   */
+  private _fromHash(): Route {
+    const hash = window.location.hash;
+    const route = routeFromHash(hash);
+    if (isOldPlaybackHash(hash)) this._replaceHash(route);
+    return route;
+  }
+
+  private _replaceHash(route: Route): void {
+    const url = `${window.location.pathname}${window.location.search}${routeToHash(route)}`;
+    window.history.replaceState(window.history.state, "", url);
+  }
+
+  /** Show a view in place of the one shown (a view completing its own address). */
+  private _replace(route: Route): void {
+    this._replaceHash(route);
+    this._route = route;
   }
 
   /** Live opens what this device showed last: the board, or the Wall. */
@@ -212,15 +241,16 @@ export class ReolinkViewerPanel extends LitElement {
         <div class="title">Reolink</div>
         <nav aria-label="Reolink">
           ${this._renderTab("Live", { view: "live" }, route.view === "live")}
+          ${this._renderTab("Playback", { view: "playback" }, route.view === "playback")}
           ${this._renderTab("Events", { view: "events" }, route.view === "events")}
-          ${this._renderTab("Devices", { view: "list" }, route.view !== "live" && route.view !== "events")}
+          ${this._renderTab("Devices", { view: "list" }, route.view === "list" || route.view === "device" || route.view === "live-check")}
         </nav>
         <time class="clock" aria-label="Time">
           ${formatClock(this._now, this.hass?.config?.time_zone)}
         </time>
       </header>
       <main
-        class=${route.view === "live" || route.view === "events" ? "wide" : "page"}
+        class=${route.view === "live" || route.view === "events" || route.view === "playback" ? "wide" : "page"}
         tabindex="-1"
         aria-label=${VIEW_NAMES[route.view]}
       >${this._renderView()}</main>
@@ -281,6 +311,16 @@ export class ReolinkViewerPanel extends LitElement {
       case "events":
         if (trouble) return html`<div class="wide-note">${note}</div>`;
         return html`<rv-events .hass=${this.hass} .cameras=${this._board} .date=${route.date}></rv-events>`;
+      case "playback":
+        // Reolink Viewer cannot reach the cameras: said first, as on Live and
+        // Events; the chosen camera says what that means for its recordings.
+        return html`${trouble ? html`<div class="wide-note">${note}</div>` : nothing}<rv-playback-view
+            .hass=${this.hass}
+            .cameras=${this._board}
+            .devices=${this._devices}
+            .cameraId=${route.id}
+            .at=${route.at}
+          ></rv-playback-view>`;
       case "device":
         return html`${note}<rv-device-page
           .hass=${this.hass}
@@ -288,7 +328,6 @@ export class ReolinkViewerPanel extends LitElement {
           .devices=${this._devices}
           .deviceId=${route.id}
           .tab=${route.tab}
-          .at=${route.at}
         ></rv-device-page>`;
       case "live-check":
         return html`${this._renderBack()}
@@ -394,8 +433,8 @@ export class ReolinkViewerPanel extends LitElement {
         )}
       </ul>
       <p class="muted small">
-        To check recordings, open a camera's Playback tab, then “Details and playback check” under the
-        player.
+        To check recordings, open Playback, choose a camera, then “Details and playback check” at the foot
+        of the page.
       </p>
       <p class="muted small">
         To send what Reolink Viewer knows about your cameras with a problem report: Settings → Devices &amp;

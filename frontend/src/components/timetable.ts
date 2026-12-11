@@ -309,12 +309,7 @@ export class RvTimetable extends LitElement {
       this._markOpened(event);
       markEventSeen(hass, event.camera_id, event.start).catch(() => undefined);
     }
-    navigate(this, {
-      view: "device",
-      id: event.camera_id,
-      tab: "playback",
-      at: event.start,
-    });
+    navigate(this, { view: "playback", id: event.camera_id, at: event.start });
   }
 
   private _markOpened(opened: RecentEvent): void {

@@ -11,7 +11,7 @@ import { currentLink, fullScreenHd, keepsFullScreenTaps, rememberFullScreenHd, t
 import { formatClock, formatStamp } from "../playback/time";
 import { ZOOM_STEP as ZOOM_KEY, ZoomController, zoomLabel, zoomStyles } from "../zoom";
 import { enterPip, exitPip, inPip, pipSupported } from "../pip";
-import { sharedStyles } from "../styles";
+import { boardNumberStyles, sharedStyles } from "../styles";
 import type { TileHd } from "../wall/hd";
 import type {
   HomeAssistant,
@@ -650,7 +650,7 @@ export class RvLiveTile extends LitElement {
             ></button>`
           : nothing}
         ${this.number !== undefined && !this._full
-          ? html`<span class="num" aria-hidden="true">${this.number}</span>`
+          ? html`<span class="num board-num" aria-hidden="true">${this.number}</span>`
           : nothing}
         <div class="label">
           ${this.detecting
@@ -854,6 +854,7 @@ export class RvLiveTile extends LitElement {
 
   static override styles = [
     sharedStyles,
+    boardNumberStyles,
     zoomStyles,
     css`
       :host {
@@ -992,18 +993,6 @@ export class RvLiveTile extends LitElement {
         position: absolute;
         top: 8px;
         left: 8px;
-        min-width: 26px;
-        height: 26px;
-        padding: 0 5px;
-        box-sizing: border-box;
-        display: grid;
-        place-items: center;
-        background: #f4f4f1;
-        color: #111418;
-        font-family: var(--rv-font-cond);
-        font-size: 16px;
-        font-weight: 600;
-        line-height: 1;
       }
       .state {
         position: absolute;

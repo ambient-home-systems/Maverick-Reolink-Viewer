@@ -1,6 +1,6 @@
-import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { M as i, Y as a, _t as o, d as s, gt as c, jt as l, m as u } from "./live-ePbjRVU3.js";
-import { a as d, i as f } from "./home-wB5Cwcvf.js";
+import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
+import { Mt as i, N as a, X as o, _t as s, d as c, m as l, vt as u } from "./live-YEN98qPF.js";
+import { a as d, i as f } from "./home-B8wwKOdy.js";
 //#region src/components/event-pictures.ts
 var p = 5e3, m = 15, h = 5, g = 1e3;
 function _(e) {
@@ -15,7 +15,7 @@ function v(e, t) {
 	let r = e.filter((e) => e.start <= t);
 	return r.length ? r.reduce((e, t) => t.start > e.start ? t : e) : e[0];
 }
-var y = class extends r {
+var y = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		deviceId: { attribute: !1 },
@@ -43,11 +43,11 @@ var y = class extends r {
 		return this.hass?.config?.time_zone;
 	}
 	get _today() {
-		return s(Date.now(), this._zone);
+		return c(Date.now(), this._zone);
 	}
 	willUpdate(e) {
 		if (this.hass && this.deviceId && (e.has("at") || e.has("deviceId") || this._date === void 0)) {
-			let e = s(this.at ?? Date.now(), this._zone);
+			let e = c(this.at ?? Date.now(), this._zone);
 			this._date = e, this._load(e, this.at);
 		}
 	}
@@ -57,13 +57,13 @@ var y = class extends r {
 		let r = ++this._loadSeq;
 		this._stop(), this._day = void 0, this._error = void 0, this._selected = void 0, this._urls = [];
 		try {
-			let i = await o(n, this.deviceId, e);
+			let i = await u(n, this.deviceId, e);
 			if (r !== this._loadSeq) return;
 			this._day = i;
 			let a = v(i.events, t);
 			a && this._open(a);
 		} catch (e) {
-			r === this._loadSeq && (this._error = l(e).message);
+			r === this._loadSeq && (this._error = i(e).message);
 		}
 	}
 	async _open(e) {
@@ -72,7 +72,7 @@ var y = class extends r {
 		let n = ++this._picturesSeq;
 		this._stop(), this._selected = e.start, this._urls = [], this._index = 0, this._picture = "loading";
 		try {
-			let { urls: r } = await c(t, this.deviceId, _(e), h);
+			let { urls: r } = await s(t, this.deviceId, _(e), h);
 			if (n !== this._picturesSeq) return;
 			this._urls = r.map((e) => e.url), this._preload(1);
 		} catch {
@@ -101,58 +101,58 @@ var y = class extends r {
 		i > this._today || (this._date = i, this._load(i, void 0));
 	}
 	render() {
-		let e = this.cameraName || "This camera", t = (this._date ?? this._today) === this._today;
-		return n`<div class="note">
+		let t = this.cameraName || "This camera", n = (this._date ?? this._today) === this._today;
+		return e`<div class="note">
         <h2>Pictures of its events</h2>
         <p>
-          ${e} keeps its recordings where Reolink Viewer cannot play them yet. Here are its events, with
+          ${t} keeps its recordings where Reolink Viewer cannot play them yet. Here are its events, with
           pictures from each; play the recordings in the Reolink app.
         </p>
       </div>
       <div class="day-nav" role="group" aria-label="Day">
         <button class="step" aria-label="The day before" @click=${() => {
 			this._shift(-1);
-		}}>${a("chevronBack")}</button>
-        <span class="day">${t ? "Today" : x(this._date ?? this._today)}</span>
-        <button class="step" aria-label="The day after" ?disabled=${t} @click=${() => {
+		}}>${o("chevronBack")}</button>
+        <span class="day">${n ? "Today" : x(this._date ?? this._today)}</span>
+        <button class="step" aria-label="The day after" ?disabled=${n} @click=${() => {
 			this._shift(1);
-		}}>${a("chevron")}</button>
+		}}>${o("chevron")}</button>
       </div>
       ${this._renderBody()}`;
 	}
 	_renderBody() {
-		if (this._error) return n`<p class="muted" role="alert">
+		if (this._error) return e`<p class="muted" role="alert">
         Could not load this day's events: ${this._error}.
         <button class="text" @click=${() => {
 			this._date && this._load(this._date, this.at);
 		}}>Try again</button>
       </p>`;
-		let e = this._day;
-		if (!e) return n`<p class="muted" aria-live="polite">Looking for events…</p>`;
-		if (!e.events.length) return n`<p class="muted">No events on this day.</p>`;
-		let r = [...e.events].sort((e, t) => t.start - e.start), i = e.events.find((e) => e.start === this._selected);
-		return n`<div class="layout">
-      ${i ? this._renderViewer(i) : t}
+		let t = this._day;
+		if (!t) return e`<p class="muted" aria-live="polite">Looking for events…</p>`;
+		if (!t.events.length) return e`<p class="muted">No events on this day.</p>`;
+		let n = [...t.events].sort((e, t) => t.start - e.start), i = t.events.find((e) => e.start === this._selected);
+		return e`<div class="layout">
+      ${i ? this._renderViewer(i) : r}
       <ol class="events" aria-label="The day's events">
-        ${r.map((e) => n`<li>
-            <button aria-pressed=${e.start === this._selected ? "true" : "false"} @click=${() => {
-			this._open(e);
+        ${n.map((t) => e`<li>
+            <button aria-pressed=${t.start === this._selected ? "true" : "false"} @click=${() => {
+			this._open(t);
 		}}>
-              <span class="time">${u(e.start, this._zone, !0)}</span>
-              <span class="what">${f(e.types)}</span>
-              <span class="muted">${d(e.end - e.start)}</span>
+              <span class="time">${l(t.start, this._zone, !0)}</span>
+              <span class="what">${f(t.types)}</span>
+              <span class="muted">${d(t.end - t.start)}</span>
             </button>
           </li>`)}
       </ol>
     </div>`;
 	}
-	_renderViewer(e) {
-		let r = this._urls.length, i = this._urls[this._index], o = e.start + this._index * p, s = f(e.types);
-		return n`<figure class="viewer">
+	_renderViewer(t) {
+		let n = this._urls.length, i = this._urls[this._index], a = t.start + this._index * p, s = f(t.types);
+		return e`<figure class="viewer">
       <div class="frame">
-        ${i ? n`<img
+        ${i ? e`<img
               src=${i}
-              alt=${`${s} at ${u(o, this._zone, !0)}`}
+              alt=${`${s} at ${l(a, this._zone, !0)}`}
               class=${this._picture === "shown" ? "" : "hidden"}
               @load=${() => {
 			this._picture = "shown";
@@ -160,28 +160,28 @@ var y = class extends r {
               @error=${() => {
 			this._picture = "missing";
 		}}
-            />` : t}
-        ${this._picture === "loading" ? n`<span class="wait" aria-live="polite">Asking the camera for the picture…</span>` : this._picture === "missing" ? n`<span class="wait">No picture of this moment.</span>` : t}
+            />` : r}
+        ${this._picture === "loading" ? e`<span class="wait" aria-live="polite">Asking the camera for the picture…</span>` : this._picture === "missing" ? e`<span class="wait">No picture of this moment.</span>` : r}
       </div>
       <figcaption>
-        <strong>${u(e.start, this._zone, !0)}</strong> · ${s} ·
-        ${d(e.end - e.start)}
+        <strong>${l(t.start, this._zone, !0)}</strong> · ${s} ·
+        ${d(t.end - t.start)}
       </figcaption>
       <div class="controls" role="group" aria-label="Pictures">
         <button class="step" aria-label="The picture before" ?disabled=${this._index <= 0} @click=${() => {
 			this._stop(), this._show(this._index - 1);
-		}}>${a("previous")}</button>
-        <button class="step" aria-label=${this._playing ? "Pause" : "Play the pictures"} ?disabled=${r < 2} @click=${() => {
+		}}>${o("previous")}</button>
+        <button class="step" aria-label=${this._playing ? "Pause" : "Play the pictures"} ?disabled=${n < 2} @click=${() => {
 			this._togglePlay();
-		}}>${a(this._playing ? "pause" : "play")}</button>
-        <button class="step" aria-label="The picture after" ?disabled=${this._index >= r - 1} @click=${() => {
+		}}>${o(this._playing ? "pause" : "play")}</button>
+        <button class="step" aria-label="The picture after" ?disabled=${this._index >= n - 1} @click=${() => {
 			this._stop(), this._show(this._index + 1);
-		}}>${a("next")}</button>
-        <span class="count" aria-live="polite">${r ? `Picture ${String(this._index + 1)} of ${String(r)}` : ""}</span>
+		}}>${o("next")}</button>
+        <span class="count" aria-live="polite">${n ? `Picture ${String(this._index + 1)} of ${String(n)}` : ""}</span>
       </div>
     </figure>`;
 	}
-	static styles = [i, e`
+	static styles = [a, n`
       :host {
         display: block;
         padding: 16px 0;

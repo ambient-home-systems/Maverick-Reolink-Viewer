@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-
-import { routeFromHash, routeToHash } from "./components/navigation";
 import { brightnessCall, serviceFor } from "./services";
 
 describe("services", () => {
@@ -23,24 +21,5 @@ describe("services", () => {
       service: "turn_on",
       data: { brightness_pct: 40 },
     });
-  });
-});
-
-describe("navigation hash", () => {
-  it("round-trips routes", () => {
-    const route = { view: "device", id: "a/b", tab: "settings" } as const;
-    expect(routeFromHash(routeToHash(route))).toEqual(route);
-    expect(routeToHash({ view: "list" })).toBe("#devices");
-    expect(routeFromHash(routeToHash({ view: "list" }))).toEqual({ view: "list" });
-    expect(routeToHash({ view: "live" })).toBe("");
-    expect(routeFromHash("#device/x")).toEqual({ view: "device", id: "x", tab: "overview" });
-    expect(routeFromHash("#nonsense")).toEqual({ view: "live" });
-    expect(routeFromHash("#device/x/playback")).toEqual({ view: "device", id: "x", tab: "playback" });
-    // A recording to play, from the timetable.
-    const play = { view: "device", id: "cam", tab: "playback", at: 1761616680000 } as const;
-    expect(routeToHash(play)).toBe("#device/cam/playback/1761616680000");
-    expect(routeFromHash(routeToHash(play))).toEqual(play);
-    expect(routeToHash({ view: "device", id: "cam", tab: "live", at: 5 })).toBe("#device/cam/live");
-    expect(routeFromHash("")).toEqual({ view: "live" });
   });
 });

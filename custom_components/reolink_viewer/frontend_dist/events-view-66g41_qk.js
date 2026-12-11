@@ -1,6 +1,6 @@
-import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { M as i, Y as a, d as o, nt as s, p as c } from "./live-ePbjRVU3.js";
-import { A as l, G as u, I as d, b as f, h as p, k as m, o as h, x as g } from "./home-wB5Cwcvf.js";
+import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
+import { N as i, X as a, d as o, p as s, rt as c } from "./live-YEN98qPF.js";
+import { A as l, I as u, J as d, b as f, h as p, k as m, o as h, x as g } from "./home-B8wwKOdy.js";
 //#region src/playback/calendar.ts
 var _ = [
 	0,
@@ -15,7 +15,7 @@ var _ = [
 	ArrowRight: 1,
 	ArrowUp: -7,
 	ArrowDown: 7
-}, y = class extends r {
+}, y = class extends t {
 	static properties = {
 		year: { type: Number },
 		month: { type: Number },
@@ -79,62 +79,62 @@ var _ = [
 		e?.month === this._shown && (this._focusAfter = void 0, this.renderRoot.querySelector(`button[data-day="${String(e.day)}"]`)?.focus());
 	}
 	render() {
-		let e = new Date(Date.UTC(this.year, this.month - 1, 15)).toLocaleDateString(void 0, {
+		let t = new Date(Date.UTC(this.year, this.month - 1, 15)).toLocaleDateString(void 0, {
 			month: "long",
 			year: "numeric",
 			timeZone: "UTC"
-		}), r = _.map((e) => (e + this.firstDay) % 7).map((e) => new Date(Date.UTC(2023, 0, 1 + e)).toLocaleDateString(void 0, {
+		}), n = _.map((e) => (e + this.firstDay) % 7).map((e) => new Date(Date.UTC(2023, 0, 1 + e)).toLocaleDateString(void 0, {
 			weekday: "narrow",
 			timeZone: "UTC"
 		})), i = _.map((e) => (e + this.firstDay) % 7).map((e) => new Date(Date.UTC(2023, 0, 1 + e)).toLocaleDateString(void 0, {
 			weekday: "long",
 			timeZone: "UTC"
 		})), o = this._stop(new Date(Date.UTC(this.year, this.month, 0)).getUTCDate()), [s, c] = p(this.year, this.month, 1), l = this.today !== void 0 && f(s, c, 1) > this.today;
-		return n`<div class="head">
+		return e`<div class="head">
         <button class="text" aria-label="Previous month" @click=${() => {
 			this._move(-1);
 		}}>${a("chevronBack")}</button>
-        <span class="title">${e}${this.loading ? n` <span class="muted small">…</span>` : t}</span>
+        <span class="title">${t}${this.loading ? e` <span class="muted small">…</span>` : r}</span>
         <button class="text" aria-label="Next month" ?disabled=${l} @click=${() => {
 			this._move(1);
 		}}>${a("chevron")}</button>
       </div>
-      <div class="grid" role="grid" aria-label=${e}>
+      <div class="grid" role="grid" aria-label=${t}>
         <div class="week" role="row">
-          ${r.map((e, t) => n`<span class="dow" role="columnheader" aria-label=${i[t] ?? e}>${e}</span>`)}
+          ${n.map((t, n) => e`<span class="dow" role="columnheader" aria-label=${i[n] ?? t}>${t}</span>`)}
         </div>
-        ${g(this.year, this.month, this.firstDay).map((e) => n`<div class="week" role="row">
-            ${e.map((e) => {
-			if (e === null) return n`<span role="gridcell"></span>`;
-			let r = f(this.year, this.month, e), i = this.today !== void 0 && r > this.today, a = this.days.has(e), s = new Date(Date.UTC(this.year, this.month - 1, e)).toLocaleDateString(void 0, {
+        ${g(this.year, this.month, this.firstDay).map((t) => e`<div class="week" role="row">
+            ${t.map((t) => {
+			if (t === null) return e`<span role="gridcell"></span>`;
+			let n = f(this.year, this.month, t), i = this.today !== void 0 && n > this.today, a = this.days.has(t), s = new Date(Date.UTC(this.year, this.month - 1, t)).toLocaleDateString(void 0, {
 				weekday: "long",
 				month: "long",
 				day: "numeric",
 				timeZone: "UTC"
 			});
-			return n`<button
+			return e`<button
                 role="gridcell"
-                data-day=${e}
-                class="day ${r === this.selected ? "selected" : ""} ${r === this.today ? "today" : ""}"
-                tabindex=${e === o ? "0" : "-1"}
+                data-day=${t}
+                class="day ${n === this.selected ? "selected" : ""} ${n === this.today ? "today" : ""}"
+                tabindex=${t === o ? "0" : "-1"}
                 ?disabled=${i}
-                aria-selected=${r === this.selected ? "true" : "false"}
-                aria-current=${r === this.today ? "date" : t}
+                aria-selected=${n === this.selected ? "true" : "false"}
+                aria-current=${n === this.today ? "date" : r}
                 aria-label="${s}${a ? ", has recordings" : ""}"
                 @click=${() => {
-				this._focus = e, this._emit("rv-day", { date: r });
+				this._focus = t, this._emit("rv-day", { date: n });
 			}}
-                @keydown=${(t) => {
-				this._onKey(t, e);
+                @keydown=${(e) => {
+				this._onKey(e, t);
 			}}
               >
-                ${e}${a ? n`<span class="dot"></span>` : t}
+                ${t}${a ? e`<span class="dot"></span>` : r}
               </button>`;
 		})}
           </div>`)}
       </div>`;
 	}
-	static styles = [i, e`
+	static styles = [i, n`
       :host {
         display: block;
         min-width: 240px;
@@ -195,7 +195,7 @@ var _ = [
 customElements.get("rv-calendar") || customElements.define("rv-calendar", y);
 //#endregion
 //#region src/components/events-view.ts
-var b = class extends r {
+var b = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		cameras: { attribute: !1 },
@@ -238,7 +238,7 @@ var b = class extends r {
 			month: t
 		}, this._daysLoading = !0;
 		try {
-			let { days: i } = await s(n, e, t);
+			let { days: i } = await c(n, e, t);
 			r === this._monthSeq && (this._days = new Set(i));
 		} catch {
 			r === this._monthSeq && (this._days = /* @__PURE__ */ new Set());
@@ -247,7 +247,7 @@ var b = class extends r {
 		}
 	}
 	_go(e) {
-		this._calendar = !1, u(this, e >= this._today ? { view: "events" } : {
+		this._calendar = !1, d(this, e >= this._today ? { view: "events" } : {
 			view: "events",
 			date: e
 		});
@@ -261,8 +261,8 @@ var b = class extends r {
 		return n.delete(t) || n.add(t), n;
 	}
 	render() {
-		let e = this._day, r = e === this._today, i = C(e);
-		return n`<div class="head">
+		let t = this._day, n = t === this._today, i = C(t);
+		return e`<div class="head">
         <h1>Events</h1>
         <div class="day-nav" role="group" aria-label="Day">
           <button
@@ -277,24 +277,24 @@ var b = class extends r {
           <button
             class="pick"
             aria-expanded=${this._calendar ? "true" : "false"}
-            aria-label="${r ? "Today, " : ""}${i}: pick a day"
+            aria-label="${n ? "Today, " : ""}${i}: pick a day"
             @click=${() => {
 			this._calendar = !this._calendar;
 		}}
           >
-            ${r ? "Today" : w(e)}${a("chevronDown")}
+            ${n ? "Today" : w(t)}${a("chevronDown")}
           </button>
           <button
             class="step"
             aria-label="The day after"
-            ?disabled=${r}
+            ?disabled=${n}
             @click=${() => {
 			this._shift(1);
 		}}
           >
             ${a("chevron")}
           </button>
-          ${r ? t : n`<button
+          ${n ? r : e`<button
                 class="text"
                 @click=${() => {
 			this._go(this._today);
@@ -304,13 +304,13 @@ var b = class extends r {
               </button>`}
         </div>
       </div>
-      ${this._calendar && this._month ? this._renderCalendar(e) : t}
+      ${this._calendar && this._month ? this._renderCalendar(t) : r}
       ${this._renderFilters()}
       <rv-timetable
         .hass=${this.hass}
         .cameras=${this.cameras}
         .date=${this.date}
-        .heading=${r ? "Today" : i}
+        .heading=${n ? "Today" : i}
         .limit=${Infinity}
         .cameraFilter=${this._cameraFilter}
         .typeFilter=${this._typeFilter}
@@ -323,19 +323,19 @@ var b = class extends r {
 		}}
       ></rv-timetable>`;
 	}
-	_renderCalendar(e) {
-		let t = this._month ?? {
+	_renderCalendar(t) {
+		let n = this._month ?? {
 			year: 0,
 			month: 0
 		};
-		return n`<div class="calendar">
+		return e`<div class="calendar">
       <rv-calendar
-        .year=${t.year}
-        .month=${t.month}
+        .year=${n.year}
+        .month=${n.month}
         .days=${this._days}
-        .selected=${e}
+        .selected=${t}
         .today=${this._today}
-        .firstDay=${c(this.hass?.locale?.language)}
+        .firstDay=${s(this.hass?.locale?.language)}
         ?loading=${this._daysLoading}
         @rv-month=${(e) => void this._loadMonth(e.detail.year, e.detail.month)}
         @rv-day=${(e) => {
@@ -345,51 +345,51 @@ var b = class extends r {
     </div>`;
 	}
 	_renderFilters() {
-		let e = this._feed?.events ?? [], r = new Set(e.map((e) => e.camera_id)), i = this.cameras.filter((e) => r.has(e.id) || this._cameraFilter.has(e.id)), o = [.../* @__PURE__ */ new Set([...e.flatMap((e) => m(e.types)), ...this._typeFilter])], s = this._marks?.enabled ? this._marks : void 0;
-		if (!i.length && !o.length && !s) return t;
+		let t = this._feed?.events ?? [], n = new Set(t.map((e) => e.camera_id)), i = this.cameras.filter((e) => n.has(e.id) || this._cameraFilter.has(e.id)), o = [.../* @__PURE__ */ new Set([...t.flatMap((e) => m(e.types)), ...this._typeFilter])], s = this._marks?.enabled ? this._marks : void 0;
+		if (!i.length && !o.length && !s) return r;
 		let c = this._cameraFilter.size > 0 || this._typeFilter.size > 0 || this._unusualOnly;
-		return n`<div class="filters">
-      ${i.length ? n`<div class="group" role="group" aria-label="Cameras">
+		return e`<div class="filters">
+      ${i.length ? e`<div class="group" role="group" aria-label="Cameras">
             <span class="label">Cameras</span>
-            ${i.map((e) => n`<button
+            ${i.map((t) => e`<button
                   class="chip"
-                  aria-pressed=${this._cameraFilter.has(e.id) ? "true" : "false"}
+                  aria-pressed=${this._cameraFilter.has(t.id) ? "true" : "false"}
                   @click=${() => {
-			this._cameraFilter = this._toggle(this._cameraFilter, e.id);
+			this._cameraFilter = this._toggle(this._cameraFilter, t.id);
 		}}
                 >
-                  <span class="plat" aria-hidden="true">${e.number}</span
-                  >${e.name}
+                  <span class="plat" aria-hidden="true">${t.number}</span
+                  >${t.name}
                 </button>`)}
-          </div>` : t}
-      ${o.length ? n`<div class="group" role="group" aria-label="What was detected">
+          </div>` : r}
+      ${o.length ? e`<div class="group" role="group" aria-label="What was detected">
             <span class="label">Detected</span>
-            ${l(o).map((e) => n`<button
+            ${l(o).map((t) => e`<button
                   class="chip"
-                  aria-pressed=${this._typeFilter.has(e) ? "true" : "false"}
+                  aria-pressed=${this._typeFilter.has(t) ? "true" : "false"}
                   @click=${() => {
-			this._typeFilter = this._toggle(this._typeFilter, e);
+			this._typeFilter = this._toggle(this._typeFilter, t);
 		}}
                 >
-                  ${a(h([e]))}${d(e)}
+                  ${a(h([t]))}${u(t)}
                 </button>`)}
-          </div>` : t}
-      ${s ? this._renderUnusual(s) : t}
-      ${c ? n`<button
+          </div>` : r}
+      ${s ? this._renderUnusual(s) : r}
+      ${c ? e`<button
             class="text clear"
             @click=${() => {
 			this._cameraFilter = /* @__PURE__ */ new Set(), this._typeFilter = /* @__PURE__ */ new Set(), this._unusualOnly = !1;
 		}}
           >
             Show every event
-          </button>` : t}
+          </button>` : r}
     </div>`;
 	}
-	_renderUnusual(e) {
-		let t = e.built !== !1 && Object.values(e.cameras).some((e) => e.marking);
-		return n`<div class="group" role="group" aria-label="Unusual events">
+	_renderUnusual(t) {
+		let n = t.built !== !1 && Object.values(t.cameras).some((e) => e.marking);
+		return e`<div class="group" role="group" aria-label="Unusual events">
       <span class="label">Marked</span>
-      ${t ? n`<button
+      ${n ? e`<button
             class="chip plain"
             aria-pressed=${this._unusualOnly ? "true" : "false"}
             @click=${() => {
@@ -397,10 +397,10 @@ var b = class extends r {
 		}}
           >
             Unusual
-          </button>` : n`<button class="chip plain" disabled>Learning…</button>`}
+          </button>` : e`<button class="chip plain" disabled>Learning…</button>`}
     </div>`;
 	}
-	static styles = [i, e`
+	static styles = [i, n`
       :host {
         display: block;
       }

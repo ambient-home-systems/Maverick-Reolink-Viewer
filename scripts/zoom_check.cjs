@@ -113,7 +113,7 @@ async function desktop(browser, origin) {
     judge("live: Reset, clicked, goes back to 1×", (await tile()).scale === 1);
 
     // The Playback player.
-    await page.goto(`${origin}/index.html?theme=dark#device/cam-fyr/playback`);
+    await page.goto(`${origin}/index.html?theme=dark#playback/cam-fyr`);
     await page.waitForTimeout(1500);
     const player = () => page.evaluate(zoomOf, "player");
     const started = await page.evaluate(() => {

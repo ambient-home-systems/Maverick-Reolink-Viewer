@@ -15,8 +15,8 @@ import {
 } from "../test-fixtures";
 import type { DeviceDetails } from "../types";
 import "./device-page";
-import { hasPlayback, shownTab, tabsFor, watchedEntities, type RvDevicePage } from "./device-page";
-import type { Tab } from "./navigation";
+import { shownTab, tabsFor, watchedEntities, type RvDevicePage } from "./device-page";
+import { NAVIGATE_EVENT, type Tab } from "./navigation";
 import { SNAPSHOT_REFRESH_MS, type RvOverview } from "./overview";
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -31,7 +31,7 @@ async function mount(hass: FakeHass, tab: Tab = "overview"): Promise<RvDevicePag
   await flush();
   await el.updateComplete;
   // A tab's elements load on demand: wait for the shown tab's, then for it.
-  for (const tag of ["rv-overview", "rv-playback", "rv-settings"]) {
+  for (const tag of ["rv-overview", "rv-settings"]) {
     const shown = el.shadowRoot?.querySelector(tag);
     if (!shown) continue;
     await customElements.whenDefined(tag);
@@ -157,7 +157,7 @@ describe("rv-device-page", () => {
     const tabs = () => [...(el.shadowRoot?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])];
     const focused = () => el.shadowRoot?.activeElement?.textContent.trim();
     // Only the open tab is a stop, and it labels its panel.
-    expect(tabs().map((t) => t.tabIndex)).toEqual([0, -1, -1, -1]);
+    expect(tabs().map((t) => t.tabIndex)).toEqual([0, -1, -1]);
     expect(el.shadowRoot?.querySelector('[role="tabpanel"]')?.getAttribute("aria-labelledby")).toBe("tab-overview");
     const key = (k: string) =>
       el.shadowRoot?.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
@@ -174,78 +174,32 @@ describe("rv-device-page", () => {
     expect(focused()).toBe("Overview");
   });
 
-  it("offers Live for cameras and Playback only for cameras that record", async () => {
+  it("offers Live for cameras, and their recordings on the Playback tab", async () => {
     const hass = makeHass(okDevices());
-    const el = await mount(hass, "playback");
+    const el = await mount(hass);
     const tabs = () => [...(el.shadowRoot?.querySelectorAll('[role="tab"]') ?? [])].map((b) => b.textContent.trim());
-    expect(tabs()).toEqual(["Overview", "Live", "Playback", "Settings"]);
-    const playback = el.shadowRoot?.querySelector("rv-playback");
-    expect(playback?.deviceId).toBe("dev-cam");
-    expect(playback?.cameraName).toBe("Front Yard");
-
-    // A camera that records nowhere (e.g. the E1 Zoom): its Playback tab says why, and what to do.
-    const nvrConnection = makeCamera().connections.at(0);
-    if (!nvrConnection) throw new Error("fixture has no connection");
-    const snapshotOnly = makeDevice({
-      node: makeCamera({
-        connections: [{ ...nvrConnection, playback_source: false }],
-        recordings: { where: "none", storage: null },
-      }),
-    });
-    hass.responses["reolink_viewer/device"] = snapshotOnly;
-    expect(hasPlayback(snapshotOnly)).toBe(false);
-    expect(tabsFor(snapshotOnly)).toEqual(["overview", "live", "playback", "settings"]);
-    await el.reload();
-    await el.updateComplete;
-    expect(tabs()).toEqual(["Overview", "Live", "Playback", "Settings"]);
-    expect(el.shadowRoot?.querySelector("rv-playback")).toBeNull();
-    const why = () => el.shadowRoot?.querySelector(".empty-tab")?.textContent ?? "";
-    expect(why()).toContain("No recordings to play");
-    expect(why()).toContain("it has no SD card, and it is not on a Reolink NVR");
-    expect(why()).toContain("put a microSD card in it");
-    // Kept where they cannot be played here (the battery Doorbell's SD card):
-    // its events, with pictures, opened at the time asked.
-    const elsewhere = makeDevice({
-      node: makeCamera({
-        connections: [{ ...nvrConnection, via: "direct", host_id: null, host_name: null, playback_source: false }],
-        recordings: { where: "elsewhere", storage: "ready" },
-      }),
-    });
-    expect(shownTab("playback", elsewhere)).toBe("pictures");
-    expect(shownTab("playback", { ...elsewhere, degraded: true })).toBe("no-recordings");
-    hass.responses["reolink_viewer/device"] = elsewhere;
-    el.at = 1_792_000_000_000;
-    await el.reload();
-    await el.updateComplete;
-    const pictures = el.shadowRoot?.querySelector("rv-event-pictures");
-    expect(pictures?.deviceId).toBe("dev-cam");
-    expect(pictures?.at).toBe(1_792_000_000_000);
-    expect(el.shadowRoot?.querySelector(".empty-tab")).toBeNull();
-    el.at = undefined;
-    hass.responses["reolink_viewer/device"] = snapshotOnly;
-    await el.reload();
-    await el.updateComplete;
+    expect(tabs()).toEqual(["Overview", "Live", "Settings"]);
+    // Recordings have one home: a link in the title row opens the Playback tab on this camera.
+    const routes: unknown[] = [];
+    el.addEventListener(NAVIGATE_EVENT, (e) => routes.push((e as CustomEvent).detail));
+    const recordings = [...(el.shadowRoot?.querySelectorAll<HTMLButtonElement>(".title button") ?? [])].find(
+      (b) => b.textContent.trim() === "Recordings",
+    );
+    recordings?.click();
+    expect(routes).toEqual([{ view: "playback", id: "dev-cam" }]);
 
     // The Live tab watches the camera; degraded mode has no live service.
     el.tab = "live";
     await el.updateComplete;
     expect(el.shadowRoot?.querySelector("rv-live-camera")?.deviceId).toBe("dev-cam");
-    // Degraded mode: no live service, and its Playback tab says why there is none.
-    const degraded = { ...snapshotOnly, degraded: true };
-    expect(tabsFor(degraded)).toEqual(["overview", "playback", "settings"]);
-    hass.responses["reolink_viewer/device"] = degraded;
-    el.tab = "playback";
-    await el.reload();
-    await el.updateComplete;
-    expect(why()).toContain("Recordings cannot be played right now");
-    expect(why()).toContain("Home Assistant's Reolink integration is not running, so Front Yard's recordings cannot be read.");
-    hass.responses["reolink_viewer/device"] = {
-      ...degraded,
-      compat: { ok: false, errors: ["Reolink runtime_data has no 'host'"], reolink_aio_version: "0.19.0" },
+    const nvrConnection = makeCamera().connections.at(0);
+    if (!nvrConnection) throw new Error("fixture has no connection");
+    const degraded = {
+      ...makeDevice({ node: makeCamera({ connections: [{ ...nvrConnection, playback_source: false }] }) }),
+      degraded: true,
     };
-    await el.reload();
-    await el.updateComplete;
-    expect(why()).toContain("Reolink Viewer needs an update to read Front Yard's recordings since Home Assistant's last update.");
+    expect(tabsFor(degraded)).toEqual(["overview", "settings"]);
+    expect(shownTab("live", degraded)).toBe("overview");
   });
 
   it("reloads after an entity registry change of its own entities", async () => {

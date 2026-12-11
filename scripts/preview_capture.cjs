@@ -8,7 +8,8 @@
 //
 // A view is one of the names below, or any hash (#device/cam-fyl/live), after
 // the preview's query if any (&offline=cam-dogs#device/cam-dogs/live).
-// Views: live (home), events, devices, overview, live-tab, settings, playback, live-check,
+// Views: live (home), events, devices, overview, live-tab, settings, playback,
+// playback-home (the Playback tab with no camera in the address), live-check,
 // event-pictures (a camera whose recordings are kept where they cannot be played),
 // dashboard (the Reolink camera card on a dashboard, and its editor).
 // `errors` takes every error state instead (ERRORS below). `guide` takes the
@@ -27,9 +28,10 @@ const VIEWS = {
   overview: "#device/cam-fyr/overview",
   "live-tab": "#device/cam-fyr/live",
   settings: "#device/cam-fyr/settings",
-  playback: "#device/cam-fyr/playback",
+  playback: "#playback/cam-fyr",
+  "playback-home": "#playback",
   "live-check": "#live-check",
-  "event-pictures": "&elsewhere=cam-door#device/cam-door/playback",
+  "event-pictures": "&elsewhere=cam-door#playback/cam-door",
   dashboard: "&dashboard=1",
 };
 // Every error state the panel has (Phase 4 step 4), as the preview shows them.
@@ -37,15 +39,15 @@ const ERRORS = {
   "offline-board": "&offline=cam-dogs,cam-garage",
   "tile-errors": "&fail=tiles",
   "board-error": "&fail=board,events",
-  "storage-playback": "&disk=cam-door#device/cam-door/playback",
+  "storage-playback": "&disk=cam-door#playback/cam-door",
   "storage-overview": "&disk=cam-door#device/cam-door/overview",
-  "nvr-disk-playback": "&disk=dev-nvr#device/cam-garage/playback",
-  "no-recordings": "#device/cam-laundry/playback",
-  "day-error": "&fail=day#device/cam-fyr/playback",
-  "offline-playback": "&offline=cam-door&fail=day#device/cam-door/playback",
+  "nvr-disk-playback": "&disk=dev-nvr#playback/cam-garage",
+  "no-recordings": "#playback/cam-laundry",
+  "day-error": "&fail=day#playback/cam-fyr",
+  "offline-playback": "&offline=cam-door&fail=day#playback/cam-door",
   "changed-board": "&degraded=changed",
   "changed-devices": "&degraded=changed#devices",
-  "changed-playback": "&degraded=changed#device/cam-fyr/playback",
+  "changed-playback": "&degraded=changed#playback/cam-fyr",
   "stopped-board": "&degraded=stopped",
   "none-board": "&degraded=none",
   "devices-error": "&fail=devices#devices",
@@ -58,9 +60,9 @@ const GUIDE = {
   "live-board-phone": { hash: "", width: 390, height: 844, scale: 2 },
   events: { hash: "#events", width: 1200, height: 700 },
   devices: { hash: "#devices", width: 1200, height: 1360 },
-  playback: { hash: "#device/cam-fyr/playback", width: 1200, height: 860 },
+  playback: { hash: "#playback/cam-fyr", width: 1200, height: 860 },
   "needs-an-update": { hash: "&degraded=changed", width: 1200, height: 420 },
-  "sd-card-not-ready": { hash: "&disk=cam-door#device/cam-door/playback", width: 1200, height: 860 },
+  "sd-card-not-ready": { hash: "&disk=cam-door#playback/cam-door", width: 1200, height: 860 },
 };
 const VIEWPORTS = {
   desktop: { width: 1440, height: 900, deviceScaleFactor: 1 },

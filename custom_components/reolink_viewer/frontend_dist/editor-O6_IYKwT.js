@@ -1,9 +1,9 @@
-import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { I as i, L as a, ct as o, jt as s } from "./live-ePbjRVU3.js";
+import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
+import { L as i, Mt as a, R as o, lt as s } from "./live-YEN98qPF.js";
 import { a as c, c as l, r as u } from "./config-D80frQMF.js";
 import { t as d } from "./editor-event-DOL4ACcL.js";
 //#region src/card/editor.ts
-var f = class extends r {
+var f = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		_raw: { state: !0 },
@@ -31,9 +31,9 @@ var f = class extends r {
 	async _load(e) {
 		this._loading = !0;
 		try {
-			this._cameras = (await o(e)).cameras;
+			this._cameras = (await s(e)).cameras;
 		} catch (e) {
-			this._error = s(e).message;
+			this._error = a(e).message;
 		} finally {
 			this._loading = !1;
 		}
@@ -46,27 +46,27 @@ var f = class extends r {
 		}));
 	}
 	render() {
-		let e = this._config;
-		if (!e) return n`<p class="note">These settings can only be changed in the card's YAML.</p>`;
-		let r = this._cameras, i = r?.find((t) => t.id === e.camera);
-		return n`<div class="form">
+		let t = this._config;
+		if (!t) return e`<p class="note">These settings can only be changed in the card's YAML.</p>`;
+		let n = this._cameras, i = n?.find((e) => e.id === t.camera);
+		return e`<div class="form">
       <label class="field">
         <span class="name">Camera</span>
-        ${r ? n`<select
+        ${n ? e`<select
               @change=${(e) => {
 			this._change({ camera: e.target.value });
 		}}
             >
-              ${i ? t : n`<option value="" selected disabled>Choose a camera</option>`}
-              ${r.map((t) => n`<option value=${t.id} ?selected=${t.id === e.camera}>${t.name}</option>`)}
-            </select>` : n`<span class="note">${this._error ? `Could not load the cameras: ${this._error}` : "Loading the cameras…"}</span>`}
+              ${i ? r : e`<option value="" selected disabled>Choose a camera</option>`}
+              ${n.map((n) => e`<option value=${n.id} ?selected=${n.id === t.camera}>${n.name}</option>`)}
+            </select>` : e`<span class="note">${this._error ? `Could not load the cameras: ${this._error}` : "Loading the cameras…"}</span>`}
       </label>
-      ${i ? this._renderWarm(i, e) : t}
+      ${i ? this._renderWarm(i, t) : r}
 
       <fieldset>
         <legend class="name">Quality</legend>
-        ${this._radio("quality", "sd", e.quality, "SD", "The camera's sub stream: light, and at once on a camera kept warm.")}
-        ${this._radio("quality", "hd", e.quality, "HD", "Its full-quality stream on the card itself. It takes a few seconds to start each time, and one more of the NVR's or camera's streams while shown. Full screen plays HD either way.")}
+        ${this._radio("quality", "sd", t.quality, "SD", "The camera's sub stream: light, and at once on a camera kept warm.")}
+        ${this._radio("quality", "hd", t.quality, "HD", "Its full-quality stream on the card itself. It takes a few seconds to start each time, and one more of the NVR's or camera's streams while shown. Full screen plays HD either way.")}
       </fieldset>
 
       <label class="field">
@@ -76,36 +76,36 @@ var f = class extends r {
 			this._change({ tap_action: e.target.value });
 		}}
         >
-          <option value="full_screen" ?selected=${e.tap_action === "full_screen"}>Go full screen, in HD</option>
-          <option value="open_panel" ?selected=${e.tap_action === "open_panel"}>Open the camera in Reolink</option>
-          <option value="none" ?selected=${e.tap_action === "none"}>Nothing</option>
+          <option value="full_screen" ?selected=${t.tap_action === "full_screen"}>Go full screen, in HD</option>
+          <option value="open_panel" ?selected=${t.tap_action === "open_panel"}>Open the camera in Reolink</option>
+          <option value="none" ?selected=${t.tap_action === "none"}>Nothing</option>
         </select>
       </label>
-      ${i?.visitor_entity ? this._renderRing(e) : t}
+      ${i?.visitor_entity ? this._renderRing(t) : r}
 
       <fieldset>
         <legend class="name">Over the picture</legend>
-        ${this._check("show_name", e.show_name, "The camera's name")}
-        ${this._check("show_state", e.show_state, "Its state (Live, Starting); problems always show")}
+        ${this._check("show_name", t.show_name, "The camera's name")}
+        ${this._check("show_state", t.show_state, "Its state (Live, Starting); problems always show")}
       </fieldset>
 
       <fieldset>
         <legend class="name">The picture</legend>
-        ${this._radio("fit", "cover", e.fit, "Fill the card", "Crops the picture when the card's shape differs from it.")}
-        ${this._radio("fit", "contain", e.fit, "Show it whole", "With bars where the card's shape differs from it.")}
+        ${this._radio("fit", "cover", t.fit, "Fill the card", "Crops the picture when the card's shape differs from it.")}
+        ${this._radio("fit", "contain", t.fit, "Show it whole", "With bars where the card's shape differs from it.")}
       </fieldset>
     </div>`;
 	}
-	_renderWarm(e, r) {
-		if (a(e)?.is_battery) return n`<p class="note">
+	_renderWarm(t, n) {
+		if (o(t)?.is_battery) return e`<p class="note">
         A battery camera is never kept warm, so it can sleep: the card shows its last picture, and its video plays when
         tapped.
       </p>`;
-		let o = e.keep_warm_entity;
-		if (!o) return t;
-		let c = i(this.hass, e), l = this.hass?.states[o]?.state;
-		return n`<div class=${c ? "warm" : "warm cold"}>
-      ${c || r.quality === "hd" ? t : n`<p class="warning" role="status">
+		let s = t.keep_warm_entity;
+		if (!s) return r;
+		let c = i(this.hass, t), l = this.hass?.states[s]?.state;
+		return e`<div class=${c ? "warm" : "warm cold"}>
+      ${c || n.quality === "hd" ? r : e`<p class="warning" role="status">
             Not kept warm: its video takes a few seconds to start. Keep it warm to start at once.
           </p>`}
       <label class="check">
@@ -115,8 +115,8 @@ var f = class extends r {
           ?disabled=${l !== "on" && l !== "off"}
           @change=${(e) => {
 			let t = e.target.checked;
-			this._switchError = void 0, this.hass?.callService("switch", t ? "turn_on" : "turn_off", { entity_id: o }).catch((e) => {
-				this._switchError = s(e).message;
+			this._switchError = void 0, this.hass?.callService("switch", t ? "turn_on" : "turn_off", { entity_id: s }).catch((e) => {
+				this._switchError = a(e).message;
 			});
 		}}
         />
@@ -125,30 +125,30 @@ var f = class extends r {
           <span class="note">Keeps the camera connected, using one of its NVR's or camera's streams all the time.</span>
         </span>
       </label>
-      ${this._switchError ? n`<p class="warning" role="alert">Could not change it: ${this._switchError}</p>` : t}
+      ${this._switchError ? e`<p class="warning" role="alert">Could not change it: ${this._switchError}</p>` : r}
     </div>`;
 	}
-	_radio(e, t, r, i, a) {
-		return n`<label class="check">
+	_radio(t, n, r, i, a) {
+		return e`<label class="check">
       <input
         type="radio"
-        name=${e}
-        .checked=${t === r}
+        name=${t}
+        .checked=${n === r}
         @change=${() => {
-			this._change({ [e]: t });
+			this._change({ [t]: n });
 		}}
       />
       <span>${i} <span class="note">${a}</span></span>
     </label>`;
 	}
-	_renderRing(e) {
-		let r = e.ring_full_screen;
-		return n`<fieldset>
+	_renderRing(t) {
+		let n = t.ring_full_screen;
+		return e`<fieldset>
       <legend class="name">When it rings</legend>
       <label class="check">
         <input
           type="checkbox"
-          .checked=${r > 0}
+          .checked=${n > 0}
           @change=${(e) => {
 			this._change({ ring_full_screen: e.target.checked ? 30 : 0 });
 		}}
@@ -161,36 +161,36 @@ var f = class extends r {
           ></span
         >
       </label>
-      ${r > 0 ? n`<label class="seconds">
+      ${n > 0 ? e`<label class="seconds">
             For
             <input
               type="number"
               min=${5}
               max=${600}
               step="5"
-              .value=${String(r)}
+              .value=${String(n)}
               @change=${(e) => {
 			let t = e.target, n = Math.round(Number(t.value)), r = Number.isFinite(n) ? Math.min(600, Math.max(5, n)) : 30;
 			t.value = String(r), this._change({ ring_full_screen: r });
 		}}
             />
             seconds
-          </label>` : t}
+          </label>` : r}
     </fieldset>`;
 	}
-	_check(e, t, r) {
-		return n`<label class="check">
+	_check(t, n, r) {
+		return e`<label class="check">
       <input
         type="checkbox"
-        .checked=${t}
-        @change=${(t) => {
-			this._change({ [e]: t.target.checked });
+        .checked=${n}
+        @change=${(e) => {
+			this._change({ [t]: e.target.checked });
 		}}
       />
       <span>${r}</span>
     </label>`;
 	}
-	static styles = e`
+	static styles = n`
     :host {
       display: block;
       color: var(--primary-text-color);

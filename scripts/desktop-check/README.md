@@ -1,6 +1,6 @@
 # Desktop playback check, without clicking
 
-Runs the panel's playback check (Playback tab → Debug → **Run playback
+Runs the panel's playback check (Playback → Details and playback check → **Run playback
 check**) in Google Chrome on your computer, for one camera, through each
 address you give: on the LAN, through Tailscale, through Nabu Casa. It prints
 the progress and the summary, and saves each report to `reports/`. The
@@ -29,7 +29,7 @@ node run-check.mjs --camera "Front Yard Right" \
 ```
 
 Each address is opened in a fresh browser profile, logged in with the token,
-and the camera's Playback tab runs the check. Leave the Chrome window alone
+and the Playback tab, open on the camera, runs the check. Leave the Chrome window alone
 until it closes: the check measures playback rates with the page in front.
 
 | Option | Meaning |

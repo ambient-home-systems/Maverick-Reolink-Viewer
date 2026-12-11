@@ -1,15 +1,16 @@
-import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { $ as i, M as a, N as o, Nt as s, Y as c, b as l, ct as u, jt as d, m as f, t as p, tt as m, v as h, x as g, y as _ } from "./live-ePbjRVU3.js";
-import { $ as v, B as y, K as b, Q as x, U as S, W as C, Z as w, at as T, et as E, it as D, n as O, nt as k, q as A, r as j, rt as M, t as N, tt as P } from "./home-wB5Cwcvf.js";
+import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
+import { Mt as i, N as a, P as o, Pt as s, X as c, b as l, et as u, lt as d, m as f, nt as p, t as m, v as h, x as g, y as _ } from "./live-YEN98qPF.js";
+import { B as v, G as y, K as b, W as x, X as S, Z as C, at as w, ct as T, it as E, lt as D, n as O, nt as k, ot as A, q as j, r as M, rt as N, st as P, t as F, tt as I } from "./home-B8wwKOdy.js";
 //#region src/reolink-viewer-panel.ts
-var F = {
+var L = {
 	live: "Live",
+	playback: "Playback",
 	events: "Events",
 	list: "Devices",
 	device: "Device",
 	"live-check": "Live check",
 	wall: "Wall"
-}, I = 6e3, L = class extends r {
+}, R = 6e3, z = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		narrow: {
@@ -29,17 +30,19 @@ var F = {
 	_toastTimer;
 	_clockTimer;
 	_onHashChange = () => {
-		this._route = b(window.location.hash);
+		this._route = this._fromHash();
 	};
 	constructor() {
-		super(), this.narrow = !1, this._now = Date.now(), this._board = [], this._route = { view: "live" }, this.addEventListener(S, (e) => {
+		super(), this.narrow = !1, this._now = Date.now(), this._board = [], this._route = { view: "live" }, this.addEventListener(x, (e) => {
 			this.navigate(e.detail);
-		}), this.addEventListener(C, (e) => {
+		}), this.addEventListener(y, (e) => {
+			this._replace(e.detail);
+		}), this.addEventListener(b, (e) => {
 			this.showToast(e.detail);
 		});
 	}
 	connectedCallback() {
-		super.connectedCallback(), p(import.meta.url), this._route = this._start(b(window.location.hash)), window.addEventListener("hashchange", this._onHashChange), this._tick();
+		super.connectedCallback(), m(import.meta.url), this._route = this._start(this._fromHash()), window.addEventListener("hashchange", this._onHashChange), this._tick();
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), window.removeEventListener("hashchange", this._onHashChange), clearTimeout(this._toastTimer), clearTimeout(this._clockTimer);
@@ -52,27 +55,38 @@ var F = {
 	willUpdate(e) {
 		if (this.toggleAttribute("dark", this.hass?.themes?.darkMode === !0), e.has("_route")) {
 			let e = this._route.view;
-			this._viewError = void 0, N(e).catch((t) => {
-				this._route.view === e && (this._viewError = d(t).message);
+			this._viewError = void 0, F(e).catch((t) => {
+				this._route.view === e && (this._viewError = i(t).message);
 			});
 		}
 	}
 	updated(e) {
-		if (e.has("hass") && this.hass && !this._devices && !this._loading && (this._load(), i(this.hass).catch(() => void 0)), e.get("_route") !== void 0 && !this.shadowRoot?.activeElement) {
+		if (e.has("hass") && this.hass && !this._devices && !this._loading && (this._load(), u(this.hass).catch(() => void 0)), e.get("_route") !== void 0 && !this.shadowRoot?.activeElement) {
 			let e = document.activeElement;
 			(!e || e === document.body) && this.shadowRoot?.querySelector("main")?.focus({ preventScroll: !0 });
 		}
 	}
+	_fromHash() {
+		let e = window.location.hash, t = S(e);
+		return j(e) && this._replaceHash(t), t;
+	}
+	_replaceHash(e) {
+		let t = `${window.location.pathname}${window.location.search}${C(e)}`;
+		window.history.replaceState(window.history.state, "", t);
+	}
+	_replace(e) {
+		this._replaceHash(e), this._route = e;
+	}
 	_start(e) {
-		if (e.view !== "live" || x() !== "wall") return e;
-		let t = w(), n = t ? {
+		if (e.view !== "live" || k() !== "wall") return e;
+		let t = I(), n = t ? {
 			view: "wall",
 			layout: t
-		} : { view: "wall" }, r = A(n);
+		} : { view: "wall" }, r = C(n);
 		return window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${r}`), n;
 	}
 	navigate(e) {
-		let t = this._start(e), n = A(t);
+		let t = this._start(e), n = C(t);
 		if (window.location.hash !== n) {
 			let e = `${window.location.pathname}${window.location.search}${n}`;
 			window.history.pushState(null, "", e);
@@ -82,167 +96,174 @@ var F = {
 	showToast(e) {
 		clearTimeout(this._toastTimer), this._toast = e, this._toastTimer = setTimeout(() => {
 			this._toast = void 0;
-		}, I);
+		}, R);
 	}
 	async _load() {
 		if (this.hass) {
 			this._loading = !0;
 			try {
-				this._devices = await m(this.hass), this._loadError = void 0, !this._board.length && !this._devices.degraded && u(this.hass).then(({ cameras: e }) => {
-					this._board.length || (this._board = y(e));
+				this._devices = await p(this.hass), this._loadError = void 0, !this._board.length && !this._devices.degraded && d(this.hass).then(({ cameras: e }) => {
+					this._board.length || (this._board = v(e));
 				}).catch(() => void 0), !this._warmed && !this._devices.degraded && (this._warmed = !0, s(this.hass).catch(() => void 0));
 			} catch (e) {
-				this._loadError = d(e).message;
+				this._loadError = i(e).message;
 			} finally {
 				this._loading = !1;
 			}
 		}
 	}
 	render() {
-		let e = this._route;
-		return e.view === "wall" ? n`<main class="wall" tabindex="-1" aria-label=${F.wall}>${this._renderView()}</main>` : n`
+		let t = this._route;
+		return t.view === "wall" ? e`<main class="wall" tabindex="-1" aria-label=${L.wall}>${this._renderView()}</main>` : e`
       <header class="band">
         <ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>
         <div class="title">Reolink</div>
         <nav aria-label="Reolink">
-          ${this._renderTab("Live", { view: "live" }, e.view === "live")}
-          ${this._renderTab("Events", { view: "events" }, e.view === "events")}
-          ${this._renderTab("Devices", { view: "list" }, e.view !== "live" && e.view !== "events")}
+          ${this._renderTab("Live", { view: "live" }, t.view === "live")}
+          ${this._renderTab("Playback", { view: "playback" }, t.view === "playback")}
+          ${this._renderTab("Events", { view: "events" }, t.view === "events")}
+          ${this._renderTab("Devices", { view: "list" }, t.view === "list" || t.view === "device" || t.view === "live-check")}
         </nav>
         <time class="clock" aria-label="Time">
           ${f(this._now, this.hass?.config?.time_zone)}
         </time>
       </header>
       <main
-        class=${e.view === "live" || e.view === "events" ? "wide" : "page"}
+        class=${t.view === "live" || t.view === "events" || t.view === "playback" ? "wide" : "page"}
         tabindex="-1"
-        aria-label=${F[e.view]}
+        aria-label=${L[t.view]}
       >${this._renderView()}</main>
-      ${this._toast ? n`<div class="toast ${this._toast.kind}" role="status" aria-live="polite">
+      ${this._toast ? e`<div class="toast ${this._toast.kind}" role="status" aria-live="polite">
             <span>${this._toast.message}</span>
             <button class="dismiss" aria-label="Dismiss" @click=${() => {
 			this._toast = void 0;
 		}}>${c("close")}</button>
-          </div>` : t}
+          </div>` : r}
     `;
 	}
-	_renderTab(e, r, i) {
-		return n`<button
+	_renderTab(t, n, i) {
+		return e`<button
       class="tab"
-      aria-current=${i ? "page" : t}
+      aria-current=${i ? "page" : r}
       @click=${() => {
-			this.navigate(r);
+			this.navigate(n);
 		}}
     >
-      ${e}
+      ${t}
     </button>`;
 	}
 	_renderView() {
-		let e = this._route;
-		if (this._viewError) return n`<div class="banner error" role="alert">
+		let t = this._route;
+		if (this._viewError) return e`<div class="banner error" role="alert">
         Could not load this page: ${this._viewError}. Check the connection to Home Assistant, then
         <button
           @click=${() => {
-			this._viewError = void 0, N(e.view).catch((e) => {
-				this._viewError = d(e).message;
+			this._viewError = void 0, F(t.view).catch((e) => {
+				this._viewError = i(e).message;
 			});
 		}}
         >
           Try again
         </button>
       </div>`;
-		let r = D(this._devices), i = r ? this._renderIntegration(r) : t;
-		switch (e.view) {
-			case "live": return r ? n`<div class="wide-note">${i}</div>` : n`<rv-live-grid
+		let n = T(this._devices), a = n ? this._renderIntegration(n) : r;
+		switch (t.view) {
+			case "live": return n ? e`<div class="wide-note">${a}</div>` : e`<rv-live-grid
             .hass=${this.hass}
             @rv-board=${(e) => {
 				this._board = e.detail.cameras;
 			}}
           ></rv-live-grid>
           <rv-timetable .hass=${this.hass} .cameras=${this._board} .filters=${!0}></rv-timetable>`;
-			case "events": return r ? n`<div class="wide-note">${i}</div>` : n`<rv-events .hass=${this.hass} .cameras=${this._board} .date=${e.date}></rv-events>`;
-			case "device": return n`${i}<rv-device-page
+			case "events": return n ? e`<div class="wide-note">${a}</div>` : e`<rv-events .hass=${this.hass} .cameras=${this._board} .date=${t.date}></rv-events>`;
+			case "playback": return e`${n ? e`<div class="wide-note">${a}</div>` : r}<rv-playback-view
+            .hass=${this.hass}
+            .cameras=${this._board}
+            .devices=${this._devices}
+            .cameraId=${t.id}
+            .at=${t.at}
+          ></rv-playback-view>`;
+			case "device": return e`${a}<rv-device-page
           .hass=${this.hass}
           .cameras=${this._board}
           .devices=${this._devices}
-          .deviceId=${e.id}
-          .tab=${e.tab}
-          .at=${e.at}
+          .deviceId=${t.id}
+          .tab=${t.tab}
         ></rv-device-page>`;
-			case "live-check": return n`${this._renderBack()}
+			case "live-check": return e`${this._renderBack()}
           <h1>Live check</h1>
-          ${i}
+          ${a}
           <rv-live-check .hass=${this.hass}></rv-live-check>`;
-			case "wall": return r ? n`<div class="wide-note">${i}</div>` : n`<rv-wall .hass=${this.hass} .layoutId=${e.layout}></rv-wall>`;
-			case "list": return n`<div class="heading">
+			case "wall": return n ? e`<div class="wide-note">${a}</div>` : e`<rv-wall .hass=${this.hass} .layoutId=${t.layout}></rv-wall>`;
+			case "list": return e`<div class="heading">
             <h1>Devices</h1>
             <button class="text with-icon" @click=${() => void this._load()} ?disabled=${this._loading}>
               ${c("refresh")}Refresh
             </button>
           </div>
           ${this._renderBanner()}
-          ${this._loadError ? t : n`<rv-device-list .devices=${this._devices} .cameras=${this._board}></rv-device-list>`}
+          ${this._loadError ? r : e`<rv-device-list .devices=${this._devices} .cameras=${this._board}></rv-device-list>`}
           ${this._renderDiagnostics()}
-          ${this._devices && !this._devices.degraded ? n`<rv-learning .hass=${this.hass}></rv-learning>` : t}
+          ${this._devices && !this._devices.degraded ? e`<rv-learning .hass=${this.hass}></rv-learning>` : r}
           ${this._renderThisDevice()} ${this._renderHelp()}`;
 		}
 	}
 	_renderBack() {
-		return n`<div>
+		return e`<div>
       <button class="text with-icon back" @click=${() => {
 			this.navigate({ view: "list" });
 		}}>${c("back")}All devices</button>
     </div>`;
 	}
 	_renderBanner() {
-		if (this._loadError) return E(M(this._loadError, "Your devices"), this._loadError, {
-			action: n`<button @click=${() => void this._load()} ?disabled=${this._loading}>Try again</button>`,
+		if (this._loadError) return E(P(this._loadError, "Your devices"), this._loadError, {
+			action: e`<button @click=${() => void this._load()} ?disabled=${this._loading}>Try again</button>`,
 			help: "loading"
 		});
-		let e = T(this._devices, k), r = e ? E(e, `This page: ${k} · Home Assistant: ${this._devices?.version ?? "older than 0.61.1"}`, {
+		let t = D(this._devices, A), n = t ? E(t, `This page: ${A} · Home Assistant: ${this._devices?.version ?? "older than 0.61.1"}`, {
 			kind: "warning",
 			help: "updated"
-		}) : t, i = D(this._devices);
-		return !i || i.kind === "none" ? r : n`${r}${this._renderIntegration(i)}`;
+		}) : r, i = T(this._devices);
+		return !i || i.kind === "none" ? n : e`${n}${this._renderIntegration(i)}`;
 	}
-	_renderIntegration(e) {
-		let r = e.kind !== "none";
-		return n`<section class="integration ${r ? "fault" : ""}" role=${r ? "alert" : "status"}>
-      <h2>${e.title}</h2>
-      <p class="what">${e.text}</p>
-      <p>${e.advice}</p>
+	_renderIntegration(t) {
+		let n = t.kind !== "none";
+		return e`<section class="integration ${n ? "fault" : ""}" role=${n ? "alert" : "status"}>
+      <h2>${t.title}</h2>
+      <p class="what">${t.text}</p>
+      <p>${t.advice}</p>
       <div class="actions">
         <button class="check" @click=${() => void this._load()} ?disabled=${this._loading}>
           ${c("refresh")}${this._loading ? "Checking…" : "Check again"}
         </button>
-        ${v(e.kind)}
+        ${N(t.kind)}
       </div>
-      ${e.technical ? n`<details>
+      ${t.technical ? e`<details>
             <summary>Details</summary>
-            <span class="technical">${e.technical}</span>
-          </details>` : t}
+            <span class="technical">${t.technical}</span>
+          </details>` : r}
     </section>`;
 	}
 	_renderDiagnostics() {
-		return !this._devices || this._devices.degraded || !this.hass?.user?.is_admin ? t : n`<section class="card">
+		return !this._devices || this._devices.degraded || !this.hass?.user?.is_admin ? r : e`<section class="card">
       <h2>Diagnostics</h2>
       <p class="muted">For administrators: see how well Reolink Viewer works here, and what to send with a problem report.</p>
       <ul class="checks">
-        ${((e, t, r) => n`<li>
+        ${((t, n, r) => e`<li>
       <button
         class="row"
         @click=${() => {
 			this.navigate(r);
 		}}
       >
-        <span class="what"><span class="name">${e}</span><span class="muted">${t}</span></span>
+        <span class="what"><span class="name">${t}</span><span class="muted">${n}</span></span>
         ${c("chevron")}
       </button>
     </li>`)("Live check", "How quickly each camera's live video starts on this device. Takes a few minutes.", { view: "live-check" })}
       </ul>
       <p class="muted small">
-        To check recordings, open a camera's Playback tab, then “Details and playback check” under the
-        player.
+        To check recordings, open Playback, choose a camera, then “Details and playback check” at the foot
+        of the page.
       </p>
       <p class="muted small">
         To send what Reolink Viewer knows about your cameras with a problem report: Settings → Devices &amp;
@@ -251,18 +272,18 @@ var F = {
     </section>`;
 	}
 	_renderThisDevice() {
-		let e = (e, t, r) => {
+		let t = (t, n, r) => {
 			let i = h({
-				where: e,
+				where: t,
 				why: ""
 			}).hd;
-			return n`<label class="option">
+			return e`<label class="option">
         <span
-          >${t}
+          >${n}
           <select
-            aria-label=${t}
-            @change=${(t) => {
-				l(e, t.target.value === "hd"), this.requestUpdate();
+            aria-label=${n}
+            @change=${(e) => {
+				l(t, e.target.value === "hd"), this.requestUpdate();
 			}}
           >
             <option value="hd" ?selected=${i}>${r[0]}</option>
@@ -270,13 +291,13 @@ var F = {
           </select></span
         >
       </label>`;
-		}, t = j();
-		return n`<section class="card">
+		}, n = M();
+		return e`<section class="card">
       <h2>This device</h2>
       <p class="muted">How a camera plays here. Each phone and computer keeps its own.</p>
       <div class="options">
-        ${e("home", "At home, full screen starts in", ["HD", "SD"])}
-        ${e("away", "Away from home or on mobile data, it starts in", ["HD", "the lighter SD"])}
+        ${t("home", "At home, full screen starts in", ["HD", "SD"])}
+        ${t("away", "Away from home or on mobile data, it starts in", ["HD", "the lighter SD"])}
         <label class="option">
           <input
             type="checkbox"
@@ -299,8 +320,8 @@ var F = {
 			O(e.target.value), this.requestUpdate();
 		}}
             >
-              <option value="centred" ?selected=${t === "centred"}>Play point in the middle: drag the strip</option>
-              <option value="moving" ?selected=${t === "moving"}>Moving play point: drag it along</option>
+              <option value="centred" ?selected=${n === "centred"}>Play point in the middle: drag the strip</option>
+              <option value="moving" ?selected=${n === "moving"}>Moving play point: drag it along</option>
             </select></span
           >
         </label>
@@ -308,26 +329,26 @@ var F = {
     </section>`;
 	}
 	_renderHelp() {
-		let e = (e, t, r) => n`<li>
-      <a class="row" href=${P(r)} target="_blank" rel="noopener noreferrer">
-        <span class="what"><span class="name">${e}</span><span class="muted">${t}</span></span>
+		let t = (t, n, r) => e`<li>
+      <a class="row" href=${w(r)} target="_blank" rel="noopener noreferrer">
+        <span class="what"><span class="name">${t}</span><span class="muted">${n}</span></span>
         ${c("external")}
       </a>
     </li>`;
-		return n`<section class="card">
+		return e`<section class="card">
       <h2>Help</h2>
-      <p class="muted">The guides to this version of Reolink Viewer (${k}). They open in a new tab.</p>
+      <p class="muted">The guides to this version of Reolink Viewer (${A}). They open in a new tab.</p>
       <ul class="checks">
-        ${e("User guide", "What each part of the panel does, and how to use it.", "guide")}
-        ${e("Troubleshooting", "What a message means, and what to do about it.", "troubleshooting")}
-        ${e("Cameras and NVRs", "What to expect from each Reolink model, and the camera settings that help.", "cameras")}
+        ${t("User guide", "What each part of the panel does, and how to use it.", "guide")}
+        ${t("Troubleshooting", "What a message means, and what to do about it.", "troubleshooting")}
+        ${t("Cameras and NVRs", "What to expect from each Reolink model, and the camera settings that help.", "cameras")}
       </ul>
     </section>`;
 	}
 	static styles = [
 		o,
 		a,
-		e`
+		n`
       :host {
         display: flex;
         flex-direction: column;
@@ -617,6 +638,6 @@ var F = {
     `
 	];
 };
-customElements.get("reolink-viewer-panel") || customElements.define("reolink-viewer-panel", L);
+customElements.get("reolink-viewer-panel") || customElements.define("reolink-viewer-panel", z);
 //#endregion
-export { L as ReolinkViewerPanel, N as loadView };
+export { z as ReolinkViewerPanel, F as loadView };

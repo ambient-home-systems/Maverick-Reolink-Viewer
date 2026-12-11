@@ -90,7 +90,7 @@ import type {
 import { LIVE_REPORT_PREFIX, wsUrl } from "../live/check-util";
 import { dayLabel, shortDay } from "./events-view";
 import "./findings";
-import { toast } from "./navigation";
+import { DAY_EVENT, toast } from "./navigation";
 import { pictogram } from "./timetable";
 
 /** Re-read today's timeline this often while the tab is open. */
@@ -195,6 +195,7 @@ export class RvPlayback extends LitElement {
     deviceId: { attribute: false },
     cameraName: { attribute: false },
     at: { attribute: false },
+    date: { attribute: false },
     offline: { attribute: false },
     storage: { attribute: false },
     recorder: { attribute: false },
@@ -239,6 +240,11 @@ export class RvPlayback extends LitElement {
   declare cameraName: string;
   /** A time to play once its day is loaded (an event opened from the timetable). */
   declare at: number | undefined;
+  /**
+   * The day to open on, without a time to play (the day another camera was
+   * showing): today instead if this camera recorded nothing that day.
+   */
+  declare date: string | undefined;
   /** Its recordings are on its own SD card, and Home Assistant cannot reach it. */
   declare offline: boolean;
   /** The disk or SD card keeping its recordings: not ready is said above the timeline. */
@@ -408,10 +414,17 @@ export class RvPlayback extends LitElement {
   protected override willUpdate(changed: PropertyValues<this>): void {
     if ((changed.has("deviceId") || changed.has("hass")) && this.hass && this.deviceId && !this._date) {
       this._restoreFilters();
-      this._date = this.at !== undefined ? dateIn(this.at, this._zone) : this._today;
+      const carried = this.at === undefined && this.date !== undefined && this.date <= this._today ? this.date : undefined;
+      this._date = this.at !== undefined ? dateIn(this.at, this._zone) : (carried ?? this._today);
       const [year, month] = this._date.split("-").map(Number);
       if (year && month) this._month = { year, month };
       void this._loadDay(this._date).then(() => {
+        const day = this._day;
+        // The day carried over has nothing of this camera's: today instead.
+        if (carried && carried !== this._today && day?.date === carried && !day.segments.length && !day.events.length) {
+          void this._selectDate(this._today);
+          return;
+        }
         this._openAt();
       });
       void this._loadMonth(this._month.year, this._month.month);
@@ -429,6 +442,13 @@ export class RvPlayback extends LitElement {
         void this._selectDate(date).then(() => {
           this._openAt();
         });
+    }
+  }
+
+  protected override updated(changed: PropertyValues<this>): void {
+    // The page keeps the day on show for the next camera chosen.
+    if (changed.has("_date") && this._date) {
+      this.dispatchEvent(new CustomEvent(DAY_EVENT, { detail: { date: this._date }, bubbles: true, composed: true }));
     }
   }
 

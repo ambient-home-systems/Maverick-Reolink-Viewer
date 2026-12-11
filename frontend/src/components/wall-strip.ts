@@ -190,7 +190,7 @@ export class RvWallStrip extends LitElement {
         this._feed = { ...feed, events: feed.events.map((e) => (e === event ? { ...e, new: false } : e)) };
       }
     }
-    navigate(this, { view: "device", id: event.camera_id, tab: "playback", at: event.start });
+    navigate(this, { view: "playback", id: event.camera_id, at: event.start });
   }
 
   protected override render(): TemplateResult {

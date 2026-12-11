@@ -459,7 +459,7 @@ describe("the latest detections, and what a layout shows", () => {
     cards(el)[0]?.click();
     await settle(el);
     expect(sent).toContainEqual({ type: "reolink_viewer/events/seen", camera_id: "yard", start: NOW - 60_000 });
-    expect(routes.at(-1)).toEqual({ view: "device", id: "yard", tab: "playback", at: NOW - 60_000 });
+    expect(routes.at(-1)).toEqual({ view: "playback", id: "yard", at: NOW - 60_000 });
     expect(cards(el)[0]?.textContent).not.toContain("New");
   });
 

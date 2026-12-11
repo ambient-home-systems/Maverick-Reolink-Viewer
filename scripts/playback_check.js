@@ -1,6 +1,6 @@
 // Playback check (Phase 2B): paste into Chrome DevTools (Console) while the
-// Reolink panel's Playback tab is open for a camera. It runs the check built
-// into the panel (the same as Playback tab → Debug → Run playback check, which
+// Reolink panel's Playback tab is open on a camera. It runs the check built
+// into the panel (the same as Playback → Details and playback check → Run playback check, which
 // is how to run it on a phone) and prints the report, also copying it to the
 // clipboard. Read-only: it loads timelines and plays recordings, like clicking
 // through the tab. Run it on one camera at a time: two runs share the NVR.
@@ -22,7 +22,7 @@
     return null;
   };
   const el = deep(document, "rv-playback");
-  if (!el) return console.error("Open a camera's Playback tab first.");
+  if (!el) return console.error("Open the Playback tab on a camera first.");
   if (typeof el.runCheck !== "function") {
     return console.error("This panel has no built-in check: update Reolink Viewer to v0.2.8 or later and reload.");
   }

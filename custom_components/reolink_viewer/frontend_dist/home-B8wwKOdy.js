@@ -1,7 +1,7 @@
-import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { Ct as i, F as a, I as o, L as s, M as c, P as l, R as u, St as d, Y as f, bt as ee, d as p, f as te, gt as ne, ht as re, jt as m, m as h } from "./live-ePbjRVU3.js";
+import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
+import { Ct as i, F as a, I as o, L as s, Mt as c, N as l, R as u, X as d, _t as ee, d as f, f as te, gt as ne, m as p, wt as re, xt as ie, z as ae } from "./live-YEN98qPF.js";
 //#region src/integration.ts
-function ie(e) {
+function oe(e) {
 	if (e?.degraded) return e.compat.ok ? !e.hosts.length && !e.cameras.length ? {
 		kind: "none",
 		title: "No Reolink devices yet",
@@ -17,10 +17,10 @@ function ie(e) {
 		title: "Reolink Viewer needs an update",
 		text: "A Home Assistant update changed its Reolink integration, and this version of Reolink Viewer cannot work with it.",
 		advice: "Update Reolink Viewer in HACS when a new version is out. Until then, live view, recordings and events are off here. Your cameras keep recording, the Reolink app still works, and your devices and their settings are still here.",
-		technical: se(e.compat)
+		technical: le(e.compat)
 	};
 }
-function ae(e, t) {
+function se(e, t) {
 	let n = (e) => e.split(".").map((e) => Number.parseInt(e, 10) || 0), [r, i] = [n(e), n(t)];
 	for (let e = 0; e < Math.max(r.length, i.length); e += 1) {
 		let t = (r[e] ?? 0) - (i[e] ?? 0);
@@ -28,10 +28,10 @@ function ae(e, t) {
 	}
 	return !1;
 }
-function oe(e, t) {
+function ce(e, t) {
 	if (!e) return;
 	let n = e.version;
-	if (n !== t) return n === void 0 || ae(t, n) ? {
+	if (n !== t) return n === void 0 || se(t, n) ? {
 		text: `This page is Reolink Viewer ${t}, but Home Assistant is still running ${n ?? "an older version"}: it has not restarted since the update.`,
 		advice: "Restart Home Assistant (Settings → System → Restart), then reload this page."
 	} : {
@@ -39,10 +39,10 @@ function oe(e, t) {
 		advice: "Reload this page: Ctrl+F5 on a computer; in the Home Assistant app, pull down on the page."
 	};
 }
-function se(e) {
+function le(e) {
 	return [...e.errors, ...e.reolink_aio_version ? [`reolink-aio ${e.reolink_aio_version}`] : []].join("\n");
 }
-function g(e, t) {
+function m(e, t) {
 	return /not loaded/i.test(e) ? {
 		text: `${t} could not load: Reolink Viewer is not running.`,
 		advice: "Check it under Settings → Devices & services, then try again."
@@ -59,7 +59,7 @@ function g(e, t) {
 }
 //#endregion
 //#region src/version.ts
-var _ = "0.77.0", ce = "https://github.com/ambient-home-systems/Maverick-Reolink-Viewer", le = {
+var h = "0.77.0", ue = "https://github.com/ambient-home-systems/Maverick-Reolink-Viewer", de = {
 	guide: ["user-guide"],
 	troubleshooting: ["troubleshooting"],
 	cameras: ["cameras"],
@@ -70,66 +70,73 @@ var _ = "0.77.0", ce = "https://github.com/ambient-home-systems/Maverick-Reolink
 	updated: ["troubleshooting", "after-an-update"],
 	recordings: ["troubleshooting", "recordings-and-events"]
 };
-function v(e) {
-	let [t, n] = le[e];
-	return `${ce}/blob/v${_}/docs/${t}.md${n ? `#${n}` : ""}`;
+function g(e) {
+	let [t, n] = de[e];
+	return `${ue}/blob/v${h}/docs/${t}.md${n ? `#${n}` : ""}`;
 }
 //#endregion
 //#region src/problem.ts
-function y(e, r, i = {}) {
-	return n`<div class="banner ${i.kind ?? "error"} problem" role="alert">
-    <strong>${e.text}</strong>${e.advice ? n` ${e.advice}` : t}
-    ${i.action ?? t} ${i.help ? b(i.help) : t}
-    ${r ? n`<details>
+function _(t, n, i = {}) {
+	return e`<div class="banner ${i.kind ?? "error"} problem" role="alert">
+    <strong>${t.text}</strong>${t.advice ? e` ${t.advice}` : r}
+    ${i.action ?? r} ${i.help ? v(i.help) : r}
+    ${n ? e`<details>
           <summary>Details</summary>
-          <span class="technical">${r}</span>
-        </details>` : t}
+          <span class="technical">${n}</span>
+        </details>` : r}
   </div>`;
 }
-function b(e, t = "More help") {
-	return n`<a class="help-link" href=${v(e)} target="_blank" rel="noopener noreferrer"
-    >${t}${f("external")}</a
+function v(t, n = "More help") {
+	return e`<a class="help-link" href=${g(t)} target="_blank" rel="noopener noreferrer"
+    >${n}${d("external")}</a
   >`;
 }
 //#endregion
 //#region src/wall/remember.ts
-var x = "rv-live-mode", S = "rv-wall-layout";
-function C(e) {
+var y = "rv-live-mode", b = "rv-wall-layout";
+function x(e) {
 	try {
 		return window.localStorage.getItem(e);
 	} catch {
 		return null;
 	}
 }
-function w(e, t) {
+function S(e, t) {
 	try {
 		t === void 0 ? window.localStorage.removeItem(e) : window.localStorage.setItem(e, t);
 	} catch {}
 }
-function ue() {
-	return C(x) === "wall" ? "wall" : "board";
-}
-function de(e) {
-	w(x, e);
-}
 function fe() {
-	return C(S) ?? void 0;
+	return x(y) === "wall" ? "wall" : "board";
 }
 function pe(e) {
-	w(S, e);
+	S(y, e);
+}
+function me() {
+	return x(b) ?? void 0;
+}
+function he(e) {
+	S(b, e);
 }
 //#endregion
 //#region src/components/navigation.ts
-var T = "rv-navigate", E = "rv-toast";
-function D(e, t) {
-	e.dispatchEvent(new CustomEvent(T, {
+var C = "rv-navigate", w = "rv-replace-route", T = "rv-toast", ge = "rv-day";
+function E(e, t) {
+	e.dispatchEvent(new CustomEvent(C, {
 		detail: t,
 		bubbles: !0,
 		composed: !0
 	}));
 }
-function me(e, t, n = "info") {
-	e.dispatchEvent(new CustomEvent(E, {
+function _e(e, t) {
+	e.dispatchEvent(new CustomEvent(w, {
+		detail: t,
+		bubbles: !0,
+		composed: !0
+	}));
+}
+function ve(e, t, n = "info") {
+	e.dispatchEvent(new CustomEvent(T, {
 		detail: {
 			message: t,
 			kind: n
@@ -138,16 +145,24 @@ function me(e, t, n = "info") {
 		composed: !0
 	}));
 }
-function he(e) {
+function ye(e) {
 	if (e.view === "live-check") return "#live-check";
 	if (e.view === "wall") return e.layout ? `#wall/${encodeURIComponent(e.layout)}` : "#wall";
 	if (e.view === "list") return "#devices";
 	if (e.view === "events") return e.date ? `#events/${e.date}` : "#events";
 	if (e.view === "live") return "";
-	let t = e.tab === "playback" && e.at !== void 0 ? `/${e.at}` : "";
-	return `#device/${encodeURIComponent(e.id)}/${e.tab}${t}`;
+	if (e.view === "playback") {
+		if (e.id === void 0) return "#playback";
+		let t = e.at === void 0 ? "" : `/${String(e.at)}`;
+		return `#playback/${encodeURIComponent(e.id)}${t}`;
+	}
+	return `#device/${encodeURIComponent(e.id)}/${e.tab}`;
 }
-function ge(e) {
+var D = /^#device\/([^/]+)\/playback(?:\/(\d+))?$/;
+function be(e) {
+	return D.test(e);
+}
+function xe(e) {
 	if (e === "#live-check") return { view: "live-check" };
 	if (e === "#wall") return { view: "wall" };
 	let t = /^#wall\/([^/]+)$/.exec(e);
@@ -162,23 +177,31 @@ function ge(e) {
 		view: "events",
 		date: n[1]
 	};
-	let r = /^#device\/([^/]+)(?:\/(overview|live|settings|playback)(?:\/(\d+))?)?$/.exec(e);
-	if (!r?.[1]) return { view: "live" };
-	let i = r[2], a = decodeURIComponent(r[1]);
-	return i === "playback" && r[3] ? {
+	if (e === "#playback") return { view: "playback" };
+	let r = /^#playback\/([^/]+)(?:\/(\d+))?$/.exec(e) ?? D.exec(e);
+	if (r?.[1]) {
+		let e = decodeURIComponent(r[1]);
+		return r[2] ? {
+			view: "playback",
+			id: e,
+			at: Number(r[2])
+		} : {
+			view: "playback",
+			id: e
+		};
+	}
+	let i = /^#device\/([^/]+)(?:\/(overview|live|settings))?$/.exec(e);
+	if (!i?.[1]) return { view: "live" };
+	let a = i[2];
+	return {
 		view: "device",
-		id: a,
-		tab: i,
-		at: Number(r[3])
-	} : {
-		view: "device",
-		id: a,
-		tab: i === "live" || i === "settings" || i === "playback" ? i : "overview"
+		id: decodeURIComponent(i[1]),
+		tab: a === "live" || a === "settings" ? a : "overview"
 	};
 }
 //#endregion
 //#region src/components/live-grid.ts
-var O = 8, _e = "rv-board", ve = class extends r {
+var O = 8, Se = "rv-board", Ce = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		_full: { state: !0 },
@@ -186,7 +209,7 @@ var O = 8, _e = "rv-board", ve = class extends r {
 		_width: { state: !0 },
 		_live: { state: !0 }
 	};
-	_data = new l(this);
+	_data = new a(this);
 	_resize;
 	_announced;
 	constructor() {
@@ -214,8 +237,8 @@ var O = 8, _e = "rv-board", ve = class extends r {
 		let e = this._data.cameras;
 		if (e && e !== this._announced) {
 			this._announced = e;
-			let t = k(e);
-			this.dispatchEvent(new CustomEvent(_e, {
+			let t = Te(e);
+			this.dispatchEvent(new CustomEvent(Se, {
 				detail: { cameras: t },
 				bubbles: !0,
 				composed: !0
@@ -223,45 +246,45 @@ var O = 8, _e = "rv-board", ve = class extends r {
 		}
 	}
 	render() {
-		let e = this._data, r = e.cameras, i = document.fullscreenEnabled && typeof this.requestFullscreen == "function";
-		return n`<div class="head">
+		let t = this._data, n = t.cameras, i = document.fullscreenEnabled && typeof this.requestFullscreen == "function";
+		return e`<div class="head">
         <h1>Live</h1>
-        ${r?.length ? n`<p class="count">
-              ${ye(r, this._live, r.filter((e) => u(this.hass, s(e)) !== void 0).length)}
-            </p>` : t}
-        ${r?.length ? n`<button
+        ${n?.length ? e`<p class="count">
+              ${we(n, this._live, n.filter((e) => ae(this.hass, u(e)) !== void 0).length)}
+            </p>` : r}
+        ${n?.length ? e`<button
               class="text with-icon wall"
               @click=${() => {
-			de("wall"), D(this, { view: "wall" });
+			pe("wall"), E(this, { view: "wall" });
 		}}
             >
-              ${f("enterFull")}Wall
-            </button>` : t}
-        ${i && r?.length ? n`<button class="text with-icon full" @click=${() => {
+              ${d("enterFull")}Wall
+            </button>` : r}
+        ${i && n?.length ? e`<button class="text with-icon full" @click=${() => {
 			this._toggleBoardFull();
 		}}>
-              ${f(this._boardFull ? "exitFull" : "enterFull")}${this._boardFull ? "Exit full screen" : "Full screen"}
-            </button>` : t}
+              ${d(this._boardFull ? "exitFull" : "enterFull")}${this._boardFull ? "Exit full screen" : "Full screen"}
+            </button>` : r}
       </div>
-      ${e.error ? y(g(e.error, "Live view"), e.error, {
-			action: n`<button
+      ${t.error ? _(m(t.error, "Live view"), t.error, {
+			action: e`<button
               @click=${() => {
-				e.reload();
+				t.reload();
 			}}
             >
               Try again
             </button>`,
 			help: "loading"
-		}) : t}
-      ${r === void 0 ? e.error ? t : n`<p class="note">Loading…</p>` : r.length === 0 ? n`<p class="note">No camera can be watched live.</p>` : this._renderGrid(r)}`;
+		}) : r}
+      ${n === void 0 ? t.error ? r : e`<p class="note">Loading…</p>` : n.length === 0 ? e`<p class="note">No camera can be watched live.</p>` : this._renderGrid(n)}`;
 	}
-	_renderGrid(e) {
-		let t = this._data, r = A(e), i = r.map((e) => j(s(e))), a = i.reduce((e, t) => e + (t ? 2 : 1), 0), c = this._width, l = Math.max(2, Math.min(c >= 1100 ? 5 : c >= 800 ? 4 : c >= 540 ? 3 : 2, a)), u = c ? (c - (l - 1) * O) / l : 0, d = 9 / 16 * u;
-		return n`<div
+	_renderGrid(t) {
+		let n = this._data, r = k(t), i = r.map((e) => A(u(e))), a = i.reduce((e, t) => e + (t ? 2 : 1), 0), o = this._width, c = Math.max(2, Math.min(o >= 1100 ? 5 : o >= 800 ? 4 : o >= 540 ? 3 : 2, a)), l = o ? (o - (c - 1) * O) / c : 0, d = 9 / 16 * l;
+		return e`<div
       class="grid"
-      style=${`--cols: ${l}; --row: ${d ? `${d.toFixed(1)}px` : "auto"}`}
+      style=${`--cols: ${c}; --row: ${d ? `${d.toFixed(1)}px` : "auto"}`}
       @rv-live-open=${(e) => {
-			D(this, {
+			E(this, {
 				view: "device",
 				id: e.detail.cameraId,
 				tab: "live"
@@ -275,24 +298,24 @@ var O = 8, _e = "rv-board", ve = class extends r {
 			e.detail.live ? t.add(e.detail.cameraId) : t.delete(e.detail.cameraId), this._live = t;
 		}}
     >
-      ${r.map((e, r) => n`<rv-live-tile
+      ${r.map((t, r) => e`<rv-live-tile
             class=${i[r] ?? ""}
             fill
-            .fit=${be(s(e), i[r], u)}
+            .fit=${Ee(u(t), i[r], l)}
             .number=${r + 1}
             .hass=${this.hass}
-            .camera=${e}
-            .connection=${s(e)}
-            .image=${t.images[e.id]}
-            .iceServers=${t.iceServers}
-            .warm=${o(this.hass, e)}
-            .suspended=${this._full !== void 0 && this._full !== e.id}
-            .controls=${e.controls}
+            .camera=${t}
+            .connection=${u(t)}
+            .image=${n.images[t.id]}
+            .iceServers=${n.iceServers}
+            .warm=${s(this.hass, t)}
+            .suspended=${this._full !== void 0 && this._full !== t.id}
+            .controls=${t.controls}
             openable
           ></rv-live-tile>`)}
     </div>`;
 	}
-	static styles = [c, e`
+	static styles = [l, n`
       :host {
         display: block;
         padding: 16px 24px 28px;
@@ -351,80 +374,80 @@ var O = 8, _e = "rv-board", ve = class extends r {
       }
     `];
 };
-function ye(e, t, n = 0) {
+function we(e, t, n = 0) {
 	let r = e.filter((e) => t.has(e.id)).length, i = r ? `${String(r)} of ${String(e.length)} playing` : `${String(e.length)} ${e.length === 1 ? "camera" : "cameras"}`;
 	return n ? `${i} · ${String(n)} offline` : i;
 }
-function k(e) {
-	return A(e).map((e, t) => ({
+function Te(e) {
+	return k(e).map((e, t) => ({
 		id: e.id,
 		name: e.name,
 		number: t + 1
 	}));
 }
-function A(e) {
-	let t = e.filter((e) => j(s(e)) === "tall");
+function k(e) {
+	let t = e.filter((e) => A(u(e)) === "tall");
 	return [...t, ...e.filter((e) => !t.includes(e))];
 }
-function be(e, t, n) {
-	let r = xe(e);
+function Ee(e, t, n) {
+	let r = j(e);
 	if (!r) return "cover";
 	let i = n ? O / n : 0, a = 9 / 16;
 	return r > (t === "tall" ? 1 / (2 * a + i) : t === "wide" ? (2 + i) / a : 1 / a) * 1.02 ? "contain" : "cover";
 }
-function j(e) {
-	let t = xe(e);
+function A(e) {
+	let t = j(e);
 	if (t) {
 		if (t < 1.2) return "tall";
 		if (t > 2.4) return "wide";
 	}
 }
-function xe(e) {
+function j(e) {
 	let t = e?.streams.sub?.encoding, n = t?.width, r = t?.height;
 	return n && r ? n / r : void 0;
 }
-var Se = class extends r {
+var De = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		deviceId: { attribute: !1 },
 		_error: { state: !0 }
 	};
-	_data = new l(this);
+	_data = new a(this);
 	willUpdate() {
 		this._data.hass = this.hass;
 	}
 	render() {
-		let e = this._data;
-		if (e.error) return n`<div class="banner error" role="alert">
-        Could not load live view: ${e.error}
+		let t = this._data;
+		if (t.error) return e`<div class="banner error" role="alert">
+        Could not load live view: ${t.error}
         <button
           @click=${() => {
-			e.reload();
+			t.reload();
 		}}
         >
           Retry
         </button>
       </div>`;
-		if (!e.cameras) return n`<p class="muted">Loading…</p>`;
-		let t = a(e.cameras, this.deviceId);
-		return t ? n`<div class="board">
+		if (!t.cameras) return e`<p class="muted">Loading…</p>`;
+		let n = o(t.cameras, this.deviceId);
+		return n ? e`<div class="board">
         <rv-live-tile
           .hass=${this.hass}
-          .camera=${t}
-          .connection=${s(t)}
-          .image=${e.images[t.id]}
-          .iceServers=${e.iceServers}
-          .warm=${o(this.hass, t)}
-          .controls=${t.controls}
+          .camera=${n}
+          .connection=${u(n)}
+          .image=${t.images[n.id]}
+          .iceServers=${t.iceServers}
+          .warm=${s(this.hass, n)}
+          .controls=${n.controls}
         ></rv-live-tile>
       </div>
-      ${this._renderKeepWarm(t)}` : n`<p class="muted">This camera cannot be watched live.</p>`;
+      ${this._renderKeepWarm(n)}` : e`<p class="muted">This camera cannot be watched live.</p>`;
 	}
-	_renderKeepWarm(e) {
-		let r = e.keep_warm_entity;
-		if (!r) return t;
-		let i = this.hass?.states[r]?.state;
-		return n`<label class="keep-warm">
+	_renderKeepWarm(t) {
+		let n = t.keep_warm_entity;
+		if (!n) return r;
+		let i = this.hass?.states[n]?.state;
+		return e`<label class="keep-warm">
       <input
         type="checkbox"
         aria-labelledby="keep-warm-name"
@@ -433,8 +456,8 @@ var Se = class extends r {
         ?disabled=${i !== "on" && i !== "off"}
         @change=${(e) => {
 			let t = e.target.checked;
-			this.hass?.callService("switch", t ? "turn_on" : "turn_off", { entity_id: r }).catch((e) => {
-				this._error = m(e).message;
+			this.hass?.callService("switch", t ? "turn_on" : "turn_off", { entity_id: n }).catch((e) => {
+				this._error = c(e).message;
 			});
 		}}
       />
@@ -446,9 +469,9 @@ var Se = class extends r {
         >
       </span>
     </label>
-    ${this._error ? n`<div class="banner error" role="alert">Could not change it: ${this._error}</div>` : t}`;
+    ${this._error ? e`<div class="banner error" role="alert">Could not change it: ${this._error}</div>` : r}`;
 	}
-	static styles = [c, e`
+	static styles = [l, n`
       :host {
         display: flex;
         flex-direction: column;
@@ -471,7 +494,7 @@ var Se = class extends r {
       }
     `];
 };
-customElements.get("rv-live-grid") || customElements.define("rv-live-grid", ve), customElements.get("rv-live-camera") || customElements.define("rv-live-camera", Se);
+customElements.get("rv-live-grid") || customElements.define("rv-live-grid", Ce), customElements.get("rv-live-camera") || customElements.define("rv-live-camera", De);
 //#endregion
 //#region src/playback/timeline-math.ts
 var M = 6e4, N = 60 * M, P = 24 * N, F = [
@@ -481,10 +504,10 @@ var M = 6e4, N = 60 * M, P = 24 * N, F = [
 	15 * M,
 	5 * M
 ];
-function Ce(e, t, n) {
+function Oe(e, t, n) {
 	return (e - t.start) / t.span * n;
 }
-function we(e, t, n) {
+function ke(e, t, n) {
 	return t.start + e / n * t.span;
 }
 function I(e, t) {
@@ -497,17 +520,17 @@ function I(e, t) {
 		span: i
 	};
 }
-function Te(e, t, n, r) {
+function Ae(e, t, n, r) {
 	return I({
 		start: n - (n - e.start) / e.span * t,
 		span: t
 	}, r);
 }
-function Ee(e, t) {
+function je(e, t) {
 	let n = e * .01;
 	return t > 0 ? F.find((t) => t < e - n) : [...F].reverse().find((t) => t > e + n);
 }
-function De(e, t, n) {
+function Me(e, t, n) {
 	return I({
 		start: t - e.span / 2,
 		span: e.span
@@ -530,12 +553,12 @@ function R(e, t, n = 60) {
 	for (let r of L) if (r / e.span * t >= n) return r;
 	return L[L.length - 1] ?? 36e5;
 }
-function Oe(e, t, n) {
+function Ne(e, t, n) {
 	let r = R(e, t), i = [], a = e.start + e.span, o = n(e.start), s = Math.ceil((e.start + o) / r) * r - o;
 	for (let e = 0; s <= a && e < 500; e += 1) i.push(s), s += r;
 	return i;
 }
-function ke(e, t, n, r = 1) {
+function Pe(e, t, n, r = 1) {
 	let i = r / n * t.span, a = t.start + t.span, o = [];
 	for (let n of e) {
 		if (n.end < t.start || n.start > a) continue;
@@ -556,46 +579,46 @@ function z(e, t) {
 	}
 	return i;
 }
-function Ae(e, t) {
+function Fe(e, t) {
 	return e.find((e) => e.start > t);
 }
-function je(e, t) {
+function Ie(e, t) {
 	let n = z(e, t);
 	if (n) return {
 		segment: n,
 		offset: t - n.start
 	};
-	let r = Ae(e, t);
+	let r = Fe(e, t);
 	return r ? {
 		segment: r,
 		offset: 0
 	} : void 0;
 }
-function Me(e, t) {
+function Le(e, t) {
 	return t.size === 0 ? e : e.filter((e) => K(e.types).some((e) => t.has(e)));
 }
 function B(e) {
 	let t = K(e.types);
 	return t.length === 1 && t[0] === "MOTION";
 }
-function Ne(e, t, n) {
-	let r = Me(e, t);
+function Re(e, t, n) {
+	let r = Le(e, t);
 	return n && !t.has("MOTION") ? r.filter((e) => !B(e)) : r;
 }
 var V = 10 * M;
-function Pe(e) {
+function ze(e) {
 	return e.some((e) => e.end - e.start >= V);
 }
-function Fe(e, t) {
+function Be(e, t) {
 	return e.find((e) => e.start > t + 500);
 }
-function Ie(e, t) {
+function Ve(e, t) {
 	let n;
 	for (let r of e) if (r.start < t - 1500) n = r;
 	else break;
 	return n;
 }
-function Le(e, t, n = Re) {
+function He(e, t, n = Ue) {
 	let r;
 	for (let i of e) {
 		if (i.start > t) break;
@@ -603,7 +626,7 @@ function Le(e, t, n = Re) {
 	}
 	return r;
 }
-var Re = 15e3, H = [
+var Ue = 15e3, H = [
 	{
 		type: "PERSON",
 		label: "Person"
@@ -665,7 +688,7 @@ var Re = 15e3, H = [
 		label: "Scheduled"
 	}
 ], U = new Map(H.map((e, t) => [e.type, t]));
-function ze(e) {
+function We(e) {
 	let t;
 	for (let n of e) (t === void 0 || (U.get(n) ?? 99) < (U.get(t) ?? 99)) && (t = n);
 	return t ?? "MOTION";
@@ -680,27 +703,27 @@ function K(e) {
 	let t = e.filter((e) => e !== "MOTION");
 	return G(t.length ? t : e.length ? e : ["MOTION"]);
 }
-function Be(e) {
+function Ge(e) {
 	return G(new Set(e.flatMap((e) => K(e.types))));
 }
-function Ve(e) {
+function Ke(e) {
 	return e >= 216e5 ? 300 : e >= 36e5 ? 60 : e >= 9e5 ? 10 : 5;
 }
-function He(e, t, n) {
+function qe(e, t, n) {
 	let r = new Date(Date.UTC(e, t - 1, 1)).getUTCDay(), i = new Date(Date.UTC(e, t, 0)).getUTCDate(), a = (r - n % 7 + 7) % 7, o = [...Array.from({ length: a }, () => null), ...Array.from({ length: i }, (e, t) => t + 1)];
 	for (; o.length % 7;) o.push(null);
 	let s = [];
 	for (let e = 0; e < o.length; e += 7) s.push(o.slice(e, e + 7));
 	return s;
 }
-function Ue(e, t, n) {
+function Je(e, t, n) {
 	let r = e * 12 + (t - 1) + n;
 	return [Math.floor(r / 12), r % 12 + 1];
 }
-function We(e, t, n) {
+function Ye(e, t, n) {
 	return `${String(e).padStart(4, "0")}-${String(t).padStart(2, "0")}-${String(n).padStart(2, "0")}`;
 }
-var Ge = {
+var Xe = {
 	person: "PERSON",
 	vehicle: "VEHICLE",
 	animal: "ANIMAL",
@@ -713,7 +736,7 @@ var Ge = {
 	motion: "MOTION"
 };
 function q(e) {
-	return Ge[e] ?? e.toUpperCase();
+	return Xe[e] ?? e.toUpperCase();
 }
 function J(e) {
 	return `${e.camera_id}:${String(e.start)}`;
@@ -750,7 +773,7 @@ function Y(e, t, n, r) {
 		journal: o
 	};
 }
-var Ke = {
+var Ze = {
 	kind: "What it was",
 	clock: "Time of day",
 	solar: "Light",
@@ -758,15 +781,15 @@ var Ke = {
 	predecessor: "What came before",
 	weekend: "Day"
 };
-function qe(e) {
-	return e.name === "signal" ? e.subject || "Signal" : Ke[e.name] ?? e.name;
+function Qe(e) {
+	return e.name === "signal" ? e.subject || "Signal" : Ze[e.name] ?? e.name;
 }
-function Je(e) {
+function $e(e) {
 	let t = e.replace(/_/g, " ").trim();
 	return t.charAt(0).toUpperCase() + t.slice(1);
 }
-function Ye(e) {
-	if (e.name === "signal") return Je(e.label);
+function et(e) {
+	if (e.name === "signal") return $e(e.label);
 	if (e.name !== "duration") return e.label;
 	if (e.label === "open") return "Still going";
 	if (e.label === "instant") return "An instant";
@@ -776,23 +799,23 @@ function Ye(e) {
 	let n = Math.round(t / 60);
 	return n >= 2 ? `About ${String(n)} min` : "About a minute";
 }
-function Xe(e) {
+function tt(e) {
 	return e.contribution > .05 ? "rarer than chance" : e.contribution < -.05 ? "more usual" : "as by chance";
 }
 //#endregion
 //#region src/components/unusual-reason.ts
-var Ze = 4, Qe = class extends r {
+var nt = 4, rt = class extends t {
 	static properties = { mark: { attribute: !1 } };
 	render() {
-		let e = this.mark;
-		return e ? n`<p class="sentence">${e.reason}</p>
+		let t = this.mark;
+		return t ? e`<p class="sentence">${t.reason}</p>
       <ul class="terms" aria-label="Each signal">
-        ${e.terms.map((e) => {
-			let t = Math.abs(e.contribution), r = t > .05 ? Math.min(1, t / Ze) * 50 : 0, i = e.contribution >= 0 ? "rarer" : "usual";
-			return n`<li>
-            <span class="name">${qe(e)}</span>
-            <span class="value">${Ye(e)}</span>
-            <span class="way">${Xe(e)}</span>
+        ${t.terms.map((t) => {
+			let n = Math.abs(t.contribution), r = n > .05 ? Math.min(1, n / nt) * 50 : 0, i = t.contribution >= 0 ? "rarer" : "usual";
+			return e`<li>
+            <span class="name">${Qe(t)}</span>
+            <span class="value">${et(t)}</span>
+            <span class="way">${tt(t)}</span>
             <span class="bar" aria-hidden="true">
               <span
                 class="fill ${i}"
@@ -801,9 +824,9 @@ var Ze = 4, Qe = class extends r {
             </span>
           </li>`;
 		})}
-      </ul>` : t;
+      </ul>` : r;
 	}
-	static styles = [c, e`
+	static styles = [l, n`
       :host {
         display: block;
       }
@@ -877,8 +900,8 @@ var Ze = 4, Qe = class extends r {
       }
     `];
 };
-customElements.get("rv-unusual-reason") || customElements.define("rv-unusual-reason", Qe);
-var $e = 12e4, et = 3600, tt = 10, nt = "rv-timetable-feed", rt = "rv-timetable-marks", it = class extends r {
+customElements.get("rv-unusual-reason") || customElements.define("rv-unusual-reason", rt);
+var it = 12e4, at = 3600, ot = 10, st = "rv-timetable-feed", ct = "rv-timetable-marks", lt = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		cameras: { attribute: !1 },
@@ -908,7 +931,7 @@ var $e = 12e4, et = 3600, tt = 10, nt = "rv-timetable-feed", rt = "rv-timetable-
 	connectedCallback() {
 		super.connectedCallback(), document.addEventListener("visibilitychange", this._onVisibility), this._refresh = setInterval(() => {
 			document.visibilityState !== "hidden" && this._isToday && this._load(!0);
-		}, $e), this._tick();
+		}, it), this._tick();
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), document.removeEventListener("visibilitychange", this._onVisibility), clearInterval(this._refresh), clearTimeout(this._clock);
@@ -922,7 +945,7 @@ var $e = 12e4, et = 3600, tt = 10, nt = "rv-timetable-feed", rt = "rv-timetable-
 		}, 6e4 - this._now % 6e4 + 50);
 	}
 	get _isToday() {
-		return this.date === void 0 || this.date === p(this._now, this.hass?.config?.time_zone);
+		return this.date === void 0 || this.date === f(this._now, this.hass?.config?.time_zone);
 	}
 	willUpdate(e) {
 		e.has("date") && e.get("date") !== void 0 && (this._feed = void 0, this._marks = void 0, this._error = void 0, this._all = !1, this._newestBefore = void 0);
@@ -936,21 +959,21 @@ var $e = 12e4, et = 3600, tt = 10, nt = "rv-timetable-feed", rt = "rv-timetable-
 		if (!t) return;
 		let n = ++this._seq, r = this.date;
 		try {
-			let i = await re(t, {
+			let i = await ne(t, {
 				...r === void 0 ? {} : { date: r },
-				...e ? { background: e } : { maxAge: et }
+				...e ? { background: e } : { maxAge: at }
 			});
 			if (n !== this._seq || r !== this.date) return;
-			this._newestBefore = e ? this._feed?.events[0]?.start : void 0, this._feed = i, this._error = void 0, this.dispatchEvent(new CustomEvent(nt, { detail: { feed: i } })), this._loadMarks(t, i, n), this._loadThumbs();
+			this._newestBefore = e ? this._feed?.events[0]?.start : void 0, this._feed = i, this._error = void 0, this.dispatchEvent(new CustomEvent(st, { detail: { feed: i } })), this._loadMarks(t, i, n), this._loadThumbs();
 		} catch (e) {
-			n === this._seq && (this._error = m(e).message);
+			n === this._seq && (this._error = c(e).message);
 		}
 	}
 	async _loadMarks(e, t, n) {
 		try {
-			let r = e.config?.time_zone, [i, a] = te(this.date ?? p(t.now, r), r), o = await ee(e, i, a);
+			let r = e.config?.time_zone, [i, a] = te(this.date ?? f(t.now, r), r), o = await ie(e, i, a);
 			if (n !== this._seq) return;
-			this._marks = Y(t.events, o.marks, i, a), this.dispatchEvent(new CustomEvent(rt, { detail: { marks: o } }));
+			this._marks = Y(t.events, o.marks, i, a), this.dispatchEvent(new CustomEvent(ct, { detail: { marks: o } }));
 		} catch {}
 	}
 	get _rows() {
@@ -978,17 +1001,16 @@ var $e = 12e4, et = 3600, tt = 10, nt = "rv-timetable-feed", rt = "rv-timetable-
 		}
 		await Promise.all([...t].map(async ([t, n]) => {
 			try {
-				let { urls: r } = await ne(e, t, n, tt), i = new Map(this._thumbs);
+				let { urls: r } = await ee(e, t, n, ot), i = new Map(this._thumbs);
 				r.forEach((e, r) => i.set(`${t}:${String(n[r] ?? e.time)}`, e.url)), this._thumbs = i;
 			} catch {}
 		}));
 	}
 	_open(e) {
 		let t = this.hass;
-		t && e.new && (this._markOpened(e), i(t, e.camera_id, e.start).catch(() => void 0)), D(this, {
-			view: "device",
+		t && e.new && (this._markOpened(e), re(t, e.camera_id, e.start).catch(() => void 0)), E(this, {
+			view: "playback",
 			id: e.camera_id,
-			tab: "playback",
 			at: e.start
 		});
 	}
@@ -1013,118 +1035,118 @@ var $e = 12e4, et = 3600, tt = 10, nt = "rv-timetable-feed", rt = "rv-timetable-
 				}))
 			};
 			try {
-				await d(e);
+				await i(e);
 			} catch (e) {
-				this._error = m(e).message;
+				this._error = c(e).message;
 			}
 		}
 	}
 	render() {
-		let e = this._feed, r = this._matching, i = this.hass?.config?.time_zone, a = new Set(r.map((e) => e.camera_id)).size, o = this.cameraFilter.size > 0 || this.typeFilter.size > 0 || this._pick.size > 0 || this.unusualOnly, s = this._isToday ? "today's" : "this day's";
-		return n`<div class="head">
-        ${this.heading ? n`<h2>${this.heading}</h2>` : t}
-        ${e ? n`<p class="count">
-              ${r.length ? `${String(r.length)} ${r.length === 1 ? "event" : "events"} on ${String(a)} ${a === 1 ? "camera" : "cameras"}` : o ? "None match" : this._isToday ? "No events yet" : "No events"}
-            </p>` : t}
-        ${(e?.events ?? []).some((e) => e.new) ? n`<button
+		let t = this._feed, n = this._matching, i = this.hass?.config?.time_zone, a = new Set(n.map((e) => e.camera_id)).size, o = this.cameraFilter.size > 0 || this.typeFilter.size > 0 || this._pick.size > 0 || this.unusualOnly, s = this._isToday ? "today's" : "this day's";
+		return e`<div class="head">
+        ${this.heading ? e`<h2>${this.heading}</h2>` : r}
+        ${t ? e`<p class="count">
+              ${n.length ? `${String(n.length)} ${n.length === 1 ? "event" : "events"} on ${String(a)} ${a === 1 ? "camera" : "cameras"}` : o ? "None match" : this._isToday ? "No events yet" : "No events"}
+            </p>` : r}
+        ${(t?.events ?? []).some((e) => e.new) ? e`<button
               class="text all-seen"
               @click=${() => void this._allSeen()}
             >
               Mark all seen
-            </button>` : t}
-        ${this.filters ? n`<button
+            </button>` : r}
+        ${this.filters ? e`<button
               class="text with-icon all-events"
               @click=${() => {
-			D(this, { view: "events" });
+			E(this, { view: "events" });
 		}}
             >
-              All events${f("chevron")}
-            </button>` : t}
+              All events${d("chevron")}
+            </button>` : r}
       </div>
-      ${this.filters && e ? this._renderPick(e) : t}
-      ${this._error ? y(g(this._error, this._isToday ? "Today's events" : "This day's events"), this._error, {
-			action: n`<button @click=${() => void this._load(!1)}>
+      ${this.filters && t ? this._renderPick(t) : r}
+      ${this._error ? _(m(this._error, this._isToday ? "Today's events" : "This day's events"), this._error, {
+			action: e`<button @click=${() => void this._load(!1)}>
                 Try again
               </button>`,
 			help: "loading"
-		}) : t}
-      ${e ? this._renderTable(e, i) : this._error ? t : n`<p class="muted">Reading ${s} events…</p>`}`;
+		}) : r}
+      ${t ? this._renderTable(t, i) : this._error ? r : e`<p class="muted">Reading ${s} events…</p>`}`;
 	}
-	_renderPick(e) {
-		let r = new Set(e.events.map((e) => e.camera_id)), i = this.cameras.filter((e) => r.has(e.id) || this._pick.has(e.id));
-		return i.length < 2 ? t : n`<div class="pick" role="group" aria-label="Cameras">
-      ${i.map((e) => n`<button
+	_renderPick(t) {
+		let n = new Set(t.events.map((e) => e.camera_id)), i = this.cameras.filter((e) => n.has(e.id) || this._pick.has(e.id));
+		return i.length < 2 ? r : e`<div class="pick" role="group" aria-label="Cameras">
+      ${i.map((t) => e`<button
             class="chip"
-            aria-pressed=${this._pick.has(e.id) ? "true" : "false"}
+            aria-pressed=${this._pick.has(t.id) ? "true" : "false"}
             @click=${() => {
-			let t = new Set(this._pick);
-			t.delete(e.id) || t.add(e.id), this._pick = t;
+			let e = new Set(this._pick);
+			e.delete(t.id) || e.add(t.id), this._pick = e;
 		}}
           >
-            <span class="plat" aria-hidden="true">${e.number}</span>${e.name}
+            <span class="plat" aria-hidden="true">${t.number}</span>${t.name}
           </button>`)}
     </div>`;
 	}
-	_renderTable(e, r) {
-		let i = this._matching, a = new Map(this.cameras.map((e) => [e.id, e])), o = i.length - this._shown.length, s = this._isToday, c = this.unusualOnly && !this._rows.some((e) => this._markOf(e)) ? s ? "Nothing unusual today." : "Nothing unusual on this day." : e.events.length ? "No events match these filters." : s ? "Nothing recorded an event since midnight." : "Nothing recorded an event on this day.";
-		return n`<div class="cols" aria-hidden="true">
+	_renderTable(t, n) {
+		let i = this._matching, a = new Map(this.cameras.map((e) => [e.id, e])), o = i.length - this._shown.length, s = this._isToday, c = this.unusualOnly && !this._rows.some((e) => this._markOf(e)) ? s ? "Nothing unusual today." : "Nothing unusual on this day." : t.events.length ? "No events match these filters." : s ? "Nothing recorded an event since midnight." : "Nothing recorded an event on this day.";
+		return e`<div class="cols" aria-hidden="true">
         <span>Time</span><span>Event</span><span>Camera</span
         ><span class="right">Length</span><span></span>
       </div>
-      ${s ? n`<div class="now">
-            <b>${h(this._now, r)} now</b>
-          </div>` : t}
-      ${i.length ? n`<ol class="rows">
-            ${this._shown.map((e) => this._renderRow(e, a.get(e.camera_id), r))}
-          </ol>` : n`<p class="muted empty">${c}</p>`}
-      ${o > 0 ? n`<button
+      ${s ? e`<div class="now">
+            <b>${p(this._now, n)} now</b>
+          </div>` : r}
+      ${i.length ? e`<ol class="rows">
+            ${this._shown.map((e) => this._renderRow(e, a.get(e.camera_id), n))}
+          </ol>` : e`<p class="muted empty">${c}</p>`}
+      ${o > 0 ? e`<button
             class="text more"
             @click=${() => {
 			this._all = !0, this.updateComplete.then(() => this._loadThumbs());
 		}}
           >
             Show all ${i.length} events
-          </button>` : t}
-      ${e.failed.length ? n`<p class="failed">
-            ${at(e.failed.map((e) => a.get(e.camera_id)?.name ?? "A camera"), s)}
-          </p>` : t}`;
+          </button>` : r}
+      ${t.failed.length ? e`<p class="failed">
+            ${ut(t.failed.map((e) => a.get(e.camera_id)?.name ?? "A camera"), s)}
+          </p>` : r}`;
 	}
-	_renderRow(e, r, i) {
-		let a = ot(e.types), o = h(e.start, i), s = r?.name ?? "Camera", c = this._thumbs.get(X(e)), l = this._newestBefore !== void 0 && e.start > this._newestBefore, u = this._markOf(e);
-		return n`<li class=${l ? "arrived" : ""}>
+	_renderRow(t, n, i) {
+		let a = dt(t.types), o = p(t.start, i), s = n?.name ?? "Camera", c = this._thumbs.get(X(t)), l = this._newestBefore !== void 0 && t.start > this._newestBefore, u = this._markOf(t);
+		return e`<li class=${l ? "arrived" : ""}>
       <button
-        class="row ${e.new ? "new" : ""}"
+        class="row ${t.new ? "new" : ""}"
         @click=${() => {
-			this._open(e);
+			this._open(t);
 		}}
       >
         <span class="t">${o}</span>
         <span class="ev">
-          ${f(st(e.types))}<span>${a}</span>${e.new ? n`<span class="tag">New</span>` : t}${u ? n`<span class="badge unusual">Unusual</span>` : t}
+          ${d(ft(t.types))}<span>${a}</span>${t.new ? e`<span class="tag">New</span>` : r}${u ? e`<span class="badge unusual">Unusual</span>` : r}
         </span>
         <span class="cam"
-          >${Z(r)}<span class="name">${s}</span></span
+          >${Z(n)}<span class="name">${s}</span></span
         >
-        <span class="len">${Q(e.end - e.start)}</span>
+        <span class="len">${Q(t.end - t.start)}</span>
         <span class="thumb"
-          >${c ? n`<img src=${c} alt="" loading="lazy" />` : t}</span
+          >${c ? e`<img src=${c} alt="" loading="lazy" />` : r}</span
         >
         <span class="meta"
-          >${Z(r)}${s} ·
-          ${Q(e.end - e.start)}</span
+          >${Z(n)}${s} ·
+          ${Q(t.end - t.start)}</span
         >
       </button>
-      ${u ? n`<details class="why">
-            <summary>Why it is unusual${f("chevronDown")}</summary>
+      ${u ? e`<details class="why">
+            <summary>Why it is unusual${d("chevronDown")}</summary>
             <rv-unusual-reason .mark=${u}></rv-unusual-reason>
-            ${e.journal ? n`<p class="muted small">
+            ${t.journal ? e`<p class="muted small">
                   Seen by Home Assistant's sensors; the camera's own events do
                   not list it.
-                </p>` : t}
-          </details>` : t}
+                </p>` : r}
+          </details>` : r}
     </li>`;
 	}
-	static styles = [c, e`
+	static styles = [l, n`
       :host {
         display: block;
         padding: 18px 24px 40px;
@@ -1437,21 +1459,21 @@ var $e = 12e4, et = 3600, tt = 10, nt = "rv-timetable-feed", rt = "rv-timetable-
       }
     `];
 };
-function at(e, t) {
+function ut(e, t) {
 	return `${e.join(", ")}: ${t ? "today's" : "this day's"} recordings could not be searched, so some events may be missing.`;
 }
 function X(e) {
 	return `${e.camera_id}:${String(e.start)}`;
 }
-function Z(e) {
-	return e ? n`<span class="plat" aria-hidden="true">${e.number}</span>` : t;
+function Z(t) {
+	return t ? e`<span class="plat" aria-hidden="true">${t.number}</span>` : r;
 }
-function ot(e) {
+function dt(e) {
 	return K(e).map(W).join(" · ");
 }
-function st(e) {
+function ft(e) {
 	if (e.includes("DOORBELL")) return "visitor";
-	switch (ze(e)) {
+	switch (We(e)) {
 		case "PERSON":
 		case "FACE": return "person";
 		case "VEHICLE": return "vehicle";
@@ -1466,33 +1488,34 @@ function Q(e) {
 	let t = Math.max(0, Math.round(e / 1e3)), n = Math.floor(t / 3600), r = Math.floor(t % 3600 / 60), i = String(t % 60).padStart(2, "0");
 	return n ? `${String(n)}:${String(r).padStart(2, "0")}:${i}` : `${String(r)}:${i}`;
 }
-customElements.get("rv-timetable") || customElements.define("rv-timetable", it);
+customElements.get("rv-timetable") || customElements.define("rv-timetable", lt);
 //#endregion
 //#region src/playback/timeline-style.ts
-var ct = "reolink-viewer-timeline";
-function lt() {
+var pt = "reolink-viewer-timeline";
+function mt() {
 	try {
-		return localStorage.getItem(ct) === "moving" ? "moving" : "centred";
+		return localStorage.getItem(pt) === "moving" ? "moving" : "centred";
 	} catch {
 		return "centred";
 	}
 }
-function ut(e) {
+function ht(e) {
 	try {
-		localStorage.setItem(ct, e);
+		localStorage.setItem(pt, e);
 	} catch {}
 }
 //#endregion
 //#region src/views.ts
-var dt = {
-	events: () => import("./events-view-CCXeLjwP.js"),
-	list: () => import("./device-list-D5Xatwyq.js"),
-	device: () => import("./device-page-BbwUpWmC.js"),
-	"live-check": () => import("./live-check-vsogkbTN.js"),
-	wall: () => import("./wall-JLJM9o9E.js")
+var gt = {
+	events: () => import("./events-view-66g41_qk.js"),
+	playback: () => import("./playback-view-D-NWUkwD.js"),
+	list: () => import("./device-list-CpIxJ5cm.js"),
+	device: () => import("./device-page-C_XTx555.js"),
+	"live-check": () => import("./live-check-4tmiVUgI.js"),
+	wall: () => import("./wall-DhSL72e4.js")
 }, $ = /* @__PURE__ */ new Map();
-function ft(e) {
-	let t = dt[e];
+function _t(e) {
+	let t = gt[e];
 	if (!t) return Promise.resolve();
 	let n = $.get(e);
 	return n || (n = t().catch((t) => {
@@ -1500,4 +1523,4 @@ function ft(e) {
 	}), $.set(e, n)), n;
 }
 //#endregion
-export { b as $, G as A, k as B, Fe as C, Pe as D, Ie as E, Ce as F, D as G, j as H, W as I, me as J, ge as K, Ne as L, Ve as M, R as N, z as O, Oe as P, ue as Q, we as R, B as S, Be as T, T as U, A as V, E as W, de as X, pe as Y, fe as Z, De as _, Q as a, oe as at, We as b, Y as c, P as d, y as et, N as f, ke as g, Ue as h, ot as i, ie as it, Ee as j, K as k, J as l, F as m, ut as n, _ as nt, st as o, M as p, he as q, lt as r, g as rt, q as s, ft as t, v as tt, V as u, I as v, je as w, He as x, Le as y, Te as z };
+export { he as $, G as A, Te as B, Be as C, ze as D, Ve as E, Oe as F, w as G, A as H, W as I, E as J, T as K, Re as L, Ke as M, R as N, z as O, Ne as P, ve as Q, ke as R, B as S, Ge as T, ge as U, k as V, C as W, xe as X, _e as Y, ye as Z, Me as _, Q as a, g as at, Ye as b, Y as c, oe as ct, P as d, pe as et, N as f, Pe as g, Je as h, dt as i, _ as it, je as j, K as k, J as l, ce as lt, F as m, ht as n, fe as nt, ft as o, h as ot, M as p, be as q, mt as r, v as rt, q as s, m as st, _t as t, me as tt, V as u, I as v, Ie as w, qe as x, He as y, Ae as z };

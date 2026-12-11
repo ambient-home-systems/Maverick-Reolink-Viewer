@@ -209,8 +209,8 @@ let badDisks: readonly string[] = [];
 let offlineCams: readonly string[] = [];
 /**
  * Cameras whose recordings are kept where they cannot be played (?elsewhere=),
- * as the owner's battery Doorbell's SD card (Phase 6): their Playback tab
- * shows their events with pictures.
+ * as the owner's battery Doorbell's SD card: on the Playback tab, they
+ * show their events with pictures.
  */
 let elsewhereCams: readonly string[] = [];
 /**

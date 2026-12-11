@@ -175,12 +175,12 @@ describe("custom:reolink-viewer-wall", () => {
     window.addEventListener("location-changed", (e) => changed.push(e), { once: true });
     wall?.dispatchEvent(
       new CustomEvent("rv-navigate", {
-        detail: { view: "device", id: "yard", tab: "playback", at: 5 },
+        detail: { view: "playback", id: "yard", at: 5 },
         bubbles: true,
         composed: true,
       }),
     );
-    expect(window.location.pathname + window.location.hash).toBe(`${PANEL_PATH}#device/yard/playback/5`);
+    expect(window.location.pathname + window.location.hash).toBe(`${PANEL_PATH}#playback/yard/5`);
     expect(changed).toHaveLength(1);
   });
 });

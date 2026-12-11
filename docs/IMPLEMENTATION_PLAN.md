@@ -32,7 +32,7 @@ put on it:
 | 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Done** (2026-12-09): step 2 not needed, the owner's choice. **Step 1 done** (v0.73.0–v0.74.0): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, or (v0.74.0) against the same stream over HTTP-FLV at the same time; decoder errors per 10 s and six frame strips. The Duo 3 over RTSP: 1 window with errors in 136 (one key frame cut short, in run 5), against reostream's 147 of 178 segments; its sub (10 min) and main (3 min) clean over RTSP and HTTP-FLV alike, and the frames clean in every run. See "Phase 13" |
 | 14 | Copies of detection clips on a NAS or cloud | High | — | **TBD** (the owner, 2026-11-02): may be built here later; sketched, not scheduled. See "Phase 14" |
 | 15 | Production cleanup: remove the build phases' instruments, entities on each camera, options in sections, setup hardening | Standard | 1–2 wk | **Done** (2026-12-11, v0.77.0): all seven steps. See "Phase 15" |
-| 16 | Playback as a top-level tab, a sleek Playback, and the cleanup follow-ups | Standard / High | 1–2 wk | **Started** (2026-12-11). Step 1 done. See "Phase 16" |
+| 16 | Playback as a top-level tab, a sleek Playback, and the cleanup follow-ups | Standard / High | 1–2 wk | **Started** (2026-12-11). Steps 1–2 done. See "Phase 16" |
 
 Phases 1 and 2 can overlap once Phase 0 is done. Phase 5 can start any time after
 Phase 0 as a separate track. Phases 6–13 are the second round, planned in
@@ -9939,7 +9939,15 @@ request and one release, v0.78.0.
    picker and shows what the device page's Playback tab showed, in every state,
    with the same words; links from the timetable and the Wall strip open it.
    *Exit:* every check passes; old addresses redirect; Back and Forward work
-   across cameras; the device page has no Playback tab, and a "Recordings" link.
+   across cameras; the device page has no Playback tab, and a "Recordings" link. **Done.**
+   As built: the shared parts of the camera page's former tab are in
+   `playback/source.ts`; a camera chosen keeps the day on show (the player
+   reports it with `rv-day`), falling back to today when the new camera
+   recorded nothing that day; a view completing its own address uses a
+   `rv-replace-route` event (no history entry). A camera with nothing to play
+   dims its number chip to 0.45 and sets its name in the muted colour, rather
+   than the whole chip at 0.45: the accessibility check needs its name at
+   4.5:1. The tab's own file is 3.7 KB gzipped; it loads the player as before.
 3. **The page's composition.** An ink board (picker and picture) under the band;
    the deck (day line, timeline, transport) under it; the day's events in a
    sticky 380px column from 1040px, one column below; on a phone the picture

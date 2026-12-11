@@ -394,12 +394,54 @@ describe("reolink-viewer-panel", () => {
     expect(el.shadowRoot?.querySelector("rv-device-list")).not.toBeNull();
   });
 
+  it("has a Playback tab beside Live, and opens old Playback addresses on it", async () => {
+    window.history.replaceState(null, "", "/");
+    const hass = makeHass(okDevices(undefined, [makeCamera({ recordings: { where: "playable", storage: "ready" } })]));
+    const el = await mount(hass);
+    const tabs = () => [...(el.shadowRoot?.querySelectorAll<HTMLButtonElement>("nav button") ?? [])];
+    expect(tabs().map((b) => b.textContent.trim())).toEqual(["Live", "Playback", "Events", "Devices"]);
+    tabs()[1]?.click();
+    await loadView("playback");
+    await flush();
+    await el.updateComplete;
+    // No camera asked for: the first with recordings, put in the address without a history entry.
+    const view = el.shadowRoot?.querySelector("rv-playback-view");
+    expect(view).not.toBeNull();
+    await flush();
+    await el.updateComplete;
+    expect(window.location.hash).toBe("#playback/dev-cam");
+    expect(view?.cameraId).toBe("dev-cam");
+    expect(tabs()[1]?.getAttribute("aria-current")).toBe("page");
+    expect(tabs()[3]?.hasAttribute("aria-current")).toBe(false);
+    expect(el.shadowRoot?.querySelector("main")?.className).toBe("wide");
+    expect(el.shadowRoot?.querySelector("main")?.getAttribute("aria-label")).toBe("Playback");
+
+    // A bookmark of a camera's former Playback tab: the Playback tab, at the time asked.
+    document.body.innerHTML = "";
+    window.history.replaceState(null, "", "/#device/dev-cam/playback/1761616680000");
+    const length = window.history.length;
+    const again = await mount(hass);
+    await loadView("playback");
+    await flush();
+    expect(window.location.hash).toBe("#playback/dev-cam/1761616680000");
+    expect(window.history.length).toBe(length);
+    const shown = again.shadowRoot?.querySelector("rv-playback-view");
+    expect(shown?.cameraId).toBe("dev-cam");
+    expect(shown?.at).toBe(1761616680000);
+    // And one arriving by Back or a link: the same.
+    window.history.pushState(null, "", "#device/dev-cam/playback");
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    await again.updateComplete;
+    expect(window.location.hash).toBe("#playback/dev-cam");
+    expect(again.shadowRoot?.querySelector("rv-device-page")).toBeNull();
+  });
+
   it("defines every element its views show, the others' once they load", async () => {
     // The home view's are in the panel's own file.
     for (const name of ["rv-live-grid", "rv-live-camera", "rv-live-tile", "rv-live-controls", "rv-live-debug", "rv-timetable"]) {
       expect(customElements.get(name), name).toBeDefined();
     }
-    await Promise.all((["events", "list", "device", "live-check", "live"] as const).map((view) => loadView(view)));
+    await Promise.all((["events", "list", "device", "live-check", "live", "playback"] as const).map((view) => loadView(view)));
     for (const name of [
       "rv-device-list",
       "rv-device-page",
@@ -412,6 +454,7 @@ describe("reolink-viewer-panel", () => {
       "rv-timetable",
       "rv-events",
       "rv-calendar",
+      "rv-playback-view",
     ]) {
       expect(customElements.get(name), name).toBeDefined();
     }

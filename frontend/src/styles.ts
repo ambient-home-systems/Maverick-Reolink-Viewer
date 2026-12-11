@@ -20,6 +20,12 @@ export const rvTokens = css`
     --rv-on-board-muted: #a9b0c4;
     /* Red on the board's ink (always dark): now, a detection going on. */
     --rv-on-board-red: #ff4a3d;
+    /* On the board's ink: a hairline, and the ink alphas of chrome over video
+       (a state label, a corner button, a message over the picture). */
+    --rv-board-rule: rgba(244, 244, 241, 0.16);
+    --rv-board-veil: rgba(17, 20, 24, 0.74);
+    --rv-board-button: rgba(17, 20, 24, 0.6);
+    --rv-board-scrim: rgba(17, 20, 24, 0.7);
     --rv-ground: #f4f4f1;
     --rv-ground-2: #e9e9e4;
     --rv-text: #111418;
@@ -395,5 +401,26 @@ export const sharedStyles = css`
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--rv-rule) transparent;
+  }
+`;
+
+/**
+ * A camera's number on the board's ink (a tile, the Playback picker): a paper
+ * square with ink numerals, the platform chip's shape.
+ */
+export const boardNumberStyles = css`
+  .board-num {
+    min-width: 26px;
+    height: 26px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    background: var(--rv-on-board);
+    color: var(--rv-board);
+    font-family: var(--rv-font-cond);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
   }
 `;

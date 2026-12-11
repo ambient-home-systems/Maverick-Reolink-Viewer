@@ -351,7 +351,7 @@ Reolink**), then press **Refresh** on Reolink Viewer's **Devices** page.
 
 Recordings play from where the camera keeps them: on its NVR, or on its own SD card.
 
-![A camera's Playback tab when its SD card is not ready](images/sd-card-not-ready.jpg)
+![The Playback tab when a camera's SD card is not ready](images/sd-card-not-ready.jpg)
 
 ### No recordings to play
 
@@ -370,7 +370,7 @@ Play them in the Reolink app.
 ### Pictures of its events
 
 A camera whose recordings Reolink Viewer cannot play, such as a battery doorbell
-that keeps them on its SD card, shows its events on its **Playback** tab instead,
+that keeps them on its SD card, shows its events on the **Playback** tab instead,
 with pictures from each: one every 5 seconds through the event, up to 15. **‹** and
 **›** step through them, and the play button shows them one a second.
 
@@ -379,6 +379,14 @@ with pictures from each: one every 5 seconds through the event, up to 15. **‹*
 - **"No picture of this moment."**: the camera had no picture to give at that second.
   The next one is often there.
 - The recordings themselves play in the Reolink app.
+
+### A camera that is no longer there
+
+> **This camera is no longer in Home Assistant.**
+
+A link or bookmark opened **Playback** on a camera that has since been removed from
+Home Assistant's Reolink integration, or renamed so that it is a new device. Choose
+a camera in the row of cameras.
 
 ### Recordings cannot be played right now
 
