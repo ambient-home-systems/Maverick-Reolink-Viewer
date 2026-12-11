@@ -119,6 +119,26 @@ describe("rv-playback-view", () => {
     expect(next?.date).toBe("2026-12-01");
   });
 
+  it("chooses a camera by its number on the board, from the keyboard", async () => {
+    const hass = makeHass(okDevices());
+    hass.responses["reolink_viewer/device"] = deviceOf(CAMERAS[1]);
+    const el = await mount(hass, "yard");
+    const routes: Route[] = [];
+    el.addEventListener(NAVIGATE_EVENT, (e) => routes.push((e as CustomEvent<Route>).detail));
+    const key = (target: Element | null | undefined, k: string, init: KeyboardEventInit = {}) =>
+      target?.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, composed: true, cancelable: true, ...init }));
+    const inside = el.shadowRoot?.querySelector("rv-playback") ?? el.shadowRoot?.firstElementChild;
+    key(inside, "3");
+    expect(routes).toEqual([{ view: "playback", id: "zoom" }]);
+    // No camera 9; a modifier is the browser's; a field keeps its digits.
+    key(inside, "9");
+    key(inside, "1", { ctrlKey: true });
+    const field = document.createElement("input");
+    inside?.appendChild(field);
+    key(field, "1");
+    expect(routes).toHaveLength(1);
+  });
+
   it("keeps the keyboard in the picker while the next camera loads and shows", async () => {
     const hass = makeHass(okDevices());
     hass.responses["reolink_viewer/device"] = deviceOf(CAMERAS[1]);

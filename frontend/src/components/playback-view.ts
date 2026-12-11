@@ -15,6 +15,7 @@ import {
   type PickerCamera,
   type PlaybackShown,
 } from "../playback/source";
+import { ownKeys } from "../keys";
 import { statesChanged } from "../render-filter";
 import { boardNumberStyles, sharedStyles } from "../styles";
 import type { DeviceResponse, DevicesResponse, HassEntities, HomeAssistant, Unsubscribe } from "../types";
@@ -87,6 +88,14 @@ export class RvPlaybackView extends LitElement {
     this.cameras = [];
     this.addEventListener(DAY_EVENT, (e) => {
       this._date = (e as CustomEvent<{ date: string }>).detail.date;
+    });
+    // 1 to 9 choose the camera with that number on the board.
+    this.addEventListener("keydown", (e) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key) || ownKeys(e)) return;
+      const camera = this.pickerCameras.find((c) => c.number === Number(e.key));
+      if (!camera) return;
+      e.preventDefault();
+      this.choose(camera.id);
     });
   }
 

@@ -846,11 +846,26 @@ Everything works from the keyboard, and with a screen reader.
   **+** and **−** zoom.
 - **The calendar**: the arrow keys move by day and week, **Home** and **End** to the
   week's start and end, **Page Up** and **Page Down** by month.
-- **A camera's tabs**: **←** and **→** move between Overview, Live, Playback and
-  Settings.
+- **A camera's tabs**: **←** and **→** move between Overview, Live and Settings.
+- **The camera picker** (Playback): the arrow keys move between cameras, **Enter** or
+  **Space** chooses one.
 - **Esc** leaves full screen and closes questions such as the siren's.
 - **The picture** (a recording, or a camera in full screen): **+** and **−** zoom into
   it, **0** goes back.
+
+### Keyboard on the Playback tab
+
+With the focus anywhere on the Playback tab (but not in the timeline or the
+calendar, which have their own keys):
+
+| Key | What it does |
+| --- | --- |
+| **Space** or **K** | Play or pause (on a focused button, Space presses the button) |
+| **←** and **→** | Back or on 10 seconds |
+| **,** and **.** | The previous or next event |
+| **F** | Full screen, and back |
+| **M** | Sound on or off |
+| **1** to **9** | The camera with that number on the Live board |
 
 When your device asks for less motion, the panel stops its fades and movement.
 

@@ -1,12 +1,27 @@
 import { i as e, n as t, o as n, r, t as i } from "./lit-Bq4i85ev.js";
-import { Ft as a, I as o, P as s, it as c } from "./live-BJWvNC2p.js";
-import { J as l, U as u, Y as d } from "./home-CIlAd8md.js";
+import { Ft as a, I as o, P as s, it as c } from "./live-C_CjCYOF.js";
+import { J as l, U as u, Y as d } from "./home-B3Fp122Z.js";
 import { a as f, c as p, i as m, l as h, n as g, o as _, r as v, s as y, t as b, u as x } from "./source-acCR2Ebp.js";
+//#region \0rolldown/runtime.js
+var S = Object.defineProperty, C = (e, t) => {
+	let n = {};
+	for (var r in e) S(n, r, {
+		get: e[r],
+		enumerable: !0
+	});
+	return t || S(n, Symbol.toStringTag, { value: "Module" }), n;
+};
+//#endregion
+//#region src/keys.ts
+function w(e) {
+	return e.composedPath().some((e) => e instanceof HTMLElement && (/^(INPUT|TEXTAREA|SELECT|RV-TIMELINE|RV-CALENDAR)$/.test(e.tagName) || e.isContentEditable));
+}
+//#endregion
 //#region src/components/playback-view.ts
-var S = {
-	playback: () => import("./playback-GbheVL-Y.js").then((e) => e.t),
-	pictures: () => import("./event-pictures-BlT8RSot.js")
-}, C = 1e3, w = class extends t {
+var T = /* @__PURE__ */ C({ RvPlaybackView: () => O }), E = {
+	playback: () => import("./playback-T3tsf573.js").then((e) => e.t),
+	pictures: () => import("./event-pictures-D0rDBGBV.js")
+}, D = 1e3, O = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		cameras: { attribute: !1 },
@@ -28,6 +43,10 @@ var S = {
 	constructor() {
 		super(), this.cameras = [], this.addEventListener(u, (e) => {
 			this._date = e.detail.date;
+		}), this.addEventListener("keydown", (e) => {
+			if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key) || w(e)) return;
+			let t = this.pickerCameras.find((t) => t.number === Number(e.key));
+			t && (e.preventDefault(), this.choose(t.id));
 		});
 	}
 	connectedCallback() {
@@ -89,14 +108,14 @@ var S = {
 		}
 	}
 	_loadShown(e) {
-		e !== "no-recordings" && (this._loadError = void 0, S[e]().catch((e) => {
+		e !== "no-recordings" && (this._loadError = void 0, E[e]().catch((e) => {
 			this._loadError = a(e).message;
 		}));
 	}
 	_subscribeRegistry(e) {
 		this._unsubRegistry = e.connection.subscribeEvents((e) => {
 			let t = e.data?.entity_id;
-			(!t || this._device?.connections.some((e) => e.entities.some((e) => e.entity_id === t))) && (clearTimeout(this._reloadTimer), this._reloadTimer = setTimeout(() => void this.reload(), C));
+			(!t || this._device?.connections.some((e) => e.entities.some((e) => e.entity_id === t))) && (clearTimeout(this._reloadTimer), this._reloadTimer = setTimeout(() => void this.reload(), D));
 		}, "entity_registry_updated").catch(() => void 0);
 	}
 	choose(e) {
@@ -317,6 +336,6 @@ var S = {
     `
 	];
 };
-customElements.get("rv-playback-view") || customElements.define("rv-playback-view", w);
+customElements.get("rv-playback-view") || customElements.define("rv-playback-view", O);
 //#endregion
-export { w as RvPlaybackView };
+export { O as RvPlaybackView, w as n, C as r, T as t };

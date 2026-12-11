@@ -32,7 +32,7 @@ put on it:
 | 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Done** (2026-12-09): step 2 not needed, the owner's choice. **Step 1 done** (v0.73.0–v0.74.0): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, or (v0.74.0) against the same stream over HTTP-FLV at the same time; decoder errors per 10 s and six frame strips. The Duo 3 over RTSP: 1 window with errors in 136 (one key frame cut short, in run 5), against reostream's 147 of 178 segments; its sub (10 min) and main (3 min) clean over RTSP and HTTP-FLV alike, and the frames clean in every run. See "Phase 13" |
 | 14 | Copies of detection clips on a NAS or cloud | High | — | **TBD** (the owner, 2026-11-02): may be built here later; sketched, not scheduled. See "Phase 14" |
 | 15 | Production cleanup: remove the build phases' instruments, entities on each camera, options in sections, setup hardening | Standard | 1–2 wk | **Done** (2026-12-11, v0.77.0): all seven steps. See "Phase 15" |
-| 16 | Playback as a top-level tab, a sleek Playback, and the cleanup follow-ups | Standard / High | 1–2 wk | **Started** (2026-12-11). Steps 1–4 done. See "Phase 16" |
+| 16 | Playback as a top-level tab, a sleek Playback, and the cleanup follow-ups | Standard / High | 1–2 wk | **Started** (2026-12-11). Steps 1–5 done. See "Phase 16" |
 
 Phases 1 and 2 can overlap once Phase 0 is done. Phase 5 can start any time after
 Phase 0 as a separate track. Phases 6–13 are the second round, planned in
@@ -9990,7 +9990,18 @@ request and one release, v0.78.0.
    height; Play the one primary button; speed and SD/HD as segments; the secondary
    actions always rendered; zoom moves to the timeline; shortcuts.
    *Exit:* one row of one height at 1440, 820 and 390, idle and playing; no
-   native select; the shortcuts tested.
+   native select; the shortcuts tested. **Done.**
+   As built: measured in the preview, the row is 40px at 1440 and 820 and 44px at
+   390, with nothing overflowing; the secondary actions are always there, so idle
+   and playing are the same height. The row is its own container: at 1000px and
+   under the actions keep their icons (titled) and drop their words, at 576px and
+   under the speeds become one cycling square and the actions go behind "More"
+   (Esc or leaving it closes it). The admin details' two selects (the check's
+   setup, the player) became radio buttons, so no select is left on the page.
+   The zoom stepper sits for now in a head row above the timeline (step 6 makes
+   it the timeline's label row). The shortcuts are on rv-playback (1 to 9 on
+   rv-playback-view), skipped in fields, the timeline and the calendar, and Space
+   on a focused button stays the button's; `keys.ts` holds that test.
 6. **The timeline.** 96px with lanes; nothing after now; a labelled now line; a
    keylined playhead; larger event marks with pictograms; condensed labels;
    animated zoom; the wheel scrolls the page unless Ctrl or ⌘ is held; the readout

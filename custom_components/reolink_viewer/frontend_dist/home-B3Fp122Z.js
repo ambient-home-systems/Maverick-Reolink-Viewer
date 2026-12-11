@@ -1,5 +1,5 @@
 import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
-import { $ as i, B as a, Dt as o, Et as s, Ft as c, H as l, I as u, R as d, V as f, bt as ee, g as p, m as te, p as m, wt as ne, yt as re, z as ie } from "./live-BJWvNC2p.js";
+import { $ as i, B as a, Dt as o, Et as s, Ft as c, H as l, I as u, R as d, V as f, bt as ee, g as p, m as te, p as m, wt as ne, yt as re, z as ie } from "./live-C_CjCYOF.js";
 //#region src/integration.ts
 function ae(e) {
 	if (e?.degraded) return e.compat.ok ? !e.hosts.length && !e.cameras.length ? {
@@ -1507,12 +1507,12 @@ function ht(e) {
 //#endregion
 //#region src/views.ts
 var gt = {
-	events: () => import("./events-view-L52gEazs.js"),
-	playback: () => import("./playback-view-DdefVs5E.js"),
-	list: () => import("./device-list-Dhsqv5G4.js"),
-	device: () => import("./device-page-Dka5dktY.js"),
-	"live-check": () => import("./live-check-Ds8I7Zns.js"),
-	wall: () => import("./wall-Cr3nf_JC.js")
+	events: () => import("./events-view-DFXhnXD6.js"),
+	playback: () => import("./playback-view-COISML15.js").then((e) => e.t),
+	list: () => import("./device-list-CvHgm-uj.js"),
+	device: () => import("./device-page-XtR7U4vj.js"),
+	"live-check": () => import("./live-check-CrvAuFWw.js"),
+	wall: () => import("./wall-CMWi1Rh7.js")
 }, $ = /* @__PURE__ */ new Map();
 function _t(e) {
 	let t = gt[e];

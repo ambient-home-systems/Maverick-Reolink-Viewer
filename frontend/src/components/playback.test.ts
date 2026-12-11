@@ -15,6 +15,9 @@ import {
   EVENTS_RETRY_MS,
   STALE_TODAY_S,
   SCRUB_HOLD_MS,
+  SHORTCUT_STEP_MS,
+  rateLabel,
+  spanWords,
   clipSize,
   deliveryOf,
   describeCache,
@@ -380,13 +383,15 @@ describe("rv-playback", () => {
     const event = el._day?.events[0];
     if (!event) throw new Error("no event");
     const save = () => el.renderRoot.querySelector<HTMLButtonElement>("button.save");
-    // Nothing playing: nothing to save.
-    expect(save()).toBeNull();
+    // Nothing playing: nothing to save, and nothing to download, but both in their places.
+    expect(save()?.disabled).toBe(true);
+    expect(el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="Download recording"]')?.disabled).toBe(true);
     await el.playAt(event.start + 5_000);
     await el.updateComplete;
     expect(save()?.textContent.trim()).toBe("Save event");
+    expect(save()?.disabled).toBe(false);
     // The whole recording is still there, named for what it is.
-    const recording = el.renderRoot.querySelector<HTMLAnchorElement>("a.download");
+    const recording = el.renderRoot.querySelector<HTMLAnchorElement>('a[aria-label="Download recording"]');
     expect(recording?.textContent.trim()).toBe("Download recording");
     expect(recording?.getAttribute("href")).toContain("/clip/s1");
 
@@ -427,8 +432,10 @@ describe("rv-playback", () => {
     const saved = el.renderRoot.querySelector<HTMLAnchorElement>("a.saved");
     expect(saved?.textContent.trim()).toBe("Event saved (2.4 MB)");
     expect(saved?.getAttribute("download")).toBe("front-yard-20261017-010010-person.mp4");
+    // The link says it (to a screen reader as well), not a toast over the button just pressed.
+    expect(saved?.parentElement?.getAttribute("role")).toBe("status");
+    expect(toasts.filter((t) => t.startsWith("Saved"))).toHaveLength(0);
     expect(save()).toBeNull();
-    expect(toasts).toContain("Saved front-yard-20261017-010010-person.mp4");
 
     // Another event: its own button, free to save.
     const other = el._day?.events[1];
@@ -470,13 +477,15 @@ describe("rv-playback", () => {
     try {
       const hass = playbackHass();
       const el = await mount(hass);
-      expect(el.renderRoot.querySelector("button.pip")).toBeNull(); // nothing playing yet
+      const pipButton = () => el.renderRoot.querySelector<HTMLButtonElement>('.secondary button[aria-pressed]');
+      expect(pipButton()?.disabled).toBe(true); // nothing playing yet, but in its place
       const event = el._day?.events[0];
       if (!event) throw new Error("no event");
       await el.playAt(event.start);
       await flush();
       await el.updateComplete;
-      const button = el.renderRoot.querySelector<HTMLButtonElement>("button.pip");
+      const button = pipButton();
+      expect(button?.disabled).toBe(false);
       expect(button?.textContent).toContain("Picture in picture");
       expect(button?.getAttribute("aria-pressed")).toBe("false");
       button?.click();
@@ -599,6 +608,56 @@ describe("rv-playback", () => {
     const played = vi.spyOn(el, "playAt");
     player?.dispatchEvent(new CustomEvent("rv-play-request", { bubbles: true, composed: true }));
     expect(played).toHaveBeenCalledWith(el._cursor);
+  });
+
+  it("answers the page's keys, but not those of a field, the timeline or a focused button", async () => {
+    const hass = playbackHass();
+    const el = await mount(hass);
+    const player = el.renderRoot.querySelector("rv-player");
+    const frame = player?.shadowRoot?.querySelector<HTMLElement>(".frame");
+    const key = (target: Element | null | undefined, k: string) => {
+      const e = new KeyboardEvent("keydown", { key: k, bubbles: true, composed: true, cancelable: true });
+      target?.dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    const played = vi.spyOn(el, "playAt").mockImplementation(() => Promise.resolve());
+    const cursor = el._cursor ?? 0;
+    // Idle: the arrows move the play point 10 s.
+    expect(key(frame, "ArrowRight")).toBe(true);
+    expect(el._cursor).toBe(cursor + SHORTCUT_STEP_MS);
+    key(frame, "ArrowLeft");
+    expect(el._cursor).toBe(cursor);
+    // K, or Space on the picture: play from there.
+    key(frame, "k");
+    expect(played).toHaveBeenLastCalledWith(cursor);
+    played.mockClear();
+    key(frame, " ");
+    expect(played).toHaveBeenCalledTimes(1);
+    // Space on a button is the button's press.
+    played.mockClear();
+    expect(key(el.renderRoot.querySelector('button[aria-label="Next event"]'), " ")).toBe(false);
+    expect(played).not.toHaveBeenCalled();
+    // "," and "." the events either side.
+    const events = el._day?.events ?? [];
+    key(frame, ",");
+    expect(played).toHaveBeenLastCalledWith(events[0]?.start);
+    // F full screen, M sound.
+    key(frame, "f");
+    expect(player?.full).toBe(true);
+    key(frame, "F");
+    expect(player?.full).toBe(false);
+    expect(player?.muted).toBe(true);
+    key(frame, "m");
+    expect(player?.muted).toBe(false);
+    // The timeline has its own keys; a modifier is the browser's.
+    played.mockClear();
+    const before = el._cursor;
+    key(el.renderRoot.querySelector("rv-timeline"), "k");
+    expect(played).not.toHaveBeenCalled();
+    expect(key(frame, "ArrowRight") && el._cursor !== before).toBe(true);
+    const ctrl = new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, composed: true, cancelable: true });
+    frame?.dispatchEvent(ctrl);
+    expect(ctrl.defaultPrevented).toBe(false);
   });
 
   it("falls back from HD to SD when the main stream fails", async () => {
@@ -899,22 +958,25 @@ describe("rv-playback", () => {
     });
     // No report yet: nothing to copy.
     expect(named("Copy report")).toBeUndefined();
-    expect([...el.renderRoot.querySelectorAll(".check option")].map((o) => o.textContent)).toContain(
+    expect([...el.renderRoot.querySelectorAll(".check .setups label")].map((o) => o.textContent)).toContain(
       "iPhone app, Tailscale",
     );
+    expect(el.renderRoot.querySelector("select")).toBeNull();
     // HD is on for local setups, off for remote ones (it fetches a main recording).
     const hdBox = () =>
       [...el.renderRoot.querySelectorAll<HTMLLabelElement>(".check label")]
         .find((l) => l.textContent.includes("Switch to HD and back"))
         ?.querySelector("input");
-    const setup = el.renderRoot.querySelector<HTMLSelectElement>(".check select");
-    if (!setup) throw new Error("no setup select");
-    setup.value = "iPhone app, Nabu Casa";
-    setup.dispatchEvent(new Event("change"));
+    const setup = (value: string) => {
+      const input = el.renderRoot.querySelector<HTMLInputElement>(`.check .setups input[value="${value}"]`);
+      if (!input) throw new Error(`no setup ${value}`);
+      input.checked = true;
+      input.dispatchEvent(new Event("change"));
+    };
+    setup("iPhone app, Nabu Casa");
     await el.updateComplete;
     expect(hdBox()?.checked).toBe(false);
-    setup.value = "Desktop Chrome, LAN";
-    setup.dispatchEvent(new Event("change"));
+    setup("Desktop Chrome, LAN");
     await el.updateComplete;
     expect(hdBox()?.checked).toBe(true);
     named("Saved reports")?.click();
@@ -1100,9 +1162,9 @@ describe("rv-playback with MSE", () => {
     const el = await mount(hass);
     await el.playAt(T0 + 60 * MIN + 30_000);
     await flush();
-    const select = el.renderRoot.querySelector<HTMLSelectElement>('select[aria-label="Player"]');
-    if (!select) throw new Error("no player select");
-    select.value = "file";
+    const select = el.renderRoot.querySelector<HTMLInputElement>('[aria-label="Player"] input[value="file"]');
+    if (!select) throw new Error("no player choice");
+    select.checked = true;
     select.dispatchEvent(new Event("change"));
     await flush();
     await flush();
@@ -1114,14 +1176,34 @@ describe("rv-playback with MSE", () => {
   it("sets the speed, and shows the recorder's download while a start waits", async () => {
     const hass = mseHass();
     const el = await mount(hass);
-    const speed = el.renderRoot.querySelector<HTMLSelectElement>('select[aria-label="Playback speed"]');
-    if (!speed) throw new Error("no speed select");
-    expect([...speed.options].map((o) => o.textContent)).toEqual(["0.5×", "1×", "2×", "4×", "8×"]);
-    speed.value = "4";
-    speed.dispatchEvent(new Event("change"));
+    const speed = el.renderRoot.querySelector<HTMLElement>('[role="radiogroup"][aria-label="Playback speed"]');
+    if (!speed) throw new Error("no speeds");
+    const speeds = () => [...speed.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+    expect(speeds().map((o) => o.textContent.trim())).toEqual(["0.5×", "1×", "2×", "4×", "8×"]);
+    expect(speeds().map((o) => o.tabIndex)).toEqual([-1, 0, -1, -1, -1]);
+    speeds()[3]?.click();
     await el.updateComplete;
     const player = el.renderRoot.querySelector("rv-player");
     expect(player?.rate).toBe(4);
+    expect(speeds()[3]?.getAttribute("aria-checked")).toBe("true");
+    // One keyboard stop: the arrows move along the speeds.
+    speeds()[3]?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+    await el.updateComplete;
+    expect(player?.rate).toBe(8);
+    speeds()[4]?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true }));
+    await el.updateComplete;
+    expect(player?.rate).toBe(4);
+    // On a phone, one square that cycles through them.
+    const cycle = el.renderRoot.querySelector<HTMLButtonElement>(".speed-cycle");
+    expect(cycle?.getAttribute("aria-label")).toBe("Playback speed: 4×. Change to 8×");
+    cycle?.click();
+    await el.updateComplete;
+    expect(player?.rate).toBe(8);
+    cycle?.click();
+    await el.updateComplete;
+    expect(player?.rate).toBe(0.5);
+    speeds()[3]?.click();
+    await el.updateComplete;
     // The video waits for its first frame (happy-dom would report one at once).
     vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => new Promise<void>(() => undefined));
     await el.playAt(T0 + 60 * MIN + 30_000);
@@ -1513,5 +1595,15 @@ describe("videoCodec", () => {
     expect(videoCodec('video/mp4; codecs="hvc1.1.6.L153.B0"')).toBe("hvc1.1.6.L153.B0");
     expect(videoCodec("")).toBeNull();
     expect(videoCodec(undefined)).toBeNull();
+  });
+});
+
+describe("labels", () => {
+  it("say speeds and spans as a person reads them", () => {
+    expect(rateLabel(0.5)).toBe("0.5×");
+    expect(spanWords(6 * 60 * MIN)).toBe("6 hours");
+    expect(spanWords(60 * MIN)).toBe("1 hour");
+    expect(spanWords(30 * MIN)).toBe("30 minutes");
+    expect(spanWords(MIN)).toBe("1 minute");
   });
 });

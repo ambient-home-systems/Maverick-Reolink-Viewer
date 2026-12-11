@@ -75,6 +75,7 @@ import { icon } from "../icons";
 import { explainPlayback, explainRecordings } from "../playback/explain";
 import { pipSupported } from "../pip";
 import { parseInShort } from "../plain";
+import { ownKeys } from "../keys";
 import { problem } from "../problem";
 import { sharedStyles } from "../styles";
 import type {
@@ -94,6 +95,8 @@ import "./findings";
 import { DAY_EVENT, toast } from "./navigation";
 import { eventLabel, formatLength, pictogram } from "./timetable";
 
+/** The arrow keys move the play point this far. */
+export const SHORTCUT_STEP_MS = 10_000;
 /** Re-read today's timeline this often while the tab is open. */
 export const TODAY_REFRESH_MS = 60_000;
 /**
@@ -236,6 +239,7 @@ export class RvPlayback extends LitElement {
     _scrubPicture: { state: true },
     _calendarOpen: { state: true },
     _pending: { state: true },
+    _more: { state: true },
     number: { attribute: false },
   };
 
@@ -305,6 +309,8 @@ export class RvPlayback extends LitElement {
   declare _calendarOpen: boolean;
   /** A start is on its way: from the press to the first frame ("Starting"). */
   declare _pending: boolean;
+  /** The narrow transport's "More" is open. */
+  declare _more: boolean;
   /** The camera's number on the board (over the picture). */
   declare number: number | undefined;
 
@@ -363,6 +369,7 @@ export class RvPlayback extends LitElement {
     this._hideMotion = false;
     this._calendarOpen = false;
     this._pending = false;
+    this._more = false;
     const now = new Date();
     this._month = { year: now.getFullYear(), month: now.getMonth() + 1 };
     this._monthDays = new Set();
@@ -407,6 +414,7 @@ export class RvPlayback extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    this.addEventListener("keydown", this._onShortcut);
     if (this.hasUpdated) this._observeSizes();
     this._refreshTimer = setInterval(() => {
       if (this._date === this._today && document.visibilityState !== "hidden") {
@@ -418,6 +426,7 @@ export class RvPlayback extends LitElement {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     clearInterval(this._refreshTimer);
+    this.removeEventListener("keydown", this._onShortcut);
     this._sizes?.disconnect();
     this._sizes = undefined;
     this._player?.stop();
@@ -1454,18 +1463,23 @@ export class RvPlayback extends LitElement {
       ${this._checkNote ? html`<div class="banner error" role="alert">${this._checkNote}</div>` : nothing}
       <div class="form">
         <span class="label" id="check-setup">This device and network</span>
-        <div class="field">
-          <select
-            aria-labelledby="check-setup"
-            ?disabled=${running}
-            @change=${(e: Event) => {
-              this._checkSetup = (e.target as HTMLSelectElement).value;
-              this._checkHdPart = hdByDefault(this._checkSetup);
-              rememberSetup(this._checkSetup);
-            }}
-          >
-            ${SETUPS.map((setup) => html`<option .value=${setup} ?selected=${setup === this._checkSetup}>${setup}</option>`)}
-          </select>
+        <div class="field setups" role="radiogroup" aria-labelledby="check-setup">
+          ${SETUPS.map(
+            (setup) => html`<label class="option"
+              ><input
+                type="radio"
+                name="check-setup"
+                .value=${setup}
+                .checked=${setup === this._checkSetup}
+                ?disabled=${running}
+                @change=${() => {
+                  this._checkSetup = setup;
+                  this._checkHdPart = hdByDefault(setup);
+                  rememberSetup(setup);
+                }}
+              /><span>${setup}</span></label
+            >`,
+          )}
         </div>
         <span class="label">Also</span>
         <div class="field stack">
@@ -1568,90 +1582,228 @@ export class RvPlayback extends LitElement {
   }
 
   private _renderToolbar(): TemplateResult {
-    const span = this._view.span;
-    return html`<div class="toolbar">
+    const playing = this._player?.paused === false;
+    const rateAt = RATES.indexOf(this._rate as (typeof RATES)[number]);
+    const nextRate = RATES[(rateAt + 1) % RATES.length] ?? 1;
+    const pip = this._player?.pip === true;
+    const pipLabel = pip ? "Leave picture in picture" : "Picture in picture";
+    const canPip = this._playing !== undefined && pipSupported();
+    return html`<div
+      class="toolbar ${this._more ? "more-open" : ""}"
+      @keydown=${(e: KeyboardEvent) => {
+        if (e.key !== "Escape" || !this._more) return;
+        e.stopPropagation();
+        this._more = false;
+        this.renderRoot.querySelector<HTMLButtonElement>(".more")?.focus();
+      }}
+      @focusout=${(e: FocusEvent) => {
+        const toolbar = e.currentTarget as HTMLElement;
+        if (this._more && !toolbar.contains(e.relatedTarget as Node | null)) this._more = false;
+      }}
+    >
       <div class="group transport">
-        <button aria-label="Previous event" title="Previous event" @click=${() => {
+        <button class="square" aria-label="Previous event" title="Previous event" @click=${() => {
           this._jump(-1);
         }}>${icon("previous")}</button>
         <button
-          class="play"
-          aria-label=${this._player?.paused === false ? "Pause" : "Play"}
+          class="primary play"
+          aria-label=${playing ? "Pause" : "Play"}
+          title=${playing ? "Pause" : "Play"}
           aria-busy=${this._pending ? "true" : "false"}
           @click=${() => {
-            const player = this._player;
-            if (!player?.current) {
-              if (this._cursor !== undefined) void this.playAt(this._cursor);
-            } else if (player.paused) player.resume();
-            else player.pause();
-            this.requestUpdate();
+            this._togglePlay();
           }}
-        >${icon(this._player?.paused === false ? "pause" : "play")}</button>
-        <button aria-label="Next event" title="Next event" @click=${() => {
+        >${icon(playing ? "pause" : "play")}</button>
+        <button class="square" aria-label="Next event" title="Next event" @click=${() => {
           this._jump(1);
         }}>${icon("next")}</button>
       </div>
-      <div class="group" role="group" aria-label="Zoom">
-        <button aria-label="Zoom out" ?disabled=${stepZoom(span, -1) === undefined} @click=${() => this._timeline?.zoom(-1)}>${icon("minus")}</button>
-        <span class="zoom">${zoomLabel(this._view.span)}</span>
-        <button
-          aria-label="Zoom in"
-          ?disabled=${stepZoom(span, 1) === undefined}
-          @click=${() => this._timeline?.zoom(1)}
-        >${icon("plus")}</button>
+      <div
+        class="seg speed"
+        role="radiogroup"
+        aria-label="Playback speed"
+        @keydown=${(e: KeyboardEvent) => {
+          this._onSpeedKey(e);
+        }}
+      >
+        ${RATES.map(
+          (rate) => html`<button
+            role="radio"
+            aria-checked=${rate === this._rate ? "true" : "false"}
+            tabindex=${rate === this._rate ? "0" : "-1"}
+            aria-label=${`${rateLabel(rate)} speed`}
+            title=${`${rateLabel(rate)} speed`}
+            @click=${() => {
+              this._setRate(rate);
+            }}
+          >${rateLabel(rate)}</button>`,
+        )}
       </div>
-      <div class="group quality" role="group" aria-label="Quality">
+      <button
+        class="square speed-cycle"
+        aria-label=${`Playback speed: ${rateLabel(this._rate)}. Change to ${rateLabel(nextRate)}`}
+        title=${`Playback speed: ${rateLabel(this._rate)}`}
+        @click=${() => {
+          this._setRate(nextRate);
+        }}
+      >${rateLabel(this._rate)}</button>
+      <div class="seg quality" role="group" aria-label="Quality">
         <button
-          class="seg"
           aria-pressed=${this._stream === "sub" ? "true" : "false"}
+          title="SD: the camera's smaller stream, quick to start"
           @click=${() => {
             this._setStream("sub");
           }}
         >SD</button>
         <button
-          class="seg"
           aria-pressed=${this._stream === "main" ? "true" : "false"}
           ?disabled=${!this._hd.main}
-          title=${this._hd.reason}
+          title=${this._hd.main ? "HD: the camera's full stream" : this._hd.reason}
           @click=${() => {
             this._setStream("main");
           }}
         >HD</button>
       </div>
-      <div class="group">
-        <label class="speed"
-          >Speed
-          <select
-            aria-label="Playback speed"
-            @change=${(e: Event) => {
-              this._setRate(Number((e.target as HTMLSelectElement).value));
-            }}
-          >
-            ${RATES.map((rate) => html`<option .value=${String(rate)} ?selected=${rate === this._rate}>${rate}×</option>`)}
-          </select></label
-        >
-        ${this._playing && pipSupported()
-          ? html`<button
-              class="pip"
-              aria-pressed=${this._player?.pip ? "true" : "false"}
-              title="Keep watching in a small window over other windows and apps"
-              @click=${() => void this._player?.togglePip()}
-            >
-              ${icon("pip")}Picture in picture
-            </button>`
-          : nothing}
+      <button
+        class="square more"
+        aria-label="More: picture in picture, save, download"
+        title="More"
+        aria-expanded=${this._more ? "true" : "false"}
+        aria-controls="secondary"
+        @click=${() => {
+          this._more = !this._more;
+        }}
+      >${icon("more")}</button>
+      <div class="secondary" id="secondary" role="group" aria-label="Recording">
+        <button
+          class="action"
+          aria-pressed=${pip ? "true" : "false"}
+          aria-label=${pipLabel}
+          title=${canPip ? "Keep watching in a small window over other windows and apps" : pipSupported() ? "Play a recording first" : "This browser has no picture in picture"}
+          ?disabled=${!canPip}
+          @click=${() => {
+            this._more = false;
+            void this._player?.togglePip();
+          }}
+        >${icon("pip")}<span class="text">${pipLabel}</span></button>
         ${this._renderSave()}
         ${this._playing
           ? html`<a
-              class="download"
+              class="action"
               href=${this._playing.clip_url}
               download
+              aria-label="Download recording"
               title="The whole recording this moment is in"
-              >${icon("download")}Download recording</a
+              @click=${() => {
+                this._more = false;
+              }}
+              >${icon("download")}<span class="text">Download recording</span></a
             >`
-          : nothing}
+          : html`<button class="action" disabled aria-label="Download recording" title="Play a recording first">
+              ${icon("download")}<span class="text">Download recording</span>
+            </button>`}
       </div>
     </div>`;
+  }
+
+  /** The timeline's span: out, the span shown, in. */
+  private _renderZoom(): TemplateResult {
+    const span = this._view.span;
+    return html`<div class="zoom-step" role="group" aria-label="Zoom">
+      <button
+        class="square"
+        aria-label="Zoom out"
+        title="Zoom out"
+        ?disabled=${stepZoom(span, -1) === undefined}
+        @click=${() => this._timeline?.zoom(-1)}
+      >${icon("minus")}</button>
+      <span class="span" title=${`Showing ${spanWords(span)}`}>${zoomLabel(span)}</span>
+      <button
+        class="square"
+        aria-label="Zoom in"
+        title="Zoom in"
+        ?disabled=${stepZoom(span, 1) === undefined}
+        @click=${() => this._timeline?.zoom(1)}
+      >${icon("plus")}</button>
+    </div>`;
+  }
+
+  /**
+   * The page's keys, with the focus in it (not in a field, the timeline or
+   * the calendar, which have their own): Space or K play and pause, the
+   * arrows move 10 s, "," and "." the previous and next event, F full
+   * screen, M sound. (The cameras' numbers are the tab's: rv-playback-view.)
+   */
+  private readonly _onShortcut = (e: KeyboardEvent): void => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || ownKeys(e)) return;
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    switch (key) {
+      case " ":
+        // On a button or a link, Space is its press.
+        if (e.composedPath().some((n) => n instanceof HTMLElement && /^(BUTTON|A|SUMMARY)$/.test(n.tagName))) return;
+        this._togglePlay();
+        break;
+      case "k":
+        this._togglePlay();
+        break;
+      case "ArrowLeft":
+      case "ArrowRight":
+        this._step(key === "ArrowLeft" ? -SHORTCUT_STEP_MS : SHORTCUT_STEP_MS);
+        break;
+      case ",":
+        this._jump(-1);
+        break;
+      case ".":
+        this._jump(1);
+        break;
+      case "f":
+        this._player?.toggleFull();
+        break;
+      case "m":
+        this._player?.toggleSound();
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+  };
+
+  /** Move the play point by `ms` (playing: plays from there). */
+  private _step(ms: number): void {
+    const day = this._day;
+    const from = this._player?.time ?? this._cursor;
+    if (!day || from === undefined) return;
+    const to = Math.min(Math.max(from + ms, day.start), Math.min(day.end, day.now));
+    if (this._player?.current) {
+      void this.playAt(to);
+      return;
+    }
+    this._cursor = to;
+    this._view = centreOn(this._view, to, day);
+  }
+
+  /** Play or pause; nothing loaded yet, play from the play point. */
+  private _togglePlay(): void {
+    const player = this._player;
+    if (!player?.current) {
+      if (this._cursor !== undefined) void this.playAt(this._cursor);
+    } else if (player.paused) player.resume();
+    else player.pause();
+    this.requestUpdate();
+  }
+
+  /** The speeds are one keyboard stop: the arrows move along them. */
+  private _onSpeedKey(e: KeyboardEvent): void {
+    const at = RATES.indexOf(this._rate as (typeof RATES)[number]);
+    const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const rate = RATES[Math.min(RATES.length - 1, Math.max(0, at + step))] ?? 1;
+    this._setRate(rate);
+    void this.updateComplete.then(() => {
+      this.renderRoot.querySelector<HTMLButtonElement>('.speed [aria-checked="true"]')?.focus();
+    });
   }
 
   /** The event at the play position, while one plays: "Save event" saves it. */
@@ -1660,31 +1812,38 @@ export class RvPlayback extends LitElement {
     return eventToSave(this._day?.events ?? [], this._cursor);
   }
 
-  /** "Save event", "Saving event…", then the saved clip's link. */
-  private _renderSave(): TemplateResult | typeof nothing {
+  /** "Save event", "Saving event…", then the saved clip's link (said to a screen reader). */
+  private _renderSave(): TemplateResult {
     const event = this._eventToSave();
-    if (!event || !this._playing) return nothing;
-    const key = saveKey(this._playing, event);
-    const saving = this._saving?.key === key ? this._saving : undefined;
+    const playing = this._playing;
+    const key = event && playing ? saveKey(playing, event) : undefined;
+    const saving = key !== undefined && this._saving?.key === key ? this._saving : undefined;
     if (saving?.clip) {
-      return html`<a
-        class="download saved"
-        href=${saving.clip.url}
-        download=${saving.clip.name}
-        title=${saving.clip.name}
-        >${icon("download")}Event saved (${clipSize(saving.clip.size)})</a
+      return html`<span role="status" class="saved-status"
+        ><a
+          class="action saved"
+          href=${saving.clip.url}
+          download=${saving.clip.name}
+          aria-label=${`Event saved (${clipSize(saving.clip.size)})`}
+          title=${saving.clip.name}
+          >${icon("download")}<span class="text">Event saved (${clipSize(saving.clip.size)})</span></a
+        ></span
       >`;
     }
     const busy = saving !== undefined;
     // One at a time (the server makes them in turn).
     const another = this._saving !== undefined && !this._saving.clip;
     return html`<button
-      class="save"
-      ?disabled=${busy || another}
-      title="An MP4 of this event, with a few seconds before and after"
-      @click=${() => void this._saveEvent(event)}
+      class="action save"
+      ?disabled=${!event || busy || another}
+      aria-label=${busy ? "Saving event…" : "Save event"}
+      title=${event ? "An MP4 of this event, with a few seconds before and after" : "Play an event first"}
+      @click=${() => {
+        this._more = false;
+        if (event) void this._saveEvent(event);
+      }}
     >
-      ${icon("download")}${busy ? "Saving event…" : "Save event"}
+      ${icon("download")}<span class="text">${busy ? "Saving event…" : "Save event"}</span>
     </button>`;
   }
 
@@ -1709,8 +1868,8 @@ export class RvPlayback extends LitElement {
       // Downloaded even if another camera or day is on screen by now: it was asked for.
       const clip = await saveEventClip(hass, ref, event.start, event.end, typeLabel(type));
       this._saving = { key, clip };
+      // The link that takes its place says it (no toast over the control just pressed).
       download(this.renderRoot, clip.url, clip.name);
-      toast(this, `Saved ${clip.name}`);
     } catch (err) {
       this._saving = undefined;
       toast(this, `Could not save the event: ${toError(err).message}`, "error");
@@ -1826,15 +1985,24 @@ export class RvPlayback extends LitElement {
         <dt>Player</dt>
         <dd>
           ${describePlayer(this._player)}
-          <select
-            aria-label="Player"
-            @change=${(e: Event) => {
-              this._setMode((e.target as HTMLSelectElement).value as PlayerMode);
-            }}
-          >
-            <option value="auto" ?selected=${this._mode === "auto"}>MSE where possible</option>
-            <option value="file" ?selected=${this._mode === "file"}>File player only</option>
-          </select>
+          <span class="modes" role="radiogroup" aria-label="Player">
+            ${([
+              ["auto", "MSE where possible"],
+              ["file", "File player only"],
+            ] as const).map(
+              ([mode, label]) => html`<label class="option"
+                ><input
+                  type="radio"
+                  name="player-mode"
+                  .value=${mode}
+                  .checked=${this._mode === mode}
+                  @change=${() => {
+                    this._setMode(mode);
+                  }}
+                /><span>${label}</span></label
+              >`,
+            )}
+          </span>
         </dd>
         <dt>Pictures while dragging</dt>
         <dd>${describeScrub(m.scrub, this._scrubber?.unavailable === true, this._scrubView?.path)}</dd>
@@ -1903,6 +2071,7 @@ export class RvPlayback extends LitElement {
           ? problem(explainPlayback(this._playFailure), `Playback failed: ${this._playFailure}`, { help: "recordings" })
           : nothing}
         <div class="timeline-wrap">
+          <div class="timeline-head">${this._renderZoom()}</div>
           ${this._renderHover()}
           <rv-timeline
             .day=${day}
@@ -2184,6 +2353,11 @@ export class RvPlayback extends LitElement {
         .chip {
           min-height: 44px;
         }
+        /* The transport itself (its own container cannot ask its own width). */
+        .deck .toolbar {
+          gap: 8px;
+          height: 44px;
+        }
       }
       @supports (height: 100svh) {
         @container (max-width: 600px) {
@@ -2235,110 +2409,191 @@ export class RvPlayback extends LitElement {
         object-fit: cover;
         background: var(--rv-board);
       }
+      /* The transport: one row that never wraps nor changes height. Its own
+         container: what fits decides how the speeds and the actions show. */
       .toolbar {
+        position: relative;
+        container: transport / inline-size;
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
-        gap: 10px 22px;
-        padding-top: 2px;
+        gap: 14px;
+        height: 40px;
       }
-      .group {
+      .toolbar button,
+      .toolbar .action {
+        min-height: 0;
+        height: 40px;
+        box-sizing: border-box;
+      }
+      .toolbar .group {
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
-        gap: 8px 6px;
+        gap: 8px;
       }
-      .group > button {
+      .square {
         width: 40px;
         padding: 0;
         display: grid;
         place-items: center;
       }
-      /* Buttons with words keep them on one line (Picture in picture, Save event). */
-      .group > button.pip,
-      .group > button.save {
-        width: auto;
-        padding: 0 12px;
-        white-space: nowrap;
+      .toolbar button.play {
+        width: 56px;
+        padding: 0;
+        display: grid;
+        place-items: center;
       }
-      .group > .download {
-        white-space: nowrap;
+      .toolbar button.play[aria-busy="true"] svg {
+        opacity: 0.6;
       }
-      .group > button.play {
-        width: 48px;
-        background: var(--rv-text);
-        border-color: var(--rv-text);
-        color: var(--rv-ground);
+      /* Segments: one outline, the chosen one ink-filled. */
+      .seg {
+        display: flex;
+        flex: none;
       }
-      .group > button.play:hover {
-        background: var(--rv-text);
-        opacity: 0.88;
-      }
-      .zoom {
-        min-width: 48px;
-        text-align: center;
-        font-family: var(--rv-font-cond);
-        font-size: 17px;
-        font-weight: 600;
-      }
-      .quality {
-        gap: 0;
-      }
-      .group > button.seg {
-        width: 46px;
+      .seg button {
+        min-width: 44px;
+        padding: 0 8px;
+        border-radius: 0;
         font-family: var(--rv-font-cond);
         font-size: 16px;
         font-weight: 600;
+        font-variant-numeric: tabular-nums;
       }
-      .group > button.seg + button.seg {
+      .seg button + button {
         margin-left: -1px;
       }
-      .group > button.seg[aria-pressed="true"] {
+      .seg button[aria-checked="true"],
+      .seg button[aria-pressed="true"] {
+        position: relative;
         background: var(--rv-text);
         border-color: var(--rv-text);
         color: var(--rv-ground);
       }
       .speed {
+        margin-left: auto;
+      }
+      .speed-cycle {
+        display: none;
+        margin-left: auto;
+        font-family: var(--rv-font-cond);
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .more {
+        display: none;
+      }
+      /* What a recording playing allows: quiet, always there, dimmed until then. */
+      .secondary {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .action {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        color: var(--rv-muted);
+        padding: 0 8px;
+        border-color: transparent;
+        background: transparent;
+        color: var(--rv-text);
         font-size: 15px;
-      }
-      .speed select {
-        min-height: 36px;
-      }
-      button.pip,
-      button.save {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        margin-left: 6px;
-      }
-      button.pip svg,
-      button.save svg {
-        width: 18px;
-        height: 18px;
-      }
-      button.pip[aria-pressed="true"] {
-        background: var(--rv-text);
-        border-color: var(--rv-text);
-        color: var(--rv-ground);
-      }
-      .download {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        margin-left: 6px;
         font-weight: 500;
+        white-space: nowrap;
         text-decoration: none;
       }
-      .download:hover {
+      a.action:hover {
         text-decoration: underline;
       }
-      .download svg {
-        width: 18px;
-        height: 18px;
+      .action:disabled {
+        opacity: 0.45;
+      }
+      .action svg {
+        flex: none;
+        width: 20px;
+        height: 20px;
+      }
+      .action[aria-pressed="true"] {
+        background: var(--rv-text);
+        color: var(--rv-ground);
+      }
+      .saved-status {
+        display: contents;
+      }
+      /* Not room for the actions' words: their icons, titled. */
+      @container transport (max-width: 1000px) {
+        .action {
+          width: 40px;
+          padding: 0;
+          justify-content: center;
+        }
+        .action .text {
+          display: none;
+        }
+      }
+      /* A phone: the speeds one square that cycles, the actions behind "More". */
+      @container transport (max-width: 576px) {
+        .toolbar button,
+        .toolbar .action {
+          height: 44px;
+        }
+        .square {
+          width: 44px;
+        }
+        .speed {
+          display: none;
+        }
+        .speed-cycle,
+        .more {
+          display: grid;
+        }
+        .secondary {
+          display: none;
+          position: absolute;
+          right: 0;
+          top: calc(100% + 4px);
+          z-index: 4;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 0;
+          padding: 4px;
+          background: var(--rv-ground);
+          border: 1px solid var(--rv-rule-strong);
+        }
+        .more-open .secondary {
+          display: flex;
+        }
+        .secondary .action {
+          width: auto;
+          padding: 0 14px 0 8px;
+          justify-content: flex-start;
+        }
+        .secondary .action .text {
+          display: inline;
+        }
+      }
+      /* The timeline's head: its span, out and in. */
+      .timeline-head {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 4px;
+      }
+      .zoom-step {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .zoom-step .square {
+        width: 34px;
+        height: 34px;
+        min-height: 0;
+      }
+      .zoom-step .span {
+        min-width: 44px;
+        text-align: center;
+        font-family: var(--rv-font-cond);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--rv-muted);
       }
       .filters {
         display: flex;
@@ -2395,6 +2650,17 @@ export class RvPlayback extends LitElement {
       }
       .debug dl {
         font-size: 13px;
+      }
+      .setups {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 4px 14px;
+      }
+      .modes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        margin-top: 4px;
       }
       .tech {
         margin-top: 12px;
@@ -2596,6 +2862,21 @@ function rememberSetup(setup: string): void {
   } catch {
     // Not remembered.
   }
+}
+
+/** "0.5×", "1×". */
+export function rateLabel(rate: number): string {
+  return `${String(rate)}×`;
+}
+
+/** "6 hours", "30 minutes", "1 hour". */
+export function spanWords(span: number): string {
+  if (span >= 3_600_000) {
+    const hours = Math.round(span / 3_600_000);
+    return `${String(hours)} ${hours === 1 ? "hour" : "hours"}`;
+  }
+  const minutes = Math.round(span / MINUTE);
+  return `${String(minutes)} ${minutes === 1 ? "minute" : "minutes"}`;
 }
 
 function zoomLabel(span: number): string {
