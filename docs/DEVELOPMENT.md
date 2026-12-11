@@ -44,6 +44,7 @@ custom_components/reolink_viewer/
   sensor.py          # the recording cache's size (diagnostic, off by default)
   device_trigger.py  # "Something unusual seen on <camera>", on Reolink Viewer's device
   diagnostics.py     # Download diagnostics (redacted; no camera I/O)
+  issues.py          # repair issues: needs an update, live view unavailable
   icons.json
   models.py          # runtime data of the config entry
   translations/en.json

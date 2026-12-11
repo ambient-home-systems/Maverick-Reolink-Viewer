@@ -1,5 +1,6 @@
 """Reolink Viewer: a companion panel for HA's Reolink integration."""
 
+from collections.abc import Awaitable, Callable
 import hashlib
 import logging
 from pathlib import Path
@@ -10,7 +11,8 @@ from homeassistant.components.ffmpeg import get_ffmpeg_manager
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import Event, HomeAssistant, callback
-from homeassistant.helpers import config_validation as cv, issue_registry as ir
+from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.start import async_at_started
@@ -19,7 +21,7 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util.hass_dict import HassKey
 from homeassistant.util.ssl import SSLCipherList
 
-from . import bridge, devices
+from . import bridge, devices, issues
 from .baichuan_source import BaichuanSource
 from .checks import CheckReports
 from .clips import EventClips
@@ -39,7 +41,6 @@ from .const import (
     EVENT_CLIPS_DIR,
     FRONTEND_DIST_DIR,
     GO2RTC_DIR,
-    ISSUE_INCOMPATIBLE,
     LIVE_IMAGES_DIR,
     NVR_HOST_CONCURRENCY,
     NVR_STREAM_BUDGET,
@@ -135,38 +136,19 @@ async def async_setup_entry(
     # Read from disk, so not in the event loop: kept for the checks after.
     await hass.async_add_executor_job(bridge.library_version)
     compat = bridge.async_check_compat(hass)
-    if compat.ok:
-        ir.async_delete_issue(hass, DOMAIN, ISSUE_INCOMPATIBLE)
-    else:
-        _LOGGER.error(
-            "Reolink Viewer cannot use the Reolink integration's internals (reolink-aio"
-            " %s): %s. Running in degraded mode: live view, recordings and events"
-            " are off and the panel lists devices from the device registry only",
-            compat.reolink_aio_version,
-            "; ".join(compat.errors),
-        )
-        ir.async_create_issue(
-            hass,
-            DOMAIN,
-            ISSUE_INCOMPATIBLE,
-            is_fixable=False,
-            severity=ir.IssueSeverity.ERROR,
-            translation_key=ISSUE_INCOMPATIBLE,
-            translation_placeholders={"errors": "; ".join(compat.errors)},
-        )
-
+    issues.async_report_compat(hass, compat, None)
     scheduler = Scheduler(
         default_limit=DEFAULT_HOST_CONCURRENCY,
         default_stream_limit=DEFAULT_STREAM_BUDGET,
         resolver=lambda entry_id: host_limits(hass, entry_id),
     )
     cache_dir = Path(hass.config.cache_path(DOMAIN))
-    # Phase 5b/5c: deep starts over the Reolink protocol, unless turned off.
+    # Deep starts over the Reolink protocol, unless turned off.
     baichuan = BaichuanSource(
         hass,
         scheduler,
         enabled=lambda: (
-            compat.ok
+            entry.runtime_data.compat_ok
             and bool(
                 entry.options.get(CONF_BAICHUAN_DEEP_START, DEFAULT_BAICHUAN_DEEP_START)
             )
@@ -200,20 +182,10 @@ async def async_setup_entry(
         thumbnails=thumbnails,
         store=KeyFrameStore(hass, cache_dir / SCRUB_CACHE_DIR, SCRUB_STORE_BYTES),
     )
-    check_reports = CheckReports(hass)
-    seen = SeenStore(hass)
-    wall = WallStore(hass)
-    await vod_cache.async_setup()
-    # Phase 11 step 2: "Save event" (clips cut from the cached copies).
+    # "Save event" (clips cut from the cached copies).
     clips = EventClips(
         hass, vod_cache, cache_dir / EVENT_CLIPS_DIR, get_ffmpeg_manager(hass).binary
     )
-    await clips.async_setup()
-    await thumbnails.async_setup()
-    await scrub.store.async_setup()
-    await check_reports.async_load()
-    await seen.async_load()
-    await wall.async_load()
     # go2rtc starts on the first live request.
     live = LiveService(
         hass,
@@ -223,20 +195,26 @@ async def async_setup_entry(
         ffmpeg=get_ffmpeg_manager(hass).binary,
         images_dir=cache_dir / LIVE_IMAGES_DIR,
     )
-    await live.images.async_setup()
+    live.server.on_availability = lambda error: issues.async_report_live_view(
+        hass, error
+    )
     journal = Journal(
-        hass, lambda: devices.async_detection_sensors(hass, degraded=not compat.ok)
+        hass,
+        lambda: devices.async_detection_sensors(
+            hass, degraded=not entry.runtime_data.compat_ok
+        ),
     )
     unusual = Unusual(
         hass,
         journal_path(hass),
-        hosts=lambda: devices.async_camera_hosts(hass, degraded=not compat.ok),
+        hosts=lambda: devices.async_camera_hosts(
+            hass, degraded=not entry.runtime_data.compat_ok
+        ),
         version=str((await async_get_integration(hass, DOMAIN)).version),
     )
     # The learning check's record of each event fired (kept between restarts).
     fired = FiredLog(hass)
-    await fired.async_load()
-    # Phase 8 step 4: each detection scored as it begins and ends.
+    # Each detection scored as it begins and ends.
     watch = UnusualWatch(
         hass,
         flush=journal.async_flush,
@@ -252,34 +230,44 @@ async def async_setup_entry(
         vod_cache=vod_cache,
         baichuan=baichuan,
         thumbnails=thumbnails,
-        check_reports=check_reports,
-        seen=seen,
+        check_reports=CheckReports(hass),
+        seen=SeenStore(hass),
         discovery=Discovery(hass, entry.entry_id),
         live=live,
-        compat_ok=compat.ok,
+        compat=compat,
         journal=journal,
         unusual=unusual,
         watch=watch,
         fired=fired,
-        wall=wall,
+        wall=WallStore(hass),
         scrub=scrub,
         clips=clips,
         factory=FactoryValues(scheduler),
     )
+    await _async_prepare_folders(entry.runtime_data, cache_dir)
+    await entry.runtime_data.check_reports.async_load()
+    await entry.runtime_data.seen.async_load()
+    await entry.runtime_data.wall.async_load()
+    await fired.async_load()
     entry.async_on_unload(journal.listen_detections(watch.detected))
     entry.async_on_unload(watch.async_stop)
     entry.async_on_unload(fired.async_stop)
     await _async_apply_learning(hass, entry)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     async_register_shared_device(hass, entry.entry_id)
+    # Before the platforms: their entities follow the check's result.
+    entry.async_on_unload(
+        entry.runtime_data.discovery.async_subscribe(
+            lambda: _async_check_compat(hass, entry)
+        )
+    )
     entry.runtime_data.discovery.async_start(entry)
 
     async def stop_live(_event: Event) -> None:
         # Not left running past Home Assistant (it would hold its ports).
         await live.async_shutdown()
         # What the journal has not written yet.
-        if entry.runtime_data.journal is not None:
-            await entry.runtime_data.journal.async_stop()
+        await journal.async_stop()
 
     entry.async_on_unload(
         hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, stop_live)
@@ -293,7 +281,7 @@ async def async_setup_entry(
     def started(_hass: HomeAssistant) -> None:
         # The streams the cameras' switches keep warm, which come up once
         # Home Assistant runs (Reolink too).
-        if compat.ok:
+        if entry.runtime_data.compat_ok:
             live.warm.start()
 
     entry.async_on_unload(async_at_started(hass, started))
@@ -302,7 +290,7 @@ async def async_setup_entry(
     def keep_today(_now: Any) -> None:
         # Today's timeline of each playable camera, caught up in the background
         # (v0.63.14): the panel shows it at once at any time.
-        if not bridge.async_check_compat(hass).ok:
+        if not entry.runtime_data.compat_ok:
             return
         entry.async_create_background_task(
             hass,
@@ -345,13 +333,11 @@ async def _async_apply_learning(
 ) -> None:
     """Keep the detection journal while "Learn what is normal" is on; else none.
 
-    While it is on, the model (Phase 8 step 2) is built from it once Home
-    Assistant has started and the head start is imported, again each night,
-    and again when its options change.
+    While it is on, the model is built from it once Home Assistant has started
+    and the head start is imported, again each night, and again when its
+    options change.
     """
     journal, unusual = entry.runtime_data.journal, entry.runtime_data.unusual
-    if journal is None or unusual is None:
-        return
     signals = [str(e) for e in entry.options.get(CONF_UNUSUAL_SIGNALS) or []]
     changed = unusual.configure(
         sensitivity=entry.options.get(CONF_UNUSUAL_SENSITIVITY, DEFAULT_SENSITIVITY),
@@ -364,13 +350,12 @@ async def _async_apply_learning(
         unusual.async_cancel()
         unusual.forget()
         await journal.async_delete()
-        if watch is not None:
-            watch.async_stop()  # its sensors unavailable
+        watch.async_stop()  # its sensors unavailable
         return
     starting = not journal.running
     await journal.async_set_signals(signals)
     await journal.async_start()
-    if watch is not None and starting:
+    if starting:
         watch.async_stop()  # its sensors available again, and off
     if not (starting or changed):
         return
@@ -413,17 +398,56 @@ async def async_unload_entry(
     """Unload the entry."""
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
-    if entry.runtime_data.unusual is not None:
-        entry.runtime_data.unusual.async_cancel()
-    if entry.runtime_data.journal is not None:
-        await entry.runtime_data.journal.async_stop()
     frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
-    if entry.runtime_data.live is not None:
-        await entry.runtime_data.live.async_shutdown()
-    if entry.runtime_data.baichuan is not None:
-        await entry.runtime_data.baichuan.async_shutdown()
-    if entry.runtime_data.clips is not None:
-        await entry.runtime_data.clips.async_shutdown()
-    await entry.runtime_data.vod_cache.async_shutdown()
-    await entry.runtime_data.scheduler.async_shutdown()
+    await _async_shut_down(entry.runtime_data)
+    issues.async_clear(hass)
     return True
+
+
+@callback
+def _async_check_compat(hass: HomeAssistant, entry: ReolinkViewerConfigEntry) -> None:
+    """Check again whether the bridge works: at setup and as Reolink entries change.
+
+    A Reolink entry that loads after Reolink Viewer (a slow camera, a reload)
+    can end degraded mode, or start it; the entities follow on the same run.
+    """
+    data = entry.runtime_data
+    previous, data.compat = data.compat, bridge.async_check_compat(hass)
+    issues.async_report_compat(hass, data.compat, previous)
+    if data.compat.ok and not previous.ok and hass.is_running:
+        data.live.warm.start()
+
+
+async def _async_prepare_folders(data: ReolinkViewerData, cache_dir: Path) -> None:
+    """Make the cache folders and read what they hold; retry setup if one fails."""
+    folders: list[tuple[str, Callable[[], Awaitable[None]]]] = [
+        (VOD_CACHE_DIR, data.vod_cache.async_setup),
+        (EVENT_CLIPS_DIR, data.clips.async_setup),
+        (THUMB_CACHE_DIR, data.thumbnails.async_setup),
+        (SCRUB_CACHE_DIR, data.scrub.store.async_setup),
+        (LIVE_IMAGES_DIR, data.live.images.async_setup),
+    ]
+    for folder, setup in folders:
+        try:
+            await setup()
+        except OSError as err:
+            await _async_shut_down(data)
+            raise ConfigEntryNotReady(
+                translation_domain=DOMAIN,
+                translation_key="cache_unavailable",
+                translation_placeholders={
+                    "folder": str(cache_dir / folder),
+                    "error": err.strerror or str(err),
+                },
+            ) from err
+
+
+async def _async_shut_down(data: ReolinkViewerData) -> None:
+    """Stop everything that runs, at unload or when setup gives up."""
+    data.unusual.async_cancel()
+    await data.journal.async_stop()
+    await data.live.async_shutdown()
+    await data.baichuan.async_shutdown()
+    await data.clips.async_shutdown()
+    await data.vod_cache.async_shutdown()
+    await data.scheduler.async_shutdown()

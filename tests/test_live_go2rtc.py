@@ -20,8 +20,8 @@ from pytest_homeassistant_custom_component.typing import (
 )
 
 from custom_components.reolink_viewer.fmp4 import fragment_runs, init_tracks
-from custom_components.reolink_viewer.live import views as live_views
-from custom_components.reolink_viewer.live.binary import Binary
+from custom_components.reolink_viewer.live import go2rtc, views as live_views
+from custom_components.reolink_viewer.live.binary import Binary, BinaryError
 from custom_components.reolink_viewer.live.go2rtc import Go2rtcServer
 from homeassistant.core import HomeAssistant
 
@@ -154,6 +154,44 @@ async def test_go2rtc_runs_supervised(
         assert process is not None
         assert process.returncode is not None
         assert server.status()["state"] == "stopped"
+
+
+async def test_availability_is_told(
+    hass: HomeAssistant,
+    tmp_path: Path,
+    go2rtc_binary: str,
+    monkeypatch: pytest.MonkeyPatch,
+    socket_enabled: None,
+) -> None:
+    """Told once when go2rtc cannot run, and once when it runs again."""
+    monkeypatch.setattr(go2rtc, "BACKOFF_S", (0.01,))
+    told: list[str | None] = []
+    recovered = asyncio.Event()
+    attempts = 0
+
+    def tell(error: str | None) -> None:
+        told.append(error)
+        if error is None:
+            recovered.set()
+
+    async def find() -> Binary:
+        nonlocal attempts
+        attempts += 1
+        if attempts <= 3:
+            raise BinaryError("go2rtc download failed: HTTP 503")
+        return Binary(go2rtc_binary, "1.9.14", "system")
+
+    async with ClientSession() as session:
+        server = Go2rtcServer(
+            hass, tmp_path / "work", lambda: session, ffmpeg=None, find_binary=find
+        )
+        server.on_availability = tell
+        await server.async_start()
+        async with asyncio.timeout(10):
+            await recovered.wait()
+        assert server.state == "running"
+        await server.async_stop()
+    assert told == ["go2rtc download failed: HTTP 503", None]
 
 
 # ---- Through Home Assistant: the live commands and views ----

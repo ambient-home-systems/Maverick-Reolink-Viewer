@@ -71,8 +71,6 @@ async def async_setup_entry(
     """Add a camera entity per mains-powered camera while the option is on."""
     data = entry.runtime_data
     live = data.live
-    if live is None or not data.compat_ok:
-        return
     cameras: dict[str, ViewerCamera] = {}
 
     @callback
@@ -81,6 +79,8 @@ async def async_setup_entry(
             cameras.clear()
             async_remove_entities(hass, entry.entry_id, Platform.CAMERA)
             return
+        if not data.compat_ok:
+            return  # degraded mode: none, until a Reolink entry loads that works
         sources = devices.async_image_sources(hass)
         new = []
         for camera_id, found in sources.items():

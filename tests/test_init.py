@@ -16,15 +16,20 @@ from custom_components.reolink_viewer.const import (
     CONF_BAICHUAN_DEEP_START,
     DOMAIN,
     ISSUE_INCOMPATIBLE,
+    ISSUE_LIVE_UNAVAILABLE,
     PANEL_COMPONENT_NAME,
     PANEL_URL_PATH,
     STATIC_URL_PATH,
+    THUMB_CACHE_DIR,
 )
+from custom_components.reolink_viewer.scheduler import Scheduler
+from custom_components.reolink_viewer.thumbnails import ThumbnailService
+from custom_components.reolink_viewer.vodcache import VodCache
 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL, DATA_PANELS
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 
@@ -193,3 +198,117 @@ async def test_leftovers_of_removed_features_are_deleted(
     assert "reolink_viewer.soak" not in hass_storage
     assert "reolink_viewer.card_log" not in hass_storage
     assert not await hass.async_add_executor_job(integrity.exists)
+
+
+async def test_a_cache_folder_that_cannot_be_used(
+    hass: HomeAssistant, loaded_reolink: MockConfigEntry, viewer_entry: MockConfigEntry
+) -> None:
+    """Setup is tried again later, saying which folder and why; nothing left running."""
+    with (
+        patch.object(
+            ThumbnailService,
+            "async_setup",
+            side_effect=PermissionError(13, "Permission denied"),
+        ),
+        patch.object(Scheduler, "async_shutdown", autospec=True) as scheduler_down,
+        patch.object(VodCache, "async_shutdown", autospec=True) as cache_down,
+    ):
+        assert not await hass.config_entries.async_setup(viewer_entry.entry_id)
+        await hass.async_block_till_done()
+    assert viewer_entry.state is ConfigEntryState.SETUP_RETRY
+    folder = Path(hass.config.cache_path(DOMAIN)) / THUMB_CACHE_DIR
+    assert viewer_entry.reason == (
+        f"Reolink Viewer cannot use its cache folder {folder}: Permission denied."
+        " Make sure Home Assistant's disk has free space and the folder can be"
+        " written to; Reolink Viewer tries again on its own"
+    )
+    scheduler_down.assert_awaited_once()
+    cache_down.assert_awaited_once()
+    assert PANEL_URL_PATH not in hass.data.get(DATA_PANELS, {})
+
+
+async def test_live_view_unavailable_issue(
+    hass: HomeAssistant, loaded_viewer: MockConfigEntry
+) -> None:
+    """go2rtc that cannot run raises a repair, without addresses; it goes after."""
+    issues = ir.async_get(hass)
+    server = loaded_viewer.runtime_data.live.server
+    assert server.on_availability is not None
+    server.on_availability("go2rtc download failed: https://192.168.1.9/x?token=abc")
+    issue = issues.async_get_issue(DOMAIN, ISSUE_LIVE_UNAVAILABLE)
+    assert issue is not None
+    assert issue.severity is ir.IssueSeverity.WARNING
+    assert issue.translation_placeholders == {"error": "go2rtc download failed: <url>"}
+    server.on_availability(None)
+    assert not issues.async_get_issue(DOMAIN, ISSUE_LIVE_UNAVAILABLE)
+    # Unloading clears it too: it only holds while Reolink Viewer runs.
+    server.on_availability("go2rtc stopped")
+    assert await hass.config_entries.async_unload(loaded_viewer.entry_id)
+    assert not issues.async_get_issue(DOMAIN, ISSUE_LIVE_UNAVAILABLE)
+
+
+async def test_compat_is_checked_again_as_reolink_loads(
+    hass: HomeAssistant,
+    reolink_host: MagicMock,
+    reolink_entry: MockConfigEntry,
+    loaded_with_entities: MockConfigEntry,
+    viewer_entry: MockConfigEntry,
+) -> None:
+    """A Reolink entry that loads later starts degraded mode, or ends it."""
+    issues = ir.async_get(hass)
+    data = viewer_entry.runtime_data
+    assert data.compat_ok
+    assert not issues.async_get_issue(DOMAIN, ISSUE_INCOMPATIBLE)
+
+    async def reload_reolink() -> None:
+        assert await hass.config_entries.async_reload(reolink_entry.entry_id)
+        await hass.async_block_till_done()
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=2))
+        await hass.async_block_till_done()
+
+    vod_source = reolink_host.get_vod_source
+    del reolink_host.get_vod_source
+    await reload_reolink()
+    assert not data.compat_ok
+    issue = issues.async_get_issue(DOMAIN, ISSUE_INCOMPATIBLE)
+    assert issue is not None
+    assert issue.translation_placeholders is not None
+    assert "get_vod_source" in issue.translation_placeholders["errors"]
+
+    reolink_host.get_vod_source = vod_source
+    await reload_reolink()
+    assert data.compat_ok
+    assert not issues.async_get_issue(DOMAIN, ISSUE_INCOMPATIBLE)
+
+
+async def test_entities_come_when_degraded_mode_ends(
+    hass: HomeAssistant,
+    reolink_host: MagicMock,
+    reolink_entry: MockConfigEntry,
+    viewer_entry: MockConfigEntry,
+) -> None:
+    """Started degraded: the keep-warm switches come once Reolink loads as expected."""
+    vod_source = reolink_host.get_vod_source
+    del reolink_host.get_vod_source
+    assert await hass.config_entries.async_setup(reolink_entry.entry_id)
+    await hass.async_block_till_done()
+    assert await hass.config_entries.async_setup(viewer_entry.entry_id)
+    await hass.async_block_till_done()
+    assert not viewer_entry.runtime_data.compat_ok
+    entities = er.async_get(hass)
+
+    def switches() -> list[er.RegistryEntry]:
+        return [
+            e
+            for e in er.async_entries_for_config_entry(entities, viewer_entry.entry_id)
+            if e.domain == "switch"
+        ]
+
+    assert switches() == []
+    reolink_host.get_vod_source = vod_source
+    assert await hass.config_entries.async_reload(reolink_entry.entry_id)
+    await hass.async_block_till_done()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=2))
+    await hass.async_block_till_done()
+    assert viewer_entry.runtime_data.compat_ok
+    assert switches()

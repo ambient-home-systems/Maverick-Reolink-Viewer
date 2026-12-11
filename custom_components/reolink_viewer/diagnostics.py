@@ -62,9 +62,9 @@ async def async_get_config_entry_diagnostics(
         "caches": {
             "recordings": data.vod_cache.stats(),
             "thumbnails": data.thumbnails.stats(),
-            "scrub": data.scrub.stats() if data.scrub is not None else None,
-            "event_clips": data.clips.stats() if data.clips is not None else None,
-            "deep_starts": data.baichuan.stats() if data.baichuan is not None else None,
+            "scrub": data.scrub.stats(),
+            "event_clips": data.clips.stats(),
+            "deep_starts": data.baichuan.stats(),
         },
         "journal": await _journal(data),
     }
@@ -87,11 +87,9 @@ def _host(handle: bridge.ReolinkHostHandle) -> dict[str, Any]:
         return {"title": handle.title, "error": type(err).__name__}
 
 
-def _live(hass: HomeAssistant, data: ReolinkViewerData) -> dict[str, Any] | None:
+def _live(hass: HomeAssistant, data: ReolinkViewerData) -> dict[str, Any]:
     """Describe go2rtc, with its last lines, and the cameras kept warm."""
     live = data.live
-    if live is None:
-        return None
     registry = dr.async_get(hass)
     warm = sorted(
         _device_name(registry, camera_id) for camera_id in live.warm.warm_cameras()
@@ -113,7 +111,7 @@ def _device_name(registry: dr.DeviceRegistry, device_id: str) -> str:
 async def _journal(data: ReolinkViewerData) -> dict[str, Any]:
     """Describe the detection journal while "Learn what is normal" is on."""
     journal = data.journal
-    if journal is None or not journal.running:
+    if not journal.running:
         return {"enabled": False}
     return {"enabled": True, **await journal.async_status()}
 

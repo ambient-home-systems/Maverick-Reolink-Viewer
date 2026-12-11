@@ -225,7 +225,7 @@ async def ws_settings_factory(
         connection.send_error(msg["id"], ERR_NOT_LOADED, "Reolink Viewer is not loaded")
         return
     factory = entry.runtime_data.factory
-    if factory is None or not bridge.async_check_compat(hass).ok:
+    if not bridge.async_check_compat(hass).ok:
         connection.send_result(
             msg["id"], {"values": {}, "skipped": "Reolink Viewer runs in degraded mode"}
         )
@@ -753,9 +753,6 @@ def ws_playback_scrub(
     if (resolved := _playback_source(hass, connection, msg)) is None:
         return
     entry, source = resolved
-    if entry.runtime_data.scrub is None:
-        connection.send_error(msg["id"], ERR_NOT_LOADED, "Scrubbing is not available")
-        return
     token = entry.runtime_data.grants.issue(ScrubGrant(source, msg["date"]), SCRUB_TTL)
     connection.send_result(
         msg["id"],
@@ -845,9 +842,6 @@ async def ws_playback_save_event(
         return
     entry, source = resolved
     data = entry.runtime_data
-    if data.clips is None:
-        connection.send_error(msg["id"], ERR_NOT_LOADED, "Saving events is not ready")
-        return
     margin = DEFAULT_EVENT_CLIP_MARGIN
     before = int(entry.options.get(CONF_EVENT_CLIP_BEFORE, margin)) * 1000
     after = int(entry.options.get(CONF_EVENT_CLIP_AFTER, margin)) * 1000
@@ -1056,8 +1050,8 @@ async def ws_playback_stats(
         {
             "vod": await data.vod_cache.async_stats(),
             "thumbnails": data.thumbnails.stats(),
-            "scrub": data.scrub.stats() if data.scrub is not None else None,
-            "event_clips": data.clips.stats() if data.clips is not None else None,
+            "scrub": data.scrub.stats(),
+            "event_clips": data.clips.stats(),
         },
     )
 
@@ -1122,7 +1116,7 @@ async def ws_journal_status(
         connection.send_error(msg["id"], ERR_NOT_LOADED, "Reolink Viewer is not loaded")
         return
     journal = entry.runtime_data.journal
-    if journal is None or not journal.running:
+    if not journal.running:
         connection.send_result(msg["id"], {"enabled": False})
         return
     status: dict[str, Any] = {"enabled": True, **await journal.async_status()}
@@ -1164,7 +1158,7 @@ async def ws_unusual_check(
         return
     data = entry.runtime_data
     journal, unusual, fired = data.journal, data.unusual, data.fired
-    if journal is None or not journal.running or unusual is None or fired is None:
+    if not journal.running:
         connection.send_result(msg["id"], {"enabled": False})
         return
     now = time.time()
@@ -1266,7 +1260,7 @@ async def ws_unusual_events(
         connection.send_error(msg["id"], ERR_NOT_LOADED, "Reolink Viewer is not loaded")
         return
     journal, unusual = entry.runtime_data.journal, entry.runtime_data.unusual
-    if journal is None or not journal.running or unusual is None:
+    if not journal.running:
         connection.send_error(
             msg["id"], ERR_NOT_LEARNING, "Learn what is normal is off"
         )
@@ -1320,7 +1314,7 @@ async def ws_unusual_marks(
         connection.send_error(msg["id"], ERR_NOT_LOADED, "Reolink Viewer is not loaded")
         return
     journal, unusual = entry.runtime_data.journal, entry.runtime_data.unusual
-    if journal is None or not journal.running or unusual is None:
+    if not journal.running:
         connection.send_result(
             msg["id"], {"enabled": False, "marks": [], "cameras": {}}
         )
@@ -1370,7 +1364,7 @@ def ws_unusual_profile(
         connection.send_error(msg["id"], ERR_NOT_LOADED, "Reolink Viewer is not loaded")
         return
     journal, unusual = entry.runtime_data.journal, entry.runtime_data.unusual
-    if journal is None or not journal.running or unusual is None:
+    if not journal.running:
         connection.send_result(msg["id"], {"enabled": False})
         return
     camera = msg["camera_id"]
@@ -1400,7 +1394,7 @@ def ws_wall_layouts(
 ) -> None:
     """Return this user's saved Wall layouts (Phase 9)."""
     entry = _loaded_entry(hass)
-    if entry is None or entry.runtime_data.wall is None:
+    if entry is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "Reolink Viewer is not loaded")
         return
     connection.send_result(
@@ -1432,7 +1426,7 @@ def ws_wall_layout_save(
 ) -> None:
     """Keep one of this user's Wall layouts (a new one without an id); return it."""
     entry = _loaded_entry(hass)
-    if entry is None or entry.runtime_data.wall is None:
+    if entry is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "Reolink Viewer is not loaded")
         return
     raw = {k: v for k, v in msg.items() if k not in ("type", "id", "layout_id")}
@@ -1460,7 +1454,7 @@ def ws_wall_layout_delete(
 ) -> None:
     """Forget one of this user's Wall layouts."""
     entry = _loaded_entry(hass)
-    if entry is None or entry.runtime_data.wall is None:
+    if entry is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "Reolink Viewer is not loaded")
         return
     entry.runtime_data.wall.delete(_user_id(connection), msg["layout_id"])

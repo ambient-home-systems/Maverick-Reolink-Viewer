@@ -26,6 +26,7 @@ FRONTEND_DIST_DIR: Final = "frontend_dist"
 # Repair issue raised when the Reolink integration's internals are not what the
 # bridge expects.
 ISSUE_INCOMPATIBLE: Final = "reolink_incompatible"
+ISSUE_LIVE_UNAVAILABLE: Final = "live_view_unavailable"
 
 # Per-host scheduler limits, measured on real hardware (hardware-matrix.md):
 # request slots, and a separate budget for long-lived streams (live streams and

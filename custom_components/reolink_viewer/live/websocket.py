@@ -76,7 +76,7 @@ def _live(
     entries: list[ReolinkViewerConfigEntry] = hass.config_entries.async_loaded_entries(
         DOMAIN
     )
-    if not entries or entries[0].runtime_data.live is None:
+    if not entries:
         connection.send_error(msg_id, ERR_NOT_LOADED, "Reolink Viewer is not loaded")
         return None
     return entries[0], entries[0].runtime_data.live

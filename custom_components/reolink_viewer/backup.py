@@ -14,9 +14,7 @@ from .const import DOMAIN
 async def async_pre_backup(hass: HomeAssistant) -> None:
     """Write the journal's pending changes and its log into its file."""
     for entry in hass.config_entries.async_loaded_entries(DOMAIN):
-        journal = entry.runtime_data.journal
-        if journal is not None:
-            await journal.async_checkpoint()
+        await entry.runtime_data.journal.async_checkpoint()
 
 
 async def async_post_backup(hass: HomeAssistant) -> None:

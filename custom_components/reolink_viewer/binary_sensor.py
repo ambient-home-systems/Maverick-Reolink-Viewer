@@ -41,8 +41,6 @@ async def async_setup_entry(
     """Add an "Unusual activity" sensor per camera while learning is on."""
     data = entry.runtime_data
     watch = data.watch
-    if watch is None:
-        return
     sensors: dict[str, UnusualActivitySensor] = {}
 
     @callback

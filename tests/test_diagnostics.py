@@ -111,11 +111,8 @@ async def test_diagnostics_survive_failures(
 async def test_diagnostics_hosts_unreadable(
     hass: HomeAssistant, loaded_viewer: MockConfigEntry
 ) -> None:
-    """The Reolink entries cannot be listed: no hosts, live view off."""
-    with (
-        patch.object(bridge, "async_get_hosts", side_effect=bridge.BridgeError("x")),
-        patch.object(loaded_viewer.runtime_data, "live", None),
-    ):
+    """The Reolink entries cannot be listed: no hosts, and the rest still reported."""
+    with patch.object(bridge, "async_get_hosts", side_effect=bridge.BridgeError("x")):
         result = await async_get_config_entry_diagnostics(hass, loaded_viewer)
     assert result["hosts"] == []
-    assert result["live"] is None
+    assert result["live"]["go2rtc"]["state"] == "stopped"

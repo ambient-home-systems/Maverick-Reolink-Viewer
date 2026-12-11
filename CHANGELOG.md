@@ -56,6 +56,17 @@ it. What you use every day works as before.
 - **Less to break on a Home Assistant update.** Reolink Viewer now relies on fewer
   parts of the Reolink integration, so a change there is less likely to turn its
   video off.
+- **Problems show in Repairs.** When live view cannot start (most often because
+  Home Assistant could not download its video service), **Settings → System →
+  Repairs** says so, with the reason, and the message goes once live view runs.
+- **Reolink Viewer notices a Reolink integration that loads late.** If Home
+  Assistant's Reolink integration loads after Reolink Viewer, or reloads, Reolink
+  Viewer checks again whether it can work with it: live view, recordings and the
+  camera switches come back without a restart, and "Reolink Viewer needs an update"
+  goes away by itself once it no longer applies.
+- **A full disk no longer leaves Reolink Viewer half started.** When it cannot use
+  its cache folder, **Settings → Devices & services** shows **Retrying setup** with
+  the folder and the reason, and Reolink Viewer tries again by itself.
 - What the removed reports saved on your Home Assistant is deleted the first time
   this version starts.
 - Code nothing used any more is gone.

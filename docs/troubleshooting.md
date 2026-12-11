@@ -42,6 +42,10 @@ What still works: your cameras keep recording, the Reolink app works as before, 
 your devices and their settings are still on the **Devices** page. Live view,
 recordings and events are off until Reolink Viewer is updated.
 
+Home Assistant's **Settings → System → Repairs** shows the same message. Reolink
+Viewer checks again each time a Reolink entry loads or reloads, so the message goes
+away by itself once the cause is gone.
+
 What to do:
 
 1. In HACS, look for an update to Reolink Viewer. Install it and restart Home
@@ -82,6 +86,17 @@ Nothing is wrong: Home Assistant's Reolink integration has no devices yet. Add t
 under **Settings → Devices & services → Add integration → Reolink**, with the NVR's or
 camera's address, user name and password. An NVR brings all of its cameras with it.
 They appear in Reolink Viewer once the integration has loaded them.
+
+### Reolink Viewer is retrying setup
+
+> **Reolink Viewer cannot use its cache folder …: No space left on device.**
+
+**Settings → Devices & services → Reolink Viewer** says **Retrying setup** with this
+message when Reolink Viewer cannot create or read one of the folders where it keeps
+copies of recordings, pictures and saved clips. The folder named is inside Home
+Assistant's configuration folder. The usual causes are a full disk, or a folder that
+Home Assistant is not allowed to write to. Free some space (or fix the folder's
+permissions), and Reolink Viewer sets itself up on its next try, without a restart.
 
 ### After an update
 
@@ -178,6 +193,13 @@ video to the panel. Restart Home Assistant. If the message comes back, run the
 [live check](user-guide.md#the-live-check): its first lines say whether the service
 runs. Home Assistant's log (**Settings → System → Logs**, search for "go2rtc") says
 why it stopped; include those lines when you report it.
+
+When the service cannot run at all, **Settings → System → Repairs** also says **Live
+view is unavailable**, with the reason. Usually Home Assistant could not download it:
+the first time live view is used, Reolink Viewer downloads a fixed version of go2rtc
+from GitHub, unless Home Assistant already has one. Check that Home Assistant can
+reach the internet. Reolink Viewer tries again every minute, and the repair goes
+away once live view runs. Recordings, events and settings work meanwhile.
 
 > **This browser cannot play this camera's video.**
 

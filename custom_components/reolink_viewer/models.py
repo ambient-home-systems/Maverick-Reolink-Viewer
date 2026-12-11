@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from homeassistant.config_entries import ConfigEntry
 
 from .baichuan_source import BaichuanSource
+from .bridge import CompatReport
 from .checks import CheckReports
 from .clips import EventClips
 from .discovery import Discovery
@@ -36,28 +37,33 @@ class ReolinkViewerData:
     seen: SeenStore
     # Which cameras have entities: one discovery for every platform.
     discovery: Discovery
-    grants: Grants = field(default_factory=Grants)
-    live: LiveService | None = None
-    # False in degraded mode: no live features that need the bridge.
-    compat_ok: bool = True
-    # Phase 5b's deep starts over the Reolink protocol (the option decides).
-    baichuan: BaichuanSource | None = None
-    # Phase 8's detection journal; it records while "Learn what is normal" is on.
-    journal: Journal | None = None
-    # Phase 8 step 2: the model, built from the journal while it records.
-    unusual: Unusual | None = None
-    # Phase 8 step 4: what is unusual as it happens (an event, a sensor per camera).
-    watch: UnusualWatch | None = None
+    live: LiveService
+    # Deep starts over the Reolink protocol (the option decides).
+    baichuan: BaichuanSource
+    # The detection journal; it records while "Learn what is normal" is on.
+    journal: Journal
+    # The model, built from the journal while it records.
+    unusual: Unusual
+    # What is unusual as it happens (an event, a sensor per camera).
+    watch: UnusualWatch
     # The learning check: each unusual event fired, and the automations it ran.
-    fired: FiredLog | None = None
-    # Phase 9: each user's saved Wall layouts.
-    wall: WallStore | None = None
-    # Phase 10: scrubbing that shows the picture (key frames from the server).
-    scrub: ScrubService | None = None
-    # Phase 11 step 2: events' saved clips, each kept a quarter of an hour.
-    clips: EventClips | None = None
-    # Phase 11.5: each camera's factory values, for Settings' marks.
-    factory: FactoryValues | None = None
+    fired: FiredLog
+    # Each user's saved Wall layouts.
+    wall: WallStore
+    # Scrubbing that shows the picture (key frames from the server).
+    scrub: ScrubService
+    # Events' saved clips, each kept a quarter of an hour.
+    clips: EventClips
+    # Each camera's factory values, for Settings' marks.
+    factory: FactoryValues
+    # Checked again whenever a Reolink entry loads or unloads.
+    compat: CompatReport
+    grants: Grants = field(default_factory=Grants)
+
+    @property
+    def compat_ok(self) -> bool:
+        """Return False in degraded mode: no live features that need the bridge."""
+        return self.compat.ok
 
 
 type ReolinkViewerConfigEntry = ConfigEntry[ReolinkViewerData]

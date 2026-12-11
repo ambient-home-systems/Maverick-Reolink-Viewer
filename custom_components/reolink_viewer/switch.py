@@ -43,12 +43,12 @@ async def async_setup_entry(
     """Add a keep-warm switch per mains-powered camera, as cameras appear."""
     data = entry.runtime_data
     live = data.live
-    if live is None or not data.compat_ok:
-        return
     switches: dict[str, KeepWarmSwitch] = {}
 
     @callback
     def discover() -> None:
+        if not data.compat_ok:
+            return  # degraded mode: none, until a Reolink entry loads that works
         sources = devices.async_image_sources(hass)
         on = default_warm(sources, data.scheduler)
         new = []

@@ -507,7 +507,7 @@ class ScrubView(HomeAssistantView):
         hass: HomeAssistant = request.app["hass"]
         data = loaded_data(hass)
         grant = data.grants.get(token, ScrubGrant) if data is not None else None
-        if data is None or grant is None or data.scrub is None:
+        if data is None or grant is None:
             return _not_found()
         scrub = data.scrub
         browser = web.WebSocketResponse(heartbeat=30.0, max_msg_size=SCRUB_MAX_REQUEST)

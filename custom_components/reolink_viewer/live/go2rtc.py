@@ -177,6 +177,9 @@ class Go2rtcServer:
         self.error: str | None = None
         self.version: str | None = None
         self.started_at: datetime | None = None
+        # Told when live view cannot run (with the error), and when it runs
+        # again (None): setup turns this into a repair issue.
+        self.on_availability: Callable[[str | None], None] | None = None
 
     # ---- Lifecycle ----
 
@@ -268,8 +271,9 @@ class Go2rtcServer:
                     "\n".join(list(self._log)[-10:]),
                 )
             self._ready.clear()
-            if failed_starts >= 2:
+            if failed_starts >= 2 and not self._failed.is_set():
                 self._failed.set()
+                self._tell(self.error)
             await self._terminate()
             if time.monotonic() - began > STABLE_S:
                 attempt = 0
@@ -280,6 +284,14 @@ class Go2rtcServer:
             await asyncio.sleep(delay)
             if not self._failed.is_set():
                 self.state = "starting"
+
+    def _tell(self, error: str | None) -> None:
+        if self.on_availability is None:
+            return
+        try:
+            self.on_availability(error)
+        except Exception:
+            _LOGGER.exception("Cannot report live view's availability")
 
     async def _run_once(self) -> None:
         """Start go2rtc, wait for its API, then watch it until it fails."""
@@ -325,9 +337,12 @@ class Go2rtcServer:
             self.generation += 1
             self.state = "running"
             self.error = None
+            recovered = self._failed.is_set()
             self._failed.clear()
             self.started_at = datetime.now(UTC)
             self._ready.set()
+            if recovered:
+                self._tell(None)
             _LOGGER.debug(
                 "go2rtc %s running (generation %d)", self.version, self.generation
             )

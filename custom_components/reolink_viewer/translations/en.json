@@ -18,6 +18,10 @@
     "reolink_incompatible": {
       "description": "A Home Assistant update changed its Reolink integration, and this version of Reolink Viewer cannot work with it.\n\nUntil Reolink Viewer is updated, its panel still shows your devices and their settings, but live view, recordings and events are off. Your cameras keep recording, and the Reolink app still works.\n\nUpdate Reolink Viewer in HACS when a new version is out. If none is out yet, report this at the project's issue tracker with these details: {errors}",
       "title": "Reolink Viewer needs an update"
+    },
+    "live_view_unavailable": {
+      "title": "Live view is unavailable",
+      "description": "Reolink Viewer cannot run go2rtc, the video service that brings live video to its panel: {error}\n\nRecordings, events and the cameras' settings still work, and your cameras keep recording. Reolink Viewer tries again every minute, and this message goes away once live view runs.\n\nIf it stays, restart Home Assistant. If it comes back, see \"Live view's video service is not running\" in Reolink Viewer's troubleshooting guide."
     }
   },
   "entity": {
@@ -135,6 +139,11 @@
   "device_automation": {
     "trigger_type": {
       "unusual": "Something unusual seen on {subtype}"
+    }
+  },
+  "exceptions": {
+    "cache_unavailable": {
+      "message": "Reolink Viewer cannot use its cache folder {folder}: {error}. Make sure Home Assistant's disk has free space and the folder can be written to; Reolink Viewer tries again on its own."
     }
   }
 }
