@@ -309,7 +309,7 @@ export class ReolinkViewerPanel extends LitElement {
           ${this._loadError
             ? nothing
             : html`<rv-device-list .devices=${this._devices} .cameras=${this._board}></rv-device-list>`}
-          ${this._renderChecks()}
+          ${this._renderDiagnostics()}
           ${this._devices && !this._devices.degraded ? html`<rv-learning .hass=${this.hass}></rv-learning>` : nothing}
           ${this._renderThisDevice()} ${this._renderHelp()}`;
     }
@@ -366,8 +366,11 @@ export class ReolinkViewerPanel extends LitElement {
     </section>`;
   }
 
-  /** How live view does on this device, and how it held up over a day. */
-  private _renderChecks(): TemplateResult | typeof nothing {
+  /**
+   * The Diagnostics card, for administrators: the Live check, where the
+   * playback check is, and how to download Home Assistant's diagnostics.
+   */
+  private _renderDiagnostics(): TemplateResult | typeof nothing {
     if (!this._devices || this._devices.degraded || !this.hass?.user?.is_admin) return nothing;
     const check = (name: string, about: string, route: Route) => html`<li>
       <button

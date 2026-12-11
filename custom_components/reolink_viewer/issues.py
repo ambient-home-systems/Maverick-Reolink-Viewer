@@ -59,5 +59,10 @@ def async_report_live_view(hass: HomeAssistant, error: str | None) -> None:
 
 @callback
 def async_clear(hass: HomeAssistant) -> None:
-    """Clear the issues that only hold while Reolink Viewer is loaded."""
+    """Clear Reolink Viewer's issues: each holds only while it is loaded.
+
+    The compatibility check runs again at the next setup and raises its
+    issue again if it still holds.
+    """
     ir.async_delete_issue(hass, DOMAIN, ISSUE_LIVE_UNAVAILABLE)
+    ir.async_delete_issue(hass, DOMAIN, ISSUE_INCOMPATIBLE)

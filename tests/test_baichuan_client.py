@@ -352,7 +352,7 @@ def test_stream_stats_scanner_resyncs() -> None:
     stats.end(300, 4.0)
     assert stats.ended_at == 4.0
     stats.feed(media(frames=1), 5.0)
-    assert stats.chunks_after_end == 1
+    assert stats.chunks == 4
     assert stats.end_status == 300
 
 
@@ -439,9 +439,7 @@ async def test_download_by_time_range(nvr: FakeNvr) -> None:
     assert stats.key_frames == 3
     assert stats.frames == 24
     assert stats.audio == 3
-    assert stats.first_key_time == datetime.fromtimestamp(UNIX)
     assert stats.ended_at is not None
-    assert stats.chunks_after_end == 0
     end_ms, status = await client.download_end(18)
     assert end_ms >= 0
     assert status == 200

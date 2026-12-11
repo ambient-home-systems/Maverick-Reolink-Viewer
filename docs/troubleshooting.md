@@ -560,6 +560,13 @@ A **Slow** or **Problem** line says what to do about it. Under **Details** (or
 **Details for support**) are the measurements, with a **Copy** button for your report.
 How to run each check is in the [user guide](user-guide.md#checks).
 
+> **Could not load the playback check: …**
+
+The playback check is fetched from Home Assistant the first time it is opened, and
+the page could not fetch it. Check that this device can reach Home Assistant, then
+press **Try again**. If Reolink Viewer was just updated, restart Home Assistant and
+reload the page first ([After an update](#after-an-update)).
+
 ## Asking for help
 
 Before asking:

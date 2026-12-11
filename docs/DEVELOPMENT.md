@@ -76,7 +76,7 @@ custom_components/reolink_viewer/
   discovery.py       # one discovery of the cameras for every platform; stale entities
   switch.py          # "Keep live view warm", per mains-powered camera, on its device
   binary_sensor.py   # "Unusual activity", per camera, while learning is on
-  camera.py          # "<camera> Reolink Viewer" camera entities (an option)
+  camera.py          # "<camera> Fast live view" camera entities (an option)
   sensor.py          # the recording cache's size (diagnostic, off by default)
   device_trigger.py  # "Something unusual seen on <camera>", on Reolink Viewer's device
   diagnostics.py     # Download diagnostics (redacted; no camera I/O)

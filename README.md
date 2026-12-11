@@ -13,7 +13,7 @@ It adds a **Reolink** panel to Home Assistant's sidebar:
   large tiles and a strip of the latest detections.
 - **On dashboards:** the **Reolink camera** card shows a camera live on any
   dashboard, as fast as the panel does: on a wall tablet, for instance. As an option,
-  other cards can use a camera entity of its own, "Front Door Reolink Viewer",
+  other cards can use a camera entity of its own, "Front Door Fast live view",
   whose picture shows at once. It sits on the camera's own device page, with the
   camera's "Keep live view warm" switch.
 - **Events:** today's events from every camera under the board, and any day's in the

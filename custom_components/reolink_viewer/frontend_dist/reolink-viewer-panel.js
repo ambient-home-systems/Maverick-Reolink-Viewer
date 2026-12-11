@@ -1,6 +1,6 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
 import { $ as i, M as a, N as o, Nt as s, Y as c, b as l, ct as u, jt as d, m as f, t as p, tt as m, v as h, x as g, y as _ } from "./live-ePbjRVU3.js";
-import { $ as v, B as y, K as b, Q as x, U as S, W as C, Z as w, at as T, et as E, it as D, n as O, nt as k, q as A, r as j, rt as M, t as N, tt as P } from "./home-CkMLpJ2k.js";
+import { $ as v, B as y, K as b, Q as x, U as S, W as C, Z as w, at as T, et as E, it as D, n as O, nt as k, q as A, r as j, rt as M, t as N, tt as P } from "./home-wB5Cwcvf.js";
 //#region src/reolink-viewer-panel.ts
 var F = {
 	live: "Live",
@@ -182,7 +182,7 @@ var F = {
           </div>
           ${this._renderBanner()}
           ${this._loadError ? t : n`<rv-device-list .devices=${this._devices} .cameras=${this._board}></rv-device-list>`}
-          ${this._renderChecks()}
+          ${this._renderDiagnostics()}
           ${this._devices && !this._devices.degraded ? n`<rv-learning .hass=${this.hass}></rv-learning>` : t}
           ${this._renderThisDevice()} ${this._renderHelp()}`;
 		}
@@ -223,7 +223,7 @@ var F = {
           </details>` : t}
     </section>`;
 	}
-	_renderChecks() {
+	_renderDiagnostics() {
 		return !this._devices || this._devices.degraded || !this.hass?.user?.is_admin ? t : n`<section class="card">
       <h2>Diagnostics</h2>
       <p class="muted">For administrators: see how well Reolink Viewer works here, and what to send with a problem report.</p>

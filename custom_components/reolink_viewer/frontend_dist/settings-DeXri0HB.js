@@ -1,6 +1,6 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
 import { M as i, Y as a, Z as o, et as s, jt as c, rt as l } from "./live-ePbjRVU3.js";
-import { J as u } from "./home-CkMLpJ2k.js";
+import { J as u } from "./home-wB5Cwcvf.js";
 import { i as d, t as f } from "./format-PkS7ugEv.js";
 //#region src/catalog.ts
 var p = {

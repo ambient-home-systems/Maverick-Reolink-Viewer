@@ -17,18 +17,15 @@ import {
   type SegmentRef,
 } from "../api";
 import { copyText } from "../clipboard";
+import type { CheckOptions, CheckTarget, PlaybackCheck, SecondViewer } from "../playback/check";
 import {
-  PlaybackCheck,
   SETUPS,
+  checkSetup,
   fetchCheckReports,
   hdByDefault,
   noteInterruptedCheck,
-  type CheckOptions,
-  type CheckTarget,
-  type SecondViewer,
   type SavedReport,
-} from "../playback/check";
-import { checkSetup } from "../playback/check-util";
+} from "../playback/check-util";
 import { canPlayMain, playsProgressive, type StreamDecision } from "../playback/codec";
 import "../playback/calendar";
 import "../playback/event-list";
@@ -143,6 +140,17 @@ export type PlayerMode = "auto" | "file";
  */
 /** Centred, a day opens at this span: a whole day would leave half the strip past its edges. */
 const CENTRED_SPAN = 6 * HOUR;
+/** The playback check itself: for administrators, loaded the first time one opens it. */
+type CheckModule = typeof import("../playback/check");
+let checkModule: Promise<CheckModule> | undefined;
+function loadCheckModule(): Promise<CheckModule> {
+  checkModule ??= import("../playback/check").catch((err: unknown) => {
+    checkModule = undefined; // a later try loads it again
+    throw err;
+  });
+  return checkModule;
+}
+
 /** A check cut short is looked for once per page load. */
 let interruptedLookedFor = false;
 
@@ -216,6 +224,8 @@ export class RvPlayback extends LitElement {
     _checkSession: { state: true },
     _checkHdPart: { state: true },
     _checkNote: { state: true },
+    _checkModule: { state: true },
+    _checkLoadError: { state: true },
     _reports: { state: true },
     _rate: { state: true },
     _note: { state: true },
@@ -269,6 +279,9 @@ export class RvPlayback extends LitElement {
   /** The check switches to HD and back (the server fetches a main recording). */
   declare _checkHdPart: boolean;
   declare _checkNote: string | undefined;
+  /** The playback check's module, once loaded; why it could not be. */
+  declare _checkModule: CheckModule | undefined;
+  declare _checkLoadError: string | undefined;
   declare _reports: SavedReport[] | undefined;
   /** Playback speed. */
   declare _rate: number;
@@ -1168,6 +1181,8 @@ export class RvPlayback extends LitElement {
   /** Run the playback check (also called by scripts/playback_check.js). */
   async runCheck(options: CheckOptions): Promise<string> {
     if (this._check?.running) return this._check.text;
+    const { PlaybackCheck } = await this._loadCheck();
+    if (this._check?.running) return this._check.text;
     const check = new PlaybackCheck(this._checkTarget(), options, () => {
       this._checkText = check.text;
     });
@@ -1180,6 +1195,19 @@ export class RvPlayback extends LitElement {
       this._checkRunning = false;
       this._checkText = check.text;
       this._reports = undefined;
+    }
+  }
+
+  /** Load the playback check (the first time it is opened, or run). */
+  private async _loadCheck(): Promise<CheckModule> {
+    if (this._checkModule) return this._checkModule;
+    this._checkLoadError = undefined;
+    try {
+      this._checkModule = await loadCheckModule();
+      return this._checkModule;
+    } catch (err) {
+      this._checkLoadError = toError(err).message;
+      throw err;
     }
   }
 
@@ -1341,6 +1369,17 @@ export class RvPlayback extends LitElement {
   }
 
   private _renderCheck(): TemplateResult {
+    if (!this._checkModule) {
+      return html`<div class="check">
+        <h3>Playback check</h3>
+        ${this._checkLoadError
+          ? html`<div class="banner error" role="alert">
+              Could not load the playback check: ${this._checkLoadError}.
+              <button @click=${() => void this._loadCheck().catch(() => undefined)}>Try again</button>
+            </div>`
+          : html`<p class="small muted" role="status">Loading…</p>`}
+      </div>`;
+    }
     const running = this._checkRunning;
     // While it runs, what it found so far; after, the report's own summary (a saved one too).
     const summary = running ? this._check?.inShort() : parseInShort(this._checkText);
@@ -1685,7 +1724,12 @@ export class RvPlayback extends LitElement {
     const m = this._metrics;
     const ms = (v: number | undefined) => (v === undefined ? "–" : `${Math.round(v)} ms`);
     const server = m.timelineServer;
-    return html`<details class="debug">
+    return html`<details
+      class="debug"
+      @toggle=${(e: Event) => {
+        if ((e.currentTarget as HTMLDetailsElement).open) void this._loadCheck().catch(() => undefined);
+      }}
+    >
       <summary class="small">Details and playback check${icon("chevronDown")}</summary>
       ${this._renderCheck()}
       <details class="tech">

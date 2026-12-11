@@ -1,9 +1,17 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { A as i, D as a, Dt as o, E as s, Et as c, J as l, M as u, Mt as d, Q as f, T as p, Tt as m, Y as h, _t as ee, a as g, c as te, d as _, ft as ne, g as re, gt as v, h as ie, i as y, jt as b, k as ae, l as oe, m as x, mt as S, n as se, o as ce, p as le, pt as C, r as ue, s as de, u as fe, vt as pe, wt as me, z as he } from "./live-ePbjRVU3.js";
-import { C as ge, D as _e, E as ve, F as ye, I as w, J as T, L as be, M as xe, N as Se, O as E, P as Ce, R as we, S as Te, T as Ee, _ as D, a as De, d as Oe, et as O, f as ke, g as Ae, i as je, j as k, k as A, m as j, o as M, p as N, r as Me, v as P, w as F, y as Ne, z as I } from "./home-CkMLpJ2k.js";
-import { dayLabel as Pe, shortDay as Fe } from "./events-view-Dgq8PbxA.js";
-import { a as Ie, c as Le, f as Re, i as L, l as ze, n as R, o as Be, r as Ve, s as z, t as He, u as Ue, v as We } from "./findings-BwoBSzH2.js";
-var Ge = class extends r {
+import { A as i, D as a, Dt as o, E as s, Et as c, J as l, M as u, Mt as d, Q as f, T as p, Tt as m, Y as h, _t as ee, a as g, c as te, d as _, ft as ne, g as re, gt as ie, h as ae, i as oe, jt as v, k as se, l as ce, m as y, mt as b, n as le, o as ue, p as de, pt as x, r as fe, s as pe, u as me, vt as he, wt as ge, z as _e } from "./live-ePbjRVU3.js";
+import { C as ve, D as ye, E as be, F as xe, I as Se, J as S, L as Ce, M as we, N as Te, O as C, P as Ee, R as De, S as Oe, T as ke, _ as w, a as Ae, d as je, et as Me, f as Ne, g as Pe, i as Fe, j as T, k as Ie, m as E, o as Le, p as D, r as Re, v as O, w as ze, y as Be, z as Ve } from "./home-wB5Cwcvf.js";
+import { dayLabel as He, shortDay as Ue } from "./events-view-CCXeLjwP.js";
+import { B as We, g as Ge, m as Ke, n as qe, s as Je, x as Ye } from "./findings-DfFbjq9W.js";
+//#region \0rolldown/runtime.js
+var Xe = Object.defineProperty, Ze = (e, t) => {
+	let n = {};
+	for (var r in e) Xe(n, r, {
+		get: e[r],
+		enumerable: !0
+	});
+	return t || Xe(n, Symbol.toStringTag, { value: "Module" }), n;
+}, Qe = class extends r {
 	static properties = {
 		events: { attribute: !1 },
 		thumbs: { attribute: !1 },
@@ -35,7 +43,7 @@ var Ge = class extends r {
 		}));
 	}
 	_row(e) {
-		let r = this.thumbs.get(e.start), i = this.current !== void 0 && this.current >= e.start && this.current < e.end, a = je(e.types), o = x(e.start, this.timeZone, !0);
+		let r = this.thumbs.get(e.start), i = this.current !== void 0 && this.current >= e.start && this.current < e.end, a = Fe(e.types), o = y(e.start, this.timeZone, !0);
 		return n`<li>
       <button
         class="row ${i ? "active" : ""}"
@@ -50,11 +58,11 @@ var Ge = class extends r {
       >
         <span class="t">${o.slice(0, -3)}<small>${o.slice(-3)}</small></span>
         <span class="ev">
-          ${h(M(e.types))}<span class="label">${a}</span>
+          ${h(Le(e.types))}<span class="label">${a}</span>
         </span>
         <span class="meta">
           ${i ? n`<span class="tag">${this.playing ? "Playing" : "Selected"}</span>` : t}
-          <span>${De(e.end - e.start)}</span>
+          <span>${Ae(e.end - e.start)}</span>
           ${e.ambiguous ? n`<span title="Recorded in the hour repeated when clocks went back">time ±1 h</span>` : t}
         </span>
         <span class="thumb">${r ? n`<img src=${r} alt="" loading="lazy" decoding="async" />` : t}</span>
@@ -176,18 +184,18 @@ var Ge = class extends r {
       }
     `];
 };
-customElements.get("rv-event-list") || customElements.define("rv-event-list", Ge);
+customElements.get("rv-event-list") || customElements.define("rv-event-list", Qe);
 //#endregion
 //#region src/playback/event-filters.ts
-var Ke = "reolink-viewer-event-filters";
-function B() {
+var $e = "reolink-viewer-event-filters";
+function et() {
 	try {
 		return window.localStorage;
 	} catch {
 		return null;
 	}
 }
-function V(e) {
+function tt(e) {
 	try {
 		let t = JSON.parse(e?.getItem("reolink-viewer-event-filters") ?? "{}");
 		return t && typeof t == "object" && !Array.isArray(t) ? t : {};
@@ -195,8 +203,8 @@ function V(e) {
 		return {};
 	}
 }
-function qe(e, t = B()) {
-	let n = V(t)[e];
+function nt(e, t = et()) {
+	let n = tt(t)[e];
 	if (!n || typeof n != "object") return;
 	let { only: r, hideMotion: i } = n;
 	return {
@@ -204,27 +212,27 @@ function qe(e, t = B()) {
 		hideMotion: i === !0
 	};
 }
-function Je(e, t, n = B()) {
+function rt(e, t, n = et()) {
 	if (!n) return;
-	let r = new Map(Object.entries(V(n)));
+	let r = new Map(Object.entries(tt(n)));
 	r.delete(e), r.set(e, {
 		only: [...t.only],
 		hideMotion: t.hideMotion
 	});
 	let i = [...r].slice(-100);
 	try {
-		n.setItem(Ke, JSON.stringify(Object.fromEntries(i)));
+		n.setItem($e, JSON.stringify(Object.fromEntries(i)));
 	} catch {}
 }
 //#endregion
 //#region src/playback/player.ts
-var Ye = [
+var it = [
 	.5,
 	1,
 	2,
 	4,
 	8
-], Xe = class extends r {
+], at = class extends r {
 	static properties = {
 		muted: { type: Boolean },
 		rate: { type: Number },
@@ -263,7 +271,7 @@ var Ye = [
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback();
-		for (let e of [0, 1]) y(this._video(e)).catch(() => void 0);
+		for (let e of [0, 1]) oe(this._video(e)).catch(() => void 0);
 	}
 	get pip() {
 		return this._pip;
@@ -271,8 +279,8 @@ var Ye = [
 	async togglePip() {
 		let e = this._video(this._active);
 		if (e) try {
-			if (this._pip) for (let e of [0, 1]) await y(this._video(e));
-			else await ue(e);
+			if (this._pip) for (let e of [0, 1]) await oe(this._video(e));
+			else await fe(e);
 		} catch {}
 	}
 	_onPipChange = () => {
@@ -280,7 +288,7 @@ var Ye = [
 		e !== this._pip && (this._pip = e, this._emit("rv-pip", { pip: e }));
 	};
 	_carryPip(e, t) {
-		e && t && g(e) && ce(e, t);
+		e && t && g(e) && ue(e, t);
 	}
 	updated(e) {
 		if (e.has("rate")) for (let e of [0, 1]) this._applyRate(this._video(e));
@@ -579,7 +587,7 @@ var Ye = [
       <div class="zoom">${this._renderVideo(0)}${this._renderVideo(1)}</div>
       <slot name="over"></slot>
       ${r ? n`<div class="zoom-pill" role="status">
-            ${oe(this._zoom.zoom)}
+            ${ce(this._zoom.zoom)}
             <button
               aria-label="Reset zoom"
               @click=${() => {
@@ -593,7 +601,7 @@ var Ye = [
       ${this._started ? t : n`<p class="empty">Pick an event or a time on the timeline to play it.</p>`}
     </div>`;
 	}
-	static styles = [fe, e`
+	static styles = [me, e`
       :host {
         display: block;
       }
@@ -663,10 +671,125 @@ var Ye = [
       }
     `];
 };
-customElements.get("rv-player") || customElements.define("rv-player", Xe);
+customElements.get("rv-player") || customElements.define("rv-player", at);
 //#endregion
-//#region src/playback/scrub-controller.ts
-var Ze = 6e4, Qe = class {
+//#region src/playback/scrub-client.ts
+var k = (e) => "data" in e, ot = 1;
+function st(e, t) {
+	let n = new DataView(e).getUint32(0), r = JSON.parse(new TextDecoder().decode(new Uint8Array(e, 4, n))), i = 4 + n;
+	return {
+		seq: r.seq,
+		at: r.at,
+		time: r.time,
+		source: r.source,
+		kind: r.kind,
+		codec: r.codec,
+		init: new Uint8Array(e, i, r.init),
+		data: new Uint8Array(e, i + r.init, r.data),
+		serverMs: r.timing?.ms,
+		ms: t,
+		...typeof r.interval == "number" ? { interval: r.interval } : {}
+	};
+}
+var ct = 5e3, lt = class {
+	_socket;
+	_now;
+	_seq = 0;
+	_waiting;
+	_closed = !1;
+	_ready;
+	constructor(e, t = () => performance.now()) {
+		this._socket = e, this._now = t, e.binaryType = "arraybuffer", this._ready = new Promise((t, n) => {
+			e.onopen = () => {
+				t();
+			}, e.onerror = () => {
+				n(/* @__PURE__ */ Error("the scrub session could not open"));
+			};
+		}), e.onmessage = (e) => {
+			this._message(e.data);
+		}, e.onclose = () => {
+			this._closed = !0, this._settle({ error: "the scrub session closed" });
+		};
+	}
+	ready(e = 1e4) {
+		let t, n = new Promise((n, r) => {
+			t = setTimeout(() => {
+				r(/* @__PURE__ */ Error("the scrub session did not open in time"));
+			}, e);
+		});
+		return Promise.race([this._ready, n]).finally(() => {
+			clearTimeout(t);
+		});
+	}
+	async ask(e, t = ct) {
+		let n = Math.round(e);
+		await this._ready;
+		let r = this._now();
+		if (this._closed || this._socket.readyState !== ot) return {
+			at: n,
+			error: "the scrub session closed",
+			ms: 0
+		};
+		this._settle({
+			error: "a newer moment was asked",
+			superseded: !0
+		}), this._seq += 1;
+		let i = this._seq, a = new Promise((e) => {
+			let a = setTimeout(() => {
+				this._waiting?.seq === i && this._settle({ error: "no answer in time" });
+			}, t);
+			this._waiting = {
+				seq: i,
+				at: n,
+				began: r,
+				resolve: e,
+				timer: a
+			};
+		});
+		return this._socket.send(JSON.stringify({
+			seq: i,
+			at: n
+		})), a;
+	}
+	close() {
+		this._closed = !0, this._settle({ error: "the scrub session closed" }), this._socket.close();
+	}
+	_settle(e) {
+		let t = this._take();
+		t?.resolve({
+			at: t.at,
+			ms: this._now() - t.began,
+			...e
+		});
+	}
+	_take() {
+		let e = this._waiting;
+		return this._waiting = void 0, clearTimeout(e?.timer), e;
+	}
+	_message(e) {
+		let t = this._waiting;
+		if (!t) return;
+		let n = this._now() - t.began;
+		if (e instanceof ArrayBuffer) {
+			let { seq: r, ...i } = st(e, n);
+			if (r !== t.seq) return;
+			this._take(), t.resolve(i);
+			return;
+		}
+		if (typeof e != "string") return;
+		let r;
+		try {
+			r = JSON.parse(e);
+		} catch {
+			return;
+		}
+		r.seq === t.seq && (this._take(), t.resolve({
+			at: t.at,
+			error: r.error ?? "no picture",
+			ms: n
+		}));
+	}
+}, ut = 6e4, dt = class {
 	_options;
 	_session;
 	_pending;
@@ -713,7 +836,7 @@ var Ze = 6e4, Qe = class {
 				}
 				this.counts.asked += 1;
 				let n = await t.ask(e);
-				z(n) ? this._active && (this.counts.shown += 1, this._options.show(n)) : (this.counts.missed += 1, this._options.miss?.(n), n.error === "the scrub session closed" && (this._session = void 0));
+				k(n) ? this._active && (this.counts.shown += 1, this._options.show(n)) : (this.counts.missed += 1, this._options.miss?.(n), n.error === "the scrub session closed" && (this._session = void 0));
 			}
 		} finally {
 			this._asking = !1, this._armIdle();
@@ -729,12 +852,213 @@ var Ze = 6e4, Qe = class {
 			this._session = void 0, e?.then((e) => {
 				e.close();
 			}).catch(() => void 0);
-		}, Ze));
+		}, ut));
 	}
-}, H = 2e3;
-function U(e) {
+}, ft = 65536;
+function* A(e, t, n) {
+	let r = new DataView(e.buffer, e.byteOffset, e.byteLength), i = t;
+	for (; i + 8 <= n;) {
+		let t = r.getUint32(i), a = String.fromCharCode(e[i + 4] ?? 0, e[i + 5] ?? 0, e[i + 6] ?? 0, e[i + 7] ?? 0), o = i + 8;
+		if (t === 1) {
+			if (i + 16 > n) return;
+			t = Number(r.getBigUint64(i + 8)), o = i + 16;
+		} else t === 0 && (t = n - i);
+		if (t < o - i || i + t > n) return;
+		yield {
+			type: a,
+			start: i,
+			body: o,
+			end: i + t
+		}, i += t;
+	}
+}
+function j(e, t, n, r = 0) {
+	for (let i of A(e, t.body + r, t.end)) if (i.type === n) return i;
+}
+function M(e, t, ...n) {
+	let r = t;
+	for (let t of n) {
+		if (!r) return;
+		r = j(e, r, t);
+	}
+	return r;
+}
+function pt(e) {
+	let t = new DataView(e.buffer, e.byteOffset, e.byteLength), n = [...A(e, 0, e.length)].find((e) => e.type === "moov");
+	if (n) for (let r of A(e, n.body, n.end)) {
+		if (r.type !== "trak") continue;
+		let i = M(e, r, "mdia", "hdlr");
+		if (!i || String.fromCharCode(...e.subarray(i.body + 8, i.body + 12)) !== "vide") continue;
+		let a = j(e, r, "tkhd"), o = M(e, r, "mdia", "mdhd"), s = M(e, r, "mdia", "minf", "stbl", "stsd");
+		if (!a || !o || !s) continue;
+		let c = t.getUint32(a.body + (e[a.body] === 1 ? 20 : 12)), l = t.getUint32(o.body + (e[o.body] === 1 ? 20 : 12)), u;
+		for (let t of A(e, s.body + 8, s.end)) {
+			u = t;
+			break;
+		}
+		if (!u) continue;
+		let d = [...A(e, u.body + 78, u.end)].find((e) => e.type === "avcC" || e.type === "hvcC"), f = {
+			trackId: c,
+			timescale: l,
+			entry: u.type,
+			description: d ? e.slice(d.body, d.end) : void 0,
+			width: t.getUint16(u.body + 24),
+			height: t.getUint16(u.body + 26),
+			defaultDuration: 0,
+			defaultSize: 0,
+			defaultFlags: 0
+		}, p = j(e, n, "mvex");
+		for (let n of p ? A(e, p.body, p.end) : []) n.type === "trex" && t.getUint32(n.body + 4) === c && (f.defaultDuration = t.getUint32(n.body + 12), f.defaultSize = t.getUint32(n.body + 16), f.defaultFlags = t.getUint32(n.body + 20));
+		return f;
+	}
+}
+function mt(e, t) {
+	let n = new DataView(e.buffer, e.byteOffset, e.byteLength), r = [];
+	for (let i of A(e, 0, e.length)) if (i.type === "moof") for (let a of A(e, i.body, i.end)) {
+		if (a.type !== "traf") continue;
+		let o = j(e, a, "tfhd");
+		if (!o || n.getUint32(o.body + 4) !== t.trackId) continue;
+		let s = n.getUint32(o.body) & 16777215;
+		if (s & 1) continue;
+		let c = o.body + 8;
+		s & 2 && (c += 4);
+		let l = t.defaultDuration, u = t.defaultSize, d = t.defaultFlags;
+		s & 8 && (l = n.getUint32((c += 4) - 4)), s & 16 && (u = n.getUint32((c += 4) - 4)), s & 32 && (d = n.getUint32(c));
+		let f = j(e, a, "tfdt"), p = f ? e[f.body] === 1 ? Number(n.getBigUint64(f.body + 4)) : n.getUint32(f.body + 4) : 0, m = i.start;
+		for (let o of A(e, a.body, a.end)) {
+			if (o.type !== "trun") continue;
+			let a = n.getUint32(o.body) & 16777215, s = n.getUint32(o.body + 4), c = o.body + 8;
+			a & 1 && (m = i.start + n.getInt32((c += 4) - 4));
+			let f;
+			a & 4 && (f = n.getUint32((c += 4) - 4));
+			for (let i = 0; i < s; i += 1) {
+				let o = a & 256 ? n.getUint32((c += 4) - 4) : l, s = a & 512 ? n.getUint32((c += 4) - 4) : u, h = a & 1024 ? n.getUint32((c += 4) - 4) : d;
+				a & 2048 && (c += 4), i === 0 && f !== void 0 && (h = f), !(h & ft) && m + s <= e.length && r.push({
+					timeS: p / t.timescale,
+					data: e.subarray(m, m + s)
+				}), m += s, p += o;
+			}
+		}
+	}
+	return r;
+}
+function ht(e) {
+	return (/codecs="([^"]*)"/.exec(e)?.[1] ?? "").split(",").map((e) => e.trim()).find((e) => /^(avc|hev|hvc)/.test(e));
+}
+var gt = 3e3;
+function _t() {
+	let e = window;
+	return {
+		VideoDecoder: typeof e.VideoDecoder == "function" ? e.VideoDecoder : void 0,
+		EncodedVideoChunk: e.EncodedVideoChunk
+	};
+}
+function vt() {
+	let e = window, t = document.createElement("canvas"), n = t.getContext("2d");
+	return {
+		VideoDecoder: typeof e.VideoDecoder == "function" ? e.VideoDecoder : void 0,
+		EncodedVideoChunk: e.EncodedVideoChunk,
+		draw: n ? (e) => {
+			t.width = e.displayWidth, t.height = e.displayHeight, n.drawImage(e, 0, 0);
+		} : void 0,
+		now: () => performance.now()
+	};
+}
+async function yt(e, t, n, r = vt()) {
+	let i = {
+		available: r.VideoDecoder !== void 0,
+		decodeMs: [],
+		drawMs: []
+	}, a = r.VideoDecoder;
+	if (!a) return i;
+	let o = {
+		codec: e,
+		codedWidth: t.width,
+		codedHeight: t.height,
+		optimizeForLatency: !0,
+		...t.description ? { description: t.description } : {}
+	};
+	try {
+		i.supported = (await a.isConfigSupported(o)).supported === !0;
+	} catch (e) {
+		i.supported = !1, i.error = String(e);
+	}
+	if (!i.supported) return i;
+	let s, c = new a({
+		output: (e) => {
+			s ? s.resolve({
+				frame: e,
+				at: r.now()
+			}) : e.close();
+		},
+		error: (e) => s?.reject(e)
+	});
+	try {
+		c.configure(o);
+		for (let e of n.slice(0, 12)) {
+			let t, n = new Promise((e, n) => {
+				s = {
+					resolve: e,
+					reject: n
+				}, t = setTimeout(() => {
+					n(/* @__PURE__ */ Error(`no frame within ${String(gt)} ms`));
+				}, gt);
+			}), a = r.now();
+			c.decode(new r.EncodedVideoChunk({
+				type: "key",
+				timestamp: Math.round(e.timeS * 1e6),
+				data: e.data
+			}));
+			let [{ frame: o, at: l }] = await Promise.all([n, c.flush()]).finally(() => {
+				clearTimeout(t), s = void 0;
+			});
+			if (i.decodeMs.push(l - a), i.width = o.displayWidth, i.height = o.displayHeight, r.draw) {
+				let e = r.now();
+				r.draw(o), i.drawMs.push(r.now() - e);
+			}
+			o.close();
+		}
+	} catch (e) {
+		i.error = e instanceof Error ? e.message : String(e);
+	} finally {
+		try {
+			c.close();
+		} catch {}
+	}
+	return i;
+}
+var N = (e) => `${e.toFixed(1)} ms`;
+function P(e) {
+	if (!e.length) return;
+	let t = [...e].sort((e, t) => e - t), n = Math.floor(t.length / 2);
+	return t.length % 2 ? t[n] : ((t[n - 1] ?? 0) + (t[n] ?? 0)) / 2;
+}
+var F = (e) => `${String(Math.round(e / 1024))} KB`;
+function bt(e, t, n, r, i) {
+	let a = r.map((e) => e.data.length), o = P(r.slice(1).map((e, t) => e.timeS - (r[t]?.timeS ?? e.timeS)).filter((e) => e > 0)), s = r.length > 1 ? (r.at(-1)?.timeS ?? 0) - (r[0]?.timeS ?? 0) : 0, c = `${e} ${t} ${String(n.width)}×${String(n.height)}: ${String(r.length)} key frame${r.length === 1 ? "" : "s"}` + (r.length > 1 ? ` in ${s.toFixed(1)} s of media, every ${(o ?? 0).toFixed(1)} s` : "") + (a.length ? `, ${F(Math.min(...a))}–${F(Math.max(...a))} (median ${F(P(a) ?? 0)})` : "");
+	if (!i.available) return {
+		text: `${c} · VideoDecoder absent: a scrub would decode through a hidden MSE video here`,
+		short: `${e}: no VideoDecoder`,
+		decodeMs: void 0
+	};
+	if (!i.supported) return {
+		text: `${c} · VideoDecoder does not decode ${t}${i.error ? ` (${i.error})` : ""}`,
+		short: `${e}: VideoDecoder refuses ${t}`,
+		decodeMs: void 0
+	};
+	let [l, ...u] = i.decodeMs, d = P(u.length ? u : i.decodeMs), f = P(i.drawMs), p = d !== void 0 && d <= 30;
+	return {
+		text: `${c} · ${d === void 0 ? `VideoDecoder decoded none${i.error ? ` (${i.error})` : ""}` : `VideoDecoder: one in ${N(d)} (median of ${String(u.length || i.decodeMs.length)}${u.length ? `; the first ${N(l)}` : ""})` + (f === void 0 ? "" : `, drawn on a canvas in ${N(f)}`) + (i.width ? ` at ${String(i.width)}×${String(i.height ?? 0)}` : "") + (i.error ? ` · then failed: ${i.error}` : "") + ` · gate 30 ms: ${p ? "passes" : "fails"}`}`,
+		short: d === void 0 ? `${e}: none decoded` : `${e} ${N(d)} to decode (VideoDecoder)${o ? `, every ${o.toFixed(1)} s` : ""}`,
+		decodeMs: d
+	};
+}
+//#endregion
+//#region src/playback/scrub-paint.ts
+var I = 2e3;
+function xt(e) {
 	if (e.kind !== "fmp4" || !e.codec) return;
-	let t = ze(e.init), n = t ? Le(e.data, t)[0] : void 0;
+	let t = pt(e.init), n = t ? mt(e.data, t)[0] : void 0;
 	if (t && n) return {
 		track: t,
 		codec: e.codec,
@@ -742,19 +1066,19 @@ function U(e) {
 		timeS: n.timeS
 	};
 }
-var $e = class {
+var St = class {
 	_codecs;
 	_decoder;
 	_config = "";
 	_waiting;
-	constructor(e = Ue()) {
+	constructor(e = _t()) {
 		this._codecs = e;
 	}
 	get available() {
 		return this._codecs.VideoDecoder !== void 0;
 	}
 	async paint(e, t) {
-		let n = U(e), r = this._codecs.VideoDecoder;
+		let n = xt(e), r = this._codecs.VideoDecoder;
 		if (!n || !r) return !1;
 		let i = n.track.description, a = `${n.codec}|${String(n.track.width)}x${String(n.track.height)}|${i ? [...i].join(",") : ""}`;
 		try {
@@ -783,7 +1107,7 @@ var $e = class {
 					reject: t
 				}, o = setTimeout(() => {
 					t(/* @__PURE__ */ Error("no frame in time"));
-				}, H);
+				}, I);
 			});
 			e.decode(new this._codecs.EncodedVideoChunk({
 				type: "key",
@@ -813,11 +1137,11 @@ var $e = class {
 		this._decoder = void 0, this._config = "";
 	}
 };
-function et() {
+function Ct() {
 	let e = window, t = e.ManagedMediaSource ?? e.MediaSource;
 	return typeof t == "function" ? t : void 0;
 }
-function W(e, t, n) {
+function wt(e, t, n) {
 	return new Promise((r) => {
 		let i = setTimeout(() => {
 			e.removeEventListener(t, a), r(!1);
@@ -827,26 +1151,26 @@ function W(e, t, n) {
 		e.addEventListener(t, a);
 	});
 }
-function G(e) {
+function L(e) {
 	let t = e.error;
 	return t ? ` (video error ${String(t.code)}${t.message ? `: ${t.message}` : ""})` : "";
 }
-async function K(e, t, n, r) {
+async function R(e, t, n, r) {
 	let i = { refused: !1 }, a = () => {
 		i.refused = !0;
 	};
 	e.addEventListener("error", a, { once: !0 });
-	let o = W(e, "updateend", H);
+	let o = wt(e, "updateend", I);
 	try {
 		r();
 	} catch (r) {
-		throw e.removeEventListener("error", a), Error(`${n} was refused: ${r instanceof Error ? r.message : String(r)}${G(t)}`, { cause: r });
+		throw e.removeEventListener("error", a), Error(`${n} was refused: ${r instanceof Error ? r.message : String(r)}${L(t)}`, { cause: r });
 	}
 	let s = await o;
-	if (e.removeEventListener("error", a), i.refused) throw Error(`${n} was refused${G(t)}`);
-	if (!s) throw Error(`${n} was not taken within ${String(H / 1e3)} s${G(t)}`);
+	if (e.removeEventListener("error", a), i.refused) throw Error(`${n} was refused${L(t)}`);
+	if (!s) throw Error(`${n} was not taken within ${String(I / 1e3)} s${L(t)}`);
 }
-function tt(e, t, n) {
+function Tt(e, t, n) {
 	return new Promise((r) => {
 		let i = () => !e.seeking && e.readyState >= 2 && Math.abs(e.currentTime - t) < .05, a = (t) => {
 			clearTimeout(s), clearInterval(c), e.removeEventListener("seeked", o), r(t);
@@ -860,7 +1184,7 @@ function tt(e, t, n) {
 		e.addEventListener("seeked", o);
 	});
 }
-var nt = class {
+var Et = class {
 	_ctor;
 	_source;
 	_buffer;
@@ -868,7 +1192,7 @@ var nt = class {
 	_init;
 	_url;
 	_failure;
-	constructor(e = et()) {
+	constructor(e = Ct()) {
 		this._ctor = e;
 	}
 	get available() {
@@ -878,7 +1202,7 @@ var nt = class {
 		return this._failure;
 	}
 	async paint(e, t) {
-		let n = U(e), r = this._ctor;
+		let n = xt(e), r = this._ctor;
 		if (!r) return !1;
 		if (!n) return this._failure = "the picture has no key frame this browser can read", !1;
 		try {
@@ -886,8 +1210,8 @@ var nt = class {
 				this.close(t);
 				let e = new r();
 				this._source = e, t.disableRemotePlayback = !0, this._url = URL.createObjectURL(e);
-				let i = W(e, "sourceopen", H);
-				if (t.src = this._url, !await i) throw Error(`the source did not open${G(t)}`);
+				let i = wt(e, "sourceopen", I);
+				if (t.src = this._url, !await i) throw Error(`the source did not open${L(t)}`);
 				try {
 					this._buffer = e.addSourceBuffer(`video/mp4; codecs="${n.codec}"`);
 				} catch (e) {
@@ -896,17 +1220,17 @@ var nt = class {
 				this._codec = n.codec, this._init = void 0;
 			}
 			let i = this._buffer;
-			i.buffered.length && await K(i, t, "the removal of the last picture", () => {
+			i.buffered.length && await R(i, t, "the removal of the last picture", () => {
 				i.remove(0, Infinity);
-			}), (!this._init || !rt(this._init, e.init)) && (await K(i, t, "the init segment", () => {
+			}), (!this._init || !Dt(this._init, e.init)) && (await R(i, t, "the init segment", () => {
 				i.appendBuffer(e.init);
-			}), this._init = e.init), await K(i, t, "the picture", () => {
+			}), this._init = e.init), await R(i, t, "the picture", () => {
 				i.appendBuffer(e.data);
 			});
-			let a = this._end(), o = n.timeS + .001, s = tt(t, o, H);
+			let a = this._end(), o = n.timeS + .001, s = Tt(t, o, I);
 			if (t.currentTime = o, !await s) {
 				let e = Array.from({ length: i.buffered.length }, (e, t) => `${i.buffered.start(t).toFixed(2)}–${i.buffered.end(t).toFixed(2)} s`).join(", ");
-				throw Error(`the video did not show it within ${String(H / 1e3)} s (ready state ${String(t.readyState)}, at ${t.currentTime.toFixed(2)} s for ${o.toFixed(2)} s, buffered ${e || "nothing"})${a}${G(t)}`);
+				throw Error(`the video did not show it within ${String(I / 1e3)} s (ready state ${String(t.readyState)}, at ${t.currentTime.toFixed(2)} s for ${o.toFixed(2)} s, buffered ${e || "nothing"})${a}${L(t)}`);
 			}
 			return this._failure = void 0, !0;
 		} catch (e) {
@@ -926,15 +1250,15 @@ var nt = class {
 		e && this._url && (e.removeAttribute("src"), e.load()), this._url && URL.revokeObjectURL(this._url), this._url = void 0, this._source = void 0, this._buffer = void 0, this._codec = "", this._init = void 0;
 	}
 };
-function rt(e, t) {
+function Dt(e, t) {
 	if (e.length !== t.length) return !1;
 	for (let n = 0; n < e.length; n += 1) if (e[n] !== t[n]) return !1;
 	return !0;
 }
-function it(e, t, n) {
+function Ot(e, t, n) {
 	return t !== void 0 && Math.abs(t - e) > (n ?? 4e3) + 500;
 }
-var at = class extends r {
+var kt = class extends r {
 	static properties = {
 		picture: { attribute: !1 },
 		pointer: { attribute: !1 },
@@ -942,8 +1266,8 @@ var at = class extends r {
 		_shown: { state: !0 },
 		_jpeg: { state: !0 }
 	};
-	codecs = new $e();
-	mse = new nt();
+	codecs = new St();
+	mse = new Et();
 	_painting = !1;
 	_next;
 	constructor() {
@@ -1017,7 +1341,7 @@ var at = class extends r {
 		n && this.mse.available && await this.mse.paint(e, n) && this.picture && this._show(e, "video", t);
 	}
 	_show(e, t, n) {
-		this._shown = ot(e, t);
+		this._shown = At(e, t);
 		let r = {
 			time: e.time,
 			at: e.at,
@@ -1041,12 +1365,12 @@ var at = class extends r {
 		this._jpeg && URL.revokeObjectURL(this._jpeg), this._jpeg = void 0;
 	}
 	render() {
-		let e = this.picture ? this._shown : void 0, r = e && it(e.time, this.pointer, e.interval);
+		let e = this.picture ? this._shown : void 0, r = e && Ot(e.time, this.pointer, e.interval);
 		return n`<div class="frame ${e ? "on" : ""} ${r ? "late" : ""}" aria-hidden="true">
       <canvas class=${e?.how === "canvas" ? "on" : ""}></canvas>
       <video class=${e?.how === "video" ? "on" : ""} muted playsinline></video>
       ${e?.how === "jpeg" && this._jpeg ? n`<img class="on" src=${this._jpeg} alt="" />` : t}
-      ${e ? n`<span class="time">${x(e.time, this.timeZone, !0)}</span>` : t}
+      ${e ? n`<span class="time">${y(e.time, this.timeZone, !0)}</span>` : t}
     </div>`;
 	}
 	static styles = e`
@@ -1111,17 +1435,17 @@ var at = class extends r {
     }
   `;
 };
-function ot(e, t) {
+function At(e, t) {
 	return {
 		time: e.time,
 		how: t,
 		...e.interval === void 0 ? {} : { interval: e.interval }
 	};
 }
-customElements.get("rv-scrub-picture") || customElements.define("rv-scrub-picture", at);
+customElements.get("rv-scrub-picture") || customElements.define("rv-scrub-picture", kt);
 //#endregion
 //#region src/playback/thumb-loader.ts
-var st = class {
+var jt = class {
 	_concurrency;
 	_create;
 	_queue = [];
@@ -1169,20 +1493,20 @@ var st = class {
 			}, this._active.add(n), t.src = e.url;
 		}
 	}
-}, ct = 4, lt = 24, ut = .01, q = 76, dt = 3e3, J = 18, ft = 22, pt = 26, mt = 52, ht = 16, gt = [
+}, Mt = 4, Nt = 24, Pt = .01, z = 76, Ft = 3e3, B = 18, It = 22, Lt = 26, Rt = 52, zt = 16, Bt = [
 	1e4,
 	3e4,
-	N,
-	5 * N,
-	10 * N,
-	15 * N,
-	30 * N,
-	60 * N
+	D,
+	5 * D,
+	10 * D,
+	15 * D,
+	30 * D,
+	60 * D
 ];
-function _t(e) {
-	return gt.find((t) => t >= e / 48) ?? 36e5;
+function Vt(e) {
+	return Bt.find((t) => t >= e / 48) ?? 36e5;
 }
-var vt = class extends r {
+var Ht = class extends r {
 	static properties = {
 		day: { attribute: !1 },
 		events: { attribute: !1 },
@@ -1206,7 +1530,7 @@ var vt = class extends r {
 	constructor() {
 		super(), this.events = [], this.view = {
 			start: 0,
-			span: j[0] ?? 864e5
+			span: E[0] ?? 864e5
 		}, this.centred = !1;
 	}
 	connectedCallback() {
@@ -1232,7 +1556,7 @@ var vt = class extends r {
 		};
 	}
 	timeAt(e) {
-		return we(e, this._shown, this._width || 1);
+		return De(e, this._shown, this._width || 1);
 	}
 	get _shown() {
 		return this.centred ? {
@@ -1256,7 +1580,7 @@ var vt = class extends r {
 	_hold(e) {
 		this.centred && (this._held = e, clearTimeout(this._heldTimer), this._heldTimer = setTimeout(() => {
 			this._held = void 0;
-		}, dt));
+		}, Ft));
 	}
 	_dropHeld() {
 		clearTimeout(this._heldTimer), this._held = void 0;
@@ -1269,18 +1593,18 @@ var vt = class extends r {
 		}));
 	}
 	_setView(e) {
-		let t = P(e, this._bounds);
+		let t = O(e, this._bounds);
 		(t.start !== this.view.start || t.span !== this.view.span) && (this.view = t, this._emit("rv-view-change", { view: t }));
 	}
 	zoom(e, t) {
-		let n = k(this.view.span, e);
+		let n = T(this.view.span, e);
 		if (n === void 0) return;
 		if (this.centred) {
 			this._setSpan(n);
 			return;
 		}
 		let r = t ?? this.cursor ?? this.view.start + this.view.span / 2;
-		this._setView(I(this.view, n, r, this._bounds));
+		this._setView(Ve(this.view, n, r, this._bounds));
 	}
 	_setSpan(e) {
 		if (e === this.view.span) return;
@@ -1291,7 +1615,7 @@ var vt = class extends r {
 		this.view = t, this._emit("rv-view-change", { view: t });
 	}
 	_span(e) {
-		let t = j[j.length - 1] ?? 6e4, { start: n, end: r } = this._bounds;
+		let t = E[E.length - 1] ?? 6e4, { start: n, end: r } = this._bounds;
 		return Math.min(Math.max(e, t), Math.max(r - n, t));
 	}
 	pan(e) {
@@ -1306,8 +1630,8 @@ var vt = class extends r {
 	}
 	_onWheel(e) {
 		if (e.preventDefault(), e.ctrlKey) {
-			let t = this._span(this.view.span * Math.exp(e.deltaY * ut));
-			this.centred ? this._setSpan(t) : this._setView(I(this.view, t, this.timeAt(this._x(e)), this._bounds));
+			let t = this._span(this.view.span * Math.exp(e.deltaY * Pt));
+			this.centred ? this._setSpan(t) : this._setView(Ve(this.view, t, this.timeAt(this._x(e)), this._bounds));
 		} else if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
 			let t = e.shiftKey ? e.deltaY : e.deltaX;
 			this.centred ? this._keyTo(this._within(this._centre + t * this.view.span / (this._width || 1))) : this.pan(Math.sign(t) * .25);
@@ -1317,7 +1641,7 @@ var vt = class extends r {
 		if (e.button !== 0) return;
 		e.isPrimary && (this._pointers.clear(), this._pinch = void 0, this._pinched = !1);
 		let t = this._x(e);
-		this._pointers.set(e.pointerId, t), yt(this._canvas, e.pointerId, !0), this._pointers.size === 2 ? this._startPinch() : this._pinched || this._pointers.size > 2 || (this._drag = {
+		this._pointers.set(e.pointerId, t), Ut(this._canvas, e.pointerId, !0), this._pointers.size === 2 ? this._startPinch() : this._pinched || this._pointers.size > 2 || (this._drag = {
 			pointerId: e.pointerId,
 			x: t,
 			moved: !1,
@@ -1343,7 +1667,7 @@ var vt = class extends r {
 	_movePinch() {
 		let e = this._pinch, t = [...this._pointers.values()];
 		if (!e || t.length < 2) return;
-		let [n = 0, r = 0] = t, i = Math.abs(n - r), a = e.dist >= lt && i >= lt ? this._span(e.span * e.dist / i) : this.view.span;
+		let [n = 0, r = 0] = t, i = Math.abs(n - r), a = e.dist >= Nt && i >= Nt ? this._span(e.span * e.dist / i) : this.view.span;
 		if (this.centred) {
 			this._setSpan(a);
 			return;
@@ -1362,7 +1686,7 @@ var vt = class extends r {
 		}
 		let n = this._drag;
 		if (n && n.pointerId === e.pointerId) {
-			if (Math.abs(t - n.x) > ct && (n.moved = !0), n.moved) {
+			if (Math.abs(t - n.x) > Mt && (n.moved = !0), n.moved) {
 				if (n.from !== void 0) {
 					let e = this._width || 1, r = this._within(n.from - (t - n.x) * this.view.span / e);
 					n.time = r, this.requestUpdate(), this._emit("rv-scrub", { time: r }), this._scheduleHover(r, e / 2);
@@ -1374,7 +1698,7 @@ var vt = class extends r {
 		} else e.pointerType === "mouse" && this._scheduleHover(this.timeAt(t), t);
 	}
 	_onPointerUp(e) {
-		if (this._pointers.delete(e.pointerId), yt(this._canvas, e.pointerId, !1), this._pinched) {
+		if (this._pointers.delete(e.pointerId), Ut(this._canvas, e.pointerId, !1), this._pinched) {
 			this._pinch = void 0, this._pointers.size || (this._pinched = !1);
 			return;
 		}
@@ -1399,7 +1723,7 @@ var vt = class extends r {
 		clearTimeout(this._hoverTimer), this._emit("rv-hover-end", {});
 	}
 	_onKey(e) {
-		let t = this.centred ? this._centre : this._keyTime ?? this.cursor ?? this.view.start + this.view.span / 2, n = _t(this.view.span), { start: r, end: i } = this._bounds, a = {
+		let t = this.centred ? this._centre : this._keyTime ?? this.cursor ?? this.view.start + this.view.span / 2, n = Vt(this.view.span), { start: r, end: i } = this._bounds, a = {
 			ArrowLeft: t - n,
 			ArrowDown: t - n,
 			ArrowRight: t + n,
@@ -1446,52 +1770,52 @@ var vt = class extends r {
 		let t = this._observed || Math.max(1, Math.round(this.getBoundingClientRect().width || e.clientWidth || 300));
 		this._width = t;
 		let n = window.devicePixelRatio || 1;
-		e.width !== t * n && (e.width = t * n, e.height = q * n);
+		e.width !== t * n && (e.width = t * n, e.height = z * n);
 		let r = e.getContext("2d");
 		if (!r) return;
 		r.setTransform(n, 0, 0, n, 0, 0);
 		let i = getComputedStyle(this), a = (e, t) => i.getPropertyValue(e).trim() || t, o = a("--rv-text", "#111418"), s = a("--rv-muted", "#5d6370");
-		r.clearRect(0, 0, t, q);
-		let c = this._shown, l = (e) => ye(e, c, t);
+		r.clearRect(0, 0, t, z);
+		let c = this._shown, l = (e) => xe(e, c, t);
 		r.font = `500 12px ${a("--rv-font", "sans-serif")}`, r.textBaseline = "top", r.fillStyle = s, r.strokeStyle = a("--rv-rule", "#e0e0e0"), r.lineWidth = 1;
-		let u = this.timeZone, d = Se(c, t) < N;
-		for (let e of Ce(c, t, (e) => re(e, u))) {
+		let u = this.timeZone, d = Te(c, t) < D;
+		for (let e of Ee(c, t, (e) => re(e, u))) {
 			let n = Math.round(l(e)) + .5;
-			r.beginPath(), r.moveTo(n, 14), r.lineTo(n, q), r.stroke();
-			let i = x(e, u, d);
+			r.beginPath(), r.moveTo(n, 14), r.lineTo(n, z), r.stroke();
+			let i = y(e, u, d);
 			n + 3 + r.measureText(i).width <= t && r.fillText(i, n + 3, 2);
 		}
 		let f = this.day;
 		if (f && this.centred) {
 			r.fillStyle = a("--rv-ground-2", "#f2f2f2");
 			let e = Math.min(t, l(f.start));
-			e > 0 && r.fillRect(0, J, e, 58);
+			e > 0 && r.fillRect(0, B, e, 58);
 			let n = Math.max(0, l(f.end));
-			n < t && r.fillRect(n, J, t - n, 58);
+			n < t && r.fillRect(n, B, t - n, 58);
 		}
 		if (f) {
 			if (f.now < f.end) {
 				r.fillStyle = a("--rv-ground-2", "#f2f2f2");
 				let e = Math.max(0, l(f.now));
-				r.fillRect(e, ft, t - e, 54);
+				r.fillRect(e, It, t - e, 54);
 			}
 			r.fillStyle = a("--rv-recording", "#1b2a6e");
-			for (let e of Ae(f.segments, c, t)) {
+			for (let e of Pe(f.segments, c, t)) {
 				let n = Math.max(0, l(e.start)), i = Math.min(t, l(e.end));
-				r.fillRect(n, ft, Math.max(1, i - n), pt);
+				r.fillRect(n, It, Math.max(1, i - n), Lt);
 			}
 			r.fillStyle = o;
 			for (let e of this.events) {
 				if (e.end < c.start || e.start > c.start + c.span) continue;
 				let t = l(e.start), n = Math.max(3, l(e.end) - t);
-				r.fillRect(t, mt, n, ht);
+				r.fillRect(t, Rt, n, zt);
 			}
-			f.now < f.end && f.now >= c.start && f.now <= c.start + c.span && (r.fillStyle = a("--rv-red", "#e10600"), r.fillRect(Math.round(l(f.now)) - 1, J, 2, 58));
+			f.now < f.end && f.now >= c.start && f.now <= c.start + c.span && (r.fillStyle = a("--rv-red", "#e10600"), r.fillRect(Math.round(l(f.now)) - 1, B, 2, 58));
 		}
 		let p = this.centred ? this._centre : this.cursor;
 		if (p !== void 0) {
 			let e = Math.round(l(p));
-			r.fillStyle = o, r.fillRect(e - 1, J, 2, 58), r.beginPath(), r.moveTo(e - 6, 14), r.lineTo(e + 6, 14), r.lineTo(e, 21), r.closePath(), r.fill();
+			r.fillStyle = o, r.fillRect(e - 1, B, 2, 58), r.beginPath(), r.moveTo(e - 6, 14), r.lineTo(e + 6, 14), r.lineTo(e, 21), r.closePath(), r.fill();
 		}
 	}
 	render() {
@@ -1541,7 +1865,7 @@ var vt = class extends r {
 		let e = this._keyTime ?? this.cursor;
 		if (e === void 0) return "no time chosen";
 		let t = this.day?.segments.some((t) => t.start <= e && e < t.end) ?? !1;
-		return `${x(e, this.timeZone, this._keyTime !== void 0)}, ${t ? "recorded" : "nothing recorded"}`;
+		return `${y(e, this.timeZone, this._keyTime !== void 0)}, ${t ? "recorded" : "nothing recorded"}`;
 	}
 	static styles = e`
     :host {
@@ -1560,7 +1884,7 @@ var vt = class extends r {
     canvas {
       display: block;
       width: 100%;
-      height: ${q}px;
+      height: ${z}px;
       /* One finger scrolls the page up and down; the rest is the timeline's. */
       touch-action: pan-y;
       cursor: pointer;
@@ -1582,15 +1906,15 @@ var vt = class extends r {
     }
   `;
 };
-function yt(e, t, n) {
+function Ut(e, t, n) {
 	try {
 		n ? e?.setPointerCapture(t) : e?.releasePointerCapture(t);
 	} catch {}
 }
-customElements.get("rv-timeline") || customElements.define("rv-timeline", vt);
+customElements.get("rv-timeline") || customElements.define("rv-timeline", Ht);
 //#endregion
 //#region src/playback/explain.ts
-function bt(e, t) {
+function Wt(e, t) {
 	return t.offline ? {
 		text: `${t.name} is offline, so the recordings on its SD card cannot be read.`,
 		advice: "They come back when it does."
@@ -1605,7 +1929,7 @@ function bt(e, t) {
 		advice: "Try again in a moment."
 	};
 }
-function Y(e) {
+function V(e) {
 	return /not enough free disk space/i.test(e) ? {
 		text: "Home Assistant's disk is too full to fetch this recording.",
 		advice: "Free some space on it, then play the recording again."
@@ -1640,7 +1964,34 @@ function Y(e) {
 }
 //#endregion
 //#region src/components/playback.ts
-var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 * N, Ot = 6e4, kt = 60, At = 1e3, jt = 6e4, Mt = "reolink-viewer-check-setup", Nt = "reolink-viewer-player", Pt = 6 * ke, Z = !1, Ft = 3e4, It = 1e4, Lt = class extends r {
+var Gt = /* @__PURE__ */ Ze({
+	CHECK_SESSION_MIN: () => 60,
+	EVENTS_RETRIES: () => 3,
+	EVENTS_RETRY_MS: () => U,
+	PRELOAD_LEAD_MS: () => K,
+	PROGRESSIVE_SEEK_LIMIT_MS: () => Kt,
+	PROGRESS_EVERY_MS: () => q,
+	RECOVER_EVERY_MS: () => Yt,
+	RvPlayback: () => X,
+	SCRUB_HOLD_MS: () => Y,
+	STALE_TODAY_S: () => W,
+	THUMB_PAUSE_MAX_MS: () => G,
+	TODAY_REFRESH_MS: () => H,
+	clipSize: () => $,
+	deliveryOf: () => ln,
+	describeCache: () => un,
+	describePlayer: () => sn,
+	describeScrub: () => cn,
+	doorbellNote: () => dn,
+	saveKey: () => Q,
+	videoCodec: () => Z
+}), H = 6e4, Kt = 3e3, U = 1e4, qt = 3, W = 86400, Jt = 10, G = 8e3, K = 3 * D, Yt = 6e4, Xt = 60, q = 1e3, Zt = 6e4, Qt = "reolink-viewer-check-setup", $t = "reolink-viewer-player", en = 6 * Ne, J;
+function tn() {
+	return J ??= import("./check-XNSjmOhY.js").catch((e) => {
+		throw J = void 0, e;
+	}), J;
+}
+var nn = !1, rn = 3e4, Y = 1e4, X = class extends r {
 	static properties = {
 		hass: { attribute: !1 },
 		deviceId: { attribute: !1 },
@@ -1675,6 +2026,8 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 		_checkSession: { state: !0 },
 		_checkHdPart: { state: !0 },
 		_checkNote: { state: !0 },
+		_checkModule: { state: !0 },
+		_checkLoadError: { state: !0 },
 		_reports: { state: !0 },
 		_rate: { state: !0 },
 		_note: { state: !0 },
@@ -1690,7 +2043,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 	_hoverSeq = 0;
 	_monthSeq = 0;
 	_thumbsRequested = /* @__PURE__ */ new Set();
-	thumbLoader = new st();
+	thumbLoader = new jt();
 	_thumbPause;
 	_eventsRetry;
 	_eventsRetries = 0;
@@ -1713,7 +2066,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 	constructor() {
 		super(), this.deviceId = "", this.cameraName = "", this._date = "", this._loading = !1, this._view = {
 			start: 0,
-			span: Oe
+			span: je
 		}, this.offline = !1, this.storage = null, this.recorder = "camera", this._only = /* @__PURE__ */ new Set(), this._hideMotion = !1;
 		let e = /* @__PURE__ */ new Date();
 		this._month = {
@@ -1722,7 +2075,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 		}, this._monthDays = /* @__PURE__ */ new Set(), this._monthLoading = !1, this._stream = "sub", this._hd = {
 			main: !1,
 			reason: "checking…"
-		}, this._thumbs = /* @__PURE__ */ new Map(), this._metrics = {}, this._checkText = "", this._checkRunning = !1, this._checkSetup = qt(), this._checkSession = !1, this._checkHdPart = L(this._checkSetup), this._rate = 1, this._mode = Jt(), this._timelineStyle = Me();
+		}, this._thumbs = /* @__PURE__ */ new Map(), this._metrics = {}, this._checkText = "", this._checkRunning = !1, this._checkSetup = pn(), this._checkSession = !1, this._checkHdPart = Ge(this._checkSetup), this._rate = 1, this._mode = mn(), this._timelineStyle = Re();
 	}
 	get _zone() {
 		return this.hass?.config?.time_zone;
@@ -1740,7 +2093,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 		return this.renderRoot.querySelector("rv-scrub-picture");
 	}
 	get _events() {
-		return be(this._day?.events ?? [], this._only, this._hideMotion);
+		return Ce(this._day?.events ?? [], this._only, this._hideMotion);
 	}
 	connectedCallback() {
 		super.connectedCallback(), this._refreshTimer = setInterval(() => {
@@ -1748,7 +2101,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 				keepView: !0,
 				quiet: !0
 			});
-		}, xt);
+		}, H);
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), clearInterval(this._refreshTimer), this._player?.stop(), this.thumbLoader.clear(), clearTimeout(this._thumbPause), clearTimeout(this._eventsRetry), this._check?.stop(), this._closeScrub();
@@ -1762,7 +2115,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 				month: t
 			}), this._loadDay(this._date).then(() => {
 				this._openAt();
-			}), this._loadMonth(this._month.year, this._month.month), this._checkHd(), Z || (Z = !0, Ie(this.hass).then((e) => {
+			}), this._loadMonth(this._month.year, this._month.month), this._checkHd(), nn || (nn = !0, Ye(this.hass).then((e) => {
 				this._checkNote = e;
 			}));
 		} else if (e.has("at") && this.at !== void 0 && this._date) {
@@ -1774,7 +2127,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 	}
 	_openAt() {
 		let e = this.at, t = this._day;
-		e !== void 0 && e !== this._openedAt && t && _(e, this._zone) === t.date && (this._openedAt = e, this._cursor = e, this._view = D(this._view, e, t), this.playAt(e));
+		e !== void 0 && e !== this._openedAt && t && _(e, this._zone) === t.date && (this._openedAt = e, this._cursor = e, this._view = w(this._view, e, t), this.playAt(e));
 	}
 	async _loadDay(e, t = {}) {
 		let n = this.hass;
@@ -1782,26 +2135,26 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 		let r = ++this._daySeq, i = performance.now(), a = !1;
 		t.quiet || (this._loading = !0);
 		try {
-			let o = await ee(n, this.deviceId, e, t.quiet ? 0 : Tt);
+			let o = await ee(n, this.deviceId, e, t.quiet ? 0 : W);
 			if (r !== this._daySeq) return;
 			let s = !this._day || this._day.date !== o.date;
 			if (this._day = o, this._error = void 0, this._refreshError = void 0, this._firstFilters(o), s || !t.keepView) {
 				let e = this._events.at(-1)?.start ?? o.segments.at(-1)?.start;
 				this._cursor = e, this._view = this._timelineStyle === "centred" ? {
-					start: (e ?? o.start) - Pt / 2,
-					span: Pt
-				} : P({
+					start: (e ?? o.start) - en / 2,
+					span: en
+				} : O({
 					start: o.start,
 					span: o.end - o.start
 				}, o);
-			} else this._view = P(this._view, o);
+			} else this._view = O(this._view, o);
 			await this.updateComplete, t.quiet || (this._metrics = {
 				...this._metrics,
 				timelineMs: performance.now() - i,
 				timelineServer: o.timing
 			}), this._warmLongRecording(o), this._warmHdDay(o), a = !t.quiet && o.timing.cache === "stale", this._retryEventsSoon(o);
 		} catch (n) {
-			r !== this._daySeq || (t.quiet && this._day?.date === e ? this._refreshError = b(n).message : this._error = b(n).message);
+			r !== this._daySeq || (t.quiet && this._day?.date === e ? this._refreshError = v(n).message : this._error = v(n).message);
 		} finally {
 			r === this._daySeq && (this._loading = !1);
 		}
@@ -1811,17 +2164,17 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 		});
 	}
 	_restoreFilters() {
-		let e = qe(this.deviceId);
+		let e = nt(this.deviceId);
 		e && (this._only = new Set(e.only), this._hideMotion = e.hideMotion, this._filtersKnown = !0);
 	}
 	_firstFilters(e) {
-		!this._filtersKnown && e.segments.length && (this._filtersKnown = !0, this._hideMotion = _e(e.segments), this._keepFilters());
+		!this._filtersKnown && e.segments.length && (this._filtersKnown = !0, this._hideMotion = ye(e.segments), this._keepFilters());
 	}
 	_setFilters(e, t) {
 		this._only = e, this._hideMotion = t, this._filtersKnown = !0, this._keepFilters();
 	}
 	_keepFilters() {
-		Je(this.deviceId, {
+		rt(this.deviceId, {
 			only: [...this._only],
 			hideMotion: this._hideMotion
 		});
@@ -1832,7 +2185,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 				keepView: !0,
 				quiet: !0
 			});
-		}, Ct));
+		}, U));
 	}
 	async _loadMonth(e, t) {
 		let n = this.hass;
@@ -1843,7 +2196,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 			month: t
 		}, this._monthLoading = !0;
 		try {
-			let i = await pe(n, this.deviceId, e, t);
+			let i = await he(n, this.deviceId, e, t);
 			r === this._monthSeq && (this._monthDays = new Set(i.days));
 		} catch {
 			r === this._monthSeq && (this._monthDays = /* @__PURE__ */ new Set());
@@ -1855,7 +2208,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 		let e = this.hass;
 		if (e) try {
 			let t = await ne(e, this.deviceId);
-			this._hd = await ae(t.main), this._metrics = {
+			this._hd = await se(t.main), this._metrics = {
 				...this._metrics,
 				hd: this._hd.reason
 			}, this._day && this._warmHdDay(this._day);
@@ -1876,7 +2229,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 		}));
 	}
 	_warmLongRecording(e) {
-		let t = this.hass, n = this._cursor === void 0 ? e.segments.at(-1) : E(e.segments, this._cursor);
+		let t = this.hass, n = this._cursor === void 0 ? e.segments.at(-1) : C(e.segments, this._cursor);
 		!t || !n || n.end - n.start < 6e5 || m(t, this._ref(n)).catch(() => void 0);
 	}
 	_ref(e, t = this._stream) {
@@ -1890,9 +2243,9 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 	async playAt(e, t = performance.now()) {
 		let n = this.hass, r = this._day;
 		if (!n || !r) return;
-		let i = F(r.segments, e);
+		let i = ze(r.segments, e);
 		if (!i) {
-			this._clearScrubPicture(), T(this, "No recording after this time on this day");
+			this._clearScrubPicture(), S(this, "No recording after this time on this day");
 			return;
 		}
 		let o = ++this._playSeq;
@@ -1905,7 +2258,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 		this._starting = o;
 		let c = performance.now();
 		try {
-			let e = this._useMse(this._stream), r = this._progressive && i.offset < 3e3, l = this._ref(i.segment), u = e ? await C(n, l, s) : await S(n, l, r, s);
+			let e = this._useMse(this._stream), r = this._progressive && i.offset < 3e3, l = this._ref(i.segment), u = e ? await x(n, l, s) : await b(n, l, r, s);
 			if (o !== this._playSeq) {
 				this._release(u);
 				return;
@@ -1918,19 +2271,19 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 				stream: u.stream,
 				cache: u.cache,
 				codec: u.media?.codec ?? null,
-				delivery: e ? `MSE (${a() ?? "?"})${u.cache.complete ? ", cached" : ""}` : Ut(r, this._progressive, u.cache.complete)
+				delivery: e ? `MSE (${a() ?? "?"})${u.cache.complete ? ", cached" : ""}` : ln(r, this._progressive, u.cache.complete)
 			};
 			let d = Math.max(0, s - u.start);
 			await this._player?.play(this._toItem(u, i.segment), d, t), this._showDownload(u, o), this._preloadAfterStart(i.segment, o, s);
 		} catch (e) {
-			o === this._playSeq && this._playError(b(e).message);
+			o === this._playSeq && this._playError(v(e).message);
 		} finally {
 			this._starting === o && (this._starting = void 0);
 		}
 	}
 	_seekWithin(e, t, n) {
 		let r = this._player, i = r?.current;
-		return !r?.mse || !this._useMse(this._stream) || !i || i.segmentId !== e.id || this._playing?.stream !== this._stream || i.end < e.end && t > i.end - jt ? !1 : (this._metrics = {
+		return !r?.mse || !this._useMse(this._stream) || !i || i.segmentId !== e.id || this._playing?.stream !== this._stream || i.end < e.end && t > i.end - Zt ? !1 : (this._metrics = {
 			...this._metrics,
 			urlMs: 0,
 			firstFrameMs: void 0,
@@ -1985,14 +2338,14 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 		let n = this.hass, r = d(e.base ?? e.url ?? "");
 		if (!n || !r || e.cache.complete) return;
 		let i = () => t === this._playSeq && this._metrics.firstFrameMs === void 0 && !this._playFailure;
-		for (; i() && (await Rt(At), i());) try {
+		for (; i() && (await an(q), i());) try {
 			let t = await f(n, r);
 			if (!i() || !t.cache || t.cache.complete || t.cache.error) break;
-			let a = e.stream === "main" ? "HD " : "", o = t.cache.cut, s = Gt(t.cache);
+			let a = e.stream === "main" ? "HD " : "", o = t.cache.cut, s = dn(t.cache);
 			s && (this._metrics = {
 				...this._metrics,
 				cache: t.cache
-			}), this._note = s ?? (o && !o.error && t.cache.cut_error === void 0 ? `Asking the recorder for this moment${a ? " in HD" : ""}…` : `Fetching the ${a}recording from the recorder: ${zt(t.cache.bytes)} of about ${zt(t.expected_bytes)}`);
+			}), this._note = s ?? (o && !o.error && t.cache.cut_error === void 0 ? `Asking the recorder for this moment${a ? " in HD" : ""}…` : `Fetching the ${a}recording from the recorder: ${on(t.cache.bytes)} of about ${on(t.expected_bytes)}`);
 		} catch {
 			break;
 		}
@@ -2021,7 +2374,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 	_schedulePreload(e, t, n) {
 		this._preloadPending = void 0;
 		let r = this.hass, i = this._nextSegment(e);
-		!r || !i || e.end - n <= X ? this._preloadAfter(e, t) : (this._player?.preload(void 0), m(r, this._ref(i)).catch(() => void 0), this._preloadPending = {
+		!r || !i || e.end - n <= K ? this._preloadAfter(e, t) : (this._player?.preload(void 0), m(r, this._ref(i)).catch(() => void 0), this._preloadPending = {
 			segment: e,
 			seq: t
 		});
@@ -2034,7 +2387,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 		let n = this.hass, r = this._nextSegment(e);
 		if (!n || !r) await this._player?.preload(void 0);
 		else if (!this._player?.preloaded?.recording.startsWith(`${this._stream}:${r.id}:`)) try {
-			let e = this._ref(r), i = this._useMse(this._stream) ? await C(n, e, r.start, !0) : await S(n, e, this._progressive, r.start, !0);
+			let e = this._ref(r), i = this._useMse(this._stream) ? await x(n, e, r.start, !0) : await b(n, e, this._progressive, r.start, !0);
 			if (t !== this._playSeq) {
 				this._release(i);
 				return;
@@ -2056,7 +2409,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 	_pauseThumbs() {
 		this.thumbLoader.pause(), clearTimeout(this._thumbPause), this._thumbPause = setTimeout(() => {
 			this._resumeThumbs();
-		}, Dt);
+		}, G);
 	}
 	_resumeThumbs() {
 		clearTimeout(this._thumbPause), this.thumbLoader.resume();
@@ -2085,11 +2438,11 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 				...this._metrics,
 				hdFailures: (this._metrics.hdFailures ?? 0) + 1,
 				lastHdFailure: e
-			}, T(this, `HD could not play: ${Y(e).text} Back to SD.`, "error"), this._cursor !== void 0 && this.playAt(this._cursor);
+			}, S(this, `HD could not play: ${V(e).text} Back to SD.`, "error"), this._cursor !== void 0 && this.playAt(this._cursor);
 			return;
 		}
 		let t = this._metrics.lastFallback ?? "", n = /hvc1|hev1/i.test(t) && /media error [34]|not supported|decod/i.test(e) ? `${e} (H.265: ${t})` : e;
-		this._playFailure = n, T(this, Y(n).text, "error");
+		this._playFailure = n, S(this, V(n).text, "error");
 	}
 	_onTime(e) {
 		if (this._starting !== void 0 || this._scrubbing) return;
@@ -2097,7 +2450,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 		if (t - this._lastCursorPaint < 250) return;
 		this._lastCursorPaint = t;
 		let n = this._preloadPending;
-		n && n.seq === this._playSeq && n.segment.end - e <= X && (this._preloadPending = void 0, this._preloadAfter(n.segment, n.seq)), this._cursor = e, (e > this._view.start + this._view.span || e < this._view.start) && (this._view = D(this._view, e, this._day ?? {
+		n && n.seq === this._playSeq && n.segment.end - e <= K && (this._preloadPending = void 0, this._preloadAfter(n.segment, n.seq)), this._cursor = e, (e > this._view.start + this._view.span || e < this._view.start) && (this._view = w(this._view, e, this._day ?? {
 			start: e,
 			end: e + this._view.span
 		}));
@@ -2113,18 +2466,18 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 			return;
 		}
 		let n = this._day;
-		n && E(n.segments, e) && this._scrubView?.canShow && this._scrubberNow().move(e);
+		n && C(n.segments, e) && this._scrubView?.canShow && this._scrubberNow().move(e);
 	}
 	_scrubberNow() {
 		let e = `${this.deviceId}|${this._date}`;
 		if (this._scrubber && this._scrubKey === e) return this._scrubber;
 		this._scrubber?.close();
-		let { deviceId: t, _date: n } = this, r = new Qe({
+		let { deviceId: t, _date: n } = this, r = new dt({
 			open: async () => {
 				let e = this.hass;
 				if (!e) throw Error("not connected");
-				let { url: r } = await me(e, t, n);
-				return new Be(this.scrubSocket(r));
+				let { url: r } = await ge(e, t, n);
+				return new lt(this.scrubSocket(r));
 			},
 			show: (e) => {
 				r === this._scrubber && this._scrubbing && (this._scrubPicture = e), this._noteScrub(r, e);
@@ -2137,7 +2490,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 	}
 	_noteScrub(e, t) {
 		if (e !== this._scrubber) return;
-		let n = z(t) ? `${t.source}, ${Math.round(t.ms)} ms, ${((t.at - t.time) / 1e3).toFixed(1)} s before` : t.superseded ? this._metrics.scrub?.last : t.error;
+		let n = k(t) ? `${t.source}, ${Math.round(t.ms)} ms, ${((t.at - t.time) / 1e3).toFixed(1)} s before` : t.superseded ? this._metrics.scrub?.last : t.error;
 		this._metrics = {
 			...this._metrics,
 			scrub: {
@@ -2149,29 +2502,29 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 	_endScrub(e) {
 		this._scrubbing = !1, this._scrubber?.end(), clearTimeout(this._scrubHold), this._heldForScrub && !e && this._player?.resume(), this._heldForScrub = !1, this._scrubPicture && (e ? this._scrubHold = setTimeout(() => {
 			this._scrubPicture = void 0;
-		}, It) : this._scrubPicture = void 0);
+		}, Y) : this._scrubPicture = void 0);
 	}
 	_clearScrubPicture() {
 		this._scrubbing || (clearTimeout(this._scrubHold), this._scrubPicture = void 0);
 	}
 	_releaseAt(e) {
 		let t = this._scrubbing ? this._scrubView?.shown : void 0, n = this._day?.segments;
-		if (!t || !n || it(t.time, e, t.interval)) return e;
-		let r = E(n, e);
-		return r && E(n, t.time) === r ? t.time : e;
+		if (!t || !n || Ot(t.time, e, t.interval)) return e;
+		let r = C(n, e);
+		return r && C(n, t.time) === r ? t.time : e;
 	}
 	_closeScrub() {
 		this._scrubber?.close(), this._scrubber = void 0, this._scrubKey = "", this._scrubbing = !1, this._heldForScrub = !1, clearTimeout(this._scrubHold), this._scrubPicture = void 0;
 	}
 	_jump(e) {
-		let t = this._cursor ?? this._view.start, n = e > 0 ? ge(this._events, t) : ve(this._events, t);
-		n ? (this._cursor = n.start, this._day && (this._view = D(this._view, n.start, this._day)), this.playAt(n.start)) : T(this, e > 0 ? "No later event" : "No earlier event");
+		let t = this._cursor ?? this._view.start, n = e > 0 ? ve(this._events, t) : be(this._events, t);
+		n ? (this._cursor = n.start, this._day && (this._view = w(this._view, n.start, this._day)), this.playAt(n.start)) : S(this, e > 0 ? "No later event" : "No earlier event");
 	}
 	_setRate(e) {
 		this._rate = e;
 	}
 	_setMode(e) {
-		this._mode = e, this._mseFailed.clear(), Yt(e);
+		this._mode = e, this._mseFailed.clear(), hn(e);
 		let t = this._player?.time ?? this._cursor;
 		this._playing && t !== void 0 && this.playAt(t);
 	}
@@ -2194,7 +2547,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 	}
 	async _onHover(e) {
 		let t = this.hass;
-		if (!t || !this._day || !E(this._day.segments, e.time)) {
+		if (!t || !this._day || !C(this._day.segments, e.time)) {
 			this._hoverSeq += 1, this._hover = {
 				x: e.x,
 				time: e.time,
@@ -2211,7 +2564,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 			bare: !0
 		};
 		else try {
-			let i = (await v(t, this.deviceId, [e.time], xe(this._view.span))).urls[0]?.url;
+			let i = (await ie(t, this.deviceId, [e.time], we(this._view.span))).urls[0]?.url;
 			n === this._hoverSeq && (this._hover = i ? {
 				...r,
 				url: i
@@ -2223,7 +2576,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 		if (t && n.length) {
 			n.forEach((e) => this._thumbsRequested.add(e));
 			try {
-				let e = await v(t, this.deviceId, n, Et), r = this._date;
+				let e = await ie(t, this.deviceId, n, Jt), r = this._date;
 				e.urls.forEach((e, t) => {
 					let i = n[t] ?? e.time;
 					this.thumbLoader.load(e.url).then((t) => {
@@ -2237,14 +2590,25 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 	}
 	async runCheck(e) {
 		if (this._check?.running) return this._check.text;
-		let t = new He(this._checkTarget(), e, () => {
-			this._checkText = t.text;
+		let { PlaybackCheck: t } = await this._loadCheck();
+		if (this._check?.running) return this._check.text;
+		let n = new t(this._checkTarget(), e, () => {
+			this._checkText = n.text;
 		});
-		this._check = t, this._checkRunning = !0, this._checkText = "";
+		this._check = n, this._checkRunning = !0, this._checkText = "";
 		try {
-			return await t.run();
+			return await n.run();
 		} finally {
-			this._checkRunning = !1, this._checkText = t.text, this._reports = void 0;
+			this._checkRunning = !1, this._checkText = n.text, this._reports = void 0;
+		}
+	}
+	async _loadCheck() {
+		if (this._checkModule) return this._checkModule;
+		this._checkLoadError = void 0;
+		try {
+			return this._checkModule = await tn(), this._checkModule;
+		} catch (e) {
+			throw this._checkLoadError = v(e).message, e;
 		}
 	}
 	_checkTarget() {
@@ -2331,14 +2695,14 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 		let t;
 		return {
 			playAt: async (n) => {
-				let r = this.hass, i = this._day ? F(this._day.segments, n) : void 0;
+				let r = this.hass, i = this._day ? ze(this._day.segments, n) : void 0;
 				if (!r || !i) return;
-				let a = i.segment.start + i.offset, o = performance.now(), s = this._ref(i.segment), c = this._useMse(this._stream) ? await C(r, s, a) : await S(r, s, this._progressive, a);
+				let a = i.segment.start + i.offset, o = performance.now(), s = this._ref(i.segment), c = this._useMse(this._stream) ? await x(r, s, a) : await b(r, s, this._progressive, a);
 				t = c.base ?? c.url;
 				let l = new Promise((t) => {
 					let n = setTimeout(() => {
 						t(void 0);
-					}, Ft), r = (r) => {
+					}, rn), r = (r) => {
 						clearTimeout(n), e.removeEventListener("rv-first-frame", i), e.removeEventListener("rv-player-error", a), t(r);
 					}, i = () => {
 						r(performance.now() - o);
@@ -2368,15 +2732,22 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 	}
 	async _loadReports() {
 		if (this.hass) try {
-			this._reports = (await Ve(this.hass)).reports.filter((e) => !e.setup.startsWith(he));
+			this._reports = (await Ke(this.hass)).reports.filter((e) => !e.setup.startsWith(_e));
 		} catch (e) {
-			T(this, `Could not load the reports: ${b(e).message}`, "error");
+			S(this, `Could not load the reports: ${v(e).message}`, "error");
 		}
 	}
 	async _copy(e) {
-		await se(e) ? T(this, "Report copied") : T(this, "Copying is blocked here: select the report text and copy it", "error");
+		await le(e) ? S(this, "Report copied") : S(this, "Copying is blocked here: select the report text and copy it", "error");
 	}
 	_renderCheck() {
+		if (!this._checkModule) return n`<div class="check">
+        <h3>Playback check</h3>
+        ${this._checkLoadError ? n`<div class="banner error" role="alert">
+              Could not load the playback check: ${this._checkLoadError}.
+              <button @click=${() => void this._loadCheck().catch(() => void 0)}>Try again</button>
+            </div>` : n`<p class="small muted" role="status">Loading…</p>`}
+      </div>`;
 		let e = this._checkRunning, r = e ? this._check?.inShort() : We(this._checkText);
 		return n`<div class="check">
       <h3>Playback check</h3>
@@ -2393,10 +2764,10 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
             aria-labelledby="check-setup"
             ?disabled=${e}
             @change=${(e) => {
-			this._checkSetup = e.target.value, this._checkHdPart = L(this._checkSetup), Xt(this._checkSetup);
+			this._checkSetup = e.target.value, this._checkHdPart = Ge(this._checkSetup), gn(this._checkSetup);
 		}}
           >
-            ${R.map((e) => n`<option .value=${e} ?selected=${e === this._checkSetup}>${e}</option>`)}
+            ${qe.map((e) => n`<option .value=${e} ?selected=${e === this._checkSetup}>${e}</option>`)}
           </select>
         </div>
         <span class="label">Also</span>
@@ -2461,7 +2832,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
           </details>` : t}
       ${this._reports ? n`<ul class="reports">
             ${this._reports.length ? this._reports.map((e) => n`<li>
-                    <span class="when">${ie(Date.parse(e.updated), this._zone)} · ${e.setup}${e.done ? "" : " · running or cut short"}</span>
+                    <span class="when">${ae(Date.parse(e.updated), this._zone)} · ${e.setup}${e.done ? "" : " · running or cut short"}</span>
                     <button class="text" @click=${() => void this._copy(e.text)}>Copy</button>
                     <button
                       class="text"
@@ -2503,11 +2874,11 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 		}}>${h("next")}</button>
       </div>
       <div class="group" role="group" aria-label="Zoom">
-        <button aria-label="Zoom out" ?disabled=${k(e, -1) === void 0} @click=${() => this._timeline?.zoom(-1)}>${h("minus")}</button>
-        <span class="zoom">${Zt(this._view.span)}</span>
+        <button aria-label="Zoom out" ?disabled=${T(e, -1) === void 0} @click=${() => this._timeline?.zoom(-1)}>${h("minus")}</button>
+        <span class="zoom">${_n(this._view.span)}</span>
         <button
           aria-label="Zoom in"
-          ?disabled=${k(e, 1) === void 0}
+          ?disabled=${T(e, 1) === void 0}
           @click=${() => this._timeline?.zoom(1)}
         >${h("plus")}</button>
       </div>
@@ -2538,10 +2909,10 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 			this._setRate(Number(e.target.value));
 		}}
           >
-            ${Ye.map((e) => n`<option .value=${String(e)} ?selected=${e === this._rate}>${e}×</option>`)}
+            ${it.map((e) => n`<option .value=${String(e)} ?selected=${e === this._rate}>${e}×</option>`)}
           </select></label
         >
-        ${this._playing && de() ? n`<button
+        ${this._playing && pe() ? n`<button
               class="pip"
               aria-pressed=${this._player?.pip ? "true" : "false"}
               title="Keep watching in a small window over other windows and apps"
@@ -2561,7 +2932,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
     </div>`;
 	}
 	_eventToSave() {
-		if (this._playing && this._cursor !== void 0) return Ne(this._day?.events ?? [], this._cursor);
+		if (this._playing && this._cursor !== void 0) return Be(this._day?.events ?? [], this._cursor);
 	}
 	_renderSave() {
 		let e = this._eventToSave();
@@ -2589,26 +2960,26 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 		if (!t || !n || this._saving && !this._saving.clip) return;
 		let r = Q(n, e);
 		this._saving = { key: r };
-		let i = A(e.types)[0] ?? "MOTION", a = {
+		let i = Ie(e.types)[0] ?? "MOTION", a = {
 			deviceId: this.deviceId,
 			date: this._date,
 			segmentId: n.segment_id,
 			stream: n.stream
 		};
 		try {
-			let n = await o(t, a, e.start, e.end, w(i));
+			let n = await o(t, a, e.start, e.end, Se(i));
 			this._saving = {
 				key: r,
 				clip: n
-			}, Qt(this.renderRoot, n.url, n.name), T(this, `Saved ${n.name}`);
+			}, vn(this.renderRoot, n.url, n.name), S(this, `Saved ${n.name}`);
 		} catch (e) {
-			this._saving = void 0, T(this, `Could not save the event: ${b(e).message}`, "error");
+			this._saving = void 0, S(this, `Could not save the event: ${v(e).message}`, "error");
 		}
 	}
 	_renderFilters() {
-		let e = this._day, r = e?.events ?? [], i = this._hideMotion && !this._only.has("MOTION"), a = r.filter(Te).length, o = [.../* @__PURE__ */ new Set([...Ee(r), ...this._only])].filter((e) => !(i && e === "MOTION"));
+		let e = this._day, r = e?.events ?? [], i = this._hideMotion && !this._only.has("MOTION"), a = r.filter(Oe).length, o = [.../* @__PURE__ */ new Set([...ke(r), ...this._only])].filter((e) => !(i && e === "MOTION"));
 		if (!o.length && !(i && a)) return t;
-		let s = e ? _e(e.segments) : !1;
+		let s = e ? ye(e.segments) : !1;
 		return n`<div class="chips" role="group" aria-label="What was detected">
       ${o.map((e) => {
 			let t = this._only.has(e);
@@ -2620,8 +2991,8 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 				t.delete(e) || t.add(e), this._setFilters(t, this._hideMotion);
 			}}
         >
-          ${h(M([e]))}${w(e)}
-          <span class="count">${r.filter((t) => A(t.types).includes(e)).length}</span>
+          ${h(Le([e]))}${Se(e)}
+          <span class="count">${r.filter((t) => Ie(t.types).includes(e)).length}</span>
         </button>`;
 		})}
       ${i && a ? n`<button
@@ -2647,12 +3018,17 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
 		let e = this._hover;
 		return e ? n`<div class="hover" style="left: ${Math.max(0, e.x - 80)}px">
       ${e.gap || e.bare ? t : e.url ? n`<img src=${e.url} alt="" />` : n`<div class="noimg"></div>`}
-      <span>${x(e.time, this._zone, !0)}${e.gap ? " · no recording" : ""}</span>
+      <span>${y(e.time, this._zone, !0)}${e.gap ? " · no recording" : ""}</span>
     </div>` : t;
 	}
 	_renderDebug() {
 		let e = this._metrics, r = (e) => e === void 0 ? "–" : `${Math.round(e)} ms`, i = e.timelineServer;
-		return n`<details class="debug">
+		return n`<details
+      class="debug"
+      @toggle=${(e) => {
+			e.currentTarget.open && this._loadCheck().catch(() => void 0);
+		}}
+    >
       <summary class="small">Details and playback check${h("chevronDown")}</summary>
       ${this._renderCheck()}
       <details class="tech">
@@ -2672,7 +3048,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
         <dt>Stream</dt>
         <dd>${e.stream ?? this._stream}${e.codec ? ` · ${e.codec}` : ""}</dd>
         <dt>Cache</dt>
-        <dd>${e.cache ? Wt(e.cache) : "–"}</dd>
+        <dd>${e.cache ? un(e.cache) : "–"}</dd>
         <dt>HD</dt>
         <dd>${this._hd.reason}</dd>
         <dt>HD failures</dt>
@@ -2683,7 +3059,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
         </dd>
         <dt>Player</dt>
         <dd>
-          ${Vt(this._player)}
+          ${sn(this._player)}
           <select
             aria-label="Player"
             @change=${(e) => {
@@ -2695,7 +3071,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
           </select>
         </dd>
         <dt>Pictures while dragging</dt>
-        <dd>${Ht(e.scrub, this._scrubber?.unavailable === !0, this._scrubView?.path)}</dd>
+        <dd>${cn(e.scrub, this._scrubber?.unavailable === !0, this._scrubView?.path)}</dd>
         <dt>Fell back to the file player</dt>
         <dd>${e.fallbacks ? `${e.fallbacks}× (last: ${e.lastFallback ?? "?"})` : "never"}</dd>
         <dt>Day</dt>
@@ -2715,7 +3091,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
             .rate=${this._rate}
             .note=${this._note}
             @rv-first-frame=${(e) => {
-			let t = this._metrics.codec ?? Bt(this._player?.mseStats?.mime);
+			let t = this._metrics.codec ?? Z(this._player?.mseStats?.mime);
 			this._metrics = {
 				...this._metrics,
 				firstFrameMs: e.detail.ms,
@@ -2750,8 +3126,8 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
               <button class="step" aria-label="Previous day" @click=${() => {
 			this._changeDay(-1);
 		}}>${h("chevronBack")}</button>
-              <span class="day" title=${Pe(this._date)}>
-                ${this._date === this._today ? "Today" : Fe(this._date)}
+              <span class="day" title=${He(this._date)}>
+                ${this._date === this._today ? "Today" : Ue(this._date)}
               </span>
               <button
                 class="step"
@@ -2764,15 +3140,15 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
             </div>
             ${this._loading ? n`<span class="muted small">Loading…</span>` : t}
             <span class="clock">
-              ${this._cursor === void 0 ? "--:--:--" : x(this._cursor, r, !0)}
+              ${this._cursor === void 0 ? "--:--:--" : y(this._cursor, r, !0)}
             </span>
           </div>
           ${this._renderStorage()}
-          ${this._error ? O(bt(this._error, {
+          ${this._error ? Me(Wt(this._error, {
 			name: this.cameraName || "This camera",
 			offline: this.offline
 		}), `Could not load recordings: ${this._error}`, { help: "recordings" }) : t}
-          ${this._playFailure ? O(Y(this._playFailure), `Playback failed: ${this._playFailure}`, { help: "recordings" }) : t}
+          ${this._playFailure ? Me(V(this._playFailure), `Playback failed: ${this._playFailure}`, { help: "recordings" }) : t}
           <div class="timeline-wrap">
             ${this._renderHover()}
             <rv-timeline
@@ -2809,7 +3185,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
             .days=${this._monthDays}
             .selected=${this._date}
             .today=${this._today}
-            .firstDay=${le(this.hass?.locale?.language)}
+            .firstDay=${de(this.hass?.locale?.language)}
             ?loading=${this._monthLoading}
             @rv-month=${(e) => void this._loadMonth(e.detail.year, e.detail.month)}
             @rv-day=${(e) => {
@@ -2830,7 +3206,7 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
                 .playing=${this._playing !== void 0}
                 .timeZone=${r}
                 @rv-pick=${(e) => {
-			this._cursor = e.detail.event.start, this._day && (this._view = D(this._view, e.detail.event.start, this._day)), this.playAt(e.detail.event.start);
+			this._cursor = e.detail.event.start, this._day && (this._view = w(this._view, e.detail.event.start, this._day)), this.playAt(e.detail.event.start);
 		}}
                 @rv-thumbs-needed=${(e) => void this._loadThumbs(e.detail.times)}
               ></rv-event-list>` : n`<p class="muted">${this._error ? "This day's events could not be read." : "Reading this day's events…"}</p>`}
@@ -3140,13 +3516,13 @@ var xt = 6e4, St = 3e3, Ct = 1e4, wt = 3, Tt = 86400, Et = 10, Dt = 8e3, X = 3 *
         font-size: 15px;
       }
     `];
-}, Rt = (e) => new Promise((t) => {
+}, an = (e) => new Promise((t) => {
 	setTimeout(t, e);
-}), zt = (e) => `${Math.round(e / 1e6)} MB`;
-function Bt(e) {
+}), on = (e) => `${Math.round(e / 1e6)} MB`;
+function Z(e) {
 	return /codecs="?([^",]+)/.exec(e ?? "")?.[1] ?? null;
 }
-function Vt(e) {
+function sn(e) {
 	let t = e?.mseStats;
 	if (!t) return e?.current ? "file player" : "–";
 	let n = [
@@ -3161,7 +3537,7 @@ function Vt(e) {
 	let r = e.lastRefusal;
 	return r && n.push(`play() last refused: ${r.text}`), n.join(" · ");
 }
-function Ht(e, t, n) {
+function cn(e, t, n) {
 	if (n?.how === "none") return `not here: ${n.why ?? "no way to paint them"}`;
 	let r = n ? `painted with ${n.how}${n.why ? ` (${n.why})` : ""} · ` : "";
 	if (t) return `${r}the scrub session could not open: the buffer only`;
@@ -3170,11 +3546,11 @@ function Ht(e, t, n) {
 	let a = `${String(e.shown)} shown of ${String(e.asked)} asked${e.missed ? `, ${String(e.missed)} missed` : ""}`;
 	return `${r}${e.last ? `${a} (last: ${e.last})` : a}${i}`;
 }
-function Ut(e, t, n) {
+function ln(e, t, n) {
 	return n ? "cached file (Range)" : e ? "progressive" : t ? "whole file first (to seek)" : "whole file first (WebKit)";
 }
-function Wt(e) {
-	let t = `${(e.bytes / 1e6).toFixed(1)} MB`, n = Kt(e), r = n ? ` · ${n}` : "";
+function un(e) {
+	let t = `${(e.bytes / 1e6).toFixed(1)} MB`, n = fn(e), r = n ? ` · ${n}` : "";
 	if (e.error) return `failed: ${e.error}${r}`;
 	let i = typeof e.stopped_ms == "number" ? `copied to ${(e.stopped_ms / 6e4).toFixed(1)} min (${t})` : void 0, a = e.complete ? `cached (${t})` : i ?? `filling (${t} so far)`;
 	if (n) return `${a}${r}`;
@@ -3184,7 +3560,7 @@ function Wt(e) {
 	let s = typeof o.first_fragment_ms == "number" ? `first fragment ${Math.round(o.first_fragment_ms)} ms` : "no fragment", c = o.login === "new" ? ", new login" : o.login ? ", shared login" : "";
 	return `${a} · Reolink protocol cut: ${o.error ? `failed (${o.error})` : `${s}${c}`}`;
 }
-function Gt(e) {
+function dn(e) {
 	if (e.cut_waiting === !0) return "Waiting for the doorbell to finish sending another recording…";
 	let t = e.sd_cut;
 	if (!t) return;
@@ -3192,7 +3568,7 @@ function Gt(e) {
 	let n = typeof t.length_s == "number" ? ` of ${String(Math.round(t.length_s))}` : "";
 	return `Fetching the recording from the doorbell: ${String(Math.round(t.media_s))}${n} s`;
 }
-function Kt(e) {
+function fn(e) {
 	let t = e.sd_cut;
 	if (!t) return e.cut_waiting === !0 ? "from the doorbell: waiting while it sends another recording" : void 0;
 	let n = [typeof t.first_fragment_ms == "number" ? `first fragment ${String(Math.round(t.first_fragment_ms))} ms` : typeof t.first_chunk_ms == "number" ? `first bytes ${String(Math.round(t.first_chunk_ms))} ms` : "nothing yet"];
@@ -3202,43 +3578,43 @@ function Kt(e) {
 	}
 	return typeof t.spans == "number" && t.spans > 1 && n.push(`${String(t.spans)} tries`), typeof e.cut_wait_ms == "number" && e.cut_wait_ms >= 1e3 && n.push(`waited ${String(Math.round(e.cut_wait_ms / 1e3))} s for another recording`), t.codec && n.push(t.codec === "h265" ? "H.265" : "H.264"), `from the doorbell: ${n.join(", ")}`;
 }
-function qt() {
+function pn() {
 	try {
-		let e = window.localStorage.getItem(Mt);
-		if (e && R.includes(e)) return e;
+		let e = window.localStorage.getItem(Qt);
+		if (e && qe.includes(e)) return e;
 	} catch {}
-	return Re(navigator.userAgent);
+	return Je(navigator.userAgent);
 }
-function Jt() {
+function mn() {
 	try {
-		return window.localStorage.getItem(Nt) === "file" ? "file" : "auto";
+		return window.localStorage.getItem($t) === "file" ? "file" : "auto";
 	} catch {
 		return "auto";
 	}
 }
-function Yt(e) {
+function hn(e) {
 	try {
-		window.localStorage.setItem(Nt, e);
+		window.localStorage.setItem($t, e);
 	} catch {}
 }
-function Xt(e) {
+function gn(e) {
 	try {
-		window.localStorage.setItem(Mt, e);
+		window.localStorage.setItem(Qt, e);
 	} catch {}
 }
-function Zt(e) {
-	return e >= 36e5 ? `${Math.round(e / 36e5)} h` : `${Math.round(e / N)} min`;
+function _n(e) {
+	return e >= 36e5 ? `${Math.round(e / 36e5)} h` : `${Math.round(e / D)} min`;
 }
-customElements.get("rv-playback") || customElements.define("rv-playback", Lt);
+customElements.get("rv-playback") || customElements.define("rv-playback", X);
 function Q(e, t) {
 	return `${e.segment_id}|${e.stream}|${t.start}`;
 }
 function $(e) {
 	return e < 1e6 ? `${Math.max(1, Math.round(e / 1e3))} KB` : `${(e / 1e6).toFixed(1)} MB`;
 }
-function Qt(e, t, n) {
+function vn(e, t, n) {
 	let r = document.createElement("a");
 	r.href = t, r.download = n, r.hidden = !0, e.appendChild(r), r.click(), r.remove();
 }
 //#endregion
-export { kt as CHECK_SESSION_MIN, wt as EVENTS_RETRIES, Ct as EVENTS_RETRY_MS, X as PRELOAD_LEAD_MS, St as PROGRESSIVE_SEEK_LIMIT_MS, At as PROGRESS_EVERY_MS, Ot as RECOVER_EVERY_MS, Lt as RvPlayback, It as SCRUB_HOLD_MS, Tt as STALE_TODAY_S, Dt as THUMB_PAUSE_MAX_MS, xt as TODAY_REFRESH_MS, $ as clipSize, Ut as deliveryOf, Wt as describeCache, Vt as describePlayer, Ht as describeScrub, Gt as doorbellNote, Q as saveKey, Bt as videoCodec };
+export { Xt as CHECK_SESSION_MIN, qt as EVENTS_RETRIES, U as EVENTS_RETRY_MS, K as PRELOAD_LEAD_MS, Kt as PROGRESSIVE_SEEK_LIMIT_MS, q as PROGRESS_EVERY_MS, Yt as RECOVER_EVERY_MS, X as RvPlayback, Y as SCRUB_HOLD_MS, W as STALE_TODAY_S, G as THUMB_PAUSE_MAX_MS, H as TODAY_REFRESH_MS, ht as a, k as c, $ as clipSize, ln as deliveryOf, un as describeCache, sn as describePlayer, cn as describeScrub, dn as doorbellNote, mt as i, yt as n, pt as o, bt as r, lt as s, Q as saveKey, Gt as t, Z as videoCodec };

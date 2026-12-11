@@ -1,4 +1,4 @@
-"""Tests for the camera entities "<camera> Reolink Viewer" (camera.py)."""
+"""Tests for the camera entities "<camera> Fast live view" (camera.py)."""
 
 import asyncio
 from collections.abc import AsyncGenerator
@@ -157,18 +157,18 @@ async def test_an_option_adds_and_removes_them(
     loaded_with_entities: MockConfigEntry,
     viewer_entry: MockConfigEntry,
 ) -> None:
-    """None by default; on, "<camera> Reolink Viewer" over WebRTC; off, gone."""
+    """None by default; on, "<camera> Fast live view" over WebRTC; off, gone."""
     assert _cameras(hass, viewer_entry) == []
     await _set_option(hass, viewer_entry, True)
     (source,) = devices.async_image_sources(hass).values()
     (entry,) = _cameras(hass, viewer_entry)
     assert entry.unique_id == camera_unique_id(source.camera_id)
     assert entry.disabled_by is None
-    assert entry.entity_id.endswith("_reolink_viewer")
+    assert entry.entity_id.endswith("_fast_live_view")
     state = hass.states.get(entry.entity_id)
     assert state is not None
     assert state.state == "idle"
-    assert state.attributes["friendly_name"] == f"{source.name} Reolink Viewer"
+    assert state.attributes["friendly_name"] == f"{source.name} Fast live view"
     assert entry.device_id == source.camera_id  # on the camera's own device
     client = await hass_ws_client(hass)
     msg = await _ws(

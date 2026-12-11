@@ -8,14 +8,12 @@ import probatio
 from custom_components.reolink_viewer.binary_sensor import UNUSUAL_SENSOR_SUFFIX
 from custom_components.reolink_viewer.const import DOMAIN, SHARED_DEVICE
 from custom_components.reolink_viewer.unusual import check as unusual_check
-from custom_components.reolink_viewer.unusual.model import mark_payload
-from custom_components.reolink_viewer.unusual.score import incidents
 from custom_components.reolink_viewer.unusual.shapes import profile_payload
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from .common import ERR_NOT_LEARNING, ERR_NOT_LOADED, _loaded_entry
+from .common import ERR_NOT_LOADED, _loaded_entry
 
 
 def _friendly(hass: HomeAssistant, entity_id: str) -> str:
@@ -157,62 +155,6 @@ async def ws_unusual_check(
             "prompt_s": unusual_check.PROMPT_S,
         },
     )
-
-
-@websocket_api.websocket_command(
-    {
-        probatio.Required("type"): f"{DOMAIN}/unusual/events",
-        probatio.Required("since"): int,
-        probatio.Required("until"): int,
-        probatio.Optional("camera"): str,
-        probatio.Optional("unusual_only", default=False): bool,
-    }
-)
-@websocket_api.async_response
-async def ws_unusual_events(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Return the journal's events in [since, until) (epoch ms), each scored.
-
-    Each with its sentence and every signal's contribution; while a camera is
-    still learning, its events are scored and none is unusual.
-    """
-    entry = _loaded_entry(hass)
-    if entry is None:
-        connection.send_error(msg["id"], ERR_NOT_LOADED, "Reolink Viewer is not loaded")
-        return
-    journal, unusual = entry.runtime_data.journal, entry.runtime_data.unusual
-    if not journal.running:
-        connection.send_error(
-            msg["id"], ERR_NOT_LEARNING, "Learn what is normal is off"
-        )
-        return
-    since, until = msg["since"], msg["until"]
-    if not 0 < until - since <= UNUSUAL_MAX_SPAN_MS:
-        connection.send_error(
-            msg["id"],
-            websocket_api.ERR_INVALID_FORMAT,
-            "until must be after since, by at most 7 days",
-        )
-        return
-    # What is pending in the journal, so the last minute is scored too.
-    await journal.async_flush()
-    scored = await unusual.async_window(
-        since=since / 1000, until=until / 1000, camera=msg.get("camera")
-    )
-    # Each event with its incident's number (the same kind on several cameras
-    # within a minute is one incident).
-    events: list[dict[str, Any]] = []
-    for number, group in enumerate(incidents(scored)):
-        events.extend(
-            {**mark_payload(event, result), "incident": number}
-            for event, result in group
-            if result.unusual or not msg["unusual_only"]
-        )
-    events.sort(key=lambda payload: payload["start"])
-    connection.send_result(msg["id"], {"events": events})
 
 
 @websocket_api.websocket_command(

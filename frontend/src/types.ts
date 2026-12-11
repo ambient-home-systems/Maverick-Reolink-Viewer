@@ -548,8 +548,6 @@ export interface UnusualEvent {
   unusual: boolean;
   reason: string;
   terms: UnusualTerm[];
-  /** unusual/events: its incident (the same kind on several cameras within a minute). */
-  incident?: number;
   /** A mark in the status: every camera that saw its incident. */
   cameras?: string[];
   /** A mark: the cameras' ids, as `cameras` names them. */

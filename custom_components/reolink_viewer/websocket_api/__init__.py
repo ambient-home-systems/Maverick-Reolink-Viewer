@@ -3,13 +3,7 @@
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
-from .device_info import (
-    ws_catalog,
-    ws_device,
-    ws_devices,
-    ws_settings_factory,
-    ws_status,
-)
+from .device_info import ws_catalog, ws_device, ws_devices, ws_settings_factory
 from .history import (
     ws_events_days,
     ws_events_latest,
@@ -22,7 +16,6 @@ from .history import (
 from .learning import (
     ws_journal_status,
     ws_unusual_check,
-    ws_unusual_events,
     ws_unusual_marks,
     ws_unusual_profile,
 )
@@ -46,7 +39,6 @@ from .wall_layouts import ws_wall_layout_delete, ws_wall_layout_save, ws_wall_la
 @callback
 def async_register_commands(hass: HomeAssistant) -> None:
     """Register the websocket commands."""
-    websocket_api.async_register_command(hass, ws_status)
     websocket_api.async_register_command(hass, ws_devices)
     websocket_api.async_register_command(hass, ws_device)
     websocket_api.async_register_command(hass, ws_catalog)
@@ -73,7 +65,6 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_check_reports)
     websocket_api.async_register_command(hass, ws_journal_status)
     websocket_api.async_register_command(hass, ws_unusual_check)
-    websocket_api.async_register_command(hass, ws_unusual_events)
     websocket_api.async_register_command(hass, ws_unusual_marks)
     websocket_api.async_register_command(hass, ws_unusual_profile)
     websocket_api.async_register_command(hass, ws_wall_layouts)

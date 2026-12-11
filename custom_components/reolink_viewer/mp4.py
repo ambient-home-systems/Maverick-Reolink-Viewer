@@ -67,30 +67,6 @@ def parse_box_header(data: bytes, offset: int) -> Box | None:
     return Box(box_type, offset, total, header)
 
 
-class PrefixReader:
-    """Serve reads from a known prefix, else from a range callback, with a budget."""
-
-    def __init__(
-        self, prefix: bytes, fetch: ReadFunc | None, max_requests: int
-    ) -> None:
-        """Initialize the reader."""
-        self._prefix = prefix
-        self._fetch = fetch
-        self._max_requests = max_requests
-        self.requests = 0
-
-    async def read(self, offset: int, length: int) -> bytes:
-        """Return up to ``length`` bytes at ``offset``."""
-        if offset + length <= len(self._prefix):
-            return self._prefix[offset : offset + length]
-        if self._fetch is None:
-            raise Mp4ReadError("byte range not available (no Range support)")
-        if self.requests >= self._max_requests:
-            raise Mp4ReadError("read budget spent")
-        self.requests += 1
-        return await self._fetch(offset, length)
-
-
 async def walk_boxes(
     read: ReadFunc, start: int, end: int | None, max_boxes: int
 ) -> tuple[list[Box], bool]:

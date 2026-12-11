@@ -847,7 +847,16 @@ describe("rv-playback", () => {
     const el = await mount(hass);
     const buttons = () => [...el.renderRoot.querySelectorAll<HTMLButtonElement>(".check button")];
     const named = (name: string) => buttons().find((b) => b.textContent.trim() === name);
-    expect(named("Run playback check")).toBeDefined();
+    // The check itself is loaded the first time it is opened.
+    expect(named("Run playback check")).toBeUndefined();
+    expect(el.renderRoot.querySelector(".check [role=status]")?.textContent).toBe("Loading…");
+    const details = el.renderRoot.querySelector<HTMLDetailsElement>("details.debug");
+    if (!details) throw new Error("no details");
+    details.open = true;
+    details.dispatchEvent(new Event("toggle"));
+    await vi.waitFor(() => {
+      expect(named("Run playback check")).toBeDefined();
+    });
     // No report yet: nothing to copy.
     expect(named("Copy report")).toBeUndefined();
     expect([...el.renderRoot.querySelectorAll(".check option")].map((o) => o.textContent)).toContain(

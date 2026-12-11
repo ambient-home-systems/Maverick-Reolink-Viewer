@@ -1,6 +1,6 @@
 // Pure helpers of the playback check (playback/check.ts): how the page is
 // reached, what the browser is, and the arithmetic of the report.
-import type { Segment, TimelineEvent } from "../types";
+import type { HomeAssistant, Segment, TimelineEvent } from "../types";
 import { count, type Finding } from "../plain";
 
 export { classifyHost } from "../network";
@@ -617,3 +617,95 @@ export function restInside(segments: readonly { start: number; end: number }[], 
   if (!last || end < last.end) return end;
   return Math.max(from, Math.min(end, last.end - 2_000));
 }
+
+// ---- What the panel needs before the check itself is loaded ----
+
+export const SETUPS = [
+  "Desktop Chrome, LAN",
+  "Desktop Chrome, Tailscale",
+  "Desktop Chrome, Nabu Casa",
+  // Safari has its own setups, so a run in Safari is not filed as "Desktop Chrome, LAN".
+  "Mac Safari, LAN",
+  "Mac Safari, Tailscale",
+  "Mac Safari, Nabu Casa",
+  "iPhone app, Wi-Fi (local)",
+  "iPhone app, Tailscale",
+  "iPhone app, Nabu Casa",
+  "Other",
+] as const;
+
+/**
+ * Whether a setup runs the HD part by default. HD makes the server fetch a
+ * main recording from the NVR (2.4–3.8 GB for an hour, over the LAN); the
+ * device reads only seconds of it, but remote setups skip it unless asked.
+ */
+export function hdByDefault(setup: string): boolean {
+  return !/Tailscale|Nabu Casa/.test(setup);
+}
+export const RUNNING_KEY = "reolink-viewer-check-running";
+
+export interface RunningMark {
+  id: string;
+  setup: string;
+  started: string;
+  updated: string;
+  minute?: number;
+}
+
+export function storage(): Storage | undefined {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+export interface SavedReport {
+  id: string;
+  setup: string;
+  text: string;
+  done: boolean;
+  updated: string;
+}
+
+/**
+ * A check that was running when the page went away (on iOS, usually the app
+ * reloading the page under memory pressure): note it in its saved report and
+ * return a line for the Debug section. Undefined if there was none.
+ */
+export async function noteInterruptedCheck(hass: HomeAssistant): Promise<string | undefined> {
+  let mark: RunningMark;
+  try {
+    const raw = storage()?.getItem(RUNNING_KEY);
+    if (!raw) return undefined;
+    mark = JSON.parse(raw) as RunningMark;
+    storage()?.removeItem(RUNNING_KEY);
+  } catch {
+    return undefined;
+  }
+  const where = mark.minute ? ` in minute ${mark.minute} of the one-hour session` : "";
+  const note =
+    `The playback check started ${new Date(mark.started).toLocaleString()} (${mark.setup}) stopped without finishing${where}:` +
+    ` the page was reloaded or closed after ${new Date(mark.updated).toLocaleTimeString()}.` +
+    " In the iOS app this usually means the app ran out of memory.";
+  try {
+    const { reports } = await hass.callWS<{ reports: SavedReport[] }>({ type: "reolink_viewer/playback/check_reports" });
+    const report = reports.find((r) => r.id === mark.id);
+    if (report && !report.done) {
+      await hass.callWS({
+        type: "reolink_viewer/playback/check_report",
+        report_id: report.id,
+        setup: report.setup,
+        text: `${report.text}\nINTERRUPTED: ${note}`,
+        done: true,
+      });
+    }
+  } catch {
+    // The note still shows in the panel.
+  }
+  return note;
+}
+
+export const fetchCheckReports = (hass: HomeAssistant): Promise<{ reports: SavedReport[] }> =>
+  hass.callWS<{ reports: SavedReport[] }>({ type: "reolink_viewer/playback/check_reports" });
+

@@ -32,6 +32,7 @@ put on it:
 | 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Done** (2026-12-09): step 2 not needed, the owner's choice. **Step 1 done** (v0.73.0–v0.74.0): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, or (v0.74.0) against the same stream over HTTP-FLV at the same time; decoder errors per 10 s and six frame strips. The Duo 3 over RTSP: 1 window with errors in 136 (one key frame cut short, in run 5), against reostream's 147 of 178 segments; its sub (10 min) and main (3 min) clean over RTSP and HTTP-FLV alike, and the frames clean in every run. See "Phase 13" |
 | 14 | Copies of detection clips on a NAS or cloud | High | — | **TBD** (the owner, 2026-11-02): may be built here later; sketched, not scheduled. See "Phase 14" |
 | 15 | Production cleanup: remove the build phases' instruments, entities on each camera, options in sections, setup hardening | Standard | 1–2 wk | **Done** (2026-12-11, v0.77.0): all seven steps. See "Phase 15" |
+| 16 | Playback as a top-level tab, a sleek Playback, and the cleanup follow-ups | Standard / High | 1–2 wk | **Started** (2026-12-11). Step 1 done. See "Phase 16" |
 
 Phases 1 and 2 can overlap once Phase 0 is done. Phase 5 can start any time after
 Phase 0 as a separate track. Phases 6–13 are the second round, planned in
@@ -9903,6 +9904,75 @@ types in step 3; their option goes in a section of its own, "Dashboards", in ste
    named a phase. The README lists the Wall, unusual activity and Download
    diagnostics; `DEVELOPMENT.md` lists every module; the docs' pictures were
    retaken from the design preview.
+
+## Phase 16 — Playback as a top-level tab (difficulty: Standard / High, 1–2 wk)
+
+**Status: started (2026-12-11).**
+
+Watching recordings was the original core feature, and it sat three steps deep
+(Devices → a camera → Playback). It moves to the band, beside Live, Events and
+Devices, with a camera picker; a design review against DESIGN.md found the parts
+well made but the page composed like a stock NVR web client, and steps 3 to 7
+refine it inside the existing design system. Step 1 is the review of the Phase 15
+cleanup. Decided with the owner (2026-12-11): the band reads Live · Playback ·
+Events · Devices; a camera's page loses its Playback tab and gains a "Recordings"
+link; the camera entities are renamed "Fast live view"; one branch, one pull
+request and one release, v0.78.0.
+
+1. **Follow-ups from the cleanup review.** The unused `status` and
+   `unusual/events` commands, `PrefixReader` and four unread `StreamStats`
+   counters go with their tests; keep-warm switches and camera entities are
+   unavailable while degraded, the unusual-activity sensor while its camera is
+   gone; keep-warm icons are a video camera; unloading clears both repair issues;
+   the admin Playback check loads on demand; the camera entity is "Fast live view".
+   *Exit:* every check passes; the new tests exist; a grep for the removed names
+   finds nothing. **Done.** As built: the playback check's pieces the panel needs
+   before it is opened (the setups, the saved reports, a run cut short) moved to
+   `playback/check-util.ts`; the Playback tab's download went from 61.8 KB to
+   42.3 KB gzipped and the Live check's from 38.7 KB to 15.5 KB (the check is
+   21.8 KB on its own). The removed entry also clears the repair issues, for an
+   entry removed without loading. A camera entity added from now on gets an
+   entity ID ending in `_fast_live_view`; existing ones keep theirs.
+2. **Playback as a top-level tab.** Addresses `#playback`, `#playback/<id>` and
+   `#playback/<id>/<ms>`; old `#device/<id>/playback[/<ms>]` addresses open it and
+   are rewritten without a history entry; `rv-playback-view` owns the camera
+   picker and shows what the device page's Playback tab showed, in every state,
+   with the same words; links from the timetable and the Wall strip open it.
+   *Exit:* every check passes; old addresses redirect; Back and Forward work
+   across cameras; the device page has no Playback tab, and a "Recordings" link.
+3. **The page's composition.** An ink board (picker and picture) under the band;
+   the deck (day line, timeline, transport) under it; the day's events in a
+   sticky 380px column from 1040px, one column below; on a phone the picture
+   sticks while the events scroll; the calendar disclosed from the day control
+   shared with the Events tab; the admin check at the foot.
+   *Exit:* at 1440×900 the picker, picture, day line, timeline and transport are
+   in the first screen beside the events; at 390×844 the picture starts within
+   about 160px and stays on screen while rows are chosen.
+4. **The player.** No browser controls: house chrome in the Live tile's vocabulary
+   (number, name, state, Sound and Full screen); a poster when idle; "Starting"
+   at once on a pick; the zoom badge and the note over the picture redrawn.
+   *Exit:* no browser-drawn control while playing in Chromium; sound and full
+   screen from the house buttons and the keyboard.
+5. **The transport row and keyboard shortcuts.** One row that never changes
+   height; Play the one primary button; speed and SD/HD as segments; the secondary
+   actions always rendered; zoom moves to the timeline; shortcuts.
+   *Exit:* one row of one height at 1440, 820 and 390, idle and playing; no
+   native select; the shortcuts tested.
+6. **The timeline.** 96px with lanes; nothing after now; a labelled now line; a
+   keylined playhead; larger event marks with pictograms; condensed labels;
+   animated zoom; the wheel scrolls the page unless Ctrl or ⌘ is held; the readout
+   in the label row, clamped.
+   *Exit:* no long task over 50 ms while scrubbing; both styles at all five zooms
+   readable; dragging at 390 does not widen the page.
+7. **The event list, the states and the details.** Timetable rows; the calendar
+   on the type scale; every state designed and said on the board; 44px targets on
+   a phone; the type and spacing sweep; focus order.
+   *Exit:* the accessibility check passes on every Playback state; no off-scale
+   size, weight 700, pill or literal colour outside the documented exceptions.
+8. **The preview, the documentation and the design record.** The preview plays a
+   clip; its clock is fixed; the docs, DESIGN.md and the surface brief describe
+   the new Playback; v0.78.0.
+   *Exit:* every check passes in CI; the docs' pictures show the new Playback.
 
 ---
 

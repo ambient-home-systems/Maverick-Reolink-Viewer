@@ -731,7 +731,7 @@ ring_full_screen: 30 # a doorbell: seconds full screen when it rings (0: not)
 
 Home Assistant's own cards (**Picture entity**, **Picture glance**), the Advanced
 Camera Card and the Home Assistant app's camera views play a camera entity. Reolink
-Viewer can add one per camera, "Front Door Reolink Viewer" on the camera's own device
+Viewer can add one per camera, "Front Door Fast live view" on the camera's own device
 page, for those cards to use instead of the Reolink integration's own:
 
 - **Its picture** is the camera's last picture, which Reolink Viewer keeps, so it
@@ -750,8 +750,9 @@ They are an option, off to start with. To turn them on:
    **Configure**.
 2. Under **Dashboards**, turn on **Camera entities for other cards** and choose
    **Submit**. They are added at once.
-3. In the card, choose the camera ending in "Reolink Viewer", for instance
-   `camera.front_door_reolink_viewer`.
+3. In the card, choose the camera ending in "Fast live view", for instance
+   `camera.front_door_fast_live_view`. One added before version 0.78.0 keeps its
+   entity ID, `camera.front_door_reolink_viewer`.
 
 Turning the option off removes them again. To hide only some, disable those
 entities in Home Assistant as usual.

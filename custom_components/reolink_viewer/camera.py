@@ -1,4 +1,4 @@
-"""Cameras "<camera> Reolink Viewer", on the camera's device: faster for any card.
+"""Cameras "<camera> Fast live view", on the camera's device: faster for any card.
 
 Home Assistant's stock cards, the Advanced Camera Card and the Companion
 app's camera views play a camera entity. Reolink's own entities open a new
@@ -16,10 +16,10 @@ taken behind the one served once it is PICTURE_MAX_AGE_S old.
 An option, off by default ("Camera entities for other cards"): while it is
 off there are none, and turning it off removes them. While it is on, one per
 mains-powered camera, added as cameras appear (``discovery.py``, at once when
-the option changes). Battery cameras get none,
-as for keep warm: there is nothing faster to give them. A camera that goes
-away leaves its entity unavailable, and so does a battery camera on wired
-power once it is unplugged.
+the option changes). Battery cameras get none, as for keep warm: there is
+nothing faster to give them. A camera that goes away leaves its entity
+unavailable, and so does a battery camera on wired power once it is
+unplugged; so does degraded mode, for every camera, until it ends.
 """
 
 import asyncio
@@ -80,7 +80,11 @@ async def async_setup_entry(
             async_remove_entities(hass, entry.entry_id, Platform.CAMERA)
             return
         if not data.compat_ok:
-            return  # degraded mode: none, until a Reolink entry loads that works
+            # Degraded mode: no new ones, and those there are cannot play
+            # until a Reolink entry loads that works.
+            for camera in cameras.values():
+                camera.set_present(False)
+            return
         sources = devices.async_image_sources(hass)
         new = []
         for camera_id, found in sources.items():

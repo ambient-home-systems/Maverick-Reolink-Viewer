@@ -49,7 +49,7 @@
     },
     "camera": {
       "live": {
-        "name": "Reolink Viewer"
+        "name": "Fast live view"
       }
     },
     "sensor": {

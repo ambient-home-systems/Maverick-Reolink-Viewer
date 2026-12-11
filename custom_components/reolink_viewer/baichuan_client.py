@@ -114,19 +114,15 @@ class StreamStats:
 
     started: float
     first_chunk: float | None = None
-    last_chunk: float | None = None
     first_key_frame: float | None = None
-    first_key_time: datetime | None = None
     chunks: int = 0
     total_bytes: int = 0
     key_frames: int = 0
     frames: int = 0
     audio: int = 0
-    last_key_time: datetime | None = None
     # The device's end marker on the stream's command, if it sent one.
     end_status: int | None = None
     ended_at: float | None = None
-    chunks_after_end: int = 0
     # Each block as it completes (the deep-start source muxes them).
     on_block: Callable[[Block], None] | None = None
     _reader: BlockReader = field(default_factory=BlockReader)
@@ -135,11 +131,8 @@ class StreamStats:
         """Account a chunk and the blocks it completes (across chunk boundaries)."""
         self.chunks += 1
         self.total_bytes += len(data)
-        self.last_chunk = now
         if self.first_chunk is None:
             self.first_chunk = now
-        if self.ended_at is not None:
-            self.chunks_after_end += 1
         for block in self._reader.feed(data):
             self._block(block, now)
 
@@ -148,16 +141,8 @@ class StreamStats:
             self.on_block(block)
         if block.kind == "key":
             self.key_frames += 1
-            when = block.unix_time
-            stamp = (
-                datetime.fromtimestamp(when)  # the device's local clock
-                if when is not None and 1_500_000_000 < when < 2_100_000_000
-                else None
-            )
-            self.last_key_time = stamp
             if self.first_key_frame is None:
                 self.first_key_frame = now
-                self.first_key_time = stamp
         elif block.kind == "frame":
             self.frames += 1
         elif block.kind == "audio":
