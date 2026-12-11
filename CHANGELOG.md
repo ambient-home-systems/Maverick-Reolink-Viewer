@@ -8,6 +8,11 @@ entry here.
 **A tidier Reolink Viewer.** This release clears out what was left over from building
 it. What you use every day works as before.
 
+- **The soak report is gone.** It measured whether live view held up over a day
+  while Reolink Viewer was being built. Live view works as before.
+- **The dashboard cards report is gone.** The Reolink camera cards still sleep while
+  Fully Kiosk's screen is off or its screensaver shows, and a doorbell ring still
+  wakes the screen; they no longer send a log of what they saw.
 - Code nothing used any more is gone.
 
 ## 0.76.0

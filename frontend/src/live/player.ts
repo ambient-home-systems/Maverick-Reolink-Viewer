@@ -17,7 +17,7 @@
 // start over MSE first for PREFER_MSE_MS on this device and Home Assistant
 // (WebRtcWatch); WebRTC playing again forgets it.
 import type { LiveRef } from "../api";
-import type { HomeAssistant, SoakCounts } from "../types";
+import type { HomeAssistant } from "../types";
 import {
   OurMse,
   OurWebRtc,
@@ -184,8 +184,6 @@ export class LivePlayer {
   state: PlayerState = { kind: "idle" };
   /** Its last EVENT_LOG events, oldest first. */
   readonly events: PlayerEvent[] = [];
-  /** Told of each first frame, end after one and failed start (the soak run counts them). */
-  onCount: (kind: keyof SoakCounts) => void = () => undefined;
   private _session: LiveSession | undefined;
   private _timer: ReturnType<typeof setTimeout> | undefined;
   private _failures = 0;
@@ -273,7 +271,6 @@ export class LivePlayer {
       if (result.ok) {
         const first = result.firstFrameMs;
         this._note(`${transport}: playing${first !== undefined ? `, first frame in ${(first / 1000).toFixed(2)} s` : ""}`);
-        this.onCount("plays");
         if (transport === "WebRTC") {
           this._webRtc.works();
         } else if (webRtcUnreachable && this._webRtc.note()) {
@@ -287,7 +284,6 @@ export class LivePlayer {
       error = `${transport}: ${result.error ?? "failed"}`;
       after = error;
       this._note(error);
-      this.onCount("failures");
       if (transport === "WebRTC" && "answer" in result.steps && !("connected" in result.steps)) {
         webRtcUnreachable = true;
       }
@@ -314,7 +310,6 @@ export class LivePlayer {
     this._session = undefined;
     const played = Date.now() - began;
     this._note(`ended after ${Math.round(played / 1000)} s: ${reason}`);
-    this.onCount("drops");
     if (mseCut && played >= CUT_MIN_PLAY_MS && this._cuts.note()) {
       this._note(
         `this page's MSE connections were cut twice within ${CUT_WINDOW_MS / 60_000} min: WebRTC goes first for ${PREFER_WEBRTC_MS / 60_000} min`,

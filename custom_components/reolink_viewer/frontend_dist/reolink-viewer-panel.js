@@ -1,6 +1,6 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { F as i, Ft as a, Ht as o, P as s, S as c, Wt as l, b as u, ct as d, et as f, ht as p, m, ot as h, t as g, x as _, y as v } from "./live-gOWIgM1B.js";
-import { G as y, J as b, Q as x, Y as S, Z as C, at as w, c as T, ct as E, it as D, lt as O, nt as k, ot as A, rt as j, s as M, st as N, t as P, ut as F } from "./home-D1B1CO9f.js";
+import { It as i, M as a, N as o, Ot as s, Pt as c, X as l, b as u, et as d, lt as f, m as p, nt as m, t as h, v as g, x as _, y as v } from "./live-BLh1Wilv.js";
+import { G as y, J as b, Q as x, Y as S, Z as C, at as w, c as T, ct as E, it as D, lt as O, nt as k, ot as A, rt as j, s as M, st as N, t as P, ut as F } from "./home-DpAWd1kh.js";
 //#region src/reolink-viewer-panel.ts
 var I = {
 	live: "Live",
@@ -8,8 +8,6 @@ var I = {
 	list: "Devices",
 	device: "Device",
 	"live-check": "Live check",
-	soak: "Soak report",
-	cards: "Dashboard cards",
 	wall: "Wall"
 }, L = 6e3, R = class extends r {
 	static properties = {
@@ -65,7 +63,7 @@ var I = {
 		});
 	}
 	connectedCallback() {
-		super.connectedCallback(), g(import.meta.url), this._route = this._start(C(window.location.hash)), window.addEventListener("hashchange", this._onHashChange), this._tick();
+		super.connectedCallback(), h(import.meta.url), this._route = this._start(C(window.location.hash)), window.addEventListener("hashchange", this._onHashChange), this._tick();
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), window.removeEventListener("hashchange", this._onHashChange), clearTimeout(this._toastTimer), clearTimeout(this._clockTimer), this._run?.cancel(), this._run = void 0;
@@ -79,12 +77,12 @@ var I = {
 		if (this.toggleAttribute("dark", this.hass?.themes?.darkMode === !0), e.has("_route")) {
 			let e = this._route.view;
 			this._viewError = void 0, P(e).catch((t) => {
-				this._route.view === e && (this._viewError = o(t).message);
+				this._route.view === e && (this._viewError = c(t).message);
 			});
 		}
 	}
 	updated(e) {
-		if (e.has("hass") && this.hass && !this._devices && !this._loading && (this._load(), h(this.hass).catch(() => void 0)), e.get("_route") !== void 0 && !this.shadowRoot?.activeElement) {
+		if (e.has("hass") && this.hass && !this._devices && !this._loading && (this._load(), d(this.hass).catch(() => void 0)), e.get("_route") !== void 0 && !this.shadowRoot?.activeElement) {
 			let e = document.activeElement;
 			(!e || e === document.body) && this.shadowRoot?.querySelector("main")?.focus({ preventScroll: !0 });
 		}
@@ -114,11 +112,11 @@ var I = {
 		if (this.hass) {
 			this._loading = !0;
 			try {
-				this._devices = await d(this.hass), this._loadError = void 0, !this._board.length && !this._devices.degraded && p(this.hass).then(({ cameras: e }) => {
+				this._devices = await m(this.hass), this._loadError = void 0, !this._board.length && !this._devices.degraded && f(this.hass).then(({ cameras: e }) => {
 					this._board.length || (this._board = y(e));
-				}).catch(() => void 0), !this._warmed && !this._devices.degraded && (this._warmed = !0, l(this.hass).catch(() => void 0));
+				}).catch(() => void 0), !this._warmed && !this._devices.degraded && (this._warmed = !0, i(this.hass).catch(() => void 0));
 			} catch (e) {
-				this._loadError = o(e).message;
+				this._loadError = c(e).message;
 			} finally {
 				this._loading = !1;
 			}
@@ -139,7 +137,7 @@ var I = {
           ${this._renderTab("Devices", { view: "list" }, e.view !== "live" && e.view !== "events")}
         </nav>
         <time class="clock" aria-label="Time">
-          ${m(this._now, this.hass?.config?.time_zone)}
+          ${p(this._now, this.hass?.config?.time_zone)}
         </time>
       </header>
       <main
@@ -151,7 +149,7 @@ var I = {
             <span>${this._toast.message}</span>
             <button class="dismiss" aria-label="Dismiss" @click=${() => {
 			this._toast = void 0;
-		}}>${f("close")}</button>
+		}}>${l("close")}</button>
           </div>` : t}
     `;
 	}
@@ -173,7 +171,7 @@ var I = {
         <button
           @click=${() => {
 			this._viewError = void 0, P(e.view).catch((e) => {
-				this._viewError = o(e).message;
+				this._viewError = c(e).message;
 			});
 		}}
         >
@@ -202,19 +200,11 @@ var I = {
           <h1>Live check</h1>
           ${i}
           <rv-live-check .hass=${this.hass}></rv-live-check>`;
-			case "soak": return n`${this._renderBack()}
-          <h1>Soak report</h1>
-          ${i}
-          <rv-live-soak .hass=${this.hass}></rv-live-soak>`;
 			case "wall": return r ? n`<div class="wide-note">${i}</div>` : n`<rv-wall .hass=${this.hass} .layoutId=${e.layout}></rv-wall>`;
-			case "cards": return n`${this._renderBack()}
-          <h1>Dashboard cards</h1>
-          ${i}
-          <rv-card-report .hass=${this.hass}></rv-card-report>`;
 			case "list": return n`<div class="heading">
             <h1>Devices</h1>
             <button class="text with-icon" @click=${() => void this._load()} ?disabled=${this._loading}>
-              ${f("refresh")}Refresh
+              ${l("refresh")}Refresh
             </button>
           </div>
           ${this._renderBanner()}
@@ -229,7 +219,7 @@ var I = {
 		return n`<div>
       <button class="text with-icon back" @click=${() => {
 			this.navigate({ view: "list" });
-		}}>${f("back")}All devices</button>
+		}}>${l("back")}All devices</button>
     </div>`;
 	}
 	_renderBanner() {
@@ -251,7 +241,7 @@ var I = {
       <p>${e.advice}</p>
       <div class="actions">
         <button class="check" @click=${() => void this._load()} ?disabled=${this._loading}>
-          ${f("refresh")}${this._loading ? "Checking…" : "Check again"}
+          ${l("refresh")}${this._loading ? "Checking…" : "Check again"}
         </button>
         ${D(e.kind)}
       </div>
@@ -262,8 +252,11 @@ var I = {
     </section>`;
 	}
 	_renderChecks() {
-		if (!this._devices || this._devices.degraded) return t;
-		let e = (e, t, r) => n`<li>
+		return !this._devices || this._devices.degraded ? t : n`<section class="card">
+      <h2>Checks</h2>
+      <p class="muted">See how well live view works on your devices, in plain words.</p>
+      <ul class="checks">
+        ${((e, t, r) => n`<li>
       <button
         class="row"
         @click=${() => {
@@ -271,16 +264,9 @@ var I = {
 		}}
       >
         <span class="what"><span class="name">${e}</span><span class="muted">${t}</span></span>
-        ${f("chevron")}
+        ${l("chevron")}
       </button>
-    </li>`;
-		return n`<section class="card">
-      <h2>Checks</h2>
-      <p class="muted">See how well live view works on your devices, in plain words.</p>
-      <ul class="checks">
-        ${e("Live check", "How quickly each camera's live video starts on this device. Takes a few minutes.", { view: "live-check" })}
-        ${e("Soak report", "Whether live view keeps working through a day of use: video that drops, connections that pile up, battery cameras that stay awake.", { view: "soak" })}
-        ${e("Dashboard cards", "What the Reolink camera cards saw on each device: a wall tablet's screen going off and on, and how soon video came back.", { view: "cards" })}
+    </li>`)("Live check", "How quickly each camera's live video starts on this device. Takes a few minutes.", { view: "live-check" })}
       </ul>
       <p class="muted small">
         To check recordings, open a camera's Playback tab, then “Details and playback check” under the
@@ -290,7 +276,7 @@ var I = {
 	}
 	_renderThisDevice() {
 		let e = (e, t, r) => {
-			let i = v({
+			let i = g({
 				where: e,
 				why: ""
 			}).hd;
@@ -300,7 +286,7 @@ var I = {
           <select
             aria-label=${t}
             @change=${(t) => {
-				_(e, t.target.value === "hd"), this.requestUpdate();
+				u(e, t.target.value === "hd"), this.requestUpdate();
 			}}
           >
             <option value="hd" ?selected=${i}>${r[0]}</option>
@@ -318,9 +304,9 @@ var I = {
         <label class="option">
           <input
             type="checkbox"
-            .checked=${u()}
+            .checked=${v()}
             @change=${(e) => {
-			c(e.target.checked), this.requestUpdate();
+			_(e.target.checked), this.requestUpdate();
 		}}
           />
           <span
@@ -335,7 +321,7 @@ var I = {
 		let e = (e, t, r) => n`<li>
       <a class="row" href=${A(r)} target="_blank" rel="noopener noreferrer">
         <span class="what"><span class="name">${e}</span><span class="muted">${t}</span></span>
-        ${f("external")}
+        ${l("external")}
       </a>
     </li>`;
 		return n`<section class="card">
@@ -672,7 +658,7 @@ var I = {
           <p class="now">Testing your cameras… this can take several minutes with an NVR.</p>
           ${e.log.length ? n`<p class="muted small">Now: ${e.log.at(-1)}</p>` : t}
           <details>
-            <summary class="small">Every step so far${f("chevronDown")}</summary>
+            <summary class="small">Every step so far${l("chevronDown")}</summary>
             <ol class="log">
               ${e.log.map((e) => n`<li>${e}</li>`)}
             </ol>
@@ -695,7 +681,7 @@ var I = {
             </button>
           </div>
           <details>
-            <summary class="small">Show what is in the file${f("chevronDown")}</summary>
+            <summary class="small">Show what is in the file${l("chevronDown")}</summary>
             <pre class="report">${JSON.stringify(e.report, null, 2)}</pre>
           </details>
         </div>`;
@@ -709,7 +695,7 @@ var I = {
 			started: Date.now(),
 			log: e
 		};
-		let t = a(this.hass, {
+		let t = s(this.hass, {
 			include_battery: this._includeBattery,
 			concurrency_test: this._concurrency,
 			max_streams: this._maxStreams,
@@ -750,7 +736,7 @@ var I = {
 		}, (e) => {
 			this._run === t && (this._run = void 0, this._probe = {
 				status: "error",
-				message: o(e).message
+				message: c(e).message
 			});
 		});
 	}
@@ -766,8 +752,8 @@ var I = {
 		}
 	}
 	static styles = [
-		i,
-		s,
+		o,
+		a,
 		e`
       :host {
         display: flex;

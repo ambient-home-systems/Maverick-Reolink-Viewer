@@ -285,9 +285,7 @@ only" marks a camera that keeps no recordings.
 
 Below the list:
 
-- **Checks**: the [live check](#the-live-check), the
-  [soak report](#the-soak-report) and the
-  [dashboard cards report](#the-dashboard-cards-report).
+- **Checks**: the [live check](#the-live-check).
 - **Learning what is normal**: whether Reolink Viewer keeps a journal of what each
   camera detects, and what it marks as unusual, [below](#learning-what-is-normal).
 - **This device**: how full screen plays on the phone or computer you are using,
@@ -719,8 +717,6 @@ ring_full_screen: 30 # a doorbell: seconds full screen when it rings (0: not)
   screensaver shows, so the tablet stays cool, and start again when it is back; and
   a doorbell's card that goes full screen when it rings wakes the screen first.
   Without it, the cards stop only when the page is hidden.
-- **What the cards saw** on each device, the screen going off and on and how soon
-  video came back, is in the [Dashboard cards](#the-dashboard-cards-report) report.
 
 ## Other camera cards
 
@@ -828,27 +824,6 @@ its way. The decoder can count no error on visibly broken video.
 **A camera's Playback tab → Details and playback check → Run playback check.** How
 well recordings play on this device: how fast they start, seek and change speed, and,
 if you tick them, switching to HD and back, and playing on for a few minutes.
-
-### The soak report
-
-**Devices → Soak report.** Whether live view keeps working through a day: video that
-drops, connections that pile up, battery cameras that stay awake. Home Assistant
-keeps watch for 24 hours, with no page open; and the board counts what happens
-whenever it is on screen, 8 hours in all, across any devices and sittings. Open it
-any time to see how it is going; **Start over…** begins a new day.
-
-![The soak report, in plain words](images/soak-report.jpg)
-
-### The dashboard cards report
-
-**Devices → Dashboard cards.** What the [Reolink camera cards](#a-camera-on-a-dashboard)
-saw on each device: the page hidden and shown, Fully Kiosk's screen and screensaver,
-each card's video starting, playing and stopping, doorbell rings, and whether any
-video played while nobody could see it. Each device's page sends it every minute, so a
-wall tablet's night can be read the next morning on a computer. In short for each
-device, how soon video came back after the screen came on; every event under
-**Every event**, to copy; **Download** for all of it. **Start over…** clears it,
-before a night's check say.
 
 ### The hardware probe
 

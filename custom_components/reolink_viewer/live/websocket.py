@@ -20,12 +20,6 @@
 - ``live/capacity`` (admin): the capacity test of a host, as a subscription.
 - ``live/integrity`` (admin): the picture integrity check of one camera
   stream (Phase 13 step 1, ``integrity.py``), as a subscription.
-- ``live/soak``: the soak run, the samples since it started (or a time;
-  with no run, every sample kept), and one taken now once live view is up
-  (``soak.py``).
-- ``live/soak/count``: what a grid counted since it last reported, added to
-  the soak run (which it starts if there is none).
-- ``live/soak/start``: start the soak run over.
 """
 
 from datetime import timedelta
@@ -66,7 +60,6 @@ from .integrity import (
     IntegrityError,
 )
 from .service import LiveService, WebRtcSession
-from .soak import KEEP, MAX_CAMERAS, SAMPLE_S, WARMUP_S
 from .streams import LiveError, LiveStream
 from .views import LIVE_FRAME_PATH, LIVE_IMAGE_PATH, LIVE_MSE_PATH
 from .warm import keep_warm_unique_id
@@ -98,12 +91,6 @@ def async_register_live_commands(hass: HomeAssistant) -> None:
         ws_live_preload,
         ws_live_capacity,
         ws_live_integrity,
-        ws_live_soak,
-        ws_live_soak_count,
-        ws_live_soak_start,
-        ws_live_card_log,
-        ws_live_card_log_add,
-        ws_live_card_log_clear,
     ):
         websocket_api.async_register_command(hass, command)
 
@@ -378,174 +365,6 @@ def ws_live_images(
             },
         )
     )
-
-
-@websocket_api.websocket_command(
-    {
-        probatio.Required("type"): f"{DOMAIN}/live/soak",
-        probatio.Optional("since"): int,
-    }
-)
-@websocket_api.async_response
-async def ws_live_soak(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Return the soak run, the samples since it started (or a time), and one now.
-
-    While live view may still be coming up after Home Assistant started, no
-    sample is taken now (``now`` is None): it would count what is not up yet.
-    """
-    if (resolved := _live(hass, connection, msg["id"])) is None:
-        return
-    soak = resolved[1].soak
-    now = None if soak.warming_up else await soak.async_sample()
-    run = soak.run
-    # Since the run started; with no run yet, every sample kept.
-    since = msg.get("since", run["started_at"] if run else 0)
-    connection.send_result(
-        msg["id"],
-        {
-            "sample_s": SAMPLE_S,
-            "keep_s": KEEP * SAMPLE_S,
-            "warmup_s": WARMUP_S,
-            "started_at": soak.started_at,
-            "run": run,
-            "samples": soak.samples(since),
-            "now": now,
-        },
-    )
-
-
-# What a page may say about itself, and what one report may add.
-_SOAK_DEVICE = probatio.All(str, probatio.Length(min=1, max=64))
-_SOAK_MS = probatio.All(int, probatio.Range(min=0, max=7 * 24 * 3_600_000))
-_SOAK_COUNT = probatio.All(int, probatio.Range(min=0, max=100_000))
-
-
-@callback
-@websocket_api.websocket_command(
-    {
-        probatio.Required("type"): f"{DOMAIN}/live/soak/count",
-        probatio.Required("device"): _SOAK_DEVICE,
-        probatio.Optional("opens", default=0): _SOAK_COUNT,
-        probatio.Optional("open_ms", default=0): _SOAK_MS,
-        probatio.Optional("visible_ms", default=0): _SOAK_MS,
-        probatio.Optional("tiles", default=list): probatio.All(
-            [
-                {
-                    probatio.Required("camera"): probatio.All(
-                        str, probatio.Length(min=1, max=128)
-                    ),
-                    probatio.Optional("plays", default=0): _SOAK_COUNT,
-                    probatio.Optional("drops", default=0): _SOAK_COUNT,
-                    probatio.Optional("failures", default=0): _SOAK_COUNT,
-                }
-            ],
-            probatio.Length(max=MAX_CAMERAS),
-        ),
-    }
-)
-def ws_live_soak_count(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Add what a grid counted since it last reported to the soak run."""
-    if (resolved := _live(hass, connection, msg["id"])) is None:
-        return
-    run = resolved[1].soak.count(
-        msg["device"],
-        opens=msg["opens"],
-        open_ms=msg["open_ms"],
-        visible_ms=msg["visible_ms"],
-        tiles=msg["tiles"],
-    )
-    connection.send_result(msg["id"], {"started_at": run["started_at"]})
-
-
-@callback
-@websocket_api.websocket_command(
-    {
-        probatio.Required("type"): f"{DOMAIN}/live/soak/start",
-        probatio.Required("device"): _SOAK_DEVICE,
-        probatio.Optional("grid_open", default=False): bool,
-    }
-)
-def ws_live_soak_start(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Start the soak run over (the grid open on the page asking, or not)."""
-    if (resolved := _live(hass, connection, msg["id"])) is None:
-        return
-    run = resolved[1].soak.start_over(msg["device"], grid_open=msg["grid_open"])
-    connection.send_result(msg["id"], {"run": run})
-
-
-# One event a dashboard card's page saw (live/card_log.py): when (epoch ms),
-# what, which card, and a few words.
-_CARD_EVENT = probatio.Schema(
-    {
-        probatio.Required("at"): probatio.All(int, probatio.Range(min=0)),
-        probatio.Required("what"): probatio.All(str, probatio.Length(min=1, max=40)),
-        probatio.Optional("card"): probatio.All(str, probatio.Length(max=80)),
-        probatio.Optional("detail"): probatio.All(str, probatio.Length(max=200)),
-    }
-)
-
-
-@callback
-@websocket_api.websocket_command({probatio.Required("type"): f"{DOMAIN}/live/card_log"})
-def ws_live_card_log(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Return what the dashboard cards saw, per device."""
-    if (resolved := _live(hass, connection, msg["id"])) is None:
-        return
-    connection.send_result(msg["id"], {"devices": resolved[1].card_log.logs()})
-
-
-@callback
-@websocket_api.websocket_command(
-    {
-        probatio.Required("type"): f"{DOMAIN}/live/card_log/add",
-        probatio.Required("device"): _SOAK_DEVICE,
-        probatio.Required("events"): probatio.All(
-            [_CARD_EVENT], probatio.Length(max=300)
-        ),
-    }
-)
-def ws_live_card_log_add(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Add what a page's dashboard cards saw since its last report."""
-    if (resolved := _live(hass, connection, msg["id"])) is None:
-        return
-    resolved[1].card_log.add(msg["device"], msg["events"])
-    connection.send_result(msg["id"])
-
-
-@callback
-@websocket_api.websocket_command(
-    {probatio.Required("type"): f"{DOMAIN}/live/card_log/clear"}
-)
-def ws_live_card_log_clear(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Start the cards' log over (before a night's check, say)."""
-    if (resolved := _live(hass, connection, msg["id"])) is None:
-        return
-    resolved[1].card_log.clear()
-    connection.send_result(msg["id"])
 
 
 @websocket_api.websocket_command(

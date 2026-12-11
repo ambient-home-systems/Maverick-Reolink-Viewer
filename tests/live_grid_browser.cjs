@@ -72,7 +72,7 @@ async function run({ origin, token }) {
   // The views beyond the home page are their own files beside the panel's
   // module, fetched the first time each is shown.
   const views = {};
-  for (const view of ["events", "list", "device", "live-check", "soak"]) {
+  for (const view of ["events", "list", "device", "live-check"]) {
     const at = performance.now();
     try {
       await panel.loadView(view);
@@ -124,22 +124,6 @@ async function run({ origin, token }) {
     await sleep(100);
   }
   tile?.shadowRoot?.querySelector(".corner-button.info")?.click();
-
-  // The soak report (Devices → Checks), open next to the grid: the run the
-  // grid reports to, and the server's samples (and one now).
-  const soak = document.createElement("rv-live-soak");
-  soak.hass = hass;
-  document.body.appendChild(soak);
-  const soakAt = performance.now();
-  while (performance.now() < soakAt + 5000) {
-    const text = soak.shadowRoot?.querySelector("pre")?.textContent ?? "";
-    if (text.includes("Verdict:")) {
-      result.soak = text.split("\n");
-      break;
-    }
-    await sleep(100);
-  }
-  soak.remove();
 
   // Full screen: HD (the main stream, H.264 here) starts next to the sub stream.
   const holding = (now, kind) => Object.entries(now.running).some(([name, holds]) => name.endsWith(`_${kind}`) && holds > 0);

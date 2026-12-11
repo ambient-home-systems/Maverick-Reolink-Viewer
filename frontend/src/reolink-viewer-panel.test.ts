@@ -390,7 +390,7 @@ describe("reolink-viewer-panel", () => {
     for (const name of ["rv-live-grid", "rv-live-camera", "rv-live-tile", "rv-live-controls", "rv-live-debug", "rv-timetable"]) {
       expect(customElements.get(name), name).toBeDefined();
     }
-    await Promise.all((["events", "list", "device", "live-check", "soak", "live"] as const).map((view) => loadView(view)));
+    await Promise.all((["events", "list", "device", "live-check", "live"] as const).map((view) => loadView(view)));
     for (const name of [
       "rv-device-list",
       "rv-device-page",
@@ -400,52 +400,12 @@ describe("reolink-viewer-panel", () => {
       "rv-live-tile",
       "rv-live-controls",
       "rv-live-debug",
-      "rv-live-soak",
       "rv-timetable",
       "rv-events",
       "rv-calendar",
     ]) {
       expect(customElements.get(name), name).toBeDefined();
     }
-  });
-
-  it("opens the soak report on its own page, without the grid", async () => {
-    const hass = makeHass(okDevices());
-    hass.responses["reolink_viewer/live/soak"] = {
-      sample_s: 300,
-      keep_s: 129_600,
-      warmup_s: 300,
-      started_at: 0,
-      run: null,
-      samples: [],
-      now: {
-        at: 0,
-        go2rtc: { state: "running", restarts: 0, memory_kb: null },
-        webrtc_sessions: 0,
-        feeds: { feeds: 0, warm: 0, viewers: 0, ends: 0 },
-        hosts: [],
-        battery: [],
-      },
-    };
-    const el = await mount(hass);
-    [...(el.shadowRoot?.querySelectorAll<HTMLButtonElement>(".checks button") ?? [])]
-      .find((b) => b.textContent.includes("Soak report"))
-      ?.click();
-    await loadView("soak");
-    await flush();
-    await el.updateComplete;
-    expect(window.location.hash).toBe("#soak");
-    const soak = el.shadowRoot?.querySelector("rv-live-soak");
-    expect(soak).not.toBeNull();
-    expect(el.shadowRoot?.querySelector("rv-live-grid")).toBeNull();
-    await flush();
-    await soak?.updateComplete;
-    expect(hass.sent).toContainEqual({ type: "reolink_viewer/live/soak" });
-    expect(text(el)).toContain("No grid has reported yet");
-    el.shadowRoot?.querySelector<HTMLButtonElement>("button.back")?.click();
-    await flush();
-    await el.updateComplete;
-    expect(el.shadowRoot?.querySelector("rv-device-list")).not.toBeNull();
   });
 
   it("shows toasts from child elements", async () => {

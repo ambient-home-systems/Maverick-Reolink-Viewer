@@ -1,6 +1,5 @@
 import type {
   CacheStatusResult,
-  CardLogDevice,
   CapacityEvent,
   IceServer,
   JournalStatus,
@@ -10,10 +9,7 @@ import type {
   LiveSignal,
   LiveStatus,
   LiveStreamKind,
-  LiveSoak,
   LiveStreamState,
-  SoakCounts,
-  SoakRun,
   Catalog,
   MediaInfoResponse,
   PlaybackUrl,
@@ -393,14 +389,6 @@ export const fetchUnusualMarks = (hass: HomeAssistant, since: number, until: num
 export const fetchLearnedProfile = (hass: HomeAssistant, cameraId: string): Promise<LearnedProfile> =>
   hass.callWS<LearnedProfile>({ type: "reolink_viewer/unusual/profile", camera_id: cameraId });
 
-/** What the dashboard cards saw, per device (the one heard from last first). */
-export const fetchCardLog = (hass: HomeAssistant): Promise<{ devices: CardLogDevice[] }> =>
-  hass.callWS<{ devices: CardLogDevice[] }>({ type: "reolink_viewer/live/card_log" });
-
-/** Start the dashboard cards' log over. */
-export const clearCardLog = (hass: HomeAssistant): Promise<unknown> =>
-  hass.callWS({ type: "reolink_viewer/live/card_log/clear" });
-
 export const fetchLiveCameras = (hass: HomeAssistant): Promise<{ cameras: LiveCamera[] }> =>
   hass.callWS<{ cameras: LiveCamera[] }>({ type: "reolink_viewer/live/cameras" });
 
@@ -428,30 +416,6 @@ export const fetchLiveFramePath = (hass: HomeAssistant, ref: LiveRef): Promise<{
 
 export const fetchLiveState = (hass: HomeAssistant, ref: LiveRef): Promise<LiveStreamState> =>
   hass.callWS<LiveStreamState>({ type: "reolink_viewer/live/state", ...liveRef(ref) });
-
-/** The soak report's server samples since a time (epoch ms), and one now. */
-export const fetchLiveSoak = (hass: HomeAssistant): Promise<LiveSoak> =>
-  hass.callWS<LiveSoak>({ type: "reolink_viewer/live/soak" });
-
-/** What a grid counted since it last reported, for the soak run. */
-export interface SoakDelta {
-  opens: number;
-  open_ms: number;
-  visible_ms: number;
-  tiles: ({ camera: string } & SoakCounts)[];
-}
-
-/** Add what a grid counted to the soak run (the first report starts one). */
-export const sendSoakCounts = (
-  hass: HomeAssistant,
-  device: string,
-  delta: SoakDelta,
-): Promise<{ started_at: number }> =>
-  hass.callWS({ type: "reolink_viewer/live/soak/count", device, ...delta });
-
-/** Start the soak run over (with the grid open on this page, or not). */
-export const startSoakOver = (hass: HomeAssistant, device: string, gridOpen: boolean): Promise<{ run: SoakRun }> =>
-  hass.callWS({ type: "reolink_viewer/live/soak/start", device, grid_open: gridOpen });
 
 /**
  * Keep a stream warm (its feed open, its last key frame cached), or stop

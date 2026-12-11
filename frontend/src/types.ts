@@ -684,22 +684,6 @@ export interface UnusualStatus {
   latest: UnusualEvent[];
 }
 
-/** One thing a dashboard card's page saw (card/tablet.ts, live/card_log). */
-export interface TabletEvent {
-  at: number;
-  what: string;
-  card?: string;
-  detail?: string;
-}
-
-/** What the dashboard cards on one device saw (live/card_log). */
-export interface CardLogDevice {
-  device: string;
-  /** When it last reported (ISO 8601, UTC). */
-  updated: string;
-  events: TabletEvent[];
-}
-
 export interface LiveCamera {
   id: string;
   name: string;
@@ -802,58 +786,6 @@ export interface LiveStreamState {
   preloaded: boolean;
   /** Null: no feed (nobody watches it over MSE, and it is not kept warm). */
   cache: LiveCacheState | null;
-}
-
-/** What live view held at one time, for the soak report (live/soak). */
-export interface SoakSample {
-  /** Epoch ms. */
-  at: number;
-  go2rtc: { state: string; restarts: number; memory_kb: number | null };
-  webrtc_sessions: number;
-  feeds: { feeds: number; warm: number; viewers: number; ends: number };
-  /** Per host: its stream slots in use (the sessions to its cameras), its limit, and its CPU as reported. */
-  hosts: { name: string; streams: number; limit: number; waiting: number; cpu: number | null }[];
-  /** Each camera on battery: whether it sleeps, and whether a stream of it is held. */
-  battery: { camera: string; sleeping: boolean | null; watched: boolean }[];
-}
-
-/** What a grid's tiles counted for one camera: first frames, ends after one, failed starts. */
-export interface SoakCounts {
-  plays: number;
-  drops: number;
-  failures: number;
-}
-
-/**
- * The soak run, kept by the server so that it outlives the page: since when,
- * how long a grid was open and visible, how many times one opened, and what
- * the tiles counted. Grids add to it every minute.
- */
-export interface SoakRun {
-  /** Epoch ms. */
-  started_at: number;
-  /** Times a grid opened (a reload, or Home Assistant unloading the panel while hidden, opens it again). */
-  opens: number;
-  open_ms: number;
-  visible_ms: number;
-  tiles: Record<string, SoakCounts>;
-  /** The devices that reported, and when each last did (epoch ms). */
-  devices: Record<string, number>;
-}
-
-/** live/soak: the soak run, the samples since it started, and one taken now. */
-export interface LiveSoak {
-  sample_s: number;
-  /** How long the server keeps samples (s). */
-  keep_s: number;
-  /** How long after Home Assistant started the first sample is taken (s): live view comes up first. */
-  warmup_s: number;
-  /** When sampling started (epoch ms; Home Assistant had started), or null before it has. */
-  started_at: number | null;
-  run: SoakRun | null;
-  samples: SoakSample[];
-  /** Taken now; null while live view may still be coming up. */
-  now: SoakSample | null;
 }
 
 /** A camera's last picture (live/images): a signed URL, and when it was taken (epoch ms). */

@@ -261,8 +261,7 @@ that is not kept warm takes 1 to 4 seconds to start, depending on when you open 
 Some networks cut long video connections every few minutes. When the page sees that
 happen twice, it switches its cameras to another way of streaming (WebRTC) for an
 hour, which these networks leave alone. Nothing needs doing. If video still drops,
-run the live check on that network, and the [soak report](user-guide.md#the-soak-report)
-to see how live view holds up over a day.
+run the live check on that network.
 
 ### Full screen shows SD, not HD
 
@@ -283,9 +282,7 @@ stream cannot play, full screen stays in SD.
 
 To save their battery, battery cameras stay asleep until you tap them, are never kept
 warm, and are skipped by the hardware probe unless you ask for them. A doorbell on
-wired power is watched like any other camera. The
-[soak report](user-guide.md#the-soak-report) checks that battery cameras slept while
-nobody was watching.
+wired power is watched like any other camera.
 
 ### No Talk button
 
@@ -524,7 +521,7 @@ off stops it being tried.
 
 ## Checks and reports
 
-The live check, the playback check and the soak report say first, in a headline, how
+The live check and the playback check say first, in a headline, how
 things went. Each line under it starts with a word:
 
 | Word | Means |

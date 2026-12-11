@@ -20,7 +20,6 @@ import type {
   LiveControls,
   LiveImage,
   LiveStreamKind,
-  SoakCounts,
 } from "../types";
 import "./live-controls";
 import "./talk-button";
@@ -34,24 +33,8 @@ export const TILE_HD_RETRY_MS = 60_000;
 export const TILE_OPEN_EVENT = "rv-live-open";
 /** Fired when a tile goes full screen or back: `{ cameraId, full }`. */
 export const TILE_FULL_EVENT = "rv-live-full";
-/** Fired (bubbling) on each first frame, end after one and failed start of its players. */
-export const TILE_COUNT_EVENT = "rv-live-count";
 /** Fired (bubbling) when the tile starts or stops playing live: `{ cameraId, live }`. */
 export const TILE_STATE_EVENT = "rv-live-state";
-/** Fired at each change of a player's state (a dashboard card logs them): PlayerDetail. */
-export const TILE_PLAYER_EVENT = "rv-live-player";
-
-export interface PlayerDetail {
-  /** The tile's own stream (SD, or a card's HD), or the HD stream full screen adds. */
-  which: "SD" | "HD";
-  stream: LiveStreamKind;
-  state: PlayerState;
-}
-
-export interface LiveCountDetail {
-  camera: string;
-  kind: keyof SoakCounts;
-}
 
 /**
  * One camera live: its last picture at once, then the stream fading in over
@@ -270,16 +253,6 @@ export class RvLiveTile extends LitElement {
 
   private readonly _onVisibility = (): void => {
     this._pageVisible = document.visibilityState !== "hidden";
-  };
-
-  /** Tell the grid what a player counted (its soak run adds it up). */
-  private readonly _count = (kind: keyof SoakCounts): void => {
-    this.dispatchEvent(
-      new CustomEvent<LiveCountDetail>(TILE_COUNT_EVENT, {
-        detail: { camera: this.camera?.name ?? "Camera", kind },
-        bubbles: true,
-      }),
-    );
   };
 
   private readonly _onFullscreenChange = (): void => {
@@ -551,16 +524,10 @@ export class RvLiveTile extends LitElement {
             new CustomEvent(TILE_STATE_EVENT, { detail: { cameraId: this.camera?.id ?? "", live }, bubbles: true }),
           );
         }
-        if (changedState(this._state, state)) this._playerChanged(this.playsHd ? "HD" : "SD", this.stream, state);
         this._state = state;
       },
     );
-    this._player.onCount = this._count;
     return this._player;
-  }
-
-  private _playerChanged(which: PlayerDetail["which"], stream: LiveStreamKind, state: PlayerState): void {
-    this.dispatchEvent(new CustomEvent<PlayerDetail>(TILE_PLAYER_EVENT, { detail: { which, stream, state } }));
   }
 
   private _ensureHdPlayer(): LivePlayer | undefined {
@@ -576,7 +543,6 @@ export class RvLiveTile extends LitElement {
       ref,
       { warm: connection.streams[stream]?.warm === true, iceServers: [] },
       (state) => {
-        if (changedState(this._hdState, state)) this._playerChanged("HD", stream, state);
         this._hdState = state;
         if (state.kind === "playing") this._tileHdError = undefined;
         if (state.kind !== "waiting") return;
@@ -590,7 +556,6 @@ export class RvLiveTile extends LitElement {
         }
       },
     );
-    this._hdPlayer.onCount = this._count;
     return this._hdPlayer;
   }
 
@@ -1321,14 +1286,6 @@ export class RvLiveTile extends LitElement {
       }
     `,
   ];
-}
-
-/** A player's state changed in kind, or started over on the other transport. */
-function changedState(before: PlayerState, now: PlayerState): boolean {
-  return (
-    before.kind !== now.kind ||
-    (before.kind === "starting" && now.kind === "starting" && before.transport !== now.transport)
-  );
 }
 
 function stateChip(label: string, mark?: TemplateResult): TemplateResult {

@@ -223,8 +223,6 @@ async def async_setup_entry(
         images_dir=cache_dir / LIVE_IMAGES_DIR,
     )
     await live.images.async_setup()
-    await live.soak.async_load()
-    await live.card_log.async_load()
     journal = Journal(
         hass, lambda: devices.async_detection_sensors(hass, degraded=not compat.ok)
     )
@@ -289,9 +287,8 @@ async def async_setup_entry(
 
     @callback
     def started(_hass: HomeAssistant) -> None:
-        # Samples for the soak report; and the streams the cameras' switches
-        # keep warm, which come up once Home Assistant runs (Reolink too).
-        live.soak.start()
+        # The streams the cameras' switches keep warm, which come up once
+        # Home Assistant runs (Reolink too).
         if compat.ok:
             live.warm.start()
 

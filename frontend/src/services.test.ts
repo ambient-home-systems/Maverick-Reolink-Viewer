@@ -33,7 +33,6 @@ describe("navigation hash", () => {
     expect(routeToHash({ view: "list" })).toBe("#devices");
     expect(routeFromHash(routeToHash({ view: "list" }))).toEqual({ view: "list" });
     expect(routeToHash({ view: "live" })).toBe("");
-    expect(routeFromHash(routeToHash({ view: "soak" }))).toEqual({ view: "soak" });
     expect(routeFromHash("#device/x")).toEqual({ view: "device", id: "x", tab: "overview" });
     expect(routeFromHash("#nonsense")).toEqual({ view: "live" });
     expect(routeFromHash("#device/x/playback")).toEqual({ view: "device", id: "x", tab: "playback" });

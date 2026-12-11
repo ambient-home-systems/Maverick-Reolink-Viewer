@@ -23,7 +23,6 @@ vi.mock("../live/player", async () => {
     running = false;
     starts = 0;
     events: { at: number; text: string }[] = [];
-    onCount: () => void = () => undefined;
     constructor(
       _hass: unknown,
       _video: HTMLVideoElement,
@@ -436,7 +435,6 @@ describe("custom:reolink-viewer-camera", () => {
       },
     });
     try {
-      const note = vi.spyOn(tablet, "note");
       const wake = vi.spyOn(tablet, "wake");
       const { hass } = fakeHass();
       const quiet = withVisitor(hass, "off", "2026-11-03T03:00:00Z");
@@ -459,7 +457,6 @@ describe("custom:reolink-viewer-camera", () => {
       expect(status?.textContent.trim()).toBe("SD");
       expect(status?.getAttribute("title")).toMatch(/^SD only: /);
       expect(wake).toHaveBeenCalledTimes(1);
-      expect(note).toHaveBeenCalledWith("ring", "Doorbell", "full screen for 5 s");
       // The battery doorbell plays: someone asked for it.
       expect(players.find((p) => p.ref.connectionId === "bell")?.running).toBe(true);
       // Its state stays on a while: still the same ring.
@@ -512,28 +509,6 @@ describe("custom:reolink-viewer-camera", () => {
     await settle();
     expect(tile()?.suspended).toBe(false);
     expect(player?.running).toBe(true);
-  });
-
-  it("notes for the report what its video does", async () => {
-    const note = vi.spyOn(tablet, "note");
-    try {
-      const { hass } = fakeHass();
-      await mount(hass, { camera: "cam1" });
-      expect(note).toHaveBeenCalledWith("starting", "Front Yard", "SD WebRTC");
-      // WebRTC gave up, MSE starts: noted, with why and how long WebRTC took.
-      players[0]?.setState({ kind: "starting", transport: "MSE", after: "WebRTC: timed out" });
-      expect(note).toHaveBeenLastCalledWith(
-        "starting",
-        "Front Yard",
-        expect.stringMatching(/^SD MSE, after \d+\.\d s: WebRTC: timed out$/),
-      );
-      players[0]?.setState({ kind: "playing", transport: "MSE", result: {} as never });
-      expect(note).toHaveBeenLastCalledWith("playing", "Front Yard", expect.stringMatching(/^SD MSE, \d+\.\d s$/));
-      players[0]?.setState({ kind: "waiting", error: "camera unreachable", retryAt: 0 });
-      expect(note).toHaveBeenLastCalledWith("retrying", "Front Yard", expect.stringMatching(/^SD: /));
-    } finally {
-      vi.restoreAllMocks();
-    }
   });
 
   it("refuses wrong settings, which Home Assistant shows", () => {
