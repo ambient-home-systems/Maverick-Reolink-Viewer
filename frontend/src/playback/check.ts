@@ -1,5 +1,5 @@
 // The playback check: measures playback on the device it runs on and writes a
-// report, for the Phase 2B gate (docs/IMPLEMENTATION_PLAN.md).
+// report, for the playback gate (docs/IMPLEMENTATION_PLAN.md).
 //
 // It runs inside the panel (Playback tab → Debug → Run playback check), so it
 // works where there is no developer console, as in the iOS Companion app. It
@@ -73,7 +73,7 @@ export const SETUPS = [
   "Desktop Chrome, LAN",
   "Desktop Chrome, Tailscale",
   "Desktop Chrome, Nabu Casa",
-  // v0.63.6: the owner ran the check in Safari as "Desktop Chrome, LAN".
+  // Safari has its own setups, so a run in Safari is not filed as "Desktop Chrome, LAN".
   "Mac Safari, LAN",
   "Mac Safari, Tailscale",
   "Mac Safari, Nabu Casa",
@@ -97,8 +97,8 @@ const RATE_MS = 6_000;
 const RATE_SETTLE_MS = 1_000;
 /**
  * A recording long enough for every rate from 5 % in (each rate's settle and
- * measure, at its speed: about 109 s of media) (v0.9.0: the tablet at 6:27 AM
- * had one 40 s recording today, and 4× ran out of it).
+ * measure, at its speed: about 109 s of media) (a day may have only a 40 s
+ * recording so far, and 4× runs out of it).
  */
 const RATES_MIN_MS = 120_000;
 const SAMPLE_MS = 60_000;
@@ -111,13 +111,13 @@ const SAVE_EVERY_MS = 10_000;
 /** The scrub part previews these points around the play position (s). */
 const SCRUB_POINTS_S = [-10, -5, 3, 8, 15] as const;
 const SCRUB_FAR_MS = 10 * 60_000;
-/** K reads this much media from the play position (Phase 10 step 0). */
+/** K reads this much media from the play position. */
 const KEY_WINDOW_MS = 20_000;
 const KEY_WINDOW_BYTES = 8 * 1024 * 1024;
-/** F asks the server for the picture at this many moments of the day (Phase 10). */
+/** F asks the server for the picture at this many moments of the day. */
 const SERVER_MOMENTS = 10;
 /**
- * P: the drags (Phase 10 step 4), as a pointer drags: a move every 50 ms; a
+ * P: the drags, as a pointer drags: a move every 50 ms; a
  * slow drag over 30 s of recording in 10 s, the same again, the next 30 s
  * (5 s on) beside a second viewer, then a fast one over 5 minutes in 5 s; the
  * pointer rests 2 s after each, still pressed.
@@ -130,16 +130,16 @@ const DRAG_REST_MS = 2_000;
 const DRAG_RELEASE_MS = 20_000;
 /** The timeline's hover comes this often while dragging (moves). */
 const DRAG_HOVER_EVERY = 5;
-/** A pointer's time has fractions of a millisecond (it comes from a pixel; v0.60.0). */
+/** A pointer's time has fractions of a millisecond (it comes from a pixel). */
 const DRAG_FRACTION = 0.37;
-/** Phase 10's exit criteria: ms between pictures, not cached and cached; twice these is fine (the iPhone's allowance). */
+/** Scrubbing's exit criteria: ms between pictures, not cached and cached; twice these is fine (the iPhone's allowance). */
 const DRAG_UNCACHED_MS = 300;
 const DRAG_CACHED_MS = 100;
 /** A recording playing on the same camera may pause this long at most (ms). */
 const DRAG_STALL_MS = 1_000;
-/** A second viewer slower than this to start has the server's record of it reported (v0.8.9). */
+/** A second viewer slower than this to start has the server's record of it reported. */
 const BESIDE_SLOW_MS = 2_000;
-/** After a release that showed nothing, play is pressed and waited for this long (ms; v0.63.6). */
+/** After a release that showed nothing, play is pressed and waited for this long (ms). */
 const PRESS_PLAY_MS = 5_000;
 /** The first HD frame may wait for the NVR's main recording up to the moment. */
 const HD_TIMEOUT_MS = 300_000;
@@ -155,7 +155,7 @@ export interface CheckMetrics {
   firstFrameMs?: number | undefined;
   gapMs?: number | undefined;
   stream?: string;
-  /** Pictures from the server while dragging (Phase 10): the last answer, picture or miss. */
+  /** Pictures from the server while dragging: the last answer, picture or miss. */
   scrub?: { last?: string };
   codec?: string | null;
   delivery?: string;
@@ -186,7 +186,7 @@ export interface CheckTarget {
   readonly playing: PlaybackUrl | undefined;
   /** The stream the tab plays (the SD/HD buttons). */
   readonly stream: Stream;
-  /** Phase 10's P row: the timeline it drags, the picture shown over the video, the tab's asks and its hover box. */
+  /** The P row's: the timeline it drags, the picture shown over the video, the tab's asks and its hover box. */
   readonly timeline: HTMLElement | null;
   readonly scrubView: RvScrubPicture | null;
   readonly scrub: { counts: { asked: number; shown: number; missed: number }; unavailable: boolean } | undefined;
@@ -207,7 +207,7 @@ export interface SecondViewer {
   readonly position: number | undefined;
   /** What served its start (MSE): "cut" or "file". */
   readonly source: string | undefined;
-  /** The URL its start was given (MSE's base, or the file player's), for the server's record of it (v0.8.9). */
+  /** The URL its start was given (MSE's base, or the file player's), for the server's record of it. */
   readonly url?: string | undefined;
   /** Stop it as closing its tab does: it stops reading, and tells the server nothing. */
   close(): void;
@@ -225,9 +225,9 @@ export interface CheckOptions {
 interface DragBeside {
   startMs: number | undefined;
   source: string | undefined;
-  /** The recording it played (v0.8.9). */
+  /** The recording it played. */
   recording?: Segment;
-  /** The server's record of its start, when it was slow or did not come (v0.8.9). */
+  /** The server's record of its start, when it was slow or did not come. */
   server?: string;
   /** Why it did not start, when its start failed. */
   why?: string;
@@ -254,7 +254,7 @@ interface PlaybackStats {
     reserved_bytes?: number;
     leased?: number;
     max_bytes?: number;
-    /** Downloads from the recorder running, those no viewer waits for, and plain-copy rewrites (v0.62.2). */
+    /** Downloads from the recorder running, those no viewer waits for, and plain-copy rewrites. */
     filling?: number;
     prefetching?: number;
     rewriting?: number;
@@ -265,7 +265,7 @@ interface PlaybackStats {
 interface Played {
   ok: boolean;
   line: string;
-  /** What served the first window (MSE): "file" or "cut" (Phase 5b). */
+  /** What served the first window (MSE): "file" or "cut". */
   served: string | undefined;
   began: number;
   source: string | undefined;
@@ -351,8 +351,8 @@ export class PlaybackCheck {
     try {
       await this._header();
       this._sd();
-      // Each row on its own: one that fails is said, and the rest run (v0.63.2:
-      // a lost connection in P ended the whole check).
+      // Each row on its own: one that fails is said, and the rest run (a lost
+      // connection in P would otherwise end the whole check).
       await this._row("A", () => this._timelines());
       await this._row("B", () => this._events());
       await this._row("D", () => this._deep());
@@ -485,9 +485,9 @@ export class PlaybackCheck {
   }
 
   /**
-   * This month's days with recordings, asked of the server once a run (v0.9.1):
-   * the tab's list may not have come yet when today shows at once (the
-   * tablet's A2/A3 "no earlier recording day this month", with three). The
+   * This month's days with recordings, asked of the server once a run: the
+   * tab's list may not have come yet when today shows at once (A2/A3 would
+   * then say "no earlier recording day this month" when there are three). The
    * tab's list if the server cannot say.
    */
   private async _recordingDays(): Promise<ReadonlySet<number>> {
@@ -593,7 +593,7 @@ export class PlaybackCheck {
     // What served this start or seek (its first window asked for by time).
     const served = t.player?.mseStats?.atSource;
     const from = served ? ` · from ${sourceLabel(served)}` : "";
-    // The server's own time for a URL it was asked for (v0.62.2).
+    // The server's own time for a URL it was asked for.
     const urlServer = held !== undefined ? t.playing?.timing?.total_ms : undefined;
     const line =
       `first frame ${ok && !t.playFailure ? ms(m.firstFrameMs) : "none"}` +
@@ -613,9 +613,9 @@ export class PlaybackCheck {
   private async _events(): Promise<void> {
     const t = this._t;
     let day = t.day;
-    // The day's event search failed (v0.8.8: the owner's run just after a
-    // restart said "no events today" of a day with events): ask once more,
-    // which the server searches again, before saying anything of its events.
+    // The day's event search failed (just after a restart it can, and a day
+    // with events would read "no events today"): ask once more, which the
+    // server searches again, before saying anything of its events.
     const failed = day?.events_error;
     if (day && failed) {
       let again: TimelineDay | undefined;
@@ -720,7 +720,7 @@ export class PlaybackCheck {
         cache = null;
       }
       if (!cache || cache.error || (cache.complete && (!plain || cache.flat !== undefined))) break;
-      // Phase 5c: stopped where the cut begins; it goes no further.
+      // Stopped where the cut begins; it goes no further.
       if (typeof cache.stopped_ms === "number") break;
       await this._pause(1000);
     }
@@ -738,7 +738,7 @@ export class PlaybackCheck {
     parts.push(mb(cache.bytes));
     if (typeof cache.stopped_ms === "number") parts.push(`stopped at ${span(cache.stopped_ms)} (the cut has the rest)`);
     if (typeof cache.yields === "number") parts.push(`gave its slot to the cut ${String(cache.yields)}×`);
-    // Phase 5c: where the copy and the cut meet, how far apart they place the same key frame.
+    // Where the copy and the cut meet, how far apart they place the same key frame.
     if (typeof cache.cut_offset_ms === "number") parts.push(`cut ${cache.cut_offset_ms >= 0 ? "+" : ""}${String(Math.round(cache.cut_offset_ms))} ms from the copy`);
     if (cache.indexed !== undefined) parts.push(`index ${text(cache.indexed)}`);
     if (plain || cache.flat !== undefined) parts.push(`plain MP4 ${cache.flat === undefined ? "not yet" : text(cache.flat)}`);
@@ -889,7 +889,7 @@ export class PlaybackCheck {
     const player = t.player;
     const onAdvanced = () => seen.push("advanced");
     const onEnded = () => seen.push("ended");
-    // A video that stood still, nudged on (v0.63.7: Safari's stood 8 s from the end).
+    // A video that stood still, nudged on (Safari's can stand 8 s from the end).
     let nudged = 0;
     const onNudged = () => (nudged += 1);
     player?.addEventListener("rv-advanced", onAdvanced);
@@ -954,7 +954,7 @@ export class PlaybackCheck {
       long && long.date === t.day?.date
         ? long.segment
         : [...segments].sort((a, b) => b.end - b.start - (a.end - a.start)).at(0);
-    // Too short for every rate: one long enough on a recent day, if there is one (v0.9.0).
+    // Too short for every rate: one long enough on a recent day, if there is one.
     let elsewhere = "";
     if (!seg || seg.end - seg.start < RATES_MIN_MS) {
       const found = await this._rateRecording();
@@ -991,7 +991,7 @@ export class PlaybackCheck {
       if (video) video.playbackRate = 1;
     }
     // Each rate judged by the recording's frame rate as painted at 1×, where the
-    // browser's counter disagrees (v0.8.9): so they are written once all are measured.
+    // browser's counter disagrees: so they are written once all are measured.
     const reference = referenceFps(results);
     for (const sample of results) this._log(`     ${describeRate(sample, reference)}`);
     this._summary.push(
@@ -1107,8 +1107,8 @@ export class PlaybackCheck {
 
   /**
    * K: the key frames of the recording playing, read from its fragments and
-   * decoded one at a time, as scrubbing that shows the picture would (Phase
-   * 10 step 0, the gate's browser half). The HD part adds the main stream's.
+   * decoded one at a time, as scrubbing that shows the picture would (the
+   * scrubbing gate's browser half). The HD part adds the main stream's.
    */
   private async _keyFrames(): Promise<void> {
     const key = await this._keyLine("SD");
@@ -1117,7 +1117,7 @@ export class PlaybackCheck {
   }
 
   /**
-   * F: pictures from the server (Phase 10 step 1): a scrub session asks for
+   * F: pictures from the server: a scrub session asks for
    * the picture at moments spread over the day's recordings, twice: first
    * from the disk or a cut from the device, then from the server's store.
    * Each picture is decoded on its own, as a scrub would paint it.
@@ -1164,13 +1164,13 @@ export class PlaybackCheck {
   }
 
   /**
-   * P: pictures while dragging (Phase 10 step 4). The check drags the
+   * P: pictures while dragging. The check drags the
    * timeline itself, as a pointer does (`rv-scrub` every 50 ms, from a pixel:
    * fractions of a millisecond), and times the pictures the tab paints:
    *
    * - over what the video has buffered: the video shows it, nothing is asked;
    * - slowly over a recording not cached (the tab's video paused by the
-   *   drag, step 3), then the same stretch again, then fast: a new picture
+   *   drag), then the same stretch again, then fast: a new picture
    *   how often, how near its moment, how far behind the moving pointer, and
    *   whether the last showed the resting pointer;
    * - slowly over the next stretch while a second viewer of the camera plays
@@ -1213,7 +1213,7 @@ export class PlaybackCheck {
     const hadVideo = t.player.current !== undefined;
     const slow = await this._dragPass(from, slowSpan, DRAG_SLOW.ms * scale);
     const bare = t.hover?.bare === true;
-    // Still pressed: the drag paused the tab's video (step 3).
+    // Still pressed: the drag paused the tab's video.
     const held = activeVideo(t.player)?.paused !== false;
     const again = await this._dragPass(from, slowSpan, DRAG_SLOW.ms * scale);
     const besideFrom = from + slowSpan + DRAG_APART_MS;
@@ -1252,7 +1252,7 @@ export class PlaybackCheck {
     );
     this._log(`   release: ${release.text}${mark(release.ok)}`);
     for (const line of release.detail ?? []) this._log(`     ${line}`);
-    // Its start's lines, played or not (v0.63.6: a failed one said nothing).
+    // Its start's lines, played or not (a failed one says why too).
     if (release.firstMs !== undefined || release.detail) {
       // Where the start's time went: the page's steps, then the server's (a cut's slot and reply).
       const m = t.metrics;
@@ -1379,7 +1379,7 @@ export class PlaybackCheck {
     const asked = (after?.asked ?? 0) - (before?.asked ?? 0);
     const missed = (after?.missed ?? 0) - (before?.missed ?? 0);
     const last = t.metrics.scrub?.last;
-    // Pictures came but none was shown: why (the MSE painter's reason, v0.63.9).
+    // Pictures came but none was shown: why (the MSE painter's reason).
     const paintFailure = !paints.length && asked > missed ? view.paintFailure : undefined;
     return {
       movedMs,
@@ -1393,7 +1393,7 @@ export class PlaybackCheck {
   }
 
   /**
-   * The slow drag beside a second viewer of this camera (step 3): it plays
+   * The slow drag beside a second viewer of this camera: it plays
    * another recording deep in (a cut where it is not cached) while the drag
    * goes over a stretch not asked before; its video is sampled for stalls.
    */
@@ -1411,7 +1411,7 @@ export class PlaybackCheck {
       const watch = sampleStalls(() => viewer.position);
       const pass = await this._dragPass(from, spanMs, DRAG_SLOW.ms * this.timeScale);
       const played = watch.stop();
-      // A slow start: what the server did (the owner's iPhone, v0.8.8: 27.5 s from the download).
+      // A slow start: what the server did (an iPhone can wait 27.5 s on the download).
       const server = startMs > BESIDE_SLOW_MS ? await this._viewerServer(viewer) : {};
       return { startMs, source: viewer.source, recording, pass, played, ...server };
     } finally {
@@ -1429,7 +1429,7 @@ export class PlaybackCheck {
     if (!beside) return "beside another viewer: none (no second recording not cached on this day)";
     const from = beside.source ? `, from ${sourceLabel(beside.source)}` : "";
     const rec = beside.recording;
-    // Which recording (v0.8.9): the one at that time, and its length.
+    // Which recording: the one at that time, and its length.
     const which = rec ? `the ${clock(rec.start)} recording, ${span(rec.end - rec.start)} long` : "another recording";
     if (!beside.pass || !beside.played || !s) {
       return `beside another viewer: it did not start, playing ${which}${from}${beside.why ? ` (${beside.why})` : ""}`;
@@ -1522,7 +1522,7 @@ export class PlaybackCheck {
     const poll = setInterval(() => {
       if (!framed && goneMs === undefined && !view.showing) goneMs = performance.now() - began;
     }, 25);
-    // A video that stood still, nudged on (v0.63.7).
+    // A video that stood still, nudged on.
     let nudged = 0;
     const onNudged = () => (nudged += 1);
     player.addEventListener("rv-nudged", onNudged);
@@ -1532,7 +1532,7 @@ export class PlaybackCheck {
     player.removeEventListener("rv-nudged", onNudged);
     const nudges = nudged ? ` (it stood still and was nudged on ${String(nudged)}×)` : "";
     const firstMs = performance.now() - began;
-    // Where the video began: at the picture shown (step 3), or at the pointer.
+    // Where the video began: at the picture shown, or at the pointer.
     const startedAt = player.time;
     timeline.dispatchEvent(new CustomEvent("rv-hover-end"));
     this._releaseBusy = await this._busy();
@@ -1567,8 +1567,7 @@ export class PlaybackCheck {
   }
 
   /**
-   * A release that showed no first frame (v0.63.6: the owner's Safari run of
-   * v0.63.5, with nothing said of why): what the video was doing then (paused
+   * A release that showed no first frame: what the video was doing then (paused
    * or waiting, what it had, a refused play()), then play pressed as a person
    * would: it starts (the browser held it back), is refused, or still waits
    * (it had nothing to show there).
@@ -2159,7 +2158,7 @@ export function videoState(player: RvPlayer | null): string {
     `${video.ended ? ", ended" : ""}${video.seeking ? ", seeking" : ""}, buffered [${ranges.join(", ") || "nothing"}]${error}` +
     (feed
       ? ` · MSE (${feed.api}): ${String(feed.windows)} windows, ${mb(feed.bytes)}, from the ${feed.source}, ${feed.fetching ? "fetching" : "not fetching"}, ${feed.ahead.toFixed(1)} s ahead` +
-        // ManagedMediaSource asked for a pause in fetching (v0.63.6); nudges (v0.63.7).
+        // ManagedMediaSource asked for a pause in fetching; nudges.
         (feed.streaming === false ? ", the browser asked to pause fetching" : "") +
         (feed.nudges ? `, stood still and nudged on ${String(feed.nudges)}×` : "")
       : " · not through MSE")
@@ -2173,7 +2172,7 @@ function activeVideo(player: RvPlayer | null): HTMLVideoElement | null {
 interface FrameCount {
   painted: number | undefined;
   maxGap: number | undefined;
-  /** Steps between the media times of frames painted one after the other (s, v0.8.9). */
+  /** Steps between the media times of frames painted one after the other (s). */
   steps: number[];
   stop: () => void;
 }
@@ -2251,7 +2250,7 @@ export function requestReport(began: number, playedUrl: string | undefined): str
     // MSE: the init segment and windows are under the recording's path.
     const other = path && new URL(e.name).pathname.startsWith(path) ? "" : " (other file)";
     const size = e.encodedBodySize ? ` · ${mb(e.encodedBodySize)}` : "";
-    // The server's own time to its answer (v0.62.2; secure pages only, and
+    // The server's own time to its answer (secure pages only, and
     // not every browser has it).
     const timings = e.serverTiming as readonly PerformanceServerTiming[] | undefined;
     const own = timings?.find((st) => st.name === "rv")?.duration;
@@ -2306,7 +2305,7 @@ function server(t: Timing | undefined): string {
   }
   if (typeof t.warm === "string") parts.push(`background fetch: ${t.warm}`);
   // Asked while the same search was running (the panel's own ask, as the
-  // tab opened): its times are the search's, longer than this answer's (v0.8.8).
+  // tab opened): its times are the search's, longer than this answer's.
   const searched = Math.max(
     ...(["search_ms", "files_ms", "events_ms"] as const).map((key) => {
       const value = t[key];
@@ -2317,7 +2316,7 @@ function server(t: Timing | undefined): string {
   return parts.join(", ");
 }
 
-/** A day's failed event search, for its A row (v0.8.8). */
+/** A day's failed event search, for its A row. */
 function searchFailed(day: TimelineDay | undefined): string {
   return day?.events_error ? ` · event search failed (${day.events_error})` : "";
 }

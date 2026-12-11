@@ -1,9 +1,8 @@
-"""The learning check (Phase 8's hand checks, automated at the owner's ask).
+"""The learning check: the unusual-activity hand checks, automated.
 
-Phase 8's checklist asked the owner to compare, over days, the notifications
-an automation sent on ``reolink_viewer_unusual`` with the panel's marks, and
-to see that each came within 2 s of its sensor. Here Home Assistant keeps the
-record instead:
+By hand, the check compares, over days, the notifications an automation sent
+on ``reolink_viewer_unusual`` with the panel's marks, and sees that each came
+within 2 s of its sensor. Here Home Assistant keeps the record instead:
 
 - **FiredLog:** every ``reolink_viewer_unusual`` the live watch fires (camera,
   kind, the detection's start, when it fired), and the automations that ran
@@ -35,7 +34,7 @@ KEEP_MAX = 2000
 # The automations that run this soon after an event ran on it (s).
 RAN_WINDOW_S = 10.0
 # An event fired this soon after its detection began fired "at the start" (s):
-# Phase 8's exit criterion.
+# what the unusual-activity notifications promise.
 PROMPT_S = 2.0
 # A fired event and a mark's event are the same detection within this (s).
 SAME_S = 2.0
@@ -85,7 +84,7 @@ class FiredLog:
             "automations": [],
         }
         if payload.get("quiet"):
-            # Kept quiet, once per visit (v0.63.14): not fired, so nothing ran on it.
+            # Kept quiet, once per visit: not fired, so nothing ran on it.
             entry["quiet"] = True
         self._entries.append(entry)
         cutoff = fired - KEEP_DAYS * 86_400
@@ -171,7 +170,7 @@ def compare(
                     for k in ("kind", "start", "end", "camera", "cameras", "reason")
                 },
                 "fired": len(found),
-                # Kept quiet as part of a visit said already (v0.63.14).
+                # Kept quiet as part of a visit said already.
                 "quiet": len(quiet),
                 "delay": None
                 if first is None

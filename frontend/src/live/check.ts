@@ -1,5 +1,5 @@
 // The live check: measures live view on the device it runs on and writes a
-// report, for the Phase 3 step 1 gate (docs/IMPLEMENTATION_PLAN.md).
+// report, for the live-view gate (docs/IMPLEMENTATION_PLAN.md).
 //
 // It runs inside the panel (Reolink → Live check), so it works in the iOS
 // Companion app too. For each camera connection and stream it measures, on

@@ -1,4 +1,4 @@
-"""Delete what features removed in v0.77.0 left on disk.
+"""Delete what removed features left on disk.
 
 The soak report and the dashboard-card log kept a store each, and the picture
 integrity check kept its files in the cache. Each is deleted once at setup;

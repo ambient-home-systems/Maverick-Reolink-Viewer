@@ -1,7 +1,6 @@
 /**
- * Each camera's filters of its Playback events, kept in this browser (Phase 11
- * step 3): what was seen to show only, and whether motion-only events are
- * hidden. A camera never seen here has none kept: its first day decides
+ * Each camera's filters of its Playback events, kept in this browser: what was
+ * seen to show only, and whether motion-only events are hidden. A camera never seen here has none kept: its first day decides
  * whether motion-only events start hidden (on a camera recording all the time).
  */
 

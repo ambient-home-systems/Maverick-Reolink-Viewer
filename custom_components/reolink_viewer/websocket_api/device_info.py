@@ -111,7 +111,7 @@ async def ws_settings_factory(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Return the factory value of each setting of a camera connection (Phase 11.5).
+    """Return the factory value of each setting of a camera connection.
 
     ``device_id`` is a connection's own device. ``values`` maps each entity
     whose factory value is known, and checks out against Home Assistant's
