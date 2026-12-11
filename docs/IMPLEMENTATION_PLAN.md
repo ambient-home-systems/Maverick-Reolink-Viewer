@@ -32,7 +32,7 @@ put on it:
 | 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Done** (2026-12-09): step 2 not needed, the owner's choice. **Step 1 done** (v0.73.0–v0.74.0): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, or (v0.74.0) against the same stream over HTTP-FLV at the same time; decoder errors per 10 s and six frame strips. The Duo 3 over RTSP: 1 window with errors in 136 (one key frame cut short, in run 5), against reostream's 147 of 178 segments; its sub (10 min) and main (3 min) clean over RTSP and HTTP-FLV alike, and the frames clean in every run. See "Phase 13" |
 | 14 | Copies of detection clips on a NAS or cloud | High | — | **TBD** (the owner, 2026-11-02): may be built here later; sketched, not scheduled. See "Phase 14" |
 | 15 | Production cleanup: remove the build phases' instruments, entities on each camera, options in sections, setup hardening | Standard | 1–2 wk | **Done** (2026-12-11, v0.77.0): all seven steps. See "Phase 15" |
-| 16 | Playback as a top-level tab, a sleek Playback, and the cleanup follow-ups | Standard / High | 1–2 wk | **Started** (2026-12-11). Steps 1–6 done. See "Phase 16" |
+| 16 | Playback as a top-level tab, a sleek Playback, and the cleanup follow-ups | Standard / High | 1–2 wk | **Started** (2026-12-11). Steps 1–7 done. See "Phase 16" |
 
 Phases 1 and 2 can overlap once Phase 0 is done. Phase 5 can start any time after
 Phase 0 as a separate track. Phases 6–13 are the second round, planned in
@@ -10034,6 +10034,46 @@ request and one release, v0.78.0.
    a phone; the type and spacing sweep; focus order.
    *Exit:* the accessibility check passes on every Playback state; no off-scale
    size, weight 700, pill or literal colour outside the documented exceptions.
+   **Done.**
+   As built: the list's rows are the Timetable's: hh:mm times (24px, 32px when the
+   list is 640px or wider), the active row an inset 3px ink bar, thumbnails on ink
+   (104 × 58 when wide), 13px 500 labels, condensed numbers, and on today the
+   Timetable's red "21:24 now" rule above them (`nowRule`, now shared from
+   timetable.ts). New events have a red time and "New": `timeline/day` gained one
+   field, `new` on each event, from the same per-user seen store as
+   `events/recent` (tested), and opening one from the list marks it seen as the
+   Timetable does. The calendar's arrows are the day control's outlined squares,
+   its title and days condensed 600 17px, today a 2px rule under the numeral; in a
+   narrow container its days and arrows are 44px. States, each said on the board
+   in the overlay style: a day being read ("Reading Tuesday's recordings…", empty
+   lanes, the transport at rest at 0.45 and inert, five ruled placeholder rows);
+   a day not read (the banner first in the deck with Try again, no strip or
+   transport); a failed start (the banner and the board, no toast); an empty day
+   ("Nothing was recorded on …", the whole day on the strip and no playhead, "No
+   events on this day."; "No events for the chosen kinds." only with a filter on,
+   with "Show every event"); a camera with no recordings (its snapshot from Home
+   Assistant's entity picture on the board, the advice under it). The pictures
+   of events kept where they cannot be played (rv-event-pictures) are now in
+   Playback's frame, shared as `playback/frame.ts` (`playbackFrameStyles`,
+   `placeholderRows`): the picker slotted on the board, the event's picture on
+   ink with the camera's number, "Picture 2 of 3" and the event as its caption,
+   the shared day control and calendar, the steps as a transport, and
+   rv-event-list rows. At 390 every control on every Playback state measures
+   44 × 44 or more (the admin section's disclosures, options and buttons, the
+   banners' actions, the strip's zoom column now exactly 44px each); chips ease
+   their background over 0.15s (none with reduced motion). rv-player's buttons
+   have an ink focus ring. Tab order follows the order on screen at 390, 820 and
+   1440; the narrow zoom column renders "Zoom in" before "Zoom out", as drawn.
+   Sweep: the check's 21px heading is 22px; spacing moved onto the scale (12, 16
+   to 14; 10, 6 to 8; the calendar's 2px gaps to 4px; the readout's padding to
+   8px). Documented exceptions: the list's 24px time (asked for by this step) and
+   the phone's 24px clock; the board tags' 3px 8px padding and the board label's
+   10px inset (shared with Live, styles.ts); the 44px corner buttons' 11px padding
+   (centring a 22px icon); the segments' −1px overlap; inset bars drawn with
+   box-shadow (no shadow in flow); the canvas's token fallbacks. The shared
+   `.small` (14px) is used across the panel, so Playback sets its own 13px 500
+   rather than changing it everywhere (a question for the owner). The preview
+   gained `slow=day`, `empty=day` and `fail=play`.
 8. **The preview, the documentation and the design record.** The preview plays a
    clip; its clock is fixed; the docs, DESIGN.md and the surface brief describe
    the new Playback; v0.78.0.

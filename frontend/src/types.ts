@@ -325,6 +325,8 @@ export interface TimelineEvent {
   types: string[];
   segment: string | null;
   ambiguous: boolean;
+  /** This Home Assistant user has not opened it (as RecentEvent.new; absent from older servers). */
+  new?: boolean;
 }
 
 /** One event of one camera, in today's events across cameras (events/recent). */

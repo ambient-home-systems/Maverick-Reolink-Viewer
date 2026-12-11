@@ -448,8 +448,8 @@ describe("rv-event-list", () => {
     const cards = [...el.renderRoot.querySelectorAll<HTMLButtonElement>("button.row")];
     expect(cards).toHaveLength(PAGE);
     expect(cards[0]?.querySelector("img")?.getAttribute("src")).toBe("/thumb/x");
-    // A timetable row: the time (seconds smaller), what was seen and how long.
-    expect(cards[0]?.querySelector(".t")?.textContent).toMatch(/^\d\d:\d\d:\d\d$/);
+    // A timetable row: the time (hh:mm, as the Timetable's), what was seen and how long.
+    expect(cards[0]?.querySelector(".t")?.textContent).toMatch(/^\d\d:\d\d$/);
     expect(cards[0]?.querySelector(".label")?.textContent).toBe("Animal");
     expect(cards[1]?.querySelector(".label")?.textContent).toBe("Person");
     expect(cards[0]?.querySelector(".meta")?.textContent.trim()).toBe("0:20");
@@ -473,7 +473,29 @@ describe("rv-event-list", () => {
     expect(el.renderRoot.textContent).toContain("time ±1 h");
     el.events = [];
     await el.updateComplete;
-    expect(el.renderRoot.textContent).toContain("No events");
+    expect(el.renderRoot.textContent).toContain("No events on this day.");
+    // The filters chose none of the day's: say so, and offer them all.
+    el.filtered = true;
+    await el.updateComplete;
+    expect(el.renderRoot.textContent).toContain("No events for the chosen kinds.");
+    const all = collect(el, "rv-show-all");
+    el.renderRoot.querySelector<HTMLButtonElement>(".empty button")?.click();
+    expect(all).toHaveLength(1);
+  });
+
+  it("marks what this user has not opened, and rules the time now over today's rows", async () => {
+    const el: RvEventList = await mount("rv-event-list");
+    el.events = [{ ...events[0], new: true }, events[1]];
+    el.timeZone = "UTC";
+    await el.updateComplete;
+    const rows = [...el.renderRoot.querySelectorAll<HTMLButtonElement>("button.row")];
+    expect(rows[1]?.classList.contains("new")).toBe(true);
+    expect(rows[1]?.querySelector(".new-tag")?.textContent).toBe("New");
+    expect(rows[0]?.querySelector(".new-tag")).toBeNull();
+    expect(el.renderRoot.querySelector(".now")).toBeNull();
+    el.now = T0 + 12 * 60 * MINUTE + 30 * MINUTE;
+    await el.updateComplete;
+    expect(el.renderRoot.querySelector(".now")?.textContent).toBe("16:30 now");
   });
 
   it("renders again on a cursor move only when the marked event changes", async () => {

@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
 import { $ as i, I as a, It as o, _ as s, n as c, ut as l, wt as u } from "./live-CjMsL6uS.js";
-import { $ as d, Y as f } from "./home-CHw6XFht.js";
+import { Z as d, tt as f } from "./home-B6Abz-T6.js";
 import { n as p } from "./format-PkS7ugEv.js";
 //#region src/components/learning-check.ts
 var m = (e, t) => `${e.toLocaleString("en-US")} ${t}${e === 1 ? "" : "s"}`, h = (e) => e.replace(/_/g, " ");
@@ -140,7 +140,7 @@ var v = class extends t {
         ${typeof t == "object" && "report" in t ? e`<button
               class="text"
               @click=${async () => {
-			d(this, await c(t.report) ? "Report copied" : "Could not copy the report", "info");
+			f(this, await c(t.report) ? "Report copied" : "Could not copy the report", "info");
 		}}
             >
               Copy the report
@@ -416,7 +416,7 @@ var E = class extends t {
       <div class="head">
         <h2>
           <button class="link host" @click=${() => {
-			f(this, {
+			d(this, {
 				view: "device",
 				id: t.id,
 				tab: "overview"
@@ -452,7 +452,7 @@ var E = class extends t {
       <button
         class="row"
         @click=${() => {
-			f(this, {
+			d(this, {
 				view: "device",
 				id: t.id,
 				tab: "overview"

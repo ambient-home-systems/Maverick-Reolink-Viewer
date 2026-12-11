@@ -90,6 +90,13 @@ async def ws_timeline_day(
         return
     result = day.public(timing)
     result["now"] = epoch_ms(datetime.now(UTC))
+    # The events this user has not opened: "New", as on the Timetable.
+    since, opened = entry.runtime_data.seen.marks(_user_id(connection), events.now_ms())
+    for event in result["events"]:
+        event["new"] = (
+            event["start"] > since
+            and events.event_key(source.camera_id, event["start"]) not in opened
+        )
     connection.send_result(msg["id"], result)
 
 

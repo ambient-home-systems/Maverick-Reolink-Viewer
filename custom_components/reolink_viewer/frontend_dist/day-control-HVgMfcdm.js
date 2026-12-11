@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
 import { $ as i, I as a } from "./live-CjMsL6uS.js";
-import { b as o, h as s, x as c } from "./home-CHw6XFht.js";
+import { C as o, S as s, _ as c } from "./home-B6Abz-T6.js";
 //#region src/playback/calendar.ts
 var l = [
 	0,
@@ -40,7 +40,7 @@ var l = [
 		}));
 	}
 	_move(e) {
-		let [t, n] = s(this.year, this.month, e);
+		let [t, n] = c(this.year, this.month, e);
 		this._emit("rv-month", {
 			year: t,
 			month: n
@@ -56,20 +56,20 @@ var l = [
 		else if (e.key === "Home") a = /* @__PURE__ */ new Date(n.getTime() - r * 864e5);
 		else if (e.key === "End") a = new Date(n.getTime() + (6 - r) * 864e5);
 		else if (e.key === "PageUp" || e.key === "PageDown") {
-			let [n, r] = s(this.year, this.month, e.key === "PageUp" ? -1 : 1), i = new Date(Date.UTC(n, r, 0)).getUTCDate();
+			let [n, r] = c(this.year, this.month, e.key === "PageUp" ? -1 : 1), i = new Date(Date.UTC(n, r, 0)).getUTCDate();
 			a = new Date(Date.UTC(n, r - 1, Math.min(t, i)));
 		} else return;
 		e.preventDefault();
 		let o = a.toISOString().slice(0, 10);
 		if (this.today !== void 0 && o > this.today) return;
-		let c = (a.getUTCFullYear() - this.year) * 12 + a.getUTCMonth() + 1 - this.month;
+		let s = (a.getUTCFullYear() - this.year) * 12 + a.getUTCMonth() + 1 - this.month;
 		this._focusAfter = {
 			month: o.slice(0, 7),
 			day: a.getUTCDate()
-		}, c ? this._move(c) : this._focus = Math.min(a.getUTCDate(), i);
+		}, s ? this._move(s) : this._focus = Math.min(a.getUTCDate(), i);
 	}
 	get _shown() {
-		return o(this.year, this.month, 1).slice(0, 7);
+		return s(this.year, this.month, 1).slice(0, 7);
 	}
 	willUpdate(e) {
 		(e.has("month") || e.has("year")) && (this._focus = this._focusAfter?.month === this._shown ? this._focusAfter.day : void 0);
@@ -89,13 +89,13 @@ var l = [
 		})), a = l.map((e) => (e + this.firstDay) % 7).map((e) => new Date(Date.UTC(2023, 0, 1 + e)).toLocaleDateString(void 0, {
 			weekday: "long",
 			timeZone: "UTC"
-		})), u = this._stop(new Date(Date.UTC(this.year, this.month, 0)).getUTCDate()), [d, f] = s(this.year, this.month, 1), p = this.today !== void 0 && o(d, f, 1) > this.today;
+		})), u = this._stop(new Date(Date.UTC(this.year, this.month, 0)).getUTCDate()), [d, f] = c(this.year, this.month, 1), p = this.today !== void 0 && s(d, f, 1) > this.today;
 		return e`<div class="head">
-        <button class="text" aria-label="Previous month" @click=${() => {
+        <button class="step" aria-label="Previous month" title="Previous month" @click=${() => {
 			this._move(-1);
 		}}>${i("chevronBack")}</button>
         <span class="title">${t}${this.loading ? e` <span class="muted small">…</span>` : r}</span>
-        <button class="text" aria-label="Next month" ?disabled=${p} @click=${() => {
+        <button class="step" aria-label="Next month" title="Next month" ?disabled=${p} @click=${() => {
 			this._move(1);
 		}}>${i("chevron")}</button>
       </div>
@@ -103,10 +103,10 @@ var l = [
         <div class="week" role="row">
           ${n.map((t, n) => e`<span class="dow" role="columnheader" aria-label=${a[n] ?? t}>${t}</span>`)}
         </div>
-        ${c(this.year, this.month, this.firstDay).map((t) => e`<div class="week" role="row">
+        ${o(this.year, this.month, this.firstDay).map((t) => e`<div class="week" role="row">
             ${t.map((t) => {
 			if (t === null) return e`<span role="gridcell"></span>`;
-			let n = o(this.year, this.month, t), i = this.today !== void 0 && n > this.today, a = this.days.has(t), s = new Date(Date.UTC(this.year, this.month - 1, t)).toLocaleDateString(void 0, {
+			let n = s(this.year, this.month, t), i = this.today !== void 0 && n > this.today, a = this.days.has(t), o = new Date(Date.UTC(this.year, this.month - 1, t)).toLocaleDateString(void 0, {
 				weekday: "long",
 				month: "long",
 				day: "numeric",
@@ -120,7 +120,7 @@ var l = [
                 ?disabled=${i}
                 aria-selected=${n === this.selected ? "true" : "false"}
                 aria-current=${n === this.today ? "date" : r}
-                aria-label="${s}${a ? ", has recordings" : ""}"
+                aria-label="${o}${a ? ", has recordings" : ""}"
                 @click=${() => {
 				this._focus = t, this._emit("rv-day", { date: n });
 			}}
@@ -128,13 +128,20 @@ var l = [
 				this._onKey(e, t);
 			}}
               >
-                ${t}${a ? e`<span class="dot"></span>` : r}
+                <span class="n">${t}</span>${a ? e`<span class="dot"></span>` : r}
               </button>`;
 		})}
           </div>`)}
       </div>`;
 	}
 	static styles = [a, n`
+      /* Small text in Playback is the label size (the shared .small is 14 px). */
+      .small {
+        font-size: 13px;
+        font-weight: 500;
+      }
+      /* The page sets --rv-calendar-target to 44px in a narrow container: every
+         day and arrow is then a finger's target. */
       :host {
         display: block;
         min-width: 240px;
@@ -143,35 +150,57 @@ var l = [
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+      .head .step {
+        display: grid;
+        place-items: center;
+        width: var(--rv-calendar-target, 36px);
+        min-height: var(--rv-calendar-target, 36px);
+        padding: 0;
+      }
+      .head .step svg {
+        width: 20px;
+        height: 20px;
       }
       .title {
-        font-weight: 500;
+        font-family: var(--rv-font-cond);
+        font-size: 17px;
+        font-weight: 600;
       }
       .grid {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 4px;
         text-align: center;
       }
       .week {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
-        gap: 2px;
+        gap: 4px;
       }
       .dow {
-        font-size: 12px;
-        color: var(--secondary-text-color);
         padding: 4px 0;
+        color: var(--rv-muted);
+        font-size: 13px;
+        font-weight: 500;
       }
       .day {
         position: relative;
-        padding: 6px 0 10px;
+        min-height: var(--rv-calendar-target, 36px);
+        padding: 4px 0 8px;
         border: none;
         border-radius: 0;
         background: transparent;
+        font-family: var(--rv-font-cond);
+        font-size: 17px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
       }
-      .day.today {
-        font-weight: 700;
+      /* Today: a rule under its numeral. */
+      .day.today .n {
+        box-shadow: inset 0 -2px 0 currentColor;
       }
       /* The chosen day in ink, as a pressed chip; a day with recordings marked in their rail blue. */
       .day.selected {

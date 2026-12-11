@@ -185,13 +185,33 @@ describe("rv-playback-view", () => {
   it("says why a camera has nothing to play, or shows the pictures of its events", async () => {
     const hass = makeHass(okDevices());
     const zoom = CAMERAS[2];
-    hass.responses["reolink_viewer/device"] = deviceOf({ ...zoom, connections: zoom.connections.map((c) => ({ ...c, playback_source: false })) });
+    hass.responses["reolink_viewer/device"] = deviceOf({
+      ...zoom,
+      snapshot_entity_id: null,
+      connections: zoom.connections.map((c) => ({ ...c, playback_source: false })),
+    });
     const el = await mount(hass, "zoom");
-    const why = () => el.shadowRoot?.querySelector(".empty-tab")?.textContent ?? "";
+    const why = () => (el.shadowRoot?.querySelector(".empty-tab") ? el.shadowRoot.textContent : "");
     expect(el.shadowRoot?.querySelector("rv-playback")).toBeNull();
     expect(why()).toContain("No recordings to play");
     expect(why()).toContain("E1 Zoom keeps no recordings: it has no SD card, and it is not on a Reolink NVR");
     expect(why()).toContain("put a microSD card in it");
+    // On the board, over its latest snapshot (Home Assistant's own picture URL) when it has one.
+    expect(el.shadowRoot?.querySelector(".board .empty-tab .say")?.getAttribute("role")).toBe("status");
+    expect(el.shadowRoot?.querySelector(".board .empty-tab img")).toBeNull();
+    hass.responses["reolink_viewer/device"] = deviceOf({
+      ...zoom,
+      connections: zoom.connections.map((c) => ({ ...c, playback_source: false })),
+    });
+    el.cameraId = undefined;
+    await el.updateComplete;
+    el.cameraId = "zoom";
+    for (let i = 0; i < 4; i += 1) await flush();
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector(".board .empty-tab img")?.getAttribute("src")).toBe(
+      "/api/camera_proxy/camera.front_yard_fluent?token=abc",
+    );
+    expect(el.shadowRoot?.querySelector(".board .empty-tab img")?.getAttribute("alt")).toBe("Latest snapshot of E1 Zoom");
 
     // Kept where they cannot be played here (the battery Doorbell's SD card):
     // its events, with pictures, opened at the time asked.

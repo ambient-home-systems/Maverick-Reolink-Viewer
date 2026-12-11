@@ -1,6 +1,6 @@
 // What the Playback tab shows for a camera, and which camera it shows: shared
 // by the Playback tab (components/playback-view.ts) and its tests.
-import { html, type TemplateResult } from "lit";
+import { html, nothing, type TemplateResult } from "lit";
 
 import type { BoardCamera } from "../components/live-grid";
 import type { CameraNode, DeviceResponse } from "../types";
@@ -41,29 +41,48 @@ export function playbackOffline(device: DeviceResponse): boolean {
 }
 
 /**
- * A camera with nothing to play here: why, and what to do. (Recordings kept
- * where they cannot be played show their events instead.)
+ * A camera with nothing to play here: on the board, its latest snapshot (the
+ * camera entity's picture, an HA-signed proxy URL) with why, as a tile says it;
+ * what to do beneath, in small text.
  */
-export function noRecordings(device: DeviceResponse): TemplateResult {
+export function noRecordings(
+  device: DeviceResponse,
+  snapshot: string | null,
+): { board: TemplateResult; advice: TemplateResult } {
   const node = device.node;
   const name = node.name ?? "This camera";
+  const frame = (why: TemplateResult) => html`<div class="frame empty-tab">
+    ${snapshot ? html`<img src=${snapshot} alt="Latest snapshot of ${name}" />` : nothing}
+    <div class="say" role="status">${why}</div>
+  </div>`;
   if (device.degraded) {
     // The panel says why above, and what to do.
-    return html`<div class="empty-tab">
-      <h2>Recordings cannot be played right now</h2>
-      <p>
-        ${device.compat.ok
-          ? `Home Assistant's Reolink integration is not running, so ${name}'s recordings cannot be read.`
-          : `Reolink Viewer needs an update to read ${name}'s recordings since Home Assistant's last update.`}
-        Whatever it has recorded plays here again once this is fixed.
-      </p>
-    </div>`;
+    return {
+      board: frame(html`<h2>Recordings cannot be played right now</h2>
+        <p class="small">
+          ${device.compat.ok
+            ? `Home Assistant's Reolink integration is not running, so ${name}'s recordings cannot be read.`
+            : `Reolink Viewer needs an update to read ${name}'s recordings since Home Assistant's last update.`}
+        </p>`),
+      advice: html`<p class="advice">Whatever it has recorded plays here again once this is fixed.</p>`,
+    };
   }
-  return html`<div class="empty-tab">
-    <h2>No recordings to play</h2>
-    <p>${name} keeps no recordings: it has no SD card, and it is not on a Reolink NVR in Home Assistant.</p>
-    <p class="muted">To record, put a microSD card in it and format it in the Reolink app, or add it to a Reolink NVR. Its live view and pictures work either way.</p>
-  </div>`;
+  return {
+    board: frame(html`<h2>No recordings to play</h2>
+      <p class="small">${name} keeps no recordings: it has no SD card, and it is not on a Reolink NVR in Home Assistant.</p>`),
+    advice: html`<p class="advice">
+      To record, put a microSD card in it and format it in the Reolink app, or add it to a Reolink NVR. Its live
+      view and pictures work either way.
+    </p>`,
+  };
+}
+
+/** The camera entity's picture (an HA-signed proxy URL, never the camera's address), if it has one. */
+export function snapshotUrl(device: DeviceResponse, states: Record<string, { attributes: Record<string, unknown> } | undefined> | undefined): string | null {
+  const node = device.node;
+  if (node.kind !== "camera" || !node.snapshot_entity_id) return null;
+  const picture = states?.[node.snapshot_entity_id]?.attributes.entity_picture;
+  return typeof picture === "string" && picture ? picture : null;
 }
 
 /** Every entity whose state the page shows. */

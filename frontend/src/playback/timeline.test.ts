@@ -130,7 +130,7 @@ describe("rv-timeline", () => {
     expect(left()).toBe(0);
     canvas?.dispatchEvent(pointer("pointermove", 999));
     // Its width is measured on the canvas (here a guess: 7 px a character), and it ends before the zoom.
-    const width = (readout?.textContent.length ?? 0) * 7 + 12;
+    const width = (readout?.textContent.length ?? 0) * 7 + 16;
     expect(left()).toBe(Math.round(1000 - 104 - width));
   });
 

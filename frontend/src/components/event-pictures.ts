@@ -1,10 +1,15 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 
-import { fetchThumbnailUrls, fetchTimelineDay, toError } from "../api";
+import { fetchThumbnailUrls, fetchTimelineDay, fetchTimelineDays, markEventSeen, toError } from "../api";
 import { icon } from "../icons";
-import { dateIn, formatClock } from "../playback/time";
-import { sharedStyles } from "../styles";
+import type { Explained } from "../live/explain";
+import "../playback/calendar";
+import "../playback/event-list";
+import { placeholderRows, playbackFrameStyles } from "../playback/frame";
+import { dateIn, firstDayOfWeek, formatClock } from "../playback/time";
+import { boardChromeStyles, boardNumberStyles, sharedStyles } from "../styles";
 import type { HomeAssistant, TimelineDay, TimelineEvent } from "../types";
+import { dayControl, dayControlStyles, dayTitle } from "./day-control";
 import { eventLabel, formatLength } from "./timetable";
 
 /** One picture every this long through an event. */
@@ -15,6 +20,8 @@ export const MAX_PICTURES = 15;
 const PICTURE_BUCKET_S = 5;
 /** Playing the pictures shows each this long. */
 export const PLAY_STEP_MS = 1_000;
+/** The thumbnail bucket of the list's pictures (s), as Playback's. */
+const ROW_BUCKET_S = 10;
 
 /** The times to show an event at: its start, then every step to its end, at most MAX_PICTURES. */
 export function pictureTimes(event: Pick<TimelineEvent, "start" | "end">): number[] {
@@ -39,15 +46,19 @@ type PictureState = "loading" | "shown" | "missing";
 
 /**
  * The Playback tab of a camera whose recordings are kept where Reolink Viewer
- * cannot play them (the battery Doorbell's SD card): the day's
- * events, from its event search, and pictures of the one opened (the camera's
- * past pictures, every 5 s through it) in place of the video.
+ * cannot play them (the battery Doorbell's SD card), in Playback's frame: the
+ * board holds the opened event's pictures (the camera's past pictures, every
+ * 5 s through it) in place of the video, with what it is as its caption; the
+ * deck the day control and the pictures' steps; beside or under them the
+ * day's events, from its event search, as Playback's rows. The picker comes in
+ * the "picker" slot, as Playback's does.
  */
 export class RvEventPictures extends LitElement {
   static override properties = {
     hass: { attribute: false },
     deviceId: { attribute: false },
     cameraName: { attribute: false },
+    number: { attribute: false },
     at: { attribute: false },
     _date: { state: true },
     _day: { state: true },
@@ -57,11 +68,18 @@ export class RvEventPictures extends LitElement {
     _index: { state: true },
     _picture: { state: true },
     _playing: { state: true },
+    _thumbs: { state: true },
+    _calendarOpen: { state: true },
+    _month: { state: true },
+    _monthDays: { state: true },
+    _monthLoading: { state: true },
   };
 
   declare hass: HomeAssistant | undefined;
   declare deviceId: string;
   declare cameraName: string;
+  /** The camera's number on the board, as Live's. */
+  declare number: number | undefined;
   /** A time to open (an event opened from the timetable). */
   declare at: number | undefined;
   /** The day shown (camera-local, as the timeline's). */
@@ -75,9 +93,17 @@ export class RvEventPictures extends LitElement {
   declare _index: number;
   declare _picture: PictureState;
   declare _playing: boolean;
+  /** The rows' pictures, by event start. */
+  declare _thumbs: ReadonlyMap<number, string>;
+  declare _calendarOpen: boolean;
+  declare _month: { year: number; month: number } | undefined;
+  declare _monthDays: ReadonlySet<number>;
+  declare _monthLoading: boolean;
 
   private _loadSeq = 0;
   private _picturesSeq = 0;
+  private _monthSeq = 0;
+  private _thumbsAsked = new Set<number>();
   private _timer: ReturnType<typeof setInterval> | undefined;
 
   constructor() {
@@ -88,6 +114,10 @@ export class RvEventPictures extends LitElement {
     this._index = 0;
     this._picture = "loading";
     this._playing = false;
+    this._thumbs = new Map();
+    this._calendarOpen = false;
+    this._monthDays = new Set();
+    this._monthLoading = false;
   }
 
   override disconnectedCallback(): void {
@@ -123,6 +153,8 @@ export class RvEventPictures extends LitElement {
     this._error = undefined;
     this._selected = undefined;
     this._urls = [];
+    this._thumbs = new Map();
+    this._thumbsAsked = new Set();
     try {
       const day = await fetchTimelineDay(hass, this.deviceId, date);
       if (seq !== this._loadSeq) return;
@@ -131,6 +163,40 @@ export class RvEventPictures extends LitElement {
       if (open) void this._open(open);
     } catch (err) {
       if (seq === this._loadSeq) this._error = toError(err).message;
+    }
+  }
+
+  private async _loadMonth(year: number, month: number): Promise<void> {
+    const hass = this.hass;
+    if (!hass) return;
+    const seq = ++this._monthSeq;
+    this._month = { year, month };
+    this._monthLoading = true;
+    try {
+      const result = await fetchTimelineDays(hass, this.deviceId, year, month);
+      if (seq === this._monthSeq) this._monthDays = new Set(result.days);
+    } catch {
+      if (seq === this._monthSeq) this._monthDays = new Set();
+    } finally {
+      if (seq === this._monthSeq) this._monthLoading = false;
+    }
+  }
+
+  /** The rows on show want their pictures (one each, as Playback's). */
+  private async _loadThumbs(times: number[]): Promise<void> {
+    const hass = this.hass;
+    const wanted = times.filter((t) => !this._thumbsAsked.has(t));
+    if (!hass || !wanted.length) return;
+    const asked = this._thumbsAsked;
+    wanted.forEach((t) => asked.add(t));
+    try {
+      const { urls } = await fetchThumbnailUrls(hass, this.deviceId, wanted, ROW_BUCKET_S);
+      if (asked !== this._thumbsAsked) return; // another day since
+      const next = new Map(this._thumbs);
+      urls.forEach((u, i) => next.set(wanted[i] ?? u.time, u.url));
+      this._thumbs = next;
+    } catch {
+      wanted.forEach((t) => asked.delete(t));
     }
   }
 
@@ -151,6 +217,16 @@ export class RvEventPictures extends LitElement {
     } catch {
       if (seq === this._picturesSeq) this._picture = "missing";
     }
+  }
+
+  /** An event opened from the list is no longer new for this user (as in Playback). */
+  private _picked(event: TimelineEvent): void {
+    const day = this._day;
+    if (event.new && day && this.hass) {
+      this._day = { ...day, events: day.events.map((e) => (e.start === event.start ? { ...e, new: false } : e)) };
+      markEventSeen(this.hass, this.deviceId, event.start).catch(() => undefined);
+    }
+    void this._open(event);
   }
 
   /** Ask for the picture after the one shown, so stepping on is quick. */
@@ -188,174 +264,197 @@ export class RvEventPictures extends LitElement {
     this._playing = false;
   }
 
-  private _shift(delta: number): void {
-    const [y, m, d] = (this._date ?? this._today).split("-").map(Number);
-    if (!y || !m || !d) return;
-    const date = new Date(Date.UTC(y, m - 1, d + delta)).toISOString().slice(0, 10);
-    if (date > this._today) return;
-    this._date = date;
-    void this._load(date, undefined);
+  private _goDay(date: string): void {
+    this._calendarOpen = false;
+    const day = date > this._today ? this._today : date;
+    if (day === this._date) return;
+    this._date = day;
+    void this._load(day, undefined);
+  }
+
+  private _toggleCalendar(): void {
+    this._calendarOpen = !this._calendarOpen;
+    if (this._calendarOpen) {
+      const [year, month] = (this._date ?? this._today).split("-").map(Number);
+      if (year && month && (this._month?.year !== year || this._month.month !== month)) void this._loadMonth(year, month);
+    }
+  }
+
+  /** The event open, if the day has it. */
+  private get _opened(): TimelineEvent | undefined {
+    return this._day?.events.find((e) => e.start === this._selected);
   }
 
   protected override render(): TemplateResult {
-    const name = this.cameraName || "This camera";
-    const today = (this._date ?? this._today) === this._today;
-    return html`<div class="note">
-        <h2>Pictures of its events</h2>
-        <p>
-          ${name} keeps its recordings where Reolink Viewer cannot play them yet. Here are its events, with
-          pictures from each; play the recordings in the Reolink app.
-        </p>
-      </div>
-      <div class="day-nav" role="group" aria-label="Day">
-        <button class="step" aria-label="The day before" @click=${() => {
-          this._shift(-1);
-        }}>${icon("chevronBack")}</button>
-        <span class="day">${today ? "Today" : pictureDay(this._date ?? this._today)}</span>
-        <button class="step" aria-label="The day after" ?disabled=${today} @click=${() => {
-          this._shift(1);
-        }}>${icon("chevron")}</button>
-      </div>
-      ${this._renderBody()}`;
-  }
-
-  private _renderBody(): TemplateResult {
-    if (this._error) {
-      return html`<p class="muted" role="alert">
-        Could not load this day's events: ${this._error}.
-        <button class="text" @click=${() => {
-          if (this._date) void this._load(this._date, this.at);
-        }}>Try again</button>
-      </p>`;
-    }
+    const date = this._date ?? this._today;
     const day = this._day;
-    if (!day) return html`<p class="muted" aria-live="polite">Looking for events…</p>`;
-    if (!day.events.length) return html`<p class="muted">No events on this day.</p>`;
-    const newest = [...day.events].sort((a, b) => b.start - a.start);
-    const open = day.events.find((e) => e.start === this._selected);
-    return html`<div class="layout">
-      ${open ? this._renderViewer(open) : nothing}
-      <ol class="events" aria-label="The day's events">
-        ${newest.map(
-          (event) => html`<li>
-            <button aria-pressed=${event.start === this._selected ? "true" : "false"} @click=${() => {
-              void this._open(event);
-            }}>
-              <span class="time">${formatClock(event.start, this._zone, true)}</span>
-              <span class="what">${eventLabel(event.types)}</span>
-              <span class="muted">${formatLength(event.end - event.start)}</span>
-            </button>
-          </li>`,
-        )}
-      </ol>
+    const reading = !day && !this._error;
+    const open = this._opened;
+    return html`<div class="page">
+      <div class="board-head"><slot name="picker"></slot></div>
+      <div class="picture">${this._renderBoard(open, reading)}</div>
+      <div class="deck">
+        ${this._error
+          ? html`<div class="banner error problem" role="alert">
+              Could not load this day's events: ${this._error}.
+              <button class="text" @click=${() => {
+                if (this._date) void this._load(this._date, this.at);
+              }}>Try again</button>
+            </div>`
+          : nothing}
+        <div class="dayline">
+          ${dayControl({
+            date,
+            today: this._today,
+            open: this._calendarOpen,
+            go: (next) => {
+              this._goDay(next);
+            },
+            toggle: () => {
+              this._toggleCalendar();
+            },
+          })}
+          <span class="clock">${open ? formatClock(open.start + this._index * PICTURE_STEP_MS, this._zone, true) : "--:--:--"}</span>
+        </div>
+        ${this._calendarOpen && this._month
+          ? html`<rv-calendar
+              .year=${this._month.year}
+              .month=${this._month.month}
+              .days=${this._monthDays}
+              .selected=${date}
+              .today=${this._today}
+              .firstDay=${firstDayOfWeek(this.hass?.locale?.language)}
+              ?loading=${this._monthLoading}
+              @rv-month=${(e: CustomEvent<{ year: number; month: number }>) =>
+                void this._loadMonth(e.detail.year, e.detail.month)}
+              @rv-day=${(e: CustomEvent<{ date: string }>) => {
+                this._goDay(e.detail.date);
+              }}
+            ></rv-calendar>`
+          : nothing}
+        ${this._renderSteps(open)}
+        <div class="note">
+          <h2>Pictures of its events</h2>
+          <p class="small">
+            ${this.cameraName || "This camera"} keeps its recordings where Reolink Viewer cannot play them yet. Here
+            are its events, with pictures from each; play the recordings in the Reolink app.
+          </p>
+        </div>
+      </div>
+      <section class="events" aria-labelledby="events-day">
+        <div class="events-head">
+          <h2 id="events-day">${dayTitle(date, this._today)}</h2>
+          ${day
+            ? html`<span class="muted">${day.events.length} ${day.events.length === 1 ? "event" : "events"}</span>`
+            : nothing}
+        </div>
+        <div class="list">
+          ${!day
+            ? reading
+              ? placeholderRows()
+              : html`<p class="muted">This day's events could not be read.</p>`
+            : html`<rv-event-list
+                .events=${day.events}
+                .thumbs=${this._thumbs}
+                .current=${this._selected}
+                .timeZone=${this._zone}
+                .now=${date === this._today ? day.now : undefined}
+                @rv-pick=${(e: CustomEvent<{ event: TimelineEvent }>) => {
+                  this._picked(e.detail.event);
+                }}
+                @rv-thumbs-needed=${(e: CustomEvent<{ times: number[] }>) => void this._loadThumbs(e.detail.times)}
+              ></rv-event-list>`}
+        </div>
+      </section>
     </div>`;
   }
 
-  private _renderViewer(event: TimelineEvent): TemplateResult {
-    const count = this._urls.length;
-    const url = this._urls[this._index];
-    const at = event.start + this._index * PICTURE_STEP_MS;
-    const what = eventLabel(event.types);
-    return html`<figure class="viewer">
-      <div class="frame">
-        ${url
-          ? html`<img
-              src=${url}
-              alt=${`${what} at ${formatClock(at, this._zone, true)}`}
-              class=${this._picture === "shown" ? "" : "hidden"}
-              @load=${() => {
-                this._picture = "shown";
-              }}
-              @error=${() => {
-                this._picture = "missing";
-              }}
-            />`
+  /** What the board says in place of a picture, if anything. */
+  private _boardMessage(open: TimelineEvent | undefined, reading: boolean): Explained | undefined {
+    if (reading) return { text: "Looking for events…" };
+    if (!this._day) return { text: "This day's events could not be read." };
+    if (!this._day.events.length) return { text: "No events on this day." };
+    if (!open) return undefined;
+    if (this._picture === "loading") return { text: "Asking the camera for the picture…" };
+    if (this._picture === "missing") return { text: "No picture of this moment." };
+    return undefined;
+  }
+
+  /** The board: the picture open on ink, the camera's number, where in the event it is, and what the event is. */
+  private _renderBoard(open: TimelineEvent | undefined, reading: boolean): TemplateResult {
+    const url = open ? this._urls[this._index] : undefined;
+    const count = open ? this._urls.length : 0;
+    const what = open ? eventLabel(open.types) : "";
+    const at = open ? open.start + this._index * PICTURE_STEP_MS : 0;
+    const message = this._boardMessage(open, reading);
+    return html`<figure class="frame" aria-label=${`${this.cameraName || "Camera"}: pictures of its events`}>
+      ${url
+        ? html`<img
+            src=${url}
+            alt=${`${what} at ${formatClock(at, this._zone, true)}`}
+            class=${this._picture === "shown" ? "" : "hidden"}
+            @load=${() => {
+              this._picture = "shown";
+            }}
+            @error=${() => {
+              this._picture = "missing";
+            }}
+          />`
+        : nothing}
+      <div class="message ${message ? "on" : ""}" role="status">${message
+        ? html`<span class="what">${message.text}</span>`
+        : nothing}</div>
+      ${this.number !== undefined ? html`<span class="num board-num" aria-hidden="true">${this.number}</span>` : nothing}
+      <span class="state ${count ? "" : "none"}" aria-live="polite">${count
+        ? `Picture ${String(this._index + 1)} of ${String(count)}`
+        : ""}</span>
+      <figcaption class="label">
+        <span class="name">${this.cameraName || "Camera"}</span>
+        ${open
+          ? html`<span class="what">${formatClock(open.start, this._zone)} ${what} · ${formatLength(open.end - open.start)}</span>`
           : nothing}
-        ${this._picture === "loading"
-          ? html`<span class="wait" aria-live="polite">Asking the camera for the picture…</span>`
-          : this._picture === "missing"
-            ? html`<span class="wait">No picture of this moment.</span>`
-            : nothing}
-      </div>
-      <figcaption>
-        <strong>${formatClock(event.start, this._zone, true)}</strong> · ${what} ·
-        ${formatLength(event.end - event.start)}
       </figcaption>
-      <div class="controls" role="group" aria-label="Pictures">
-        <button class="step" aria-label="The picture before" ?disabled=${this._index <= 0} @click=${() => {
-          this._stop();
-          this._show(this._index - 1);
-        }}>${icon("previous")}</button>
-        <button class="step" aria-label=${this._playing ? "Pause" : "Play the pictures"} ?disabled=${count < 2} @click=${() => {
-          this._togglePlay();
-        }}>${icon(this._playing ? "pause" : "play")}</button>
-        <button class="step" aria-label="The picture after" ?disabled=${this._index >= count - 1} @click=${() => {
-          this._stop();
-          this._show(this._index + 1);
-        }}>${icon("next")}</button>
-        <span class="count" aria-live="polite">${count ? `Picture ${String(this._index + 1)} of ${String(count)}` : ""}</span>
-      </div>
     </figure>`;
+  }
+
+  /** The pictures' steps, as Playback's transport: the one before, play them, the one after. */
+  private _renderSteps(open: TimelineEvent | undefined): TemplateResult {
+    const count = open ? this._urls.length : 0;
+    return html`<div class="toolbar" role="group" aria-label="Pictures" ?inert=${!open}>
+      <button class="square" aria-label="The picture before" title="The picture before" ?disabled=${this._index <= 0} @click=${() => {
+        this._stop();
+        this._show(this._index - 1);
+      }}>${icon("previous")}</button>
+      <button class="play" aria-label=${this._playing ? "Pause" : "Play the pictures"} title=${this._playing ? "Pause" : "Play the pictures"} ?disabled=${count < 2} @click=${() => {
+        this._togglePlay();
+      }}>${icon(this._playing ? "pause" : "play")}</button>
+      <button class="square" aria-label="The picture after" title="The picture after" ?disabled=${this._index >= count - 1} @click=${() => {
+        this._stop();
+        this._show(this._index + 1);
+      }}>${icon("next")}</button>
+    </div>`;
   }
 
   static override styles = [
     sharedStyles,
+    dayControlStyles,
+    boardChromeStyles,
+    boardNumberStyles,
+    playbackFrameStyles,
     css`
-      :host {
-        display: block;
-        padding: 16px 0;
-      }
-      .note {
-        max-width: 64ch;
-      }
-      .note h2 {
-        margin: 0 0 8px;
-        font-family: var(--rv-font-cond);
-        font-size: 22px;
-        font-weight: 600;
-      }
-      .note p {
-        margin: 0 0 12px;
-      }
-      .day-nav {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin: 4px 0 16px;
-      }
-      .day {
-        min-width: 10ch;
-        text-align: center;
-        font-family: var(--rv-font-cond);
-        font-size: 19px;
-        font-weight: 600;
-      }
-      .step {
-        width: 36px;
-        padding: 0;
-        display: grid;
-        place-items: center;
-      }
-      .layout {
-        display: grid;
-        grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
-        gap: 20px;
-        align-items: start;
-      }
-      .viewer {
-        margin: 0;
-      }
+      /* The board: as the player's, a picture in place of the video. */
       .frame {
         position: relative;
-        display: grid;
-        place-items: center;
-        aspect-ratio: 1;
-        max-height: 70vh;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        margin: 0;
         background: var(--rv-board);
-        border-radius: 2px;
+        color: var(--rv-on-board);
         overflow: hidden;
       }
       .frame img {
+        position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
         object-fit: contain;
@@ -363,71 +462,122 @@ export class RvEventPictures extends LitElement {
       .frame img.hidden {
         visibility: hidden;
       }
-      .wait {
-        position: absolute;
-        color: var(--rv-on-board-muted);
+      .message {
+        display: none;
       }
-      figcaption {
-        margin: 10px 0 6px;
+      .message.on {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        z-index: 2;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: calc(100% - 40px);
+        padding: 8px 14px;
+        background: var(--rv-board-scrim);
+        text-align: center;
+      }
+      .message .what {
         font-family: var(--rv-font-cond);
         font-size: 17px;
-      }
-      .controls {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-      .count {
-        margin-left: 8px;
-        color: var(--rv-muted);
-        font-variant-numeric: tabular-nums;
-      }
-      .events {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        border-top: 1px solid var(--rv-rule);
-        max-height: 70vh;
-        overflow-y: auto;
-      }
-      .events li {
-        border-bottom: 1px solid var(--rv-rule);
-      }
-      .events button {
-        display: grid;
-        grid-template-columns: auto 1fr auto;
-        gap: 12px;
-        width: 100%;
-        padding: 10px 8px;
-        border: 0;
-        border-radius: 0;
-        background: none;
-        text-align: left;
-        font: inherit;
-        color: inherit;
-      }
-      .events button[aria-pressed="true"] {
-        background: var(--rv-ground-2);
         font-weight: 600;
       }
-      .time {
+      .num {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        z-index: 2;
+      }
+      .state {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 2;
         font-variant-numeric: tabular-nums;
       }
-      @media (max-width: 700px) {
-        .layout {
-          grid-template-columns: 1fr;
+      .state.none {
+        display: none;
+      }
+      .label {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1;
+        padding-right: 10px;
+      }
+      .label .what {
+        font-family: var(--rv-font-cond);
+        font-size: 17px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .dayline {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+      }
+      .clock {
+        margin-left: auto;
+        font-family: var(--rv-font-cond);
+        font-size: 30px;
+        font-weight: 600;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+      }
+      .toolbar button {
+        height: 40px;
+        min-height: 0;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+      }
+      .toolbar .square {
+        width: 40px;
+      }
+      .toolbar .play {
+        width: 56px;
+      }
+      .note {
+        max-width: 64ch;
+        padding-top: 8px;
+      }
+      .note h2 {
+        margin: 0 0 4px;
+        font-family: var(--rv-font-cond);
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .note p {
+        margin: 0;
+      }
+      @container (max-width: 600px) {
+        .clock {
+          font-size: 24px;
+        }
+        .problem button {
+          min-height: 44px;
+        }
+        .toolbar {
+          height: 44px;
+        }
+        .toolbar button {
+          height: 44px;
+        }
+        .toolbar .square {
+          width: 44px;
         }
       }
     `,
   ];
-}
-
-const DAY_LABEL = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-
-/** "Sun 1 Nov" for a camera-local date ("2026-11-01"). */
-export function pictureDay(date: string): string {
-  const [y, m, d] = date.split("-").map(Number);
-  return y && m && d ? DAY_LABEL.format(new Date(Date.UTC(y, m - 1, d))) : date;
 }
 
 if (!customElements.get("rv-event-pictures")) {

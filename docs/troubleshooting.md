@@ -378,6 +378,10 @@ with pictures from each: one every 5 seconds through the event, up to 15. **‹*
   about half a second apart.
 - **"No picture of this moment."**: the camera had no picture to give at that second.
   The next one is often there.
+- **"Looking for events…"**: the camera's own event search for the day is under way.
+- **"Could not load this day's events: …"**: that search failed; the picture says
+  **This day's events could not be read.** **Try again** asks once more. If it keeps
+  failing, the camera may be asleep or out of reach (see its Live tile).
 - The recordings themselves play in the Reolink app.
 
 ### A camera that is no longer there
@@ -403,7 +407,28 @@ not formatted yet, or it has failed. Format it in the Reolink app (this erases w
 on it), or replace it. The camera's **Overview** shows each disk's state, and the
 **Playback** tab warns above the timeline.
 
+### Reading a day, and a day with nothing on it
+
+> **Reading Tuesday's recordings…**
+
+Playback is asking the NVR or camera for the day's recordings and events; the picture
+says so, and the event list shows empty rows until they come. It takes 1 to 5 seconds,
+longer when the recorder is busy.
+
+> **Nothing was recorded on Tuesday 27 October.**
+
+The recorder kept nothing from that day: the camera was off or offline, its SD card or
+the NVR's disk was full or not ready, or recording was turned off in the Reolink app.
+The event list says **No events on this day.**
+
+> **No events for the chosen kinds.**
+
+The day has events, but none of the kinds chosen above the list. Choose **Show every
+event** to see them all.
+
 ### A day's recordings could not be read
+
+A day that could not be read says so at the top, with **Try again**.
 
 > **[Camera] is offline, so the recordings on its SD card cannot be read.**
 

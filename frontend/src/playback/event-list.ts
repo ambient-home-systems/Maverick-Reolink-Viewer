@@ -1,6 +1,6 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 
-import { eventLabel, formatLength, pictogram } from "../components/timetable";
+import { eventLabel, formatLength, nowRule, nowRuleStyles, pictogram } from "../components/timetable";
 import { icon } from "../icons";
 import { sharedStyles } from "../styles";
 import type { TimelineEvent } from "../types";
@@ -10,10 +10,13 @@ import { formatClock } from "./time";
 export const PAGE = 60;
 
 /**
- * The day's events as timetable rows (newest first): the time, what was seen,
- * how long and a thumbnail; the one playing is marked. Clicking a row plays
- * it. Event: `rv-pick` ({event}); `rv-thumbs-needed` ({times}) asks the page
- * for thumbnail URLs of the rows on show.
+ * The day's events as the Timetable's rows (newest first): the time, what was
+ * seen, how long and a thumbnail; on today, under the red line at the time
+ * now. The one playing has an ink bar at its left; one this user has not
+ * opened, a red time and "New". Clicking a row plays it. Events: `rv-pick`
+ * ({event}); `rv-thumbs-needed` ({times}) asks the page for thumbnail URLs of
+ * the rows on show; `rv-show-all` asks for every event (the filters chose none
+ * of the day's).
  */
 export class RvEventList extends LitElement {
   static override properties = {
@@ -23,6 +26,8 @@ export class RvEventList extends LitElement {
     playing: { attribute: false },
     starting: { attribute: false },
     timeZone: { attribute: false },
+    now: { attribute: false },
+    filtered: { attribute: false },
     _shown: { state: true },
   };
 
@@ -35,6 +40,10 @@ export class RvEventList extends LitElement {
   /** A start is on its way at `current`: the row says "Starting". */
   declare starting: boolean;
   declare timeZone: string | undefined;
+  /** Today: the time now, ruled in red above the rows. */
+  declare now: number | undefined;
+  /** The filters hide some of the day's events. */
+  declare filtered: boolean;
   declare _shown: number;
 
   constructor() {
@@ -43,6 +52,7 @@ export class RvEventList extends LitElement {
     this.thumbs = new Map();
     this.playing = false;
     this.starting = false;
+    this.filtered = false;
     this._shown = PAGE;
   }
 
@@ -80,22 +90,23 @@ export class RvEventList extends LitElement {
     const thumb = this.thumbs.get(event.start);
     const active = this.current !== undefined && this.current >= event.start && this.current < event.end;
     const label = eventLabel(event.types);
-    const clock = formatClock(event.start, this.timeZone, true);
     return html`<li>
       <button
-        class="row ${active ? "active" : ""}"
+        class="row ${active ? "active" : ""} ${event.new ? "new" : ""}"
         aria-current=${active ? "true" : "false"}
         @click=${() => {
           this.dispatchEvent(new CustomEvent("rv-pick", { detail: { event }, bubbles: true, composed: true }));
         }}
       >
-        <span class="t">${clock.slice(0, -3)}<small>${clock.slice(-3)}</small></span>
+        <span class="t">${formatClock(event.start, this.timeZone)}</span>
         <span class="ev">
-          ${icon(pictogram(event.types))}<span class="label">${label}</span>
+          ${icon(pictogram(event.types))}<span class="label">${label}</span>${event.new
+            ? html`<span class="new-tag">New</span>`
+            : nothing}
         </span>
         <span class="meta">
           ${active ? html`<span class="tag">${this.starting ? "Starting" : this.playing ? "Playing" : "Selected"}</span>` : nothing}
-          <span>${formatLength(event.end - event.start)}</span>
+          <span class="len">${formatLength(event.end - event.start)}</span>
           ${event.ambiguous
             ? html`<span title="Recorded in the hour repeated when clocks went back">time ±1 h</span>`
             : nothing}
@@ -106,9 +117,19 @@ export class RvEventList extends LitElement {
   }
 
   protected override render(): TemplateResult {
-    if (!this.events.length) return html`<p class="muted empty">No events for the chosen kinds.</p>`;
+    const rule = this.now === undefined ? nothing : nowRule(this.now, this.timeZone);
+    if (!this.events.length) {
+      return html`${rule}${this.filtered
+        ? html`<p class="muted empty">
+            No events for the chosen kinds.
+            <button class="text" @click=${() => {
+              this.dispatchEvent(new CustomEvent("rv-show-all", { bubbles: true, composed: true }));
+            }}>Show every event</button>
+          </p>`
+        : html`<p class="muted empty">No events on this day.</p>`}`;
+    }
     const rest = this.events.length - this._shown;
-    return html`<ol>
+    return html`${rule}<ol>
         ${this.visible.map((e) => this._row(e))}
       </ol>
       ${rest > 0
@@ -120,9 +141,11 @@ export class RvEventList extends LitElement {
 
   static override styles = [
     sharedStyles,
+    nowRuleStyles,
     css`
       :host {
         display: block;
+        container-type: inline-size;
       }
       ol {
         list-style: none;
@@ -130,24 +153,28 @@ export class RvEventList extends LitElement {
         padding: 0;
         border-top: 1px solid var(--rv-rule-strong);
       }
+      .now + ol {
+        border-top: none;
+      }
       li {
         border-bottom: 1px solid var(--rv-rule);
       }
       .row {
         display: grid;
-        grid-template-columns: 70px minmax(0, 1fr) 84px;
+        grid-template-columns: 60px minmax(0, 1fr) 84px;
         grid-template-areas: "t ev thumb" "t meta thumb";
-        column-gap: 12px;
+        column-gap: 14px;
         align-items: center;
         width: 100%;
         min-height: 62px;
-        padding: 7px 4px;
+        padding: 8px 8px 8px 14px;
         border: none;
         border-radius: 0;
         background: transparent;
         color: inherit;
         text-align: left;
         font-weight: 400;
+        transition: background-color 0.15s;
       }
       .row:hover:not(:disabled) {
         background: var(--rv-ground-2);
@@ -155,8 +182,9 @@ export class RvEventList extends LitElement {
       .row:focus-visible {
         outline-offset: -2px;
       }
+      /* The one playing: an ink bar at its left (hover keeps ground-2). */
       .row.active {
-        background: var(--rv-ground-2);
+        box-shadow: inset 3px 0 0 var(--rv-text);
       }
       .t {
         grid-area: t;
@@ -164,13 +192,11 @@ export class RvEventList extends LitElement {
         font-size: 24px;
         font-weight: 600;
         line-height: 1;
+        font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
-      .t small {
-        margin-left: 1px;
-        color: var(--rv-muted);
-        font-size: 14px;
-        font-weight: 500;
+      .new .t {
+        color: var(--rv-red);
       }
       .ev {
         grid-area: ev;
@@ -191,23 +217,35 @@ export class RvEventList extends LitElement {
         text-overflow: ellipsis;
         white-space: nowrap;
       }
+      .new-tag {
+        flex: none;
+        color: var(--rv-red);
+        font-size: 13px;
+        font-weight: 600;
+      }
       .meta {
         grid-area: meta;
         display: flex;
         flex-wrap: wrap;
-        gap: 0 10px;
+        gap: 0 8px;
         color: var(--rv-muted);
-        font-size: 14px;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .len {
+        font-family: var(--rv-font-cond);
+        font-variant-numeric: tabular-nums;
       }
       .tag {
         color: var(--rv-text);
         font-weight: 600;
       }
+      /* Pictures always sit on ink. */
       .thumb {
         grid-area: thumb;
         width: 84px;
         height: 47px;
-        background: var(--rv-ground-2);
+        background: var(--rv-board);
         overflow: hidden;
       }
       .thumb img {
@@ -221,7 +259,39 @@ export class RvEventList extends LitElement {
         padding-left: 0;
       }
       .empty {
-        margin: 10px 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 14px;
+        margin: 14px 0;
+      }
+      /* Wide: the Timetable's sizes. */
+      @container (min-width: 640px) {
+        .row {
+          grid-template-columns: 84px minmax(0, 1fr) 104px;
+          column-gap: 20px;
+        }
+        .t {
+          font-size: 32px;
+        }
+        .ev {
+          font-size: 17px;
+        }
+        .thumb {
+          width: 104px;
+          height: 58px;
+        }
+      }
+      /* Narrow: "Show every event" and "Show more" a finger's size. */
+      @container (max-width: 600px) {
+        button.text {
+          min-height: 44px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .row {
+          transition: none;
+        }
       }
     `,
   ];

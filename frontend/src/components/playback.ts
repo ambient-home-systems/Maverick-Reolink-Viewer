@@ -8,6 +8,7 @@ import {
   fetchThumbnailUrls,
   fetchTimelineDay,
   fetchTimelineDays,
+  markEventSeen,
   openScrubSession,
   prefetchSegment,
   releasePlayback,
@@ -71,7 +72,8 @@ import {
   type View,
 } from "../playback/timeline-math";
 import { icon } from "../icons";
-import { explainPlayback, explainRecordings } from "../playback/explain";
+import { explainPlayback, explainRecordings, nothingRecorded, readingDay } from "../playback/explain";
+import type { Explained } from "../live/explain";
 import { pipSupported } from "../pip";
 import { parseInShort } from "../plain";
 import { ownKeys } from "../keys";
@@ -89,7 +91,8 @@ import type {
   Timing,
 } from "../types";
 import { LIVE_REPORT_PREFIX, wsUrl } from "../live/check-util";
-import { dayControl, dayControlStyles, dayTitle } from "./day-control";
+import { dayControl, dayControlStyles, dayLabel, dayTitle } from "./day-control";
+import { placeholderRows, playbackFrameStyles } from "../playback/frame";
 import "./findings";
 import { DAY_EVENT, toast } from "./navigation";
 import { eventLabel, formatLength, pictogram } from "./timetable";
@@ -206,6 +209,7 @@ export class RvPlayback extends LitElement {
     _day: { state: true },
     _error: { state: true },
     _refreshError: { state: true },
+    _dayFor: { state: true },
     _playFailure: { state: true },
     _loading: { state: true },
     _view: { state: true },
@@ -263,6 +267,8 @@ export class RvPlayback extends LitElement {
   declare _error: string | undefined;
   /** Why the last background refresh of the day on screen failed (it stays shown). */
   declare _refreshError: string | undefined;
+  /** The date `_day` was read for (another is shown as being read until it comes). */
+  declare _dayFor: string | undefined;
   /** Why the last play attempt failed, until the next one starts. */
   declare _playFailure: string | undefined;
   declare _loading: boolean;
@@ -524,6 +530,7 @@ export class RvPlayback extends LitElement {
       if (seq !== this._daySeq) return;
       const first = !this._day || this._day.date !== day.date;
       this._day = day;
+      this._dayFor = date;
       this._error = undefined;
       this._refreshError = undefined;
       this._firstFilters(day);
@@ -531,10 +538,11 @@ export class RvPlayback extends LitElement {
         // The latest event shown (motion-only ones may be hidden).
         const latest = this._events.at(-1)?.start ?? day.segments.at(-1)?.start;
         this._cursor = latest;
-        // Centred: a few hours either side of the play time; else the whole day.
+        // Centred: a few hours either side of the play time; else (or with
+        // nothing to centre on, an empty day) the whole day.
         this._view =
-          this._timelineStyle === "centred"
-            ? { start: (latest ?? day.start) - CENTRED_SPAN / 2, span: CENTRED_SPAN }
+          this._timelineStyle === "centred" && latest !== undefined
+            ? { start: latest - CENTRED_SPAN / 2, span: CENTRED_SPAN }
             : clampView({ start: day.start, span: day.end - day.start }, day);
       } else {
         this._view = clampView(this._view, day);
@@ -1002,8 +1010,8 @@ export class RvPlayback extends LitElement {
       /hvc1|hev1/i.test(refused) && /media error [34]|not supported|decod/i.test(message)
         ? `${message} (H.265: ${refused})`
         : message;
+    // Said on the board and in the banner at the top of the deck (no toast over the controls).
     this._playFailure = said;
-    toast(this, explainPlayback(said).text, "error");
   }
 
   private _onTime(time: number): void {
@@ -1580,6 +1588,40 @@ export class RvPlayback extends LitElement {
     </div>`;
   }
 
+  /** The timeline and the transport; while a day is read, its empty lanes and the transport at rest. */
+  private _renderStrip(day: TimelineDay | undefined, reading: boolean): TemplateResult {
+    const zone = this._zone;
+    return html`<div class="timeline-wrap">
+          <rv-timeline
+            .day=${day}
+            .events=${this._events}
+            .view=${this._view}
+            .cursor=${this._cursor}
+            .timeZone=${zone}
+            ?centred=${this._timelineStyle === "centred"}
+            @rv-view-change=${(e: CustomEvent<{ view: View }>) => {
+              this._view = e.detail.view;
+            }}
+            @rv-seek=${(e: CustomEvent<TimeDetail>) => {
+              const at = this._releaseAt(e.detail.time);
+              this._endScrub(true);
+              void this.playAt(at);
+            }}
+            @rv-scrub=${(e: CustomEvent<TimeDetail>) => {
+              this._onScrub(e.detail.time);
+            }}
+            @rv-hover=${(e: CustomEvent<HoverDetail>) => void this._onHover(e.detail)}
+            @rv-hover-end=${() => {
+              this._hoverSeq += 1;
+              this._hover = undefined;
+              // A drag the browser took (no release): its picture goes.
+              if (this._scrubbing) this._endScrub(false);
+            }}
+          ></rv-timeline>
+        </div>
+      <div class="transport ${reading ? "resting" : ""}" ?inert=${reading}>${this._renderToolbar()}</div>`;
+  }
+
   private _renderToolbar(): TemplateResult {
     const playing = this._player?.paused === false;
     const rateAt = RATES.indexOf(this._rate as (typeof RATES)[number]);
@@ -1998,13 +2040,28 @@ export class RvPlayback extends LitElement {
   }
 
   protected override render(): TemplateResult {
-    const day = this._day;
+    // The day on screen: the one chosen, once read (a day being read shows no older one's).
+    const day = this._dayFor === this._date ? this._day : undefined;
+    const reading = this._loading && !day;
     const zone = this._zone;
     const admin = this.hass?.user?.is_admin === true;
     return html`<div class="page">
       <div class="board-head"><slot name="picker"></slot></div>
-      <div class="picture">${this._renderPlayer()}</div>
+      <div class="picture">${this._renderPlayer(day, reading)}</div>
       <div class="deck">
+        ${this._error && !reading
+          ? problem(
+              explainRecordings(this._error, { name: this.cameraName || "This camera", offline: this.offline }),
+              `Could not load recordings: ${this._error}`,
+              {
+                help: "recordings",
+                action: html`<button class="text" @click=${() => void this._loadDay(this._date)}>Try again</button>`,
+              },
+            )
+          : nothing}
+        ${this._playFailure
+          ? problem(explainPlayback(this._playFailure), `Playback failed: ${this._playFailure}`, { help: "recordings" })
+          : nothing}
         <div class="dayline">
           ${dayControl({
             date: this._date,
@@ -2017,7 +2074,6 @@ export class RvPlayback extends LitElement {
               this._calendarOpen = !this._calendarOpen;
             },
           })}
-          ${this._loading ? html`<span class="muted small">Loading…</span>` : nothing}
           <span class="clock">${this._cursor !== undefined ? formatClock(this._cursor, zone, true) : "--:--:--"}</span>
         </div>
         ${this._calendarOpen
@@ -2038,46 +2094,7 @@ export class RvPlayback extends LitElement {
             ></rv-calendar>`
           : nothing}
         ${this._renderStorage()}
-        ${this._error
-          ? problem(
-              explainRecordings(this._error, { name: this.cameraName || "This camera", offline: this.offline }),
-              `Could not load recordings: ${this._error}`,
-              { help: "recordings" },
-            )
-          : nothing}
-        ${this._playFailure
-          ? problem(explainPlayback(this._playFailure), `Playback failed: ${this._playFailure}`, { help: "recordings" })
-          : nothing}
-        <div class="timeline-wrap">
-          <rv-timeline
-            .day=${day}
-            .events=${this._events}
-            .view=${this._view}
-            .cursor=${this._cursor}
-            .timeZone=${zone}
-            ?centred=${this._timelineStyle === "centred"}
-            @rv-view-change=${(e: CustomEvent<{ view: View }>) => {
-              this._view = e.detail.view;
-            }}
-            @rv-seek=${(e: CustomEvent<TimeDetail>) => {
-              const at = this._releaseAt(e.detail.time);
-              this._endScrub(true);
-              void this.playAt(at);
-            }}
-            @rv-scrub=${(e: CustomEvent<TimeDetail>) => {
-              this._onScrub(e.detail.time);
-            }}
-            @rv-hover=${(e: CustomEvent<HoverDetail>) => void this._onHover(e.detail)}
-            @rv-hover-end=${() => {
-              this._hoverSeq += 1;
-              this._hover = undefined;
-              // A drag the browser took (no release): its picture goes.
-              if (this._scrubbing) this._endScrub(false);
-            }}
-          ></rv-timeline>
-        </div>
-        ${this._renderToolbar()}
-        ${day && !day.segments.length && !this._loading ? html`<p class="muted">No recordings on this day.</p>` : nothing}
+        ${day || reading ? this._renderStrip(day, reading) : nothing}
       </div>
       <section class="events" aria-labelledby="events-day">
         <div class="events-head">
@@ -2089,11 +2106,15 @@ export class RvPlayback extends LitElement {
               </span>`
             : nothing}
         </div>
-        ${this._renderFilters()}
+        ${day ? this._renderFilters() : nothing}
         <div class="list">
           ${!day
             ? // Not "no events": none could be read yet.
-              html`<p class="muted">${this._error ? "This day's events could not be read." : "Reading this day's events…"}</p>`
+              reading
+              ? placeholderRows()
+              : this._error
+                ? html`<p class="muted">This day's events could not be read.</p>`
+                : nothing
             : html`<rv-event-list
                 .events=${this._events}
                 .thumbs=${this._thumbs}
@@ -2101,7 +2122,13 @@ export class RvPlayback extends LitElement {
                 .playing=${this._playing !== undefined}
                 .starting=${this._pending}
                 .timeZone=${zone}
-                @rv-pick=${(e: CustomEvent<{ event: { start: number } }>) => {
+                .now=${this._date === this._today ? day.now : undefined}
+                .filtered=${this._events.length < day.events.length}
+                @rv-show-all=${() => {
+                  this._setFilters(new Set(), false);
+                }}
+                @rv-pick=${(e: CustomEvent<{ event: TimelineEvent }>) => {
+                  this._opened(e.detail.event);
                   this._cursor = e.detail.event.start;
                   if (this._day) this._view = centreOn(this._view, e.detail.event.start, this._day);
                   void this.playAt(e.detail.event.start);
@@ -2112,6 +2139,14 @@ export class RvPlayback extends LitElement {
       </section>
       ${admin ? html`<div class="foot">${this._renderDebug()}</div>` : nothing}
     </div>`;
+  }
+
+  /** An event opened from the list is no longer new for this user (as from the Timetable). */
+  private _opened(event: TimelineEvent): void {
+    const day = this._day;
+    if (!event.new || !day || !this.hass) return;
+    this._day = { ...day, events: day.events.map((e) => (e.start === event.start ? { ...e, new: false } : e)) };
+    markEventSeen(this.hass, this.deviceId, event.start).catch(() => undefined);
   }
 
   /** The chosen event's picture and what it is ("20:58 Person · Doorbell · 1:25"), else the time chosen. */
@@ -2129,13 +2164,26 @@ export class RvPlayback extends LitElement {
     return this._day.segments.length ? { caption: formatClock(at, this._zone, true) } : undefined;
   }
 
-  private _renderPlayer(): TemplateResult {
+  /** What the board says in place of the picture, if anything: a day being read, a start that failed, a day not read, nothing recorded. */
+  private _boardMessage(day: TimelineDay | undefined, reading: boolean): Explained | undefined {
+    if (reading) return readingDay(WEEKDAY.format(new Date(`${this._date}T00:00:00Z`)));
+    if (this._playFailure) return explainPlayback(this._playFailure);
+    if (!day) {
+      return this._error
+        ? explainRecordings(this._error, { name: this.cameraName || "This camera", offline: this.offline })
+        : undefined;
+    }
+    return day.segments.length ? undefined : nothingRecorded(dayLabel(this._date));
+  }
+
+  private _renderPlayer(day: TimelineDay | undefined, reading: boolean): TemplateResult {
     return html`<rv-player
       .rate=${this._rate}
       .note=${this._note}
+      .message=${this._boardMessage(day, reading)}
       .cameraName=${this.cameraName}
       .number=${this.number}
-      .poster=${this._poster()}
+      .poster=${day ? this._poster() : undefined}
       .starting=${this._pending}
       @rv-play-request=${() => {
         if (this._cursor !== undefined) void this.playAt(this._cursor);
@@ -2181,169 +2229,43 @@ export class RvPlayback extends LitElement {
   static override styles = [
     sharedStyles,
     dayControlStyles,
+    playbackFrameStyles,
     css`
-      :host {
-        display: block;
-        container-type: inline-size;
-        /* The deck under the picture (day line, timeline, transport): the
-           picture is capped so that all of it is in the first screen. */
-        --head: 58px;
-        --deck: 236px;
-        --cap: max(200px, calc(100vh - 64px - var(--head) - var(--deck)));
-      }
-      @supports (height: 100dvh) {
-        :host {
-          --cap: max(200px, calc(100dvh - 64px - var(--head) - var(--deck)));
-        }
-      }
-      /* The board: the picker and the picture on ink, flush under the band. */
-      .board-head {
-        padding: 16px 24px 8px;
-        background: var(--rv-board);
-      }
-      .picture {
-        padding: 0 24px 16px;
-        background: var(--rv-board);
-      }
-      .picture rv-player {
-        max-width: calc(var(--cap) * 16 / 9);
-        margin: 0 auto;
-      }
-      .deck {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        padding: 14px 24px 20px;
-        min-width: 0;
-      }
-      .deck rv-calendar {
-        display: block;
-        max-width: 340px;
-      }
-      .events {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        min-width: 0;
-        padding: 14px 24px 20px;
-        border-top: 2px solid var(--rv-rule-strong);
-      }
-      .events-head {
-        display: flex;
-        align-items: baseline;
-        flex-wrap: wrap;
-        gap: 4px 14px;
-      }
-      .events-head h2 {
-        margin: 0;
-        font-family: var(--rv-font-cond);
-        font-size: 22px;
-        font-weight: 600;
-        line-height: 1.2;
-      }
-      .events-head span {
-        font-size: 15px;
-        font-variant-numeric: tabular-nums;
-      }
-      .foot {
-        padding: 0 24px 40px;
-      }
-      .foot .debug {
-        padding-top: 14px;
-        border-top: 2px solid var(--rv-rule-strong);
-      }
-      /* Wide: the board and the deck on the left; the day's events beside
-         them, as tall as the window, the list scrolling under its head. */
-      @container (min-width: 1040px) {
-        .page {
-          display: grid;
-          grid-template-columns: minmax(0, 1fr) 380px;
-          grid-template-rows: auto auto auto 1fr auto;
-          grid-template-areas:
-            "head events"
-            "picture events"
-            "deck events"
-            ". events"
-            "foot foot";
-        }
-        .board-head {
-          grid-area: head;
-        }
-        .picture {
-          grid-area: picture;
-        }
-        .deck {
-          grid-area: deck;
-        }
-        .foot {
-          grid-area: foot;
-        }
-        .events {
-          grid-area: events;
-          position: sticky;
-          top: 0;
-          align-self: start;
-          box-sizing: border-box;
-          height: calc(100vh - 64px);
-          padding: 16px 24px 0;
-          border-top: none;
-          overflow: hidden;
-        }
-        @supports (height: 100dvh) {
-          .events {
-            height: calc(100dvh - 64px);
-          }
-        }
-        .events .list {
-          flex: 1;
-          min-height: 0;
-          overflow-y: auto;
-          overscroll-behavior: contain;
-        }
-      }
-      /* The phone: the picture stays at the top while the events scroll under it. */
       @container (max-width: 600px) {
-        .board-head {
-          padding: 8px 12px;
-        }
-        .picture {
-          position: sticky;
-          top: 0;
-          z-index: 3;
-          padding: 0;
-        }
-        .picture rv-player {
-          max-width: calc(40vh * 16 / 9);
-        }
-        .deck {
-          padding: 14px 12px 20px;
-        }
-        .events {
-          padding: 14px 12px 20px;
-        }
-        .foot {
-          padding: 0 12px 40px;
-        }
         .clock {
           font-size: 24px;
         }
         .hover-thumb {
           width: 112px;
         }
-        .chip {
+        .filters .chip {
           min-height: 44px;
+        }
+        /* Every other control a finger's size: the admin's disclosures, options
+           and buttons, a banner's actions, the list's "Show every event". */
+        .foot summary,
+        .foot .option,
+        .foot button,
+        .problem button,
+        .problem summary,
+        .events .clear {
+          min-height: 44px;
+        }
+        .problem summary {
+          min-width: 44px;
+        }
+        /* A 44 px target that leaves the banner's lines as they are. */
+        .problem .help-link {
+          min-height: 44px;
+          margin-block: -12px;
+        }
+        .deck rv-calendar {
+          --rv-calendar-target: 44px;
         }
         /* The transport itself (its own container cannot ask its own width). */
         .deck .toolbar {
           gap: 8px;
           height: 44px;
-        }
-      }
-      @supports (height: 100svh) {
-        @container (max-width: 600px) {
-          .picture rv-player {
-            max-width: calc(40svh * 16 / 9);
-          }
         }
       }
       .dayline {
@@ -2362,6 +2284,10 @@ export class RvPlayback extends LitElement {
       }
       .timeline-wrap {
         position: relative;
+      }
+      /* A day being read: the transport at rest. */
+      .transport.resting {
+        opacity: 0.45;
       }
       /* The picture under the timeline's pointer: on ink, at the picture's bottom left. */
       .hover-thumb {
@@ -2565,6 +2491,12 @@ export class RvPlayback extends LitElement {
         font-size: 15px;
         font-weight: 500;
         white-space: nowrap;
+        transition: background-color 0.15s;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .chip {
+          transition: none;
+        }
       }
       .chip svg {
         width: 18px;
@@ -2608,26 +2540,27 @@ export class RvPlayback extends LitElement {
         margin-top: 4px;
       }
       .tech {
-        margin-top: 12px;
+        margin-top: 14px;
       }
       .check {
         display: flex;
         flex-direction: column;
-        gap: 12px;
-        margin-top: 10px;
-        padding-top: 12px;
+        gap: 14px;
+        margin-top: 8px;
+        padding-top: 14px;
         border-top: 2px solid var(--rv-rule-strong);
       }
       .check h3 {
         margin: 0;
         font-family: var(--rv-font-cond);
-        font-size: 21px;
+        font-size: 22px;
+        font-weight: 600;
       }
       .check p {
         margin: 0;
       }
       .check .support > .actions {
-        margin: 6px 0 10px;
+        margin: 4px 0 8px;
       }
       .reports {
         list-style: none;
@@ -2639,8 +2572,8 @@ export class RvPlayback extends LitElement {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 4px 12px;
-        padding: 6px 0;
+        gap: 4px 14px;
+        padding: 8px 0;
         border-bottom: 1px solid var(--rv-rule);
       }
       .reports .when {
@@ -2808,6 +2741,8 @@ function rememberSetup(setup: string): void {
     // Not remembered.
   }
 }
+
+const WEEKDAY = new Intl.DateTimeFormat(undefined, { weekday: "long", timeZone: "UTC" });
 
 /** "0.5×", "1×". */
 export function rateLabel(rate: number): string {

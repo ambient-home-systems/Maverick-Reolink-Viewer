@@ -1,12 +1,12 @@
 import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
 import { $ as i, I as a, It as o, at as s, it as c } from "./live-CjMsL6uS.js";
-import { Y as l } from "./home-CHw6XFht.js";
+import { Z as l } from "./home-B6Abz-T6.js";
 import { n as u } from "./format-PkS7ugEv.js";
-import { l as d, u as f } from "./source-acCR2Ebp.js";
+import { d, u as f } from "./source-GUAXsds6.js";
 //#region src/components/device-page.ts
 var p = {
-	overview: () => import("./overview-BUrz9Tiq.js"),
-	settings: () => import("./settings-D3x0cemM.js")
+	overview: () => import("./overview-DSZ718pk.js"),
+	settings: () => import("./settings-DjsAPfDV.js")
 }, m = 1e3, h = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
@@ -37,7 +37,7 @@ var p = {
 		this._unsubRegistry = void 0, e?.then((e) => e?.()).catch(() => void 0);
 	}
 	shouldUpdate(e) {
-		return e.size === 1 && e.has("hass") && this._renderedStates !== void 0 ? f(this._renderedStates, this.hass?.states, this._watched) : !0;
+		return e.size === 1 && e.has("hass") && this._renderedStates !== void 0 ? d(this._renderedStates, this.hass?.states, this._watched) : !0;
 	}
 	willUpdate(e) {
 		(e.has("deviceId") || e.has("hass") && !this._device && !this._error) && this.hass && this._load(), e.has("hass") && this.hass && this.isConnected && !this._unsubRegistry && this._subscribeRegistry(this.hass), (e.has("tab") || e.has("_device")) && this._device && this._loadTab(g(this.tab, this._device));
@@ -67,7 +67,7 @@ var p = {
 		try {
 			let [e, r] = await Promise.all([s(t, this.deviceId), c(t)]);
 			if (n !== this._loadSeq) return;
-			this._catalog = r, this._device = e, this._error = void 0, this._watched = d(e);
+			this._catalog = r, this._device = e, this._error = void 0, this._watched = f(e);
 		} catch (e) {
 			if (n !== this._loadSeq) return;
 			this._error = o(e).message;
@@ -265,4 +265,4 @@ function b(e) {
 }
 customElements.get("rv-device-page") || customElements.define("rv-device-page", h);
 //#endregion
-export { h as RvDevicePage, y as hasLive, _ as kindLine, g as shownTab, b as tabsFor, d as watchedEntities };
+export { h as RvDevicePage, y as hasLive, _ as kindLine, g as shownTab, b as tabsFor, f as watchedEntities };

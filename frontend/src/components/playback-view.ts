@@ -5,6 +5,7 @@ import { fetchDevice, toError } from "../api";
 import {
   defaultCamera,
   noRecordings,
+  snapshotUrl,
   pickerCameras,
   playbackOffline,
   playbackRecorder,
@@ -307,17 +308,27 @@ export class RvPlaybackView extends LitElement {
         >`,
       );
     }
-    const body =
-      shown === "pictures"
-        ? keyed(
-            node.id,
-            html`<rv-event-pictures .hass=${this.hass} .deviceId=${node.id} .cameraName=${node.name ?? ""} .at=${this.at}></rv-event-pictures>`,
-          )
-        : shown === "no-recordings"
-          ? noRecordings(device)
-          : nothing;
+    if (shown === "no-recordings") {
+      const why = noRecordings(device, snapshotUrl(device, this.hass?.states));
+      return html`<div class="board">${this._renderPicker()}${why.board}</div>
+        <div class="body">${why.advice}</div>`;
+    }
+    if (shown === "pictures") {
+      // Playback's frame, the pictures of its events on the board.
+      return keyed(
+        node.id,
+        html`<rv-event-pictures
+          .hass=${this.hass}
+          .deviceId=${node.id}
+          .cameraName=${node.name ?? ""}
+          .number=${this.cameras.find((c) => c.id === node.id)?.number}
+          .at=${this.at}
+          >${this._renderPicker("picker")}</rv-event-pictures
+        >`,
+      );
+    }
     return html`<div class="board">${this._renderPicker()}</div>
-      <div class="body">${body}</div>`;
+      <div class="body"></div>`;
   }
 
   protected override render(): TemplateResult {
@@ -354,13 +365,18 @@ export class RvPlaybackView extends LitElement {
     sharedStyles,
     boardNumberStyles,
     css`
+      /* Small text in Playback is the label size (the shared .small is 14 px). */
+      .small {
+        font-size: 13px;
+        font-weight: 500;
+      }
       :host {
         display: block;
         container-type: inline-size;
       }
       /* The board: the picker (and, while it loads, where the picture comes) on ink. */
       .board {
-        padding: 16px 24px;
+        padding: 14px 24px;
         background: var(--rv-board);
       }
       .board .frame {
@@ -440,10 +456,10 @@ export class RvPlaybackView extends LitElement {
       /* The phone: one row that scrolls sideways; the cameras not chosen are their numbers. */
       @container (max-width: 600px) {
         .board {
-          padding: 8px 12px 12px;
+          padding: 8px 14px 14px;
         }
         .body {
-          padding: 14px 12px 40px;
+          padding: 14px 14px 40px;
         }
         .picker {
           flex-wrap: nowrap;
@@ -465,19 +481,47 @@ export class RvPlaybackView extends LitElement {
           display: none;
         }
       }
-      /* A tab with nothing to show: why, and what to do, as plain prose. */
-      .empty-tab {
-        max-width: 64ch;
-        padding: 0;
+      /* A camera with nothing to play: its snapshot on the board, why over it as a tile says it. */
+      .board .frame.empty-tab {
+        position: relative;
+        overflow: hidden;
+        background: var(--rv-board);
+      }
+      .empty-tab img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .empty-tab .say {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        max-width: calc(100% - 40px);
+        padding: 8px 14px;
+        background: var(--rv-board-scrim);
+        color: var(--rv-on-board);
+        text-align: center;
       }
       .empty-tab h2 {
-        margin: 0 0 8px;
+        margin: 0;
         font-family: var(--rv-font-cond);
-        font-size: 22px;
+        font-size: 17px;
         font-weight: 600;
       }
-      .empty-tab p {
-        margin: 0 0 8px;
+      .empty-tab .small {
+        margin: 0;
+        color: var(--rv-on-board-muted);
+        font-size: 13px;
+      }
+      .advice {
+        max-width: 64ch;
+        margin: 0;
+        color: var(--rv-muted);
+        font-size: 13px;
+        font-weight: 500;
       }
       .loading {
         margin: 0;

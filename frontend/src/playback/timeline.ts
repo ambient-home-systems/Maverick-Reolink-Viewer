@@ -235,7 +235,12 @@ export class RvTimeline extends LitElement {
 
   /** Centred: the time under the playhead (a drag's, the keys', one just left there, or the cursor). */
   private get _centre(): number {
-    return this._drag?.time ?? this._keyTime ?? this._held ?? this.cursor ?? this.view.start + this.view.span / 2;
+    return this._chosen ?? this.view.start + this.view.span / 2;
+  }
+
+  /** The time chosen, if any (a drag's, the keys', one just left there, or the cursor). */
+  private get _chosen(): number | undefined {
+    return this._drag?.time ?? this._keyTime ?? this._held ?? this.cursor;
   }
 
   /** The day's last moment so far: now, or the day's end (a now before the day is not believed). */
@@ -537,7 +542,7 @@ export class RvTimeline extends LitElement {
     const recorded = this.day ? segmentAt(this.day.segments, time) !== undefined : false;
     const text = `${formatClock(time, this.timeZone, true)}${recorded ? "" : " · no recording"}`;
     if (box.textContent !== text) box.textContent = text;
-    const width = this._textWidth(text) + 12;
+    const width = this._textWidth(text) + 16; // its 8 px padding each side
     const right = this._width - (this._compact ? 0 : ZOOM_RESERVE_PX);
     const left = Math.max(0, Math.min(x - width / 2, right - width));
     box.style.transform = `translateX(${String(Math.round(left))}px)`;
@@ -637,7 +642,10 @@ export class RvTimeline extends LitElement {
       this._observed || Math.max(1, Math.round(this.getBoundingClientRect().width || canvas.clientWidth || 300));
     const compact = host <= COMPACT_MAX_PX;
     const width = Math.max(1, compact ? host - ZOOM_COLUMN_PX : host);
-    this._compact = compact;
+    if (compact !== this._compact) {
+      this._compact = compact;
+      this.requestUpdate(); // the zoom's buttons in the order drawn
+    }
     this._width = width;
     const lane = lanes(compact);
     const height = lane.height;
@@ -681,7 +689,8 @@ export class RvTimeline extends LitElement {
     ctx.textBaseline = "middle";
     const labelY = LABEL_ROW / 2 + 1;
     const labelEnd = width - (compact ? 0 : ZOOM_RESERVE_PX) - 4;
-    const playhead = this.centred ? this._centre : this.cursor;
+    // No time chosen (a day with nothing on it): no playhead, centred or not.
+    const playhead = this.centred ? this._chosen : this.cursor;
     const flagAt = playhead === undefined ? undefined : Math.round(x(playhead));
     const clear = (left: number, right: number): boolean =>
       flagAt === undefined || left >= flagAt + 9 || right <= flagAt - 9;
@@ -813,6 +822,24 @@ export class RvTimeline extends LitElement {
 
   protected override render(): TemplateResult {
     const span = this.view.span;
+    // Tab order is the order drawn: in a row, out, the span, in; in the narrow column, in above out.
+    const zoomOut = html`<button
+      aria-label="Zoom out"
+      title="Zoom out"
+      ?disabled=${stepZoom(span, -1) === undefined}
+      @click=${() => {
+        this.zoom(-1);
+      }}
+    >${icon("minus")}</button>`;
+    const zoomIn = html`<button
+      aria-label="Zoom in"
+      title="Zoom in"
+      ?disabled=${stepZoom(span, 1) === undefined}
+      @click=${() => {
+        this.zoom(1);
+      }}
+    >${icon("plus")}</button>`;
+    const shown = html`<span class="span" title=${`Showing ${spanWords(span)}`}>${spanLabel(span)}</span>`;
     return html`<div class="strip">
       <canvas
       role="slider"
@@ -856,23 +883,7 @@ export class RvTimeline extends LitElement {
       <div class="readout" aria-hidden="true" hidden></div>
       <div class="guide" hidden></div>
       <div class="zoom" role="group" aria-label="Zoom">
-        <button
-          aria-label="Zoom out"
-          title="Zoom out"
-          ?disabled=${stepZoom(span, -1) === undefined}
-          @click=${() => {
-            this.zoom(-1);
-          }}
-        >${icon("minus")}</button>
-        <span class="span" title=${`Showing ${spanWords(span)}`}>${spanLabel(span)}</span>
-        <button
-          aria-label="Zoom in"
-          title="Zoom in"
-          ?disabled=${stepZoom(span, 1) === undefined}
-          @click=${() => {
-            this.zoom(1);
-          }}
-        >${icon("plus")}</button>
+        ${this._compact ? html`${zoomIn}${zoomOut}${shown}` : html`${zoomOut}${shown}${zoomIn}`}
       </div>
     </div>
     <span id="keys" class="hidden">
@@ -940,7 +951,7 @@ export class RvTimeline extends LitElement {
       top: 0;
       left: 0;
       height: ${LABEL_ROW}px;
-      padding: 0 6px;
+      padding: 0 8px;
       background: var(--rv-board);
       color: var(--rv-on-board);
       font-family: var(--rv-font-cond);
@@ -1017,15 +1028,25 @@ export class RvTimeline extends LitElement {
         height: ${COMPACT_STRIP_PX - 1}px;
       }
       .zoom {
-        position: static;
-        flex-direction: column-reverse;
+        position: relative;
+        flex-direction: column;
         width: ${ZOOM_COLUMN_PX}px;
-        height: auto;
-        border-bottom: 1px solid var(--rv-rule-strong);
+        height: ${COMPACT_STRIP_PX}px;
+      }
+      /* The strip's bottom rule, over the lower button's last pixel: both buttons are a full 44 px. */
+      .zoom::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 1px;
+        background: var(--rv-rule-strong);
+        pointer-events: none;
       }
       .zoom button {
         width: ${ZOOM_COLUMN_PX}px;
-        height: 43.5px;
+        height: ${COMPACT_STRIP_PX / 2}px;
       }
       .zoom .span {
         position: absolute;

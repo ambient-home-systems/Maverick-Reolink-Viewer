@@ -86,6 +86,10 @@ describe("help", () => {
       ...[...source("components/playback-view.ts").matchAll(/class="gone"[^>]*>([^<$]+)</g)].map((m) => m[1]),
       ...[...source("components/event-pictures.ts").matchAll(/<h2>([^<$]+)<\/h2>/g)].map((m) => m[1]),
       "No picture of this moment.",
+      // Playback's day, and its list.
+      "Reading Tuesday's recordings…",
+      "No events on this day.",
+      "No events for the chosen kinds.",
       // The dashboard card's own.
       "Choose a camera in this card's settings.",
       "This camera cannot be watched live. Choose another in this card's settings.",

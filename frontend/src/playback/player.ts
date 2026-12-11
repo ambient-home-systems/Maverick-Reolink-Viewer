@@ -2,6 +2,7 @@ import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 
 import { enterFullScreen, exitFullScreen, type FullHow } from "../full-screen";
 import { icon } from "../icons";
+import type { Explained } from "../live/explain";
 import { enterPip, exitPip, inPip, movePip } from "../pip";
 import { boardChromeStyles, boardNumberStyles } from "../styles";
 import { ZoomController, zoomLabel, zoomStyles } from "../zoom";
@@ -88,6 +89,7 @@ export class RvPlayer extends LitElement {
     muted: { type: Boolean },
     rate: { type: Number },
     note: { attribute: false },
+    message: { attribute: false },
     cameraName: { attribute: false },
     number: { attribute: false },
     poster: { attribute: false },
@@ -107,6 +109,11 @@ export class RvPlayer extends LitElement {
   declare rate: number;
   /** Shown over the video while it waits (e.g. download progress). */
   declare note: string | undefined;
+  /**
+   * What the board says in place of the picture (a day being read, nothing
+   * recorded, a start that failed): over the board, as a tile says it.
+   */
+  declare message: Explained | undefined;
   declare _active: 0 | 1;
   declare _paused: boolean;
   declare _waiting: boolean;
@@ -820,7 +827,12 @@ export class RvPlayer extends LitElement {
         ${this._renderVideo(0)}${this._renderVideo(1)}
       </div>
       <slot name="over"></slot>
-      ${idle
+      <div class="message ${this.message ? "on" : ""}" role="status">${this.message
+        ? html`<span class="what">${this.message.text}</span>${this.message.advice
+            ? html`<span class="small">${this.message.advice}</span>`
+            : nothing}`
+        : nothing}</div>
+      ${idle && !this.message
         ? poster
           ? html`<div class="idle">
               <button
@@ -919,6 +931,11 @@ export class RvPlayer extends LitElement {
         /* A pinch is ours (zoom); a one-finger scroll stays the page's. */
         touch-action: pan-x pan-y;
         cursor: pointer;
+      }
+      /* The shared focus ring, on ink: every control here sits on the board. */
+      button:focus-visible {
+        outline: 2px solid var(--rv-on-board);
+        outline-offset: 2px;
       }
       .frame:focus-visible {
         outline: 2px solid var(--rv-on-board);
@@ -1062,11 +1079,33 @@ export class RvPlayer extends LitElement {
         text-align: center;
         pointer-events: none;
       }
-      .note .what {
+      /* What the board says in place of the picture: the same two lines, kept. */
+      .message {
+        display: none;
+      }
+      .message.on {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        z-index: 2;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: calc(100% - 40px);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 8px 14px;
+        background: var(--rv-board-scrim);
+        text-align: center;
+        pointer-events: none;
+      }
+      .note .what,
+      .message .what {
         font-family: var(--rv-font-cond);
         font-size: 17px;
         font-weight: 600;
       }
+      .message .small,
       .note .small {
         color: var(--rv-on-board-muted);
         font-size: 13px;

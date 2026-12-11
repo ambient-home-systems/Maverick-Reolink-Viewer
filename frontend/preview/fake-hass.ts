@@ -1013,6 +1013,8 @@ function day(date: string, deviceId = ""): TimelineDay {
     types,
     segment: `seg-${i}`,
     ambiguous: false,
+    // As the Timetable's: today's after 19:00 not opened yet.
+    new: !offset && at(h, m) > at(19, 0),
   }));
   const continuous = CAMS.find((c) => deviceId.startsWith(c.id))?.continuous ?? false;
   const start = DAY_START - offset;
@@ -1088,6 +1090,8 @@ const FAILURES: Record<string, { code: string; message: string }> = {
   board: { code: "not_loaded", message: "Reolink Viewer is not loaded" },
   events: { code: "not_loaded", message: "Reolink Viewer is not loaded" },
   day: { code: "search_failed", message: "day search failed: Timeout error" },
+  // A recording that will not start (Playback's "failed start").
+  play: { code: "search_failed", message: "playback search failed: Timeout error" },
   tiles: {
     code: "stream_failed",
     message: "streams: dial tcp 192.168.1.31:554: i/o timeout",
@@ -1099,6 +1103,8 @@ const REQUESTS: Record<string, string> = {
   "reolink_viewer/live/cameras": "board",
   "reolink_viewer/events/recent": "events",
   "reolink_viewer/timeline/day": "day",
+  "reolink_viewer/playback/url": "play",
+  "reolink_viewer/playback/mse": "play",
   "reolink_viewer/live/mse": "tiles",
   "reolink_viewer/live/webrtc": "tiles",
   "reolink_viewer/devices": "devices",
@@ -1112,6 +1118,10 @@ export function fakeHass(options: {
   elsewhere?: readonly string[];
   degraded?: string | null;
   fail?: readonly string[];
+  /** Requests that never answer (?slow=day: a day being read). */
+  slow?: readonly string[];
+  /** Answers with nothing in them (?empty=day: a day with no recordings or events). */
+  empty?: readonly string[];
 }): HomeAssistant {
   badDisks = options.disks ?? [];
   offlineCams = options.offline ?? [];
@@ -1123,6 +1133,8 @@ export function fakeHass(options: {
       ? options.degraded
       : undefined;
   const fails = options.fail ?? [];
+  const slow = options.slow ?? [];
+  const empty = options.empty ?? [];
   /** The error a request fails with, when the preview is told to fail it. */
   const failure = (type: unknown) => {
     const what = REQUESTS[String(type)];
@@ -1176,7 +1188,10 @@ export function fakeHass(options: {
       days: [21, 22, 23, 24, 25, 26, 27],
       timing: { cache: "memory", total_ms: 0 },
     }),
-    "reolink_viewer/timeline/day": (m) => day(String(m.date), typeof m.device_id === "string" ? m.device_id : ""),
+    "reolink_viewer/timeline/day": (m) => {
+      const found = day(String(m.date), typeof m.device_id === "string" ? m.device_id : "");
+      return empty.includes("day") ? { ...found, segments: [], events: [] } : found;
+    },
     "reolink_viewer/timeline/warm": () => ({ cameras: 6 }),
     "reolink_viewer/playback/media_info": () => ({
       sub: {
@@ -1250,7 +1265,8 @@ export function fakeHass(options: {
       // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- HA rejects with {code, message}
       if (failed) return Promise.reject(failed);
       // Live and playback streams never start here: tiles stay on their picture.
-      if (!handler) return pending<T>();
+      const what = REQUESTS[String(message.type)];
+      if (!handler || (what && slow.includes(what))) return pending<T>();
       return Promise.resolve(handler(message) as T);
     },
     callService: () => Promise.resolve(undefined),

@@ -1,27 +1,27 @@
 import { i as e, n as t, o as n, r, t as i } from "./lit-Bq4i85ev.js";
 import { I as a, It as o, P as s, at as c } from "./live-CjMsL6uS.js";
-import { W as l, X as u, Y as d } from "./home-CHw6XFht.js";
-import { a as f, c as p, i as m, l as h, n as g, o as _, r as v, s as y, t as b, u as x } from "./source-acCR2Ebp.js";
+import { K as l, Q as u, Z as d } from "./home-B6Abz-T6.js";
+import { a as f, c as p, d as m, i as h, l as g, n as _, o as v, r as y, s as b, t as x, u as S } from "./source-GUAXsds6.js";
 //#region \0rolldown/runtime.js
-var S = Object.defineProperty, C = (e, t) => {
+var C = Object.defineProperty, w = (e, t) => {
 	let n = {};
-	for (var r in e) S(n, r, {
+	for (var r in e) C(n, r, {
 		get: e[r],
 		enumerable: !0
 	});
-	return t || S(n, Symbol.toStringTag, { value: "Module" }), n;
+	return t || C(n, Symbol.toStringTag, { value: "Module" }), n;
 };
 //#endregion
 //#region src/keys.ts
-function w(e) {
+function T(e) {
 	return e.composedPath().some((e) => e instanceof HTMLElement && (/^(INPUT|TEXTAREA|SELECT|RV-TIMELINE|RV-CALENDAR)$/.test(e.tagName) || e.isContentEditable));
 }
 //#endregion
 //#region src/components/playback-view.ts
-var T = /* @__PURE__ */ C({ RvPlaybackView: () => O }), E = {
-	playback: () => import("./playback-BLT4wRFa.js").then((e) => e.t),
-	pictures: () => import("./event-pictures-DRzE-rMO.js")
-}, D = 1e3, O = class extends t {
+var E = /* @__PURE__ */ w({ RvPlaybackView: () => k }), D = {
+	playback: () => import("./playback-D4RdEBpc.js").then((e) => e.t),
+	pictures: () => import("./event-pictures-CrZoOezN.js")
+}, O = 1e3, k = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		cameras: { attribute: !1 },
@@ -44,7 +44,7 @@ var T = /* @__PURE__ */ C({ RvPlaybackView: () => O }), E = {
 		super(), this.cameras = [], this.addEventListener(l, (e) => {
 			this._date = e.detail.date;
 		}), this.addEventListener("keydown", (e) => {
-			if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key) || w(e)) return;
+			if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key) || T(e)) return;
 			let t = this.pickerCameras.find((t) => t.number === Number(e.key));
 			t && (e.preventDefault(), this.choose(t.id));
 		});
@@ -58,17 +58,17 @@ var T = /* @__PURE__ */ C({ RvPlaybackView: () => O }), E = {
 		this._unsubRegistry = void 0, e?.then((e) => e?.()).catch(() => void 0);
 	}
 	get pickerCameras() {
-		return v(this.devices?.cameras ?? [], this.cameras);
+		return y(this.devices?.cameras ?? [], this.cameras);
 	}
 	get unknownCamera() {
 		return this.cameraId !== void 0 && this.devices !== void 0 && !this.devices.cameras.some((e) => e.id === this.cameraId);
 	}
 	shouldUpdate(e) {
-		return e.size === 1 && e.has("hass") && this._renderedStates !== void 0 ? x(this._renderedStates, this.hass?.states, this._watched) : !0;
+		return e.size === 1 && e.has("hass") && this._renderedStates !== void 0 ? m(this._renderedStates, this.hass?.states, this._watched) : !0;
 	}
 	willUpdate(e) {
 		if (this.cameraId === void 0 && this.devices) {
-			let e = b(this.pickerCameras, y());
+			let e = x(this.pickerCameras, b());
 			e && u(this, {
 				view: "playback",
 				id: e
@@ -76,7 +76,7 @@ var T = /* @__PURE__ */ C({ RvPlaybackView: () => O }), E = {
 		}
 		if (e.has("cameraId") ? (this._device = void 0, this._error = void 0, this._watched = [], this.cameraId !== void 0 && this.hass && this._load()) : e.has("hass") && this.hass && this.cameraId !== void 0 && !this._device && !this._error && this._load(), e.has("hass") && this.hass && this.isConnected && !this._unsubRegistry && this._subscribeRegistry(this.hass), e.has("_device") && this._device) {
 			let e = p(this._device);
-			e && this._loadShown(e), e === "playback" && this.cameraId && _(this.cameraId);
+			e && this._loadShown(e), e === "playback" && this.cameraId && v(this.cameraId);
 		}
 	}
 	update(e) {
@@ -101,21 +101,21 @@ var T = /* @__PURE__ */ C({ RvPlaybackView: () => O }), E = {
 		try {
 			let e = await c(t, n);
 			if (r !== this._loadSeq) return;
-			this._device = e, this._error = void 0, this._watched = h(e);
+			this._device = e, this._error = void 0, this._watched = S(e);
 		} catch (e) {
 			if (r !== this._loadSeq) return;
 			this._error = o(e).message;
 		}
 	}
 	_loadShown(e) {
-		e !== "no-recordings" && (this._loadError = void 0, E[e]().catch((e) => {
+		e !== "no-recordings" && (this._loadError = void 0, D[e]().catch((e) => {
 			this._loadError = o(e).message;
 		}));
 	}
 	_subscribeRegistry(e) {
 		this._unsubRegistry = e.connection.subscribeEvents((e) => {
 			let t = e.data?.entity_id;
-			(!t || this._device?.connections.some((e) => e.entities.some((e) => e.entity_id === t))) && (clearTimeout(this._reloadTimer), this._reloadTimer = setTimeout(() => void this.reload(), D));
+			(!t || this._device?.connections.some((e) => e.entities.some((e) => e.entity_id === t))) && (clearTimeout(this._reloadTimer), this._reloadTimer = setTimeout(() => void this.reload(), O));
 		}, "entity_registry_updated").catch(() => void 0);
 	}
 	choose(e) {
@@ -158,22 +158,33 @@ var T = /* @__PURE__ */ C({ RvPlaybackView: () => O }), E = {
     </div>`;
 	}
 	_renderShown(t) {
-		let n = t.node, a = p(t);
-		if (a === "playback" && n.kind === "camera") return i(n.id, e`<rv-playback
+		let n = t.node, r = p(t);
+		if (r === "playback" && n.kind === "camera") return i(n.id, e`<rv-playback
           .hass=${this.hass}
           .deviceId=${n.id}
           .cameraName=${n.name ?? ""}
           .at=${this.at}
           .date=${this._date}
-          .offline=${m(t)}
+          .offline=${h(t)}
           .storage=${n.recordings?.storage ?? null}
           .recorder=${f(t)}
           .number=${this.cameras.find((e) => e.id === n.id)?.number}
           >${this._renderPicker("picker")}</rv-playback
         >`);
-		let o = a === "pictures" ? i(n.id, e`<rv-event-pictures .hass=${this.hass} .deviceId=${n.id} .cameraName=${n.name ?? ""} .at=${this.at}></rv-event-pictures>`) : a === "no-recordings" ? g(t) : r;
-		return e`<div class="board">${this._renderPicker()}</div>
-      <div class="body">${o}</div>`;
+		if (r === "no-recordings") {
+			let n = _(t, g(t, this.hass?.states));
+			return e`<div class="board">${this._renderPicker()}${n.board}</div>
+        <div class="body">${n.advice}</div>`;
+		}
+		return r === "pictures" ? i(n.id, e`<rv-event-pictures
+          .hass=${this.hass}
+          .deviceId=${n.id}
+          .cameraName=${n.name ?? ""}
+          .number=${this.cameras.find((e) => e.id === n.id)?.number}
+          .at=${this.at}
+          >${this._renderPicker("picker")}</rv-event-pictures
+        >`) : e`<div class="board">${this._renderPicker()}</div>
+      <div class="body"></div>`;
 	}
 	render() {
 		let t = this._device, n = t && !this._loadError ? this._renderShown(t) : void 0;
@@ -205,13 +216,18 @@ var T = /* @__PURE__ */ C({ RvPlaybackView: () => O }), E = {
 		a,
 		s,
 		n`
+      /* Small text in Playback is the label size (the shared .small is 14 px). */
+      .small {
+        font-size: 13px;
+        font-weight: 500;
+      }
       :host {
         display: block;
         container-type: inline-size;
       }
       /* The board: the picker (and, while it loads, where the picture comes) on ink. */
       .board {
-        padding: 16px 24px;
+        padding: 14px 24px;
         background: var(--rv-board);
       }
       .board .frame {
@@ -291,10 +307,10 @@ var T = /* @__PURE__ */ C({ RvPlaybackView: () => O }), E = {
       /* The phone: one row that scrolls sideways; the cameras not chosen are their numbers. */
       @container (max-width: 600px) {
         .board {
-          padding: 8px 12px 12px;
+          padding: 8px 14px 14px;
         }
         .body {
-          padding: 14px 12px 40px;
+          padding: 14px 14px 40px;
         }
         .picker {
           flex-wrap: nowrap;
@@ -316,19 +332,47 @@ var T = /* @__PURE__ */ C({ RvPlaybackView: () => O }), E = {
           display: none;
         }
       }
-      /* A tab with nothing to show: why, and what to do, as plain prose. */
-      .empty-tab {
-        max-width: 64ch;
-        padding: 0;
+      /* A camera with nothing to play: its snapshot on the board, why over it as a tile says it. */
+      .board .frame.empty-tab {
+        position: relative;
+        overflow: hidden;
+        background: var(--rv-board);
+      }
+      .empty-tab img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .empty-tab .say {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        max-width: calc(100% - 40px);
+        padding: 8px 14px;
+        background: var(--rv-board-scrim);
+        color: var(--rv-on-board);
+        text-align: center;
       }
       .empty-tab h2 {
-        margin: 0 0 8px;
+        margin: 0;
         font-family: var(--rv-font-cond);
-        font-size: 22px;
+        font-size: 17px;
         font-weight: 600;
       }
-      .empty-tab p {
-        margin: 0 0 8px;
+      .empty-tab .small {
+        margin: 0;
+        color: var(--rv-on-board-muted);
+        font-size: 13px;
+      }
+      .advice {
+        max-width: 64ch;
+        margin: 0;
+        color: var(--rv-muted);
+        font-size: 13px;
+        font-weight: 500;
       }
       .loading {
         margin: 0;
@@ -336,6 +380,6 @@ var T = /* @__PURE__ */ C({ RvPlaybackView: () => O }), E = {
     `
 	];
 };
-customElements.get("rv-playback-view") || customElements.define("rv-playback-view", O);
+customElements.get("rv-playback-view") || customElements.define("rv-playback-view", k);
 //#endregion
-export { O as RvPlaybackView, w as n, C as r, T as t };
+export { k as RvPlaybackView, T as n, w as r, E as t };

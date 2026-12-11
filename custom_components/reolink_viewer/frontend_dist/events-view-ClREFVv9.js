@@ -1,7 +1,7 @@
 import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
 import { $ as i, I as a, h as o, p as s, st as c } from "./live-CjMsL6uS.js";
-import { A as l, L as u, Y as d, k as f, o as p } from "./home-CHw6XFht.js";
-import { n as m, r as h, t as g } from "./day-control-CrGm-n86.js";
+import { M as l, Z as u, c as d, j as f, z as p } from "./home-B6Abz-T6.js";
+import { n as m, r as h, t as g } from "./day-control-HVgMfcdm.js";
 //#region src/components/events-view.ts
 var _ = class extends t {
 	static properties = {
@@ -55,7 +55,7 @@ var _ = class extends t {
 		}
 	}
 	_go(e) {
-		this._calendar = !1, d(this, e >= this._today ? { view: "events" } : {
+		this._calendar = !1, u(this, e >= this._today ? { view: "events" } : {
 			view: "events",
 			date: e
 		});
@@ -147,7 +147,7 @@ var _ = class extends t {
 			this._typeFilter = this._toggle(this._typeFilter, t);
 		}}
                 >
-                  ${i(p([t]))}${u(t)}
+                  ${i(d([t]))}${p(t)}
                 </button>`)}
           </div>` : r}
       ${s ? this._renderUnusual(s) : r}
@@ -204,6 +204,11 @@ var _ = class extends t {
       rv-calendar {
         display: block;
         max-width: 340px;
+      }
+      @container (max-width: 600px) {
+        rv-calendar {
+          --rv-calendar-target: 44px;
+        }
       }
       .filters {
         display: flex;

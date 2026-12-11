@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { fakePip, makeHass, okDevices, type FakeHass } from "../test-fixtures";
-import type { PlaybackUrl, TimelineDay } from "../types";
+import type { PlaybackUrl, TimelineDay, TimelineEvent } from "../types";
 import { playsProgressive } from "../playback/codec";
 import { PlaybackCheck, type CheckTarget } from "../playback/check";
 import { FILTERS_KEY, loadFilters } from "../playback/event-filters";
@@ -10,6 +10,7 @@ import type { KeyFramePainter } from "../playback/scrub-paint";
 import { ThumbLoader } from "../playback/thumb-loader";
 import "./playback";
 import { TOAST_EVENT } from "./navigation";
+import { dayLabel } from "./day-control";
 import {
   EVENTS_RETRIES,
   EVENTS_RETRY_MS,
@@ -589,6 +590,26 @@ describe("rv-playback", () => {
     expect(el.renderRoot.querySelector("rv-calendar")).toBeNull();
   });
 
+  it("marks an event opened from the list as seen, once, as the Timetable does", async () => {
+    const base = makeDay();
+    const day = makeDay({ events: base.events.map((e, i) => ({ ...e, new: i === 1 })) });
+    const hass = playbackHass(day);
+    const el = await mount(hass);
+    const list = el.renderRoot.querySelector("rv-event-list");
+    const pick = (event: TimelineEvent) =>
+      list?.dispatchEvent(new CustomEvent("rv-pick", { detail: { event }, bubbles: true, composed: true }));
+    const [old, fresh] = day.events as [TimelineEvent, TimelineEvent];
+    pick(old);
+    expect(sentOf(hass, "reolink_viewer/events/seen")).toHaveLength(0);
+    pick(fresh);
+    expect(sentOf(hass, "reolink_viewer/events/seen")).toEqual([
+      expect.objectContaining({ camera_id: el.deviceId, start: fresh.start }),
+    ]);
+    expect(el._day?.events[1]?.new).toBe(false);
+    pick(el._day?.events[1] as TimelineEvent);
+    expect(sentOf(hass, "reolink_viewer/events/seen")).toHaveLength(1);
+  });
+
   it("says a start is on its way from the pick to the first frame, over the event's picture", async () => {
     const hass = playbackHass();
     const el = await mount(hass);
@@ -686,6 +707,8 @@ describe("rv-playback", () => {
   it("keeps a sub stream failure on screen until the next play", async () => {
     const hass = playbackHass();
     const el = await mount(hass);
+    const toasts: string[] = [];
+    el.addEventListener(TOAST_EVENT, (e) => toasts.push((e as CustomEvent<{ message: string }>).detail.message));
     el.renderRoot
       .querySelector("rv-player")
       ?.dispatchEvent(
@@ -697,9 +720,84 @@ describe("rv-playback", () => {
     expect(banner?.querySelector("strong")?.textContent).toBe("This browser cannot play this recording.");
     expect(banner?.textContent).toContain("Try Chrome or Safari, or play it in SD.");
     expect(banner?.querySelector("details")?.textContent).toContain("Playback failed: no supported streams");
+    // Said once at the top of the deck and on the board; no toast over the controls.
+    expect(el.renderRoot.querySelector(".deck > .problem")).toBe(banner);
+    expect(el.renderRoot.querySelector("rv-player")?.message?.text).toBe("This browser cannot play this recording.");
+    expect(toasts).toEqual([]);
     await el.playAt(T0 + 61 * MIN);
     await el.updateComplete;
     expect(el._playFailure).toBeUndefined();
+  });
+
+  it("says on the board that a day is being read: empty lanes, the transport at rest, ruled rows", async () => {
+    const hass = playbackHass();
+    const answer = hass.callWS.bind(hass);
+    let release: (day: TimelineDay) => void = () => undefined;
+    hass.callWS = <T,>(message: Record<string, unknown>): Promise<T> => {
+      if (message.type !== "reolink_viewer/timeline/day") return answer<T>(message);
+      hass.sent.push(message);
+      return new Promise<T>((resolve) => {
+        release = (day) => {
+          resolve(day as T);
+        };
+      });
+    };
+    const el = await mount(hass);
+    const player = el.renderRoot.querySelector("rv-player");
+    expect(player?.message).toEqual({ text: "Reading Saturday's recordings…" });
+    expect(player?.renderRoot.querySelector(".message.on")?.getAttribute("role")).toBe("status");
+    expect(el.renderRoot.querySelector("rv-timeline")?.day).toBeUndefined();
+    expect(el.renderRoot.querySelector(".transport")?.hasAttribute("inert")).toBe(true);
+    expect(el.renderRoot.querySelectorAll(".placeholder li")).toHaveLength(5);
+    release(makeDay());
+    for (let i = 0; i < 4; i += 1) await flush();
+    await el.updateComplete;
+    expect(player?.message).toBeUndefined();
+    expect(el.renderRoot.querySelector(".transport")?.hasAttribute("inert")).toBe(false);
+    expect(el.renderRoot.querySelector(".placeholder")).toBeNull();
+  });
+
+  it("puts a day it could not read at the top, with Try again, and no dead strip", async () => {
+    const hass = playbackHass();
+    const answer = hass.callWS.bind(hass);
+    let failing = true;
+    hass.callWS = <T,>(message: Record<string, unknown>): Promise<T> => {
+      if (failing && message.type === "reolink_viewer/timeline/day") {
+        hass.sent.push(message);
+        return Promise.reject(new Error("search failed"));
+      }
+      return answer<T>(message);
+    };
+    const el = await mount(hass);
+    const deck = el.renderRoot.querySelector(".deck");
+    expect(deck?.firstElementChild?.classList.contains("problem")).toBe(true);
+    expect(el.renderRoot.querySelector("rv-timeline")).toBeNull();
+    expect(el.renderRoot.querySelector(".toolbar")).toBeNull();
+    expect(el.renderRoot.querySelector("rv-player")?.message?.text).toBe(
+      "The recorder did not answer when asked for this day's recordings.",
+    );
+    failing = false;
+    const again = [...(deck?.querySelectorAll<HTMLButtonElement>(".problem button") ?? [])].find(
+      (b) => b.textContent.trim() === "Try again",
+    );
+    again?.click();
+    for (let i = 0; i < 4; i += 1) await flush();
+    await el.updateComplete;
+    expect(el.renderRoot.querySelector(".problem")).toBeNull();
+    expect(el.renderRoot.querySelector("rv-timeline")).not.toBeNull();
+  });
+
+  it("says a day with nothing recorded on the board, and in the list", async () => {
+    const el = await mount(playbackHass(makeDay({ segments: [], events: [] })));
+    expect(el.renderRoot.querySelector("rv-player")?.message?.text).toBe(
+      `Nothing was recorded on ${dayLabel("2026-10-17")}.`,
+    );
+    const list = el.renderRoot.querySelector("rv-event-list");
+    await list?.updateComplete;
+    expect(list?.renderRoot.textContent).toContain("No events on this day.");
+    // Nothing to centre on: the strip shows the whole day.
+    const day = makeDay({ segments: [], events: [] });
+    expect(el.renderRoot.querySelector("rv-timeline")?.view).toEqual({ start: day.start, span: day.end - day.start });
   });
 
   it("shows a recent copy of today at once, then refreshes it", async () => {

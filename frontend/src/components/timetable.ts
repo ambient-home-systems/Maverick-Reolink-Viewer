@@ -45,6 +45,32 @@ export const FEED_EVENT = "rv-timetable-feed";
 /** Fired with each read of the day's marks: `{ marks: UnusualMarks }`. */
 export const MARKS_EVENT = "rv-timetable-marks";
 
+/** The red line at the time now over today's rows ("21:30 now"): the Timetable's, and Playback's list. */
+export function nowRule(now: number, zone: string | undefined): TemplateResult {
+  return html`<div class="now"><b>${formatClock(now, zone)} now</b></div>`;
+}
+
+export const nowRuleStyles = css`
+  .now {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 30px;
+    color: var(--rv-red);
+  }
+  .now b {
+    font-family: var(--rv-font-cond);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .now::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    background: var(--rv-red);
+  }
+`;
+
 /**
  * A day's events across cameras, set as a timetable: the time, what was
  * seen, the camera (its number on the board), how long. The newest is at the
@@ -449,11 +475,7 @@ export class RvTimetable extends LitElement {
         <span>Time</span><span>Event</span><span>Camera</span
         ><span class="right">Length</span><span></span>
       </div>
-      ${today
-        ? html`<div class="now">
-            <b>${formatClock(this._now, zone)} now</b>
-          </div>`
-        : nothing}
+      ${today ? nowRule(this._now, zone) : nothing}
       ${events.length
         ? html`<ol class="rows">
             ${this._shown.map((event) =>
@@ -540,6 +562,7 @@ export class RvTimetable extends LitElement {
 
   static override styles = [
     sharedStyles,
+    nowRuleStyles,
     css`
       :host {
         display: block;
@@ -626,24 +649,6 @@ export class RvTimetable extends LitElement {
       }
       .right {
         text-align: right;
-      }
-      .now {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        height: 30px;
-        color: var(--rv-red);
-      }
-      .now b {
-        font-family: var(--rv-font-cond);
-        font-size: 15px;
-        font-weight: 600;
-      }
-      .now::after {
-        content: "";
-        flex: 1;
-        height: 2px;
-        background: var(--rv-red);
       }
       ol {
         list-style: none;

@@ -312,6 +312,11 @@ export class RvEvents extends LitElement {
         display: block;
         max-width: 340px;
       }
+      @container (max-width: 600px) {
+        rv-calendar {
+          --rv-calendar-target: 44px;
+        }
+      }
       .filters {
         display: flex;
         flex-direction: column;

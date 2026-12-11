@@ -64,6 +64,8 @@ const hass = fakeHass({
   elsewhere: (params.get("elsewhere") ?? "").split(",").filter(Boolean),
   degraded: params.get("degraded"),
   fail: (params.get("fail") ?? "").split(",").filter(Boolean),
+  slow: (params.get("slow") ?? "").split(",").filter(Boolean),
+  empty: (params.get("empty") ?? "").split(",").filter(Boolean),
 });
 
 /** Home Assistant's card, as its dashboards draw it (the real one is HA's own). */
