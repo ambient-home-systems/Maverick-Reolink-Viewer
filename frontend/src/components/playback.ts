@@ -38,6 +38,7 @@ import {
   type FirstFrameDetail,
   type PlayItem,
   type PlayerErrorDetail,
+  type PlayerPoster,
   type RvPlayer,
 } from "../playback/player";
 import { ScrubClient, isPicture, type ScrubAnswer, type ScrubPicture, type SocketLike } from "../playback/scrub-client";
@@ -91,7 +92,7 @@ import { LIVE_REPORT_PREFIX, wsUrl } from "../live/check-util";
 import { dayControl, dayControlStyles, dayTitle } from "./day-control";
 import "./findings";
 import { DAY_EVENT, toast } from "./navigation";
-import { pictogram } from "./timetable";
+import { eventLabel, formatLength, pictogram } from "./timetable";
 
 /** Re-read today's timeline this often while the tab is open. */
 export const TODAY_REFRESH_MS = 60_000;
@@ -234,6 +235,8 @@ export class RvPlayback extends LitElement {
     _timelineStyle: { state: true },
     _scrubPicture: { state: true },
     _calendarOpen: { state: true },
+    _pending: { state: true },
+    number: { attribute: false },
   };
 
   declare hass: HomeAssistant | undefined;
@@ -300,6 +303,10 @@ export class RvPlayback extends LitElement {
   declare _scrubPicture: ScrubPicture | undefined;
   /** The calendar under the day line is open. */
   declare _calendarOpen: boolean;
+  /** A start is on its way: from the press to the first frame ("Starting"). */
+  declare _pending: boolean;
+  /** The camera's number on the board (over the picture). */
+  declare number: number | undefined;
 
   private _daySeq = 0;
   /** Days whose HD list was searched ahead (camera|date). */
@@ -355,6 +362,7 @@ export class RvPlayback extends LitElement {
     this._only = new Set();
     this._hideMotion = false;
     this._calendarOpen = false;
+    this._pending = false;
     const now = new Date();
     this._month = { year: now.getFullYear(), month: now.getMonth() + 1 };
     this._monthDays = new Set();
@@ -669,6 +677,7 @@ export class RvPlayback extends LitElement {
     }
     const seq = ++this._playSeq;
     this._playFailure = undefined;
+    this._pending = true;
     this._pauseThumbs();
     // The video still on screen keeps reporting its time until the new one
     // starts: the start point is this, not whatever the cursor shows then.
@@ -964,6 +973,7 @@ export class RvPlayback extends LitElement {
   }
 
   private _playError(message: string): void {
+    this._pending = false;
     this._resumeThumbs();
     this._clearScrubPicture();
     if (this._stream === "main") {
@@ -1161,6 +1171,7 @@ export class RvPlayback extends LitElement {
 
   private _selectDate(date: string): Promise<void> {
     this._date = date;
+    this._pending = false;
     this._closeScrub();
     this._player?.stop();
     this._playing = undefined;
@@ -1566,6 +1577,7 @@ export class RvPlayback extends LitElement {
         <button
           class="play"
           aria-label=${this._player?.paused === false ? "Pause" : "Play"}
+          aria-busy=${this._pending ? "true" : "false"}
           @click=${() => {
             const player = this._player;
             if (!player?.current) {
@@ -1942,6 +1954,7 @@ export class RvPlayback extends LitElement {
                 .thumbs=${this._thumbs}
                 .current=${this._cursor}
                 .playing=${this._playing !== undefined}
+                .starting=${this._pending}
                 .timeZone=${zone}
                 @rv-pick=${(e: CustomEvent<{ event: { start: number } }>) => {
                   this._cursor = e.detail.event.start;
@@ -1956,11 +1969,37 @@ export class RvPlayback extends LitElement {
     </div>`;
   }
 
+  /** The chosen event's picture and what it is ("20:58 Person · Doorbell · 1:25"), else the time chosen. */
+  private _poster(): PlayerPoster | undefined {
+    const at = this._cursor;
+    if (at === undefined || !this._day) return undefined;
+    const event = this._events.find((e) => at >= e.start && at < e.end);
+    if (event) {
+      const clock = formatClock(event.start, this._zone, true).slice(0, -3);
+      return {
+        url: this._thumbs.get(event.start),
+        caption: `${clock} ${eventLabel(event.types)} · ${formatLength(event.end - event.start)}`,
+      };
+    }
+    return this._day.segments.length ? { caption: formatClock(at, this._zone, true) } : undefined;
+  }
+
   private _renderPlayer(): TemplateResult {
     return html`<rv-player
       .rate=${this._rate}
       .note=${this._note}
+      .cameraName=${this.cameraName}
+      .number=${this.number}
+      .poster=${this._poster()}
+      .starting=${this._pending}
+      @rv-play-request=${() => {
+        if (this._cursor !== undefined) void this.playAt(this._cursor);
+      }}
+      @rv-paused=${() => {
+        this.requestUpdate(); // the transport's Play says it
+      }}
       @rv-first-frame=${(e: CustomEvent<FirstFrameDetail>) => {
+        this._pending = false;
         // A recording not fetched yet has no media info: MSE read it from the first bytes.
         const codec = this._metrics.codec ?? videoCodec(this._player?.mseStats?.mime);
         this._metrics = { ...this._metrics, firstFrameMs: e.detail.ms, codec };

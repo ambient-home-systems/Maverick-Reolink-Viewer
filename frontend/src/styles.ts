@@ -26,6 +26,9 @@ export const rvTokens = css`
     --rv-board-veil: rgba(17, 20, 24, 0.74);
     --rv-board-button: rgba(17, 20, 24, 0.6);
     --rv-board-scrim: rgba(17, 20, 24, 0.7);
+    --rv-board-button-hover: rgba(17, 20, 24, 0.85);
+    /* Under a name at the foot of a picture. */
+    --rv-board-shade: rgba(0, 0, 0, 0.72);
     --rv-ground: #f4f4f1;
     --rv-ground-2: #e9e9e4;
     --rv-text: #111418;
@@ -408,6 +411,62 @@ export const sharedStyles = css`
  * A camera's number on the board's ink (a tile, the Playback picker): a paper
  * square with ink numerals, the platform chip's shape.
  */
+/**
+ * What a picture on the board says over itself (a live tile, the recording
+ * player): a state label, its name over a shade at the foot, and its square
+ * buttons. Each host places them.
+ */
+export const boardChromeStyles = css`
+  .state {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    background: var(--rv-board-veil);
+    color: var(--rv-on-board);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    white-space: nowrap;
+  }
+  .label {
+    display: flex;
+    flex-direction: column;
+    padding: 26px 48px 8px 10px;
+    background: linear-gradient(to top, var(--rv-board-shade), transparent);
+    color: var(--rv-on-board);
+    pointer-events: none;
+  }
+  .name {
+    font-size: 15px;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .corner-button {
+    width: 34px;
+    height: 34px;
+    min-height: 0;
+    padding: 6px;
+    border: none;
+    border-radius: 2px;
+    background: var(--rv-board-button);
+    color: var(--rv-on-board);
+  }
+  .corner-button:hover:not(:disabled) {
+    background: var(--rv-board-button-hover);
+  }
+  .corner-button:focus-visible {
+    outline: 2px solid var(--rv-on-board);
+    outline-offset: 2px;
+  }
+  .corner-button svg {
+    width: 22px;
+    height: 22px;
+  }
+`;
+
 export const boardNumberStyles = css`
   .board-num {
     min-width: 26px;

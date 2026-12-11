@@ -1,11 +1,11 @@
 import { i as e, n as t, o as n, r, t as i } from "./lit-Bq4i85ev.js";
-import { Mt as a, N as o, j as s, tt as c } from "./live-YEN98qPF.js";
-import { J as l, U as u, Y as d } from "./home--_Is8ceP.js";
+import { Ft as a, I as o, P as s, it as c } from "./live-BJWvNC2p.js";
+import { J as l, U as u, Y as d } from "./home-CIlAd8md.js";
 import { a as f, c as p, i as m, l as h, n as g, o as _, r as v, s as y, t as b, u as x } from "./source-acCR2Ebp.js";
 //#region src/components/playback-view.ts
 var S = {
-	playback: () => import("./playback-D0cSGON7.js").then((e) => e.t),
-	pictures: () => import("./event-pictures-Btz3RzCt.js")
+	playback: () => import("./playback-GbheVL-Y.js").then((e) => e.t),
+	pictures: () => import("./event-pictures-BlT8RSot.js")
 }, C = 1e3, w = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
@@ -149,6 +149,7 @@ var S = {
           .offline=${m(t)}
           .storage=${n.recordings?.storage ?? null}
           .recorder=${f(t)}
+          .number=${this.cameras.find((e) => e.id === n.id)?.number}
           >${this._renderPicker("picker")}</rv-playback
         >`);
 		let o = a === "pictures" ? i(n.id, e`<rv-event-pictures .hass=${this.hass} .deviceId=${n.id} .cameraName=${n.name ?? ""} .at=${this.at}></rv-event-pictures>`) : a === "no-recordings" ? g(t) : r;

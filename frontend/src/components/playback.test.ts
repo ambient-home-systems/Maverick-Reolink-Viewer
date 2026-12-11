@@ -576,6 +576,31 @@ describe("rv-playback", () => {
     expect(el.renderRoot.querySelector("rv-calendar")).toBeNull();
   });
 
+  it("says a start is on its way from the pick to the first frame, over the event's picture", async () => {
+    const hass = playbackHass();
+    const el = await mount(hass);
+    const player = el.renderRoot.querySelector("rv-player");
+    const list = el.renderRoot.querySelector("rv-event-list");
+    // Idle: the chosen (newest) event's caption over the board, and its number and name.
+    expect(player?.poster?.caption).toMatch(/^\d\d:\d\d .+ · \d+:\d\d$/);
+    expect(player?.cameraName).toBe(el.cameraName);
+    const event = el._day?.events[0];
+    if (!event || !list) throw new Error("no event");
+    list.dispatchEvent(new CustomEvent("rv-pick", { detail: { event }, bubbles: true, composed: true }));
+    await el.updateComplete;
+    expect(player?.starting).toBe(true);
+    expect(list.starting).toBe(true);
+    expect(el.renderRoot.querySelector(".toolbar .play")?.getAttribute("aria-busy")).toBe("true");
+    player?.dispatchEvent(new CustomEvent("rv-first-frame", { detail: { segmentId: "x", ms: 5 }, bubbles: true, composed: true }));
+    await el.updateComplete;
+    expect(player?.starting).toBe(false);
+    expect(list.starting).toBe(false);
+    // The picture asks for a start (a press on it, or its Play).
+    const played = vi.spyOn(el, "playAt");
+    player?.dispatchEvent(new CustomEvent("rv-play-request", { bubbles: true, composed: true }));
+    expect(played).toHaveBeenCalledWith(el._cursor);
+  });
+
   it("falls back from HD to SD when the main stream fails", async () => {
     const hass = playbackHass();
     const el = await mount(hass);

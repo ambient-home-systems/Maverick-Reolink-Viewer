@@ -1,8 +1,8 @@
 import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
-import { N as i, X as a, ct as o } from "./live-YEN98qPF.js";
-import { I as s, s as c } from "./home--_Is8ceP.js";
+import { $ as i, I as a, dt as o } from "./live-BJWvNC2p.js";
+import { I as s, s as c } from "./home-CIlAd8md.js";
 import { a as l, n as u, r as d, t as f } from "./format-PkS7ugEv.js";
-import "./device-list-B2k68Sfw.js";
+import "./device-list-Dhsqv5G4.js";
 var p = (e) => `${String(e % 24).padStart(2, "0")}:00`, m = (e) => e.toLocaleString("en-US");
 function h(e) {
 	let t = s(c(e));
@@ -47,13 +47,13 @@ var _ = class extends t {
               ${n.map((e, t) => this._renderKind(e, i, t === 0))}` : e`<p class="muted">Nothing yet: this camera has not detected anything since learning began.</p>` : e`<p class="muted">It is learning from the journal; this shows once it has.</p>`}
     </section>`;
 	}
-	_renderKind(t, n, i) {
+	_renderKind(t, n, a) {
 		let o = h(t.kind);
-		return e`<details class="kind" ?open=${i}>
+		return e`<details class="kind" ?open=${a}>
       <summary>
         <span class="name">${o}</span>
         <span class="muted">${m(t.events)} seen${t.days >= 1 ? ` in ${String(Math.round(t.days))} days` : ""}</span>
-        ${a("chevronDown")}
+        ${i("chevronDown")}
       </summary>
       <div class="charts">
         ${this._renderHours(t)} ${this._renderDays(t)}
@@ -114,7 +114,7 @@ var _ = class extends t {
           </p>` : r}
     </div>`;
 	}
-	static styles = [i, n`
+	static styles = [a, n`
       :host {
         display: block;
         container-type: inline-size;
@@ -321,8 +321,8 @@ var b = 3e4, x = {
     `;
 	}
 	_renderSnapshot(t) {
-		let n = this.snapshotUrl(), i = t.primary_view === "snapshot";
-		return e`<figure class="snapshot ${i ? "primary" : ""}">
+		let n = this.snapshotUrl(), a = t.primary_view === "snapshot";
+		return e`<figure class="snapshot ${a ? "primary" : ""}">
       <div class="frame">
         ${n ? e`<img src=${n} alt="Latest snapshot of ${t.name ?? "the camera"}" />` : e`<p class="none">
               No snapshot: enable one of this camera's stream entities (for example
@@ -338,10 +338,10 @@ var b = 3e4, x = {
 			this._stamp = Date.now();
 		}}
         >
-          ${a("refresh")}Refresh
+          ${i("refresh")}Refresh
         </button>
       </figcaption>
-      ${i ? e`<p class="muted small">
+      ${a ? e`<p class="muted small">
             This camera does not record, so snapshots are its main view. The picture refreshes
             every ${b / 1e3} seconds while this page is open.
           </p>` : r}
@@ -378,7 +378,7 @@ var b = 3e4, x = {
       </p>
     </section>`;
 	}
-	static styles = [i, n`
+	static styles = [a, n`
       :host {
         display: flex;
         flex-direction: column;

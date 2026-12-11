@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
-import { N as i, X as a } from "./live-YEN98qPF.js";
-import { b as o, h as s, x as c } from "./home--_Is8ceP.js";
+import { $ as i, I as a } from "./live-BJWvNC2p.js";
+import { b as o, h as s, x as c } from "./home-CIlAd8md.js";
 //#region src/playback/calendar.ts
 var l = [
 	0,
@@ -86,22 +86,22 @@ var l = [
 		}), n = l.map((e) => (e + this.firstDay) % 7).map((e) => new Date(Date.UTC(2023, 0, 1 + e)).toLocaleDateString(void 0, {
 			weekday: "narrow",
 			timeZone: "UTC"
-		})), i = l.map((e) => (e + this.firstDay) % 7).map((e) => new Date(Date.UTC(2023, 0, 1 + e)).toLocaleDateString(void 0, {
+		})), a = l.map((e) => (e + this.firstDay) % 7).map((e) => new Date(Date.UTC(2023, 0, 1 + e)).toLocaleDateString(void 0, {
 			weekday: "long",
 			timeZone: "UTC"
 		})), u = this._stop(new Date(Date.UTC(this.year, this.month, 0)).getUTCDate()), [d, f] = s(this.year, this.month, 1), p = this.today !== void 0 && o(d, f, 1) > this.today;
 		return e`<div class="head">
         <button class="text" aria-label="Previous month" @click=${() => {
 			this._move(-1);
-		}}>${a("chevronBack")}</button>
+		}}>${i("chevronBack")}</button>
         <span class="title">${t}${this.loading ? e` <span class="muted small">…</span>` : r}</span>
         <button class="text" aria-label="Next month" ?disabled=${p} @click=${() => {
 			this._move(1);
-		}}>${a("chevron")}</button>
+		}}>${i("chevron")}</button>
       </div>
       <div class="grid" role="grid" aria-label=${t}>
         <div class="week" role="row">
-          ${n.map((t, n) => e`<span class="dow" role="columnheader" aria-label=${i[n] ?? t}>${t}</span>`)}
+          ${n.map((t, n) => e`<span class="dow" role="columnheader" aria-label=${a[n] ?? t}>${t}</span>`)}
         </div>
         ${c(this.year, this.month, this.firstDay).map((t) => e`<div class="week" role="row">
             ${t.map((t) => {
@@ -134,7 +134,7 @@ var l = [
           </div>`)}
       </div>`;
 	}
-	static styles = [i, n`
+	static styles = [a, n`
       :host {
         display: block;
         min-width: 240px;
@@ -206,7 +206,7 @@ function f(t) {
 		t.go(m(t.date, -1));
 	}}
     >
-      ${a("chevronBack")}
+      ${i("chevronBack")}
     </button>
     <button
       class="pick"
@@ -214,7 +214,7 @@ function f(t) {
       aria-label="${n ? "Today, " : ""}${_(t.date)}: pick a day"
       @click=${t.toggle}
     >
-      ${n ? "Today" : v(t.date)}${a("chevronDown")}
+      ${n ? "Today" : v(t.date)}${i("chevronDown")}
     </button>
     <button
       class="step"
@@ -226,7 +226,7 @@ function f(t) {
 		t.go(e > t.today ? t.today : e);
 	}}
     >
-      ${a("chevron")}
+      ${i("chevron")}
     </button>
     ${n ? r : e`<button
           class="text"

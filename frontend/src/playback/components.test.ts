@@ -6,8 +6,9 @@ import type { TimelineDay, TimelineEvent } from "../types";
 import "./calendar";
 import "./event-list";
 import { PAGE, type RvEventList } from "./event-list";
+import { render } from "lit";
 import "./player";
-import type { RvPlayer } from "./player";
+import { CHROME_IDLE_MS, noteLines, type RvPlayer } from "./player";
 import "./timeline";
 import { HOVER_DEBOUNCE_MS, KEY_SEEK_MS, keyStep, type RvTimeline } from "./timeline";
 import { formatClock } from "./time";
@@ -49,16 +50,20 @@ describe("rv-player", () => {
     const el = await mount("rv-player");
     const first = collect(el, "rv-first-frame");
     const advanced = collect(el, "rv-advanced");
-    // Nothing asked for yet: the board with a hint, no video controls.
+    // Nothing asked for yet: the board with a hint; never the browser's controls.
     expect(el.renderRoot.querySelector(".empty")?.textContent).toContain("Pick an event");
     expect(videos(el)[0].controls).toBe(false);
     await el.play(item("a"), 0, performance.now() - 100);
     await el.updateComplete;
     expect(el.renderRoot.querySelector(".empty")).toBeNull();
     const [a, b] = videos(el);
-    expect(a.controls).toBe(true);
+    expect(a.controls).toBe(false);
     expect(a.getAttribute("src")).toBe("/api/vod/a");
     a.dispatchEvent(new Event("playing"));
+    await el.updateComplete;
+    // Its first frame: the video fades in; playing needs no label.
+    expect(a.classList.contains("shown")).toBe(true);
+    expect(el.renderRoot.querySelector(".state")?.textContent).toBe("");
     expect(first).toHaveLength(1);
     expect((first[0] as { ms: number }).ms).toBeGreaterThanOrEqual(100);
     expect(el.paused).toBe(false);
@@ -78,7 +83,7 @@ describe("rv-player", () => {
     expect((advanced[0] as { segmentId: string }).segmentId).toBe("b");
   });
 
-  it("zooms into the picture, hiding the video's controls until Reset", async () => {
+  it("zooms into the picture until Reset", async () => {
     const el = await mount("rv-player");
     const frame = () => el.renderRoot.querySelector<HTMLElement>(".frame");
     // Nothing playing: no zoom.
@@ -88,8 +93,8 @@ describe("rv-player", () => {
     await el.play(item("a"), 0);
     await el.updateComplete;
     const [a] = videos(el);
-    a.focus();
-    a.dispatchEvent(new KeyboardEvent("keydown", { key: "+", bubbles: true, composed: true }));
+    frame()?.focus();
+    frame()?.dispatchEvent(new KeyboardEvent("keydown", { key: "+", bubbles: true, composed: true }));
     await el.updateComplete;
     expect(el.zoomed).toBe(true);
     // The transform is on the layer holding both videos. A drag's picture is over the layer, not
@@ -99,17 +104,16 @@ describe("rv-player", () => {
     expect(frame()?.style.getPropertyValue(ZOOM_VAR)).toBe(transform);
     expect(el.renderRoot.querySelector('.zoom slot[name="over"]')).toBeNull();
     expect(el.renderRoot.querySelector('.frame > slot[name="over"]')).not.toBeNull();
-    expect(a.controls).toBe(false);
     const pill = el.renderRoot.querySelector(".zoom-pill");
     expect(pill?.textContent).toContain("1.3×");
-    // The keyboard goes to Reset, as the video's controls are gone.
     const reset = el.renderRoot.querySelector<HTMLButtonElement>(".zoom-pill button");
-    expect(el.shadowRoot?.activeElement).toBe(reset);
+    expect(reset?.title).toBe("Reset zoom");
+    reset?.focus();
     reset?.click();
+    await el.updateComplete;
     await el.updateComplete;
     expect(el.zoomed).toBe(false);
     expect(frame()?.style.getPropertyValue(ZOOM_VAR)).toBe("none");
-    expect(a.controls).toBe(true);
     expect(el.renderRoot.querySelector(".zoom-pill")).toBeNull();
     // Stopping forgets the zoom.
     a.dispatchEvent(new KeyboardEvent("keydown", { key: "+", bubbles: true, composed: true }));
@@ -117,6 +121,105 @@ describe("rv-player", () => {
     el.stop();
     await el.updateComplete;
     expect(el.zoomed).toBe(false);
+  });
+
+  it("draws its own chrome: number, name, state, Sound and Full screen", async () => {
+    const el = await mount("rv-player");
+    el.cameraName = "Front Yard";
+    el.number = 2;
+    el.poster = { url: "/thumb/1", caption: "20:58 Person · 1:25" };
+    await el.updateComplete;
+    const requests = collect(el, "rv-play-request");
+    // Idle: the chosen event's picture, what it is, and one Play.
+    expect(el.renderRoot.querySelector<HTMLImageElement>("img.poster")?.getAttribute("src")).toBe("/thumb/1");
+    expect(el.renderRoot.querySelector(".caption")?.textContent).toBe("20:58 Person · 1:25");
+    expect(el.renderRoot.querySelector(".empty")).toBeNull();
+    el.renderRoot.querySelector<HTMLButtonElement>(".big-play")?.click();
+    expect(requests).toHaveLength(1);
+    expect(el.renderRoot.querySelector(".board-num")?.textContent).toBe("2");
+    expect(el.renderRoot.querySelector(".name")?.textContent).toBe("Front Yard");
+    // A start on its way (the page fetches the recording): "Starting" at once, the picture kept.
+    el.starting = true;
+    await el.updateComplete;
+    expect(el.renderRoot.querySelector(".state")?.textContent).toBe("Starting");
+    expect(el.renderRoot.querySelector(".big-play")).toBeNull();
+    expect(el.renderRoot.querySelector("img.poster")).not.toBeNull();
+
+    const button = (label: string) => el.renderRoot.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
+    // Every button says what it does.
+    for (const b of el.renderRoot.querySelectorAll<HTMLButtonElement>(".buttons button")) expect(b.title).not.toBe("");
+    expect(el.muted).toBe(true);
+    button("Sound on")?.click();
+    await el.updateComplete;
+    expect(el.muted).toBe(false);
+    expect(button("Sound off")?.getAttribute("aria-pressed")).toBe("true");
+    button("Sound off")?.click();
+    expect(el.muted).toBe(true);
+    // Full screen: the window from the top layer where the browser has none (happy-dom).
+    button("Full screen")?.click();
+    await el.updateComplete;
+    expect(el.full).toBe(true);
+    expect(button("Exit full screen")).not.toBeNull();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await el.updateComplete;
+    expect(el.full).toBe(false);
+  });
+
+  it("plays and pauses with a press on the picture, and goes full screen with a double click", async () => {
+    const el = await mount("rv-player");
+    const frame = el.renderRoot.querySelector<HTMLElement>(".frame");
+    const requests = collect(el, "rv-play-request");
+    // Nothing loaded: a press asks the page to start.
+    frame?.click();
+    expect(requests).toHaveLength(1);
+    await el.play(item("a"), 0);
+    const [a] = videos(el);
+    a.dispatchEvent(new Event("playing"));
+    await el.updateComplete;
+    const pause = vi.spyOn(a, "pause");
+    frame?.click();
+    expect(pause).toHaveBeenCalled();
+    // A press on one of its buttons is the button's.
+    pause.mockClear();
+    el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="Sound on"]')?.click();
+    expect(pause).not.toHaveBeenCalled();
+    frame?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, composed: true }));
+    await el.updateComplete;
+    expect(el.full).toBe(true);
+    el.exitFull();
+  });
+
+  it("fades its chrome while playing untouched, and brings it back on a move", async () => {
+    vi.useFakeTimers();
+    const el = await mount("rv-player");
+    await el.play(item("a"), 0);
+    const [a] = videos(el);
+    a.dispatchEvent(new Event("playing"));
+    await el.updateComplete;
+    const frame = () => el.renderRoot.querySelector<HTMLElement>(".frame");
+    expect(frame()?.classList.contains("quiet")).toBe(false);
+    vi.advanceTimersByTime(CHROME_IDLE_MS + 10);
+    await el.updateComplete;
+    expect(frame()?.classList.contains("quiet")).toBe(true);
+    frame()?.dispatchEvent(new PointerEvent("pointermove", { bubbles: true }));
+    await el.updateComplete;
+    expect(frame()?.classList.contains("quiet")).toBe(false);
+    // Paused: it stays.
+    a.dispatchEvent(new Event("pause"));
+    await el.updateComplete;
+    vi.advanceTimersByTime(CHROME_IDLE_MS + 10);
+    await el.updateComplete;
+    expect(frame()?.classList.contains("quiet")).toBe(false);
+    expect(el.renderRoot.querySelector(".state")?.textContent).toBe("Paused");
+  });
+
+  it("says a note over the picture in two lines", () => {
+    const host = document.createElement("div");
+    render(noteLines("Fetching the recording from the doorbell: 12 of 40 s"), host);
+    expect(host.querySelector(".what")?.textContent).toBe("Fetching the recording from the doorbell");
+    expect(host.querySelector(".small")?.textContent).toBe("12 of 40 s");
+    render(noteLines("Waiting"), host);
+    expect(host.querySelector(".small")).toBeNull();
   });
 
   it("keeps a play() the browser refused, and tries again when asked", async () => {

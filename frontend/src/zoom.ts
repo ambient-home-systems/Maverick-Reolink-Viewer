@@ -107,7 +107,7 @@ export interface ZoomOptions {
 
 /**
  * Zoom on a host: `bind` the surface that takes the gestures (the picture's
- * box) and the layer that moves; the host renders `pill()` and reads `zoomed`.
+ * box) and the layer that moves; the host renders its label and reads `zoomed`.
  * The layer's transform is set directly as the gestures move; the host
  * updates only when the zoom changes.
  */
@@ -121,6 +121,8 @@ export class ZoomController implements ReactiveController {
   private _pan: { x: number; y: number; zoom: Zoom } | undefined;
   private _lastTap: { at: number; x: number; y: number } | undefined;
   private _moved = false;
+  /** The last press was a gesture of ours (a pinch, a pan, a double tap's zoom), not a click. */
+  private _gestured = false;
   /** The scale when Safari's pinch began. */
   private _gestureFrom: number | undefined;
 
@@ -133,6 +135,11 @@ export class ZoomController implements ReactiveController {
 
   get zoomed(): boolean {
     return this.zoom.scale > 1;
+  }
+
+  /** Whether the press that just ended was a gesture of ours: its click is not the host's. */
+  get gestured(): boolean {
+    return this._gestured;
   }
 
   hostDisconnected(): void {
@@ -258,6 +265,7 @@ export class ZoomController implements ReactiveController {
 
   private readonly _onDown = (e: PointerEvent): void => {
     if (!this._options.enabled() || this._onControl(e)) return;
+    if (this._pointers.size === 0) this._gestured = false;
     this._pointers.set(e.pointerId, this._point(e));
     this._moved = false;
     if (this._pointers.size === 2) {
@@ -302,12 +310,16 @@ export class ZoomController implements ReactiveController {
       const cx = (this._pinch.mid.x - start.x) / start.scale;
       const cy = (this._pinch.mid.y - start.y) / start.scale;
       this._moved = true;
+      this._gestured = true;
       this._set(clampZoom({ scale, x: mid.x - cx * scale, y: mid.y - cy * scale }, box, content));
       e.preventDefault();
     } else if (this._pan) {
       const dx = p.x - this._pan.x;
       const dy = p.y - this._pan.y;
-      if (Math.abs(dx) + Math.abs(dy) > 3) this._moved = true;
+      if (Math.abs(dx) + Math.abs(dy) > 3) {
+        this._moved = true;
+        this._gestured = true;
+      }
       this._set({
         ...this._pan.zoom,
         x: this._pan.zoom.x + dx,
@@ -339,6 +351,7 @@ export class ZoomController implements ReactiveController {
       this._lastTap = undefined;
       const box = this._box();
       if (!box) return;
+      this._gestured = true;
       if (this.zoomed) this.reset();
       else this._set(zoomAt(this.zoom, ZOOM_TAP, p.x, p.y, box, this._options.content()));
       e.preventDefault();
@@ -406,7 +419,10 @@ export class ZoomController implements ReactiveController {
   };
 }
 
-/** The zoom's pill: its level, and a reset (each host places it). */
+/**
+ * The zoom's label: its level, and a reset (each host places it). A square
+ * label on the ink veil, as a tile's state is.
+ */
 export const zoomStyles = css`
   .zoom-pill {
     position: absolute;
@@ -417,28 +433,34 @@ export const zoomStyles = css`
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 4px 4px 4px 12px;
-    border-radius: 999px;
-    background: rgba(17, 20, 24, 0.82);
-    color: #fff;
-    font-family: var(--rv-font, sans-serif);
-    font-size: 13px;
+    padding: 2px 4px 2px 8px;
+    border-radius: 0;
+    background: var(--rv-board-veil);
+    color: var(--rv-on-board);
+    font-family: var(--rv-font-cond);
+    font-size: 15px;
     font-weight: 600;
+    line-height: 1;
     font-variant-numeric: tabular-nums;
   }
   .zoom-pill button {
     min-height: 28px;
-    padding: 0 10px;
-    border: 0;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.16);
-    color: #fff;
-    font: inherit;
+    padding: 0 8px;
+    border: 1px solid var(--rv-board-rule);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--rv-on-board);
+    font-family: var(--rv-font);
+    font-size: 13px;
+    font-weight: 500;
     cursor: pointer;
   }
+  .zoom-pill button:hover:not(:disabled) {
+    background: var(--rv-board-button-hover);
+  }
   .zoom-pill button:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 1px;
+    outline: 2px solid var(--rv-on-board);
+    outline-offset: 2px;
   }
 `;
 
@@ -455,7 +477,7 @@ export function wheelFactor(e: Pick<WheelEvent, "deltaY" | "deltaMode">): number
   return Math.exp(-delta / 100);
 }
 
-/** The pill's text: the level, one decimal. */
+/** The zoom label's text: the level, one decimal. */
 export function zoomLabel(zoom: Zoom): string {
   return `${zoom.scale.toFixed(1)}×`;
 }

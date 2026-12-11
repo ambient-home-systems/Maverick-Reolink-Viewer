@@ -1,6 +1,6 @@
 import { a as e, i as t, n, o as r, r as i } from "./lit-Bq4i85ev.js";
-import { F as a, L as o, Mt as s, N as c, R as l, St as u, X as d, Z as f, _t as p, d as m, h, kt as g, m as _, st as v, wt as y, xt as b } from "./live-YEN98qPF.js";
-import { $ as x, H as ee, J as S, V as C, c as w, et as T, i as E, l as D, o as O, tt as k } from "./home--_Is8ceP.js";
+import { $ as a, B as o, Dt as s, Ft as c, I as l, Mt as u, R as d, Tt as f, V as p, _ as m, bt as h, et as g, g as _, p as v, ut as y, wt as b } from "./live-BJWvNC2p.js";
+import { $ as x, H as ee, J as S, V as C, c as w, et as T, i as E, l as D, o as O, tt as k } from "./home-CIlAd8md.js";
 import { t as A } from "./tablet-dVcWiyCf.js";
 //#region src/wall/arrange.ts
 function te(e, t) {
@@ -182,7 +182,7 @@ function H(e, t = 1) {
 	let n = /* @__PURE__ */ new Map(), r = [];
 	e.forEach((e, i) => {
 		if (!e) return;
-		let a = l(e.camera);
+		let a = p(e.camera);
 		if (!a) return;
 		let o = a.streams.sub?.encoding, s = o?.width && o.height ? `${String(o.width)}×${String(o.height)}` : void 0;
 		if (!a.streams.main && !a.streams.ext) {
@@ -277,7 +277,7 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
 		if (!t) return;
 		let n = ++this._seq;
 		try {
-			let r = await v(t, e ? { background: e } : { maxAge: G });
+			let r = await y(t, e ? { background: e } : { maxAge: G });
 			if (n !== this._seq) return;
 			this._feed = r, this._loadThumbs(t, r.events), this._loadMarks(t, r, n);
 		} catch {}
@@ -287,7 +287,7 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
 		for (let e of n) this._asked.add(D(e));
 		await Promise.all(n.map(async (t) => {
 			try {
-				let { urls: n } = await p(e, t.camera_id, [t.start], K), r = n[0]?.url;
+				let { urls: n } = await h(e, t.camera_id, [t.start], K), r = n[0]?.url;
 				r && (this._thumbs = new Map(this._thumbs).set(D(t), r));
 			} catch {}
 		}));
@@ -326,7 +326,7 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
 		let t = e.event, n = this.hass;
 		if (t) {
 			if (n && t.new) {
-				y(n, t.camera_id, t.start).catch(() => void 0);
+				s(n, t.camera_id, t.start).catch(() => void 0);
 				let e = this._feed;
 				e && (this._feed = {
 					...e,
@@ -344,17 +344,17 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
 		}
 	}
 	render() {
-		let e = this._cards, n = this.hass?.config?.time_zone, r = this._feed ? m(this._feed.now, n) : void 0;
+		let e = this._cards, n = this.hass?.config?.time_zone, r = this._feed ? v(this._feed.now, n) : void 0;
 		return t`<ul class="strip" aria-label="Latest detections">
       ${e.length ? e.map((e) => this._renderCard(e, n, r)) : t`<li class="none">${this._feed ? "No detections yet" : "Loading the latest detections…"}</li>`}
     </ul>`;
 	}
 	_renderCard(e, n, r) {
-		let { camera: a, now: o, event: s } = e, c = o ? o.types : s?.types ?? [], l = o ? o.since : s?.start ?? 0, u = E(c), f = o || r === void 0 || m(l, n) === r ? _(l, n) : h(l, n), p = o ? this.pictures[a.id]?.url : s ? this._thumbs.get(D(s)) : void 0, g = !o && s !== void 0 && this._marked.has(D(s)), v = o ? "Now" : s?.new ? "New" : void 0, y = this.numbers.get(a.id);
+		let { camera: o, now: s, event: c } = e, l = s ? s.types : c?.types ?? [], u = s ? s.since : c?.start ?? 0, d = E(l), f = s || r === void 0 || v(u, n) === r ? _(u, n) : m(u, n), p = s ? this.pictures[o.id]?.url : c ? this._thumbs.get(D(c)) : void 0, h = !s && c !== void 0 && this._marked.has(D(c)), g = s ? "Now" : c?.new ? "New" : void 0, y = this.numbers.get(o.id);
 		return t`<li>
       <button
-        class="card ${o ? "now" : ""}"
-        title=${o ? "Show it large" : "Open the recording"}
+        class="card ${s ? "now" : ""}"
+        title=${s ? "Show it large" : "Open the recording"}
         @click=${() => {
 			this._open(e);
 		}}
@@ -362,19 +362,19 @@ var U = 12e4, W = 2e4, G = 120, K = 10, q = 60474e4, J = "rv-strip-live", ae = c
         <span class="thumb">${p ? t`<img src=${p} alt="" loading="lazy" />` : i}</span>
         <span class="text">
           <span class="what">
-            ${d(O(c))} <span class="label">${u}</span>
-            ${v ? t`<span class="tag">${v}</span>` : i}
-            ${g ? t`<span class="badge unusual">Unusual</span>` : i}
+            ${a(O(l))} <span class="label">${d}</span>
+            ${g ? t`<span class="tag">${g}</span>` : i}
+            ${h ? t`<span class="badge unusual">Unusual</span>` : i}
           </span>
           <span class="where">
             ${y === void 0 ? i : t`<span class="num" aria-hidden="true">${y}</span>`}
-            <span class="name">${a.name}</span> <span class="time">${f}</span>
+            <span class="name">${o.name}</span> <span class="time">${f}</span>
           </span>
         </span>
       </button>
     </li>`;
 	}
-	static styles = [c, r`
+	static styles = [l, r`
       :host {
         display: block;
         flex: none;
@@ -512,7 +512,7 @@ function oe(e, t) {
 	return e.cameras.map((e) => e ? n.get(e) : void 0);
 }
 function se(e) {
-	let t = l(e)?.streams.sub?.encoding;
+	let t = p(e)?.streams.sub?.encoding;
 	return t?.width && t.height ? t.width / t.height : void 0;
 }
 var X = 3e3, Z = class extends n {
@@ -542,7 +542,7 @@ var X = 3e3, Z = class extends n {
 		_said: { state: !0 },
 		_over: { state: !0 }
 	};
-	_data = new a(this);
+	_data = new d(this);
 	_resize;
 	_clock;
 	_tour;
@@ -632,9 +632,9 @@ var X = 3e3, Z = class extends n {
 	}
 	async _loadLayouts(e) {
 		try {
-			this._layouts = (await u(e)).layouts;
+			this._layouts = (await f(e)).layouts;
 		} catch (e) {
-			this._layouts = [], this._error = `The saved layouts could not be read: ${s(e).message}`;
+			this._layouts = [], this._error = `The saved layouts could not be read: ${c(e).message}`;
 		}
 	}
 	get _layout() {
@@ -705,7 +705,7 @@ var X = 3e3, Z = class extends n {
 		let n = this._layout, r = this._draft.name.trim();
 		if (!r) this._error = "Give the layout a name.";
 		else try {
-			let { layout: i } = await g(t, {
+			let { layout: i } = await u(t, {
 				...n.id && !e ? { id: n.id } : {},
 				name: r,
 				grid: this._draft.grid,
@@ -720,19 +720,19 @@ var X = 3e3, Z = class extends n {
 				layout: i.id
 			});
 		} catch (e) {
-			this._error = `Could not save it: ${s(e).message}`;
+			this._error = `Could not save it: ${c(e).message}`;
 		}
 	}
 	async _delete() {
 		let e = this.hass, t = this._layout;
 		if (e && t.id) try {
-			await f(e, t.id), await this._loadLayouts(e), this._editing = !1, this._show("");
+			await g(e, t.id), await this._loadLayouts(e), this._editing = !1, this._show("");
 		} catch (e) {
-			this._error = `Could not delete it: ${s(e).message}`;
+			this._error = `Could not delete it: ${c(e).message}`;
 		}
 	}
 	get _view() {
-		let e = this._layout, t = this._editing ? this._draft.grid : e.grid, n = this._data.cameras ?? [], r = new Map(n.map((e) => [e.id, e])), i = this._order ?? te(e, C([...n]).map((e) => e.id)), { width: a, height: o } = this._size, s = (e) => e.map((e) => e ? ee(l(e)) : void 0);
+		let e = this._layout, t = this._editing ? this._draft.grid : e.grid, n = this._data.cameras ?? [], r = new Map(n.map((e) => [e.id, e])), i = this._order ?? te(e, C([...n]).map((e) => e.id)), { width: a, height: o } = this._size, s = (e) => e.map((e) => e ? ee(p(e)) : void 0);
 		if (this._alone && r.has(this._alone)) return {
 			order: i,
 			perPage: 1,
@@ -741,14 +741,14 @@ var X = 3e3, Z = class extends n {
 			shown: [r.get(this._alone)],
 			plan: L("1", [], a, o)
 		};
-		let c = t === "auto" ? Math.max(1, i.length) : L(t, [], a, o).slots.length, u = ne(i.length, c), d = Math.min(this._page, u - 1), f = i.slice(d * c, (d + 1) * c).map((e) => e ? r.get(e) : void 0);
+		let c = t === "auto" ? Math.max(1, i.length) : L(t, [], a, o).slots.length, l = ne(i.length, c), u = Math.min(this._page, l - 1), d = i.slice(u * c, (u + 1) * c).map((e) => e ? r.get(e) : void 0);
 		return {
 			order: i,
 			perPage: c,
-			pages: u,
-			page: d,
-			shown: f,
-			plan: L(t, s(f), a, o)
+			pages: l,
+			page: u,
+			shown: d,
+			plan: L(t, s(d), a, o)
 		};
 	}
 	_name(e) {
@@ -763,13 +763,13 @@ var X = 3e3, Z = class extends n {
 	async _keep(e) {
 		let t = this.hass, n = this._layout;
 		if (t && n.id) try {
-			let { layout: r } = await g(t, {
+			let { layout: r } = await u(t, {
 				...n,
 				cameras: e
 			});
 			this._layouts = (this._layouts ?? []).map((e) => e.id === r.id ? r : e);
 		} catch (e) {
-			this._error = `Could not keep the new order: ${s(e).message}`;
+			this._error = `Could not keep the new order: ${c(e).message}`;
 		}
 	}
 	_enlarge(e) {
@@ -835,7 +835,7 @@ var X = 3e3, Z = class extends n {
           ></rv-wall-strip>` : i}
       <p class="said" role="status" aria-live="polite">${this._said}</p>`;
 	}
-	_renderBar(e, n, r, a) {
+	_renderBar(e, n, r, o) {
 		return t`<div class="bar">
         <select
           aria-label="Layout"
@@ -854,7 +854,7 @@ var X = 3e3, Z = class extends n {
 			this._enlarge(0);
 		}}
             >
-              ${d("chevronBack")}Back to the layout
+              ${a("chevronBack")}Back to the layout
             </button>` : i}
         ${this._order && !e.id ? t`<span class="note">Save it as a layout to keep this order</span>` : i}
         ${r ? t`<span class="note">No layout “${this.layoutId}”: every camera instead</span>` : i}
@@ -875,16 +875,16 @@ var X = 3e3, Z = class extends n {
 			this._editing ? this._editing = !1 : this._edit();
 		}}
         >
-          Layout${d("chevronDown")}
+          Layout${a("chevronDown")}
         </button>
-        ${a ? this._renderFullButton() : i}
+        ${o ? this._renderFullButton() : i}
         <button
           class="text with-icon"
           @click=${() => {
 			T("board"), S(this, { view: "live" });
 		}}
         >
-          ${d("close")}Board
+          ${a("close")}Board
         </button>
       </div>`;
 	}
@@ -897,7 +897,7 @@ var X = 3e3, Z = class extends n {
 			this._goPage(e.page - 1);
 		}}
       >
-        ${d("chevronBack")}
+        ${a("chevronBack")}
       </button>
       <span>${e.page + 1} / ${e.pages}</span>
       <button
@@ -907,7 +907,7 @@ var X = 3e3, Z = class extends n {
 			this._goPage(e.page + 1);
 		}}
       >
-        ${d("chevron")}
+        ${a("chevron")}
       </button>
     </span>`;
 	}
@@ -918,7 +918,7 @@ var X = 3e3, Z = class extends n {
 			this._toggleFull();
 		}}
     >
-      ${d(this._wallFull ? "exitFull" : "enterFull")}${this._wallFull ? "Exit full screen" : "Full screen"}
+      ${a(this._wallFull ? "exitFull" : "enterFull")}${this._wallFull ? "Exit full screen" : "Full screen"}
     </button>`;
 	}
 	_renderCardBar(e, n, r, a) {
@@ -931,17 +931,17 @@ var X = 3e3, Z = class extends n {
     </div>` : i;
 	}
 	_renderCells(e, n, r, a, s, c) {
-		let u = this._editing ? this._draft.grid : this._layout.grid, d = e.slots.map((t, i) => {
+		let l = this._editing ? this._draft.grid : this._layout.grid, u = e.slots.map((t, i) => {
 			let o = n[i];
 			if (!o) return;
-			let s = R(e, t, r, a), c = this._alone ? "alone on the screen" : (u === "1+5" || u === "1+7") && i === 0 ? "the large slot" : void 0;
+			let s = R(e, t, r, a), c = this._alone ? "alone on the screen" : (l === "1+5" || l === "1+7") && i === 0 ? "the large slot" : void 0;
 			return {
 				camera: o,
 				...s,
 				fit: z(se(o), s),
 				...c ? { large: c } : {}
 			};
-		}), f = H(d, globalThis.devicePixelRatio || 1);
+		}), d = H(u, globalThis.devicePixelRatio || 1);
 		return t`<div
       class="cells"
       style=${`grid-template-columns: repeat(${String(e.cols)}, minmax(0, 1fr)); grid-template-rows: repeat(${String(e.rows)}, minmax(0, 1fr))`}
@@ -950,10 +950,10 @@ var X = 3e3, Z = class extends n {
 		}}
     >
       ${e.slots.map((r, a) => {
-			let u = `grid-column: ${String(r.col + 1)} / span ${String(r.cols)}; grid-row: ${String(r.row + 1)} / span ${String(r.rows)}`, p = n[a], m = this._view, h = m.page * m.perPage + a, g = p?.name ?? "Empty cell", _ = p ? s.get(p.id) : void 0, v = this._alone ? "alone on the screen" : `cell ${String(a + 1)} of ${String(e.slots.length)}`;
+			let l = `grid-column: ${String(r.col + 1)} / span ${String(r.cols)}; grid-row: ${String(r.row + 1)} / span ${String(r.rows)}`, f = n[a], m = this._view, h = m.page * m.perPage + a, g = f?.name ?? "Empty cell", _ = f ? s.get(f.id) : void 0, v = this._alone ? "alone on the screen" : `cell ${String(a + 1)} of ${String(e.slots.length)}`;
 			return t`<div
           class="cell ${this._picked === h ? "picked" : ""} ${this._over === a ? "over" : ""}"
-          style=${u}
+          style=${l}
           data-slot=${a}
           tabindex=${this._focus === a ? "0" : "-1"}
           aria-label=${`${g}, ${v}${_ ? `, now: ${E(_.types)}` : ""}`}
@@ -987,19 +987,19 @@ var X = 3e3, Z = class extends n {
 				this._dragged = void 0, n !== void 0 && Number.isInteger(n) && this._swap(n, h);
 			}}
         >
-          ${p ? t`<rv-live-tile
+          ${f ? t`<rv-live-tile
                 fill
-                .fit=${d[a]?.fit ?? "cover"}
-                .tileHd=${f.get(p.id)}
-                .number=${c.get(p.id)}
+                .fit=${u[a]?.fit ?? "cover"}
+                .tileHd=${d.get(f.id)}
+                .number=${c.get(f.id)}
                 .hass=${this.hass}
-                .camera=${p}
-                .connection=${l(p)}
-                .image=${this._data.images[p.id]}
+                .camera=${f}
+                .connection=${p(f)}
+                .image=${this._data.images[f.id]}
                 .iceServers=${this._data.iceServers}
-                .warm=${o(this.hass, p)}
-                .suspended=${this._full !== void 0 && this._full !== p.id || this._asleep}
-                .controls=${this._controls(p)}
+                .warm=${o(this.hass, f)}
+                .suspended=${this._full !== void 0 && this._full !== f.id || this._asleep}
+                .controls=${this._controls(f)}
                 .detecting=${_ ? {
 				label: E(_.types),
 				icon: O(_.types)
@@ -1008,7 +1008,7 @@ var X = 3e3, Z = class extends n {
           ${this._arranging ? t`<button
                 class="pick"
                 aria-pressed=${this._picked === h ? "true" : "false"}
-                aria-label=${p ? `Move ${p.name}` : `Empty cell ${String(a + 1)}`}
+                aria-label=${f ? `Move ${f.name}` : `Empty cell ${String(a + 1)}`}
                 @click=${() => {
 				this._tap(a);
 			}}
@@ -1122,7 +1122,7 @@ var X = 3e3, Z = class extends n {
       </p>
     </form>`;
 	}
-	static styles = [c, r`
+	static styles = [l, r`
       :host {
         display: flex;
         flex-direction: column;

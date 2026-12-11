@@ -293,6 +293,7 @@ export class RvPlaybackView extends LitElement {
           .offline=${playbackOffline(device)}
           .storage=${node.recordings?.storage ?? null}
           .recorder=${playbackRecorder(device)}
+          .number=${this.cameras.find((c) => c.id === node.id)?.number}
           >${this._renderPicker("picker")}</rv-playback
         >`,
       );

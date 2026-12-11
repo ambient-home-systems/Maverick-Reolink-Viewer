@@ -1,12 +1,12 @@
 import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
-import { Mt as i, N as a, X as o, et as s, tt as c } from "./live-YEN98qPF.js";
-import { J as l } from "./home--_Is8ceP.js";
+import { $ as i, Ft as a, I as o, it as s, rt as c } from "./live-BJWvNC2p.js";
+import { J as l } from "./home-CIlAd8md.js";
 import { n as u } from "./format-PkS7ugEv.js";
 import { l as d, u as f } from "./source-acCR2Ebp.js";
 //#region src/components/device-page.ts
 var p = {
-	overview: () => import("./overview-D2G_FrQU.js"),
-	settings: () => import("./settings-Ctp-NeBo.js")
+	overview: () => import("./overview-GZKunSuC.js"),
+	settings: () => import("./settings-BsNmrVdW.js")
 }, m = 1e3, h = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
@@ -50,7 +50,7 @@ var p = {
 	}
 	_loadTab(e) {
 		e !== "live" && (this._tabError = void 0, p[e]().catch((e) => {
-			this._tabError = i(e).message;
+			this._tabError = a(e).message;
 		}));
 	}
 	updated() {
@@ -65,12 +65,12 @@ var p = {
 		let n = ++this._loadSeq;
 		e || (this._device = void 0, this._error = void 0);
 		try {
-			let [e, r] = await Promise.all([c(t, this.deviceId), s(t)]);
+			let [e, r] = await Promise.all([s(t, this.deviceId), c(t)]);
 			if (n !== this._loadSeq) return;
 			this._catalog = r, this._device = e, this._error = void 0, this._watched = d(e);
 		} catch (e) {
 			if (n !== this._loadSeq) return;
-			this._error = i(e).message;
+			this._error = a(e).message;
 		}
 	}
 	_subscribeRegistry(e) {
@@ -89,7 +89,7 @@ var p = {
       <div class="header">
         <button class="text with-icon back" @click=${() => {
 			l(this, { view: "list" });
-		}}>${o("back")}All devices</button>
+		}}>${i("back")}All devices</button>
       </div>
       ${this._error ? e`<div class="banner error" role="alert">Could not load the device: ${this._error}</div>` : r}
       ${n ? e`<div class="title">
@@ -104,7 +104,7 @@ var p = {
 			});
 		}}
                   >
-                    ${o("recordings")}Recordings
+                    ${i("recordings")}Recordings
                   </button>` : r}
               <p class="kind muted">${_(t)}</p>
             </div>
@@ -160,7 +160,7 @@ var p = {
             </div>` : this._error ? r : e`<p class="muted">Loading…</p>`}
     `;
 	}
-	static styles = [a, n`
+	static styles = [o, n`
       :host {
         display: flex;
         flex-direction: column;

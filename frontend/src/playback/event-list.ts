@@ -21,6 +21,7 @@ export class RvEventList extends LitElement {
     thumbs: { attribute: false },
     current: { attribute: false },
     playing: { attribute: false },
+    starting: { attribute: false },
     timeZone: { attribute: false },
     _shown: { state: true },
   };
@@ -31,6 +32,8 @@ export class RvEventList extends LitElement {
   declare current: number | undefined;
   /** A recording is loaded at `current` (else the row there is only selected). */
   declare playing: boolean;
+  /** A start is on its way at `current`: the row says "Starting". */
+  declare starting: boolean;
   declare timeZone: string | undefined;
   declare _shown: number;
 
@@ -39,6 +42,7 @@ export class RvEventList extends LitElement {
     this.events = [];
     this.thumbs = new Map();
     this.playing = false;
+    this.starting = false;
     this._shown = PAGE;
   }
 
@@ -90,7 +94,7 @@ export class RvEventList extends LitElement {
           ${icon(pictogram(event.types))}<span class="label">${label}</span>
         </span>
         <span class="meta">
-          ${active ? html`<span class="tag">${this.playing ? "Playing" : "Selected"}</span>` : nothing}
+          ${active ? html`<span class="tag">${this.starting ? "Starting" : this.playing ? "Playing" : "Selected"}</span>` : nothing}
           <span>${formatLength(event.end - event.start)}</span>
           ${event.ambiguous
             ? html`<span title="Recorded in the hour repeated when clocks went back">time ±1 h</span>`

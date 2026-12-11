@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
-import { Mt as i, N as a, X as o, bt as s, h as c, n as l, ot as u } from "./live-YEN98qPF.js";
-import { J as d, Q as f } from "./home--_Is8ceP.js";
+import { $ as i, Ct as a, Ft as o, I as s, _ as c, lt as l, n as u } from "./live-BJWvNC2p.js";
+import { J as d, Q as f } from "./home-CIlAd8md.js";
 import { n as p } from "./format-PkS7ugEv.js";
 //#region src/components/learning-check.ts
 var m = (e, t) => `${e.toLocaleString("en-US")} ${t}${e === 1 ? "" : "s"}`, h = (e) => e.replace(/_/g, " ");
@@ -98,9 +98,9 @@ var v = class extends t {
 	async _load(e) {
 		this._read = !0;
 		try {
-			this._state = await u(e);
+			this._state = await l(e);
 		} catch (e) {
-			this._state = { error: i(e).message };
+			this._state = { error: o(e).message };
 		}
 	}
 	render() {
@@ -115,13 +115,13 @@ var v = class extends t {
 		if (e) {
 			this._check = "running";
 			try {
-				let t = await s(e), n = e.config?.time_zone, r = this._state, i = g(t, n, new Map(r !== "loading" && !("error" in r) && r.enabled ? r.cameras.map((e) => [e.id, e.name]) : []));
+				let t = await a(e), n = e.config?.time_zone, r = this._state, i = g(t, n, new Map(r !== "loading" && !("error" in r) && r.enabled ? r.cameras.map((e) => [e.id, e.name]) : []));
 				this._check = {
 					lines: i,
 					report: _(i, Date.now(), n)
 				};
 			} catch (e) {
-				this._check = { error: i(e).message };
+				this._check = { error: o(e).message };
 			}
 		}
 	}
@@ -140,7 +140,7 @@ var v = class extends t {
         ${typeof t == "object" && "report" in t ? e`<button
               class="text"
               @click=${async () => {
-			f(this, await l(t.report) ? "Report copied" : "Could not copy the report", "info");
+			f(this, await u(t.report) ? "Report copied" : "Could not copy the report", "info");
 		}}
             >
               Copy the report
@@ -257,7 +257,7 @@ var v = class extends t {
         it has seen since against that.
       </p>`;
 	}
-	static styles = [a, n`
+	static styles = [s, n`
       :host {
         display: block;
       }
@@ -447,7 +447,7 @@ var E = class extends t {
       </ul>`;
 	}
 	_renderCamera(t, n) {
-		let i = n ? t.connections.find((e) => e.host_id === n.id)?.channel : void 0, a = n !== void 0 && t.connections.some((e) => e.via === "direct"), s = this.cameras.find((e) => e.id === t.id)?.number, c = [a ? "Also added directly" : void 0, t.primary_view === "snapshot" ? "Snapshots only" : void 0].filter((e) => e !== void 0);
+		let a = n ? t.connections.find((e) => e.host_id === n.id)?.channel : void 0, o = n !== void 0 && t.connections.some((e) => e.via === "direct"), s = this.cameras.find((e) => e.id === t.id)?.number, c = [o ? "Also added directly" : void 0, t.primary_view === "snapshot" ? "Snapshots only" : void 0].filter((e) => e !== void 0);
 		return e`<li>
       <button
         class="row"
@@ -461,14 +461,14 @@ var E = class extends t {
       >
         <span class="plat-cell">${s === void 0 ? r : e`<span class="plat" aria-hidden="true">${s}</span>`}</span>
         <span class="name">${t.name ?? "Camera"}</span>
-        <span class="ch muted">${i == null ? "Direct" : `Ch ${String(i + 1)}`}</span>
+        <span class="ch muted">${a == null ? "Direct" : `Ch ${String(a + 1)}`}</span>
         <span class="model muted">${t.model ?? ""}</span>
         <span class="state">${D(t)}${c.length ? e`<span class="flags muted">${c.join(" · ")}</span>` : r}</span>
-        ${o("chevron")}
+        ${i("chevron")}
       </button>
     </li>`;
 	}
-	static styles = [a, n`
+	static styles = [s, n`
       :host {
         display: flex;
         flex-direction: column;

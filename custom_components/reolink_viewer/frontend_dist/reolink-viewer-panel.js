@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
-import { Mt as i, N as a, P as o, Pt as s, X as c, b as l, et as u, lt as d, m as f, nt as p, t as m, v as h, x as g, y as _ } from "./live-YEN98qPF.js";
-import { B as v, G as y, K as b, W as x, X as S, Z as C, at as w, ct as T, it as E, lt as D, n as O, nt as k, ot as A, q as j, r as M, rt as N, st as P, t as F, tt as I } from "./home--_Is8ceP.js";
+import { $ as i, C as a, Ft as o, I as s, L as c, Lt as l, S as u, at as d, b as f, ft as p, g as m, rt as h, t as g, x as _ } from "./live-BJWvNC2p.js";
+import { B as v, G as y, K as b, W as x, X as S, Z as C, at as w, ct as T, it as E, lt as D, n as O, nt as k, ot as A, q as j, r as M, rt as N, st as P, t as F, tt as I } from "./home-CIlAd8md.js";
 //#region src/reolink-viewer-panel.ts
 var L = {
 	live: "Live",
@@ -42,7 +42,7 @@ var L = {
 		});
 	}
 	connectedCallback() {
-		super.connectedCallback(), m(import.meta.url), this._route = this._start(this._fromHash()), window.addEventListener("hashchange", this._onHashChange), this._tick();
+		super.connectedCallback(), g(import.meta.url), this._route = this._start(this._fromHash()), window.addEventListener("hashchange", this._onHashChange), this._tick();
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), window.removeEventListener("hashchange", this._onHashChange), clearTimeout(this._toastTimer), clearTimeout(this._clockTimer);
@@ -56,12 +56,12 @@ var L = {
 		if (this.toggleAttribute("dark", this.hass?.themes?.darkMode === !0), e.has("_route")) {
 			let e = this._route.view;
 			this._viewError = void 0, F(e).catch((t) => {
-				this._route.view === e && (this._viewError = i(t).message);
+				this._route.view === e && (this._viewError = o(t).message);
 			});
 		}
 	}
 	updated(e) {
-		if (e.has("hass") && this.hass && !this._devices && !this._loading && (this._load(), u(this.hass).catch(() => void 0)), e.get("_route") !== void 0 && !this.shadowRoot?.activeElement) {
+		if (e.has("hass") && this.hass && !this._devices && !this._loading && (this._load(), h(this.hass).catch(() => void 0)), e.get("_route") !== void 0 && !this.shadowRoot?.activeElement) {
 			let e = document.activeElement;
 			(!e || e === document.body) && this.shadowRoot?.querySelector("main")?.focus({ preventScroll: !0 });
 		}
@@ -102,11 +102,11 @@ var L = {
 		if (this.hass) {
 			this._loading = !0;
 			try {
-				this._devices = await p(this.hass), this._loadError = void 0, !this._board.length && !this._devices.degraded && d(this.hass).then(({ cameras: e }) => {
+				this._devices = await d(this.hass), this._loadError = void 0, !this._board.length && !this._devices.degraded && p(this.hass).then(({ cameras: e }) => {
 					this._board.length || (this._board = v(e));
-				}).catch(() => void 0), !this._warmed && !this._devices.degraded && (this._warmed = !0, s(this.hass).catch(() => void 0));
+				}).catch(() => void 0), !this._warmed && !this._devices.degraded && (this._warmed = !0, l(this.hass).catch(() => void 0));
 			} catch (e) {
-				this._loadError = i(e).message;
+				this._loadError = o(e).message;
 			} finally {
 				this._loading = !1;
 			}
@@ -125,7 +125,7 @@ var L = {
           ${this._renderTab("Devices", { view: "list" }, t.view === "list" || t.view === "device" || t.view === "live-check")}
         </nav>
         <time class="clock" aria-label="Time">
-          ${f(this._now, this.hass?.config?.time_zone)}
+          ${m(this._now, this.hass?.config?.time_zone)}
         </time>
       </header>
       <main
@@ -137,7 +137,7 @@ var L = {
             <span>${this._toast.message}</span>
             <button class="dismiss" aria-label="Dismiss" @click=${() => {
 			this._toast = void 0;
-		}}>${c("close")}</button>
+		}}>${i("close")}</button>
           </div>` : r}
     `;
 	}
@@ -159,7 +159,7 @@ var L = {
         <button
           @click=${() => {
 			this._viewError = void 0, F(t.view).catch((e) => {
-				this._viewError = i(e).message;
+				this._viewError = o(e).message;
 			});
 		}}
         >
@@ -198,7 +198,7 @@ var L = {
 			case "list": return e`<div class="heading">
             <h1>Devices</h1>
             <button class="text with-icon" @click=${() => void this._load()} ?disabled=${this._loading}>
-              ${c("refresh")}Refresh
+              ${i("refresh")}Refresh
             </button>
           </div>
           ${this._renderBanner()}
@@ -212,7 +212,7 @@ var L = {
 		return e`<div>
       <button class="text with-icon back" @click=${() => {
 			this.navigate({ view: "list" });
-		}}>${c("back")}All devices</button>
+		}}>${i("back")}All devices</button>
     </div>`;
 	}
 	_renderBanner() {
@@ -234,7 +234,7 @@ var L = {
       <p>${t.advice}</p>
       <div class="actions">
         <button class="check" @click=${() => void this._load()} ?disabled=${this._loading}>
-          ${c("refresh")}${this._loading ? "Checking…" : "Check again"}
+          ${i("refresh")}${this._loading ? "Checking…" : "Check again"}
         </button>
         ${N(t.kind)}
       </div>
@@ -257,7 +257,7 @@ var L = {
 		}}
       >
         <span class="what"><span class="name">${t}</span><span class="muted">${n}</span></span>
-        ${c("chevron")}
+        ${i("chevron")}
       </button>
     </li>`)("Live check", "How quickly each camera's live video starts on this device. Takes a few minutes.", { view: "live-check" })}
       </ul>
@@ -273,7 +273,7 @@ var L = {
 	}
 	_renderThisDevice() {
 		let t = (t, n, r) => {
-			let i = h({
+			let i = f({
 				where: t,
 				why: ""
 			}).hd;
@@ -283,7 +283,7 @@ var L = {
           <select
             aria-label=${n}
             @change=${(e) => {
-				l(t, e.target.value === "hd"), this.requestUpdate();
+				u(t, e.target.value === "hd"), this.requestUpdate();
 			}}
           >
             <option value="hd" ?selected=${i}>${r[0]}</option>
@@ -303,7 +303,7 @@ var L = {
             type="checkbox"
             .checked=${_()}
             @change=${(e) => {
-			g(e.target.checked), this.requestUpdate();
+			a(e.target.checked), this.requestUpdate();
 		}}
           />
           <span
@@ -332,7 +332,7 @@ var L = {
 		let t = (t, n, r) => e`<li>
       <a class="row" href=${w(r)} target="_blank" rel="noopener noreferrer">
         <span class="what"><span class="name">${t}</span><span class="muted">${n}</span></span>
-        ${c("external")}
+        ${i("external")}
       </a>
     </li>`;
 		return e`<section class="card">
@@ -346,8 +346,8 @@ var L = {
     </section>`;
 	}
 	static styles = [
-		o,
-		a,
+		c,
+		s,
 		n`
       :host {
         display: flex;
