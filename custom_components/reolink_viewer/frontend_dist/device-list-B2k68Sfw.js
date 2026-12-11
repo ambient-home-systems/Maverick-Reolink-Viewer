@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
 import { Mt as i, N as a, X as o, bt as s, h as c, n as l, ot as u } from "./live-YEN98qPF.js";
-import { J as d, Q as f } from "./home-B8wwKOdy.js";
+import { J as d, Q as f } from "./home--_Is8ceP.js";
 import { n as p } from "./format-PkS7ugEv.js";
 //#region src/components/learning-check.ts
 var m = (e, t) => `${e.toLocaleString("en-US")} ${t}${e === 1 ? "" : "s"}`, h = (e) => e.replace(/_/g, " ");

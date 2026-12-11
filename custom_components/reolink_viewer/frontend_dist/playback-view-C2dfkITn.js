@@ -1,11 +1,11 @@
 import { i as e, n as t, o as n, r, t as i } from "./lit-Bq4i85ev.js";
 import { Mt as a, N as o, j as s, tt as c } from "./live-YEN98qPF.js";
-import { J as l, U as u, Y as d } from "./home-B8wwKOdy.js";
+import { J as l, U as u, Y as d } from "./home--_Is8ceP.js";
 import { a as f, c as p, i as m, l as h, n as g, o as _, r as v, s as y, t as b, u as x } from "./source-acCR2Ebp.js";
 //#region src/components/playback-view.ts
 var S = {
-	playback: () => import("./playback-B2G2wtn5.js").then((e) => e.t),
-	pictures: () => import("./event-pictures-BHFSvD7i.js")
+	playback: () => import("./playback-D0cSGON7.js").then((e) => e.t),
+	pictures: () => import("./event-pictures-Btz3RzCt.js")
 }, C = 1e3, w = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
@@ -23,6 +23,8 @@ var S = {
 	_loadSeq = 0;
 	_unsubRegistry;
 	_reloadTimer;
+	_pickerFocused = !1;
+	_picker;
 	constructor() {
 		super(), this.cameras = [], this.addEventListener(u, (e) => {
 			this._date = e.detail.date;
@@ -58,8 +60,16 @@ var S = {
 			e && this._loadShown(e), e === "playback" && this.cameraId && _(this.cameraId);
 		}
 	}
+	update(e) {
+		let t = this.renderRoot?.activeElement;
+		this._pickerFocused = t?.getAttribute("role") === "radio", super.update(e);
+	}
 	updated() {
 		this._renderedStates = this.hass?.states;
+		let e = this.renderRoot.querySelector(".picker");
+		if (!e) return;
+		let t = e.querySelector("[aria-checked=\"true\"]");
+		this._pickerFocused && !e.contains(this.renderRoot.activeElement) && e.querySelector("[tabindex=\"0\"]")?.focus(), e !== this._picker && (this._picker = e, t && e.scrollWidth > e.clientWidth && (e.scrollLeft = t.offsetLeft - (e.clientWidth - t.offsetWidth) / 2));
 	}
 	async reload() {
 		await this._load(!0);
@@ -101,21 +111,22 @@ var S = {
 		let r = t.length - 1, i = e.key === "ArrowRight" || e.key === "ArrowDown" ? n === r ? 0 : n + 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? n === 0 ? r : n - 1 : e.key === "Home" ? 0 : e.key === "End" ? r : void 0;
 		i !== void 0 && (e.preventDefault(), t[i]?.focus());
 	}
-	_renderPicker() {
-		let t = this.pickerCameras, n = t.some((e) => e.id === this.cameraId) ? this.cameraId : void 0, i = n ?? t[0]?.id;
+	_renderPicker(t) {
+		let n = this.pickerCameras, i = n.some((e) => e.id === this.cameraId) ? this.cameraId : void 0, a = i ?? n[0]?.id;
 		return e`<div
       class="picker"
+      slot=${t ?? r}
       role="radiogroup"
       aria-label="Camera"
       @keydown=${(e) => {
 			this._onPickerKey(e);
 		}}
     >
-      ${t.map((t) => e`<button
+      ${n.map((t) => e`<button
           role="radio"
-          class=${[t.id === n ? "chosen" : "", t.playable ? "" : "quiet"].filter(Boolean).join(" ")}
-          aria-checked=${t.id === n ? "true" : "false"}
-          tabindex=${t.id === i ? "0" : "-1"}
+          class=${[t.id === i ? "chosen" : "", t.playable ? "" : "quiet"].filter(Boolean).join(" ")}
+          aria-checked=${t.id === i ? "true" : "false"}
+          tabindex=${t.id === a ? "0" : "-1"}
           aria-label=${t.number === void 0 ? t.name : `${String(t.number)} ${t.name}`}
           title=${t.name}
           @click=${() => {
@@ -129,7 +140,7 @@ var S = {
 	}
 	_renderShown(t) {
 		let n = t.node, a = p(t);
-		return a === "playback" && n.kind === "camera" ? i(n.id, e`<rv-playback
+		if (a === "playback" && n.kind === "camera") return i(n.id, e`<rv-playback
           .hass=${this.hass}
           .deviceId=${n.id}
           .cameraName=${n.name ?? ""}
@@ -138,44 +149,77 @@ var S = {
           .offline=${m(t)}
           .storage=${n.recordings?.storage ?? null}
           .recorder=${f(t)}
-        ></rv-playback>`) : a === "pictures" ? i(n.id, e`<rv-event-pictures .hass=${this.hass} .deviceId=${n.id} .cameraName=${n.name ?? ""} .at=${this.at}></rv-event-pictures>`) : a === "no-recordings" ? g(t) : r;
+          >${this._renderPicker("picker")}</rv-playback
+        >`);
+		let o = a === "pictures" ? i(n.id, e`<rv-event-pictures .hass=${this.hass} .deviceId=${n.id} .cameraName=${n.name ?? ""} .at=${this.at}></rv-event-pictures>`) : a === "no-recordings" ? g(t) : r;
+		return e`<div class="board">${this._renderPicker()}</div>
+      <div class="body">${o}</div>`;
 	}
 	render() {
-		let t = this._device;
-		return e`
-      ${this.unknownCamera ? e`<p class="gone" role="status">This camera is no longer in Home Assistant.</p>` : r}
-      ${this._renderPicker()}
-      ${this._error ? e`<div class="banner error" role="alert">Could not load the camera: ${this._error}</div>` : r}
-      ${this._loadError ? e`<div class="banner error" role="alert">
-            Could not load this tab: ${this._loadError}.
-            <button
-              @click=${() => {
+		let t = this._device, n = t && !this._loadError ? this._renderShown(t) : void 0;
+		if (n) return e`${n}`;
+		let i = this.cameraId !== void 0 && !this._error && !this.unknownCamera && !this._loadError;
+		return e`<div class="board">
+        ${this._renderPicker()}
+        ${i ? e`<div class="frame" role="status"><span>Loading…</span></div>` : r}
+      </div>
+      <div class="body">
+        ${this.unknownCamera ? e`<p class="gone" role="status">This camera is no longer in Home Assistant.</p>` : r}
+        ${this._error ? e`<div class="banner error" role="alert">Could not load the camera: ${this._error}</div>` : r}
+        ${this._loadError ? e`<div class="banner error" role="alert">
+              Could not load this tab: ${this._loadError}.
+              <button
+                @click=${() => {
 			if (t) {
 				let e = p(t);
 				e && this._loadShown(e);
 			}
 		}}
-            >
-              Try again
-            </button>
-          </div>` : r}
-      ${t ? this._renderShown(t) : this.cameraId !== void 0 && !this._error && !this.unknownCamera ? e`<p class="muted loading">Loading…</p>` : r}
-    `;
+              >
+                Try again
+              </button>
+            </div>` : r}
+      </div>`;
 	}
 	static styles = [
 		o,
 		s,
 		n`
       :host {
+        display: block;
+        container-type: inline-size;
+      }
+      /* The board: the picker (and, while it loads, where the picture comes) on ink. */
+      .board {
+        padding: 16px 24px;
+        background: var(--rv-board);
+      }
+      .board .frame {
+        display: grid;
+        place-items: center;
+        max-width: calc(max(200px, calc(100vh - 358px)) * 16 / 9);
+        margin: 8px auto 0;
+        aspect-ratio: 16 / 9;
+        color: var(--rv-on-board-muted);
+        font-size: 15px;
+      }
+      .body {
         display: flex;
         flex-direction: column;
         gap: 14px;
-        container-type: inline-size;
+        padding: 20px 24px 40px;
+      }
+      .body:empty {
+        display: none;
       }
       .gone {
         margin: 0;
       }
+      .loading {
+        margin: 0;
+      }
       .picker {
+        position: relative;
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
@@ -186,26 +230,76 @@ var S = {
         gap: 8px;
         min-height: 34px;
         padding: 0 14px 0 4px;
+        border: 1px solid var(--rv-board-rule);
         border-radius: 0;
-        border: 1px solid var(--rv-rule);
+        background: transparent;
+        color: var(--rv-on-board);
+        font-family: var(--rv-font);
         font-size: 15px;
+        font-weight: 500;
+        white-space: nowrap;
       }
+      .picker button:hover:not(.chosen) {
+        background: transparent;
+        border-color: var(--rv-on-board-muted);
+      }
+      .picker button:focus-visible {
+        outline: 2px solid var(--rv-on-board);
+        outline-offset: 2px;
+      }
+      /* Chosen: the pressed rule, mirrored for ink. */
       .picker button.chosen {
-        background: var(--rv-text);
-        border-color: var(--rv-text);
-        color: var(--rv-ground);
+        background: var(--rv-on-board);
+        border-color: var(--rv-on-board);
+        color: var(--rv-board);
+      }
+      .picker button.chosen .board-num {
+        background: var(--rv-board);
+        color: var(--rv-on-board);
       }
       /* Nothing to play here: quieter, but its name stays readable (4.5:1). */
       .picker button.quiet:not(.chosen) .board-num {
         opacity: 0.45;
       }
       .picker button.quiet:not(.chosen) .name {
-        color: var(--rv-muted);
+        color: var(--rv-on-board-muted);
+      }
+      /* A camera off the board has no number: its name alone. */
+      .picker button:not(:has(.board-num)) {
+        padding-left: 14px;
+      }
+      /* The phone: one row that scrolls sideways; the cameras not chosen are their numbers. */
+      @container (max-width: 600px) {
+        .board {
+          padding: 8px 12px 12px;
+        }
+        .body {
+          padding: 14px 12px 40px;
+        }
+        .picker {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          scroll-snap-type: x proximity;
+          scrollbar-width: none;
+        }
+        .picker button {
+          flex: none;
+          min-height: 44px;
+          scroll-snap-align: center;
+        }
+        .picker button:not(.chosen):has(.board-num) {
+          width: 44px;
+          padding: 0;
+          justify-content: center;
+        }
+        .picker button:not(.chosen) .board-num + .name {
+          display: none;
+        }
       }
       /* A tab with nothing to show: why, and what to do, as plain prose. */
       .empty-tab {
         max-width: 64ch;
-        padding: 20px 0;
+        padding: 0;
       }
       .empty-tab h2 {
         margin: 0 0 8px;

@@ -32,7 +32,7 @@ put on it:
 | 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Done** (2026-12-09): step 2 not needed, the owner's choice. **Step 1 done** (v0.73.0–v0.74.0): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, or (v0.74.0) against the same stream over HTTP-FLV at the same time; decoder errors per 10 s and six frame strips. The Duo 3 over RTSP: 1 window with errors in 136 (one key frame cut short, in run 5), against reostream's 147 of 178 segments; its sub (10 min) and main (3 min) clean over RTSP and HTTP-FLV alike, and the frames clean in every run. See "Phase 13" |
 | 14 | Copies of detection clips on a NAS or cloud | High | — | **TBD** (the owner, 2026-11-02): may be built here later; sketched, not scheduled. See "Phase 14" |
 | 15 | Production cleanup: remove the build phases' instruments, entities on each camera, options in sections, setup hardening | Standard | 1–2 wk | **Done** (2026-12-11, v0.77.0): all seven steps. See "Phase 15" |
-| 16 | Playback as a top-level tab, a sleek Playback, and the cleanup follow-ups | Standard / High | 1–2 wk | **Started** (2026-12-11). Steps 1–2 done. See "Phase 16" |
+| 16 | Playback as a top-level tab, a sleek Playback, and the cleanup follow-ups | Standard / High | 1–2 wk | **Started** (2026-12-11). Steps 1–3 done. See "Phase 16" |
 
 Phases 1 and 2 can overlap once Phase 0 is done. Phase 5 can start any time after
 Phase 0 as a separate track. Phases 6–13 are the second round, planned in
@@ -9955,7 +9955,19 @@ request and one release, v0.78.0.
    shared with the Events tab; the admin check at the foot.
    *Exit:* at 1440×900 the picker, picture, day line, timeline and transport are
    in the first screen beside the events; at 390×844 the picture starts within
-   about 160px and stays on screen while rows are chosen.
+   about 160px and stays on screen while rows are chosen. **Done.**
+   As built: the day control is `components/day-control.ts` (a template and its
+   styles, used by Events and Playback; its arrows are "The day before" and
+   "The day after" in both). The picker is slotted into the player's board
+   (`slot="picker"`), and keeps the keyboard when it moves while a camera
+   loads. The picture's cap is measured: a ResizeObserver sets `--head` (the
+   picker's rows, two when eight cameras wrap) and `--deck` (without the
+   calendar); measured in the preview at 1440×900 the transport ends at 896px;
+   at 390×844 the picture starts at 160px and sticks at 0 while the list
+   scrolls; at 768px (1024 with the sidebar) one column, the transport inside
+   the first 768px. On a phone the picture is full width (no board padding
+   beside it). "Hide motion only" is one chip, pressed while motion-only
+   events are hidden, with their count.
 4. **The player.** No browser controls: house chrome in the Live tile's vocabulary
    (number, name, state, Sound and Full screen); a poster when idle; "Starting"
    at once on a pick; the zoom badge and the note over the picture redrawn.

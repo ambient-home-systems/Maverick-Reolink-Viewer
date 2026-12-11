@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
 import { Mt as i, N as a, X as o, _t as s, d as c, m as l, vt as u } from "./live-YEN98qPF.js";
-import { a as d, i as f } from "./home-B8wwKOdy.js";
+import { a as d, i as f } from "./home--_Is8ceP.js";
 //#region src/components/event-pictures.ts
 var p = 5e3, m = 15, h = 5, g = 1e3;
 function _(e) {

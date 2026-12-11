@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeHass, okDevices, type FakeHass } from "../test-fixtures";
 import type { RecentEvent, RecentEvents, UnusualCamera, UnusualMarks } from "../types";
-import { dayLabel, shortDay } from "./events-view";
+import { dayLabel, shortDay } from "./day-control";
+import "./events-view";
 import type { BoardCamera } from "./live-grid";
 import { routeFromHash, routeToHash, type Route } from "./navigation";
 

@@ -77,6 +77,10 @@ export class RvPlaybackView extends LitElement {
   private _loadSeq = 0;
   private _unsubRegistry: Promise<Unsubscribe | undefined> | undefined;
   private _reloadTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The picker had the keyboard before a render. */
+  private _pickerFocused = false;
+  /** The picker last scrolled to its chosen camera. */
+  private _picker: HTMLElement | undefined;
 
   constructor() {
     super();
@@ -141,8 +145,29 @@ export class RvPlaybackView extends LitElement {
     }
   }
 
+  protected override update(changed: PropertyValues<this>): void {
+    // The picker moves (into the player's board, or out while loading): the
+    // keyboard's place in it stays.
+    const active = (this.renderRoot as ShadowRoot | undefined)?.activeElement;
+    this._pickerFocused = active?.getAttribute("role") === "radio";
+    super.update(changed);
+  }
+
   protected override updated(): void {
     this._renderedStates = this.hass?.states;
+    const picker = this.renderRoot.querySelector<HTMLElement>(".picker");
+    if (!picker) return;
+    const chosen = picker.querySelector<HTMLElement>('[aria-checked="true"]');
+    if (this._pickerFocused && !picker.contains((this.renderRoot as ShadowRoot).activeElement)) {
+      picker.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+    }
+    if (picker !== this._picker) {
+      this._picker = picker;
+      // A row that scrolls sideways (a phone): the chosen camera in view.
+      if (chosen && picker.scrollWidth > picker.clientWidth) {
+        picker.scrollLeft = chosen.offsetLeft - (picker.clientWidth - chosen.offsetWidth) / 2;
+      }
+    }
   }
 
   /** Reload the camera (after an entity registry change). */
@@ -221,12 +246,13 @@ export class RvPlaybackView extends LitElement {
     chips[to]?.focus();
   }
 
-  private _renderPicker(): TemplateResult {
+  private _renderPicker(slot?: string): TemplateResult {
     const cameras = this.pickerCameras;
     const chosen = cameras.some((c) => c.id === this.cameraId) ? this.cameraId : undefined;
     const stop = chosen ?? cameras[0]?.id;
     return html`<div
       class="picker"
+      slot=${slot ?? nothing}
       role="radiogroup"
       aria-label="Camera"
       @keydown=${(e: KeyboardEvent) => {
@@ -267,46 +293,51 @@ export class RvPlaybackView extends LitElement {
           .offline=${playbackOffline(device)}
           .storage=${node.recordings?.storage ?? null}
           .recorder=${playbackRecorder(device)}
-        ></rv-playback>`,
+          >${this._renderPicker("picker")}</rv-playback
+        >`,
       );
     }
-    if (shown === "pictures") {
-      return keyed(
-        node.id,
-        html`<rv-event-pictures .hass=${this.hass} .deviceId=${node.id} .cameraName=${node.name ?? ""} .at=${this.at}></rv-event-pictures>`,
-      );
-    }
-    if (shown === "no-recordings") return noRecordings(device);
-    return nothing;
+    const body =
+      shown === "pictures"
+        ? keyed(
+            node.id,
+            html`<rv-event-pictures .hass=${this.hass} .deviceId=${node.id} .cameraName=${node.name ?? ""} .at=${this.at}></rv-event-pictures>`,
+          )
+        : shown === "no-recordings"
+          ? noRecordings(device)
+          : nothing;
+    return html`<div class="board">${this._renderPicker()}</div>
+      <div class="body">${body}</div>`;
   }
 
   protected override render(): TemplateResult {
     const device = this._device;
-    return html`
-      ${this.unknownCamera ? html`<p class="gone" role="status">This camera is no longer in Home Assistant.</p>` : nothing}
-      ${this._renderPicker()}
-      ${this._error
-        ? html`<div class="banner error" role="alert">Could not load the camera: ${this._error}</div>`
-        : nothing}
-      ${this._loadError
-        ? html`<div class="banner error" role="alert">
-            Could not load this tab: ${this._loadError}.
-            <button
-              @click=${() => {
-                if (device) {
-                  const shown = shownPlayback(device);
-                  if (shown) this._loadShown(shown);
-                }
-              }}
-            >
-              Try again
-            </button>
-          </div>`
-        : nothing}
-      ${device ? this._renderShown(device) : this.cameraId !== undefined && !this._error && !this.unknownCamera
-        ? html`<p class="muted loading">Loading…</p>`
-        : nothing}
-    `;
+    const shown = device && !this._loadError ? this._renderShown(device) : undefined;
+    if (shown) return html`${shown}`;
+    const loading = this.cameraId !== undefined && !this._error && !this.unknownCamera && !this._loadError;
+    return html`<div class="board">
+        ${this._renderPicker()}
+        ${loading ? html`<div class="frame" role="status"><span>Loading…</span></div>` : nothing}
+      </div>
+      <div class="body">
+        ${this.unknownCamera ? html`<p class="gone" role="status">This camera is no longer in Home Assistant.</p>` : nothing}
+        ${this._error ? html`<div class="banner error" role="alert">Could not load the camera: ${this._error}</div>` : nothing}
+        ${this._loadError
+          ? html`<div class="banner error" role="alert">
+              Could not load this tab: ${this._loadError}.
+              <button
+                @click=${() => {
+                  if (device) {
+                    const shownNow = shownPlayback(device);
+                    if (shownNow) this._loadShown(shownNow);
+                  }
+                }}
+              >
+                Try again
+              </button>
+            </div>`
+          : nothing}
+      </div>`;
   }
 
   static override styles = [
@@ -314,15 +345,40 @@ export class RvPlaybackView extends LitElement {
     boardNumberStyles,
     css`
       :host {
+        display: block;
+        container-type: inline-size;
+      }
+      /* The board: the picker (and, while it loads, where the picture comes) on ink. */
+      .board {
+        padding: 16px 24px;
+        background: var(--rv-board);
+      }
+      .board .frame {
+        display: grid;
+        place-items: center;
+        max-width: calc(max(200px, calc(100vh - 358px)) * 16 / 9);
+        margin: 8px auto 0;
+        aspect-ratio: 16 / 9;
+        color: var(--rv-on-board-muted);
+        font-size: 15px;
+      }
+      .body {
         display: flex;
         flex-direction: column;
         gap: 14px;
-        container-type: inline-size;
+        padding: 20px 24px 40px;
+      }
+      .body:empty {
+        display: none;
       }
       .gone {
         margin: 0;
       }
+      .loading {
+        margin: 0;
+      }
       .picker {
+        position: relative;
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
@@ -333,26 +389,76 @@ export class RvPlaybackView extends LitElement {
         gap: 8px;
         min-height: 34px;
         padding: 0 14px 0 4px;
+        border: 1px solid var(--rv-board-rule);
         border-radius: 0;
-        border: 1px solid var(--rv-rule);
+        background: transparent;
+        color: var(--rv-on-board);
+        font-family: var(--rv-font);
         font-size: 15px;
+        font-weight: 500;
+        white-space: nowrap;
       }
+      .picker button:hover:not(.chosen) {
+        background: transparent;
+        border-color: var(--rv-on-board-muted);
+      }
+      .picker button:focus-visible {
+        outline: 2px solid var(--rv-on-board);
+        outline-offset: 2px;
+      }
+      /* Chosen: the pressed rule, mirrored for ink. */
       .picker button.chosen {
-        background: var(--rv-text);
-        border-color: var(--rv-text);
-        color: var(--rv-ground);
+        background: var(--rv-on-board);
+        border-color: var(--rv-on-board);
+        color: var(--rv-board);
+      }
+      .picker button.chosen .board-num {
+        background: var(--rv-board);
+        color: var(--rv-on-board);
       }
       /* Nothing to play here: quieter, but its name stays readable (4.5:1). */
       .picker button.quiet:not(.chosen) .board-num {
         opacity: 0.45;
       }
       .picker button.quiet:not(.chosen) .name {
-        color: var(--rv-muted);
+        color: var(--rv-on-board-muted);
+      }
+      /* A camera off the board has no number: its name alone. */
+      .picker button:not(:has(.board-num)) {
+        padding-left: 14px;
+      }
+      /* The phone: one row that scrolls sideways; the cameras not chosen are their numbers. */
+      @container (max-width: 600px) {
+        .board {
+          padding: 8px 12px 12px;
+        }
+        .body {
+          padding: 14px 12px 40px;
+        }
+        .picker {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          scroll-snap-type: x proximity;
+          scrollbar-width: none;
+        }
+        .picker button {
+          flex: none;
+          min-height: 44px;
+          scroll-snap-align: center;
+        }
+        .picker button:not(.chosen):has(.board-num) {
+          width: 44px;
+          padding: 0;
+          justify-content: center;
+        }
+        .picker button:not(.chosen) .board-num + .name {
+          display: none;
+        }
       }
       /* A tab with nothing to show: why, and what to do, as plain prose. */
       .empty-tab {
         max-width: 64ch;
-        padding: 20px 0;
+        padding: 0;
       }
       .empty-tab h2 {
         margin: 0 0 8px;

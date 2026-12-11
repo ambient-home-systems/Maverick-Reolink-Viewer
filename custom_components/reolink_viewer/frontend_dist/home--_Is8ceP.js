@@ -1507,12 +1507,12 @@ function ht(e) {
 //#endregion
 //#region src/views.ts
 var gt = {
-	events: () => import("./events-view-66g41_qk.js"),
-	playback: () => import("./playback-view-D-NWUkwD.js"),
-	list: () => import("./device-list-CpIxJ5cm.js"),
-	device: () => import("./device-page-C_XTx555.js"),
-	"live-check": () => import("./live-check-4tmiVUgI.js"),
-	wall: () => import("./wall-DhSL72e4.js")
+	events: () => import("./events-view-BwVMLP0t.js"),
+	playback: () => import("./playback-view-C2dfkITn.js"),
+	list: () => import("./device-list-B2k68Sfw.js"),
+	device: () => import("./device-page-BtVYF2xn.js"),
+	"live-check": () => import("./live-check-7_al5vN9.js"),
+	wall: () => import("./wall-5mgrSnWx.js")
 }, $ = /* @__PURE__ */ new Map();
 function _t(e) {
 	let t = gt[e];

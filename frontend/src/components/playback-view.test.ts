@@ -71,6 +71,9 @@ describe("rv-playback-view", () => {
     expect(playback?.deviceId).toBe("yard");
     expect(playback?.cameraName).toBe("Front Yard");
     expect(playback?.recorder).toBe("nvr");
+    // The picker heads the player's board.
+    expect(group?.parentElement).toBe(playback);
+    expect(group?.getAttribute("slot")).toBe("picker");
     expect(hass.sent).toContainEqual({ type: "reolink_viewer/device", device_id: "yard" });
     // Remembered as the camera this browser last played.
     expect(rememberedCamera()).toBe("yard");
@@ -114,6 +117,25 @@ describe("rv-playback-view", () => {
     const next = el.shadowRoot?.querySelector("rv-playback");
     expect(next?.deviceId).toBe("attic");
     expect(next?.date).toBe("2026-12-01");
+  });
+
+  it("keeps the keyboard in the picker while the next camera loads and shows", async () => {
+    const hass = makeHass(okDevices());
+    hass.responses["reolink_viewer/device"] = deviceOf(CAMERAS[1]);
+    const el = await mount(hass, "yard");
+    await customElements.whenDefined("rv-playback");
+    chips(el)[3]?.focus();
+    hass.responses["reolink_viewer/device"] = deviceOf(CAMERAS[3]);
+    el.cameraId = "attic";
+    await el.updateComplete;
+    // Loading: the picker on its own board, with the place the picture comes.
+    expect(el.shadowRoot?.querySelector(".board .frame")?.textContent).toContain("Loading…");
+    const focused = () => (el.shadowRoot?.activeElement as HTMLElement | null)?.getAttribute("aria-label");
+    expect(focused()).toBe("Attic");
+    await flush();
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector("rv-playback .picker")).not.toBeNull();
+    expect(focused()).toBe("Attic");
   });
 
   it("opens the camera last played, else the first with recordings, and puts it in the address", async () => {

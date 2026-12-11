@@ -18,6 +18,7 @@ import type { BoardCamera } from "./live-grid";
 import { navigate } from "./navigation";
 import { pictogram } from "./timetable";
 import "./timetable";
+import { dayControl, dayControlStyles, dayLabel } from "./day-control";
 
 /**
  * Reolink → Events: any day's events across cameras, every one, as a
@@ -124,14 +125,6 @@ export class RvEvents extends LitElement {
     );
   }
 
-  private _shift(delta: number): void {
-    const [y, m, d] = this._day.split("-").map(Number);
-    if (!y || !m || !d) return;
-    this._go(
-      new Date(Date.UTC(y, m - 1, d + delta)).toISOString().slice(0, 10),
-    );
-  }
-
   private _toggle<T>(set: ReadonlySet<T>, value: T): ReadonlySet<T> {
     const next = new Set(set);
     if (!next.delete(value)) next.add(value);
@@ -144,47 +137,17 @@ export class RvEvents extends LitElement {
     const label = dayLabel(day);
     return html`<div class="head">
         <h1>Events</h1>
-        <div class="day-nav" role="group" aria-label="Day">
-          <button
-            class="step"
-            aria-label="The day before"
-            @click=${() => {
-              this._shift(-1);
-            }}
-          >
-            ${icon("chevronBack")}
-          </button>
-          <button
-            class="pick"
-            aria-expanded=${this._calendar ? "true" : "false"}
-            aria-label="${today ? "Today, " : ""}${label}: pick a day"
-            @click=${() => {
-              this._calendar = !this._calendar;
-            }}
-          >
-            ${today ? "Today" : shortDay(day)}${icon("chevronDown")}
-          </button>
-          <button
-            class="step"
-            aria-label="The day after"
-            ?disabled=${today}
-            @click=${() => {
-              this._shift(1);
-            }}
-          >
-            ${icon("chevron")}
-          </button>
-          ${today
-            ? nothing
-            : html`<button
-                class="text"
-                @click=${() => {
-                  this._go(this._today);
-                }}
-              >
-                Today
-              </button>`}
-        </div>
+        ${dayControl({
+          date: day,
+          today: this._today,
+          open: this._calendar,
+          go: (date) => {
+            this._go(date);
+          },
+          toggle: () => {
+            this._calendar = !this._calendar;
+          },
+        })}
       </div>
       ${this._calendar && this._month ? this._renderCalendar(day) : nothing}
       ${this._renderFilters()}
@@ -322,9 +285,11 @@ export class RvEvents extends LitElement {
 
   static override styles = [
     sharedStyles,
+    dayControlStyles,
     css`
       :host {
         display: block;
+        container-type: inline-size;
       }
       .head {
         display: flex;
@@ -339,30 +304,6 @@ export class RvEvents extends LitElement {
         font-size: 28px;
         font-weight: 600;
         line-height: 1.1;
-      }
-      .day-nav {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-      .step {
-        width: 36px;
-        padding: 0;
-        display: grid;
-        place-items: center;
-      }
-      .pick {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 4px 10px 4px 14px;
-        font-family: var(--rv-font-cond);
-        font-size: 19px;
-        font-weight: 600;
-      }
-      .pick svg {
-        width: 18px;
-        height: 18px;
       }
       .calendar {
         padding: 0 24px 14px;
@@ -457,30 +398,6 @@ export class RvEvents extends LitElement {
       }
     `,
   ];
-}
-
-// Each page render shows the day: one formatter each, not one per render.
-const LONG_DAY = new Intl.DateTimeFormat(undefined, {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-});
-const SHORT_DAY = new Intl.DateTimeFormat(undefined, {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-});
-
-/** "Tuesday 27 October" (a calendar date, not a time: no time zone shift). */
-export function dayLabel(date: string): string {
-  return LONG_DAY.format(new Date(`${date}T00:00:00Z`));
-}
-
-/** "Tue 27 Oct". */
-export function shortDay(date: string): string {
-  return SHORT_DAY.format(new Date(`${date}T00:00:00Z`));
 }
 
 if (!customElements.get("rv-events")) {

@@ -148,7 +148,15 @@ describe("rv-playback", () => {
     const hd = [...el.renderRoot.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent.trim() === "HD");
     expect(hd?.disabled).toBe(true);
     expect(hd?.title).toMatch(/cannot report/);
+    // The calendar is closed until the day is pressed; it marks the days with recordings.
+    expect(el.renderRoot.querySelector("rv-calendar")).toBeNull();
+    const pick = el.renderRoot.querySelector<HTMLButtonElement>(".day-nav .pick");
+    expect(pick?.textContent).toContain("Today");
+    pick?.click();
+    await el.updateComplete;
+    expect(pick?.getAttribute("aria-expanded")).toBe("true");
     expect(el.renderRoot.querySelector("rv-calendar")?.days.has(17)).toBe(true);
+    expect(el.renderRoot.querySelector(".events-head h2")?.textContent).toBe("Today");
     expect(el.renderRoot.textContent).toContain("Details and playback check");
   });
 
@@ -281,7 +289,7 @@ describe("rv-playback", () => {
       });
     }
     const chip = (el: RvPlayback, text: string) =>
-      [...el.renderRoot.querySelectorAll<HTMLButtonElement>(".chips button")].find((b) =>
+      [...el.renderRoot.querySelectorAll<HTMLButtonElement>(".filters button")].find((b) =>
         b.textContent.replace(/\s+/g, " ").includes(text),
       );
     const heading = (el: RvPlayback) =>
@@ -295,19 +303,21 @@ describe("rv-playback", () => {
       expect(heading(el)).toBe("1 of 6 events");
       // The play point starts on the latest event shown, not a hidden one.
       expect(el._cursor).toBe(T0 + 70 * MIN);
-      // Motion has no chip of its own while hidden: this one brings them back.
-      expect(chip(el, "Motion only 5")?.classList.contains("hidden-motion")).toBe(true);
-      expect(chip(el, "Motion only")?.getAttribute("aria-label")).toBe("Show motion-only events: 5 hidden");
-      expect([...el.renderRoot.querySelectorAll(".chips button.chip:not(.hidden-motion)")].map((b) => b.textContent.trim().split(/\s+/)[0])).toEqual(["Person"]);
+      // Motion has no chip of its own while hidden: "Hide motion only" is pressed, and brings them back.
+      expect(chip(el, "Hide motion only 5")?.getAttribute("aria-pressed")).toBe("true");
+      expect(el.renderRoot.querySelector(".filters .label")?.textContent).toBe("Detected");
+      expect([...el.renderRoot.querySelectorAll(".filters button.chip:not(.plain)")].map((b) => b.textContent.trim().split(/\s+/)[0])).toEqual(["Person"]);
+      expect(chip(el, "Show every event")).toBeDefined();
       // Kept: the next visit starts so too.
       expect(loadFilters("dev-cam")).toEqual({ only: [], hideMotion: true });
 
-      chip(el, "Motion only")?.click();
+      chip(el, "Hide motion only")?.click();
       await el.updateComplete;
       expect(el.renderRoot.querySelector("rv-event-list")?.events).toHaveLength(6);
       expect(heading(el)).toBe("6 events");
-      expect(chip(el, "Motion only")).toBeUndefined();
+      expect(chip(el, "Hide motion only")?.getAttribute("aria-pressed")).toBe("false");
       expect(chip(el, "Motion 5")).toBeDefined();
+      expect(chip(el, "Show every event")).toBeUndefined();
       expect(loadFilters("dev-cam")).toEqual({ only: [], hideMotion: false });
       // And hidden again.
       chip(el, "Hide motion only")?.click();
@@ -318,7 +328,7 @@ describe("rv-playback", () => {
 
     it("remembers each camera's filters, and leaves them as left", async () => {
       const first = await mount(playbackHass(continuousDay()));
-      chip(first, "Motion only")?.click();
+      chip(first, "Hide motion only")?.click();
       await first.updateComplete;
       chip(first, "Person")?.click();
       await first.updateComplete;
@@ -519,9 +529,9 @@ describe("rv-playback", () => {
     const hass = playbackHass(long);
     const el = await mount(hass);
     expect(sentOf(hass, "reolink_viewer/playback/prefetch")[0]).toMatchObject({ segment_id: "h" });
-    expect(el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="Next day"]')?.disabled).toBe(true);
+    expect(el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="The day after"]')?.disabled).toBe(true);
 
-    el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="Previous day"]')?.click();
+    el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="The day before"]')?.click();
     await flush();
     expect(sentOf(hass, "reolink_viewer/timeline/day").at(-1)).toMatchObject({ date: "2026-10-16" });
 
@@ -553,12 +563,17 @@ describe("rv-playback", () => {
     await flush();
     expect(el._thumbs.get(2)).toBe("/thumb/2");
 
+    expect(el.renderRoot.querySelector(".events-head h2")?.textContent).toBe("Yesterday");
+    el.renderRoot.querySelector<HTMLButtonElement>(".day-nav .pick")?.click();
+    await el.updateComplete;
     const calendar = el.renderRoot.querySelector("rv-calendar");
     calendar?.dispatchEvent(
       new CustomEvent("rv-day", { detail: { date: "2026-09-30" }, bubbles: true, composed: true }),
     );
     await flush();
     expect(sentOf(hass, "reolink_viewer/timeline/days").at(-1)).toMatchObject({ month: 9 });
+    // Picking a day closes the calendar.
+    expect(el.renderRoot.querySelector("rv-calendar")).toBeNull();
   });
 
   it("falls back from HD to SD when the main stream fails", async () => {
@@ -737,7 +752,7 @@ describe("rv-playback", () => {
     expect(resume).toHaveBeenCalledTimes(1);
     // A day change drops the thumbnails still queued.
     const clear = vi.spyOn(loader, "clear");
-    el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="Previous day"]')?.click();
+    el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="The day before"]')?.click();
     expect(clear).toHaveBeenCalled();
   });
 
@@ -1239,7 +1254,7 @@ describe("rv-playback while dragging", () => {
     expect(el._scrubPicture).toBeUndefined();
 
     // Another day: the session closes.
-    el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="Previous day"]')?.click();
+    el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="The day before"]')?.click();
     await settle(el);
     expect(sockets[0]?.closed).toBe(true);
   });
