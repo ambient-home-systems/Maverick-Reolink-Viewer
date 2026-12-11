@@ -461,7 +461,7 @@ and goes back to SD.
 
 ### A start deep in a recording is still slow
 
-With **Start deep in recordings over the Reolink protocol** on (the default; see the user guide,
+With **Faster seeking in recordings** on (the default; see the user guide,
 Playback), a start more than 30 seconds past what is copied should show its first
 picture in about a second. When it does not, **Details** under the player (shown to
 administrators) says why, on

@@ -34,7 +34,7 @@ export function learningCheckLines(check: UnusualCheck, zone: string | undefined
   // The house-wide signals chosen: each there, and learned with.
   if (!check.signals.length) {
     lines.push({
-      text: "No house-wide signal is chosen (optional: Reolink Viewer's options → House-wide signals to learn with).",
+      text: "No context from your home is chosen (optional: Reolink Viewer's options → Unusual activity → Context from your home).",
     });
   } else {
     for (const signal of check.signals) {

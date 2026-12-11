@@ -45,6 +45,14 @@ it. What you use every day works as before.
   entities.
 - New: a **Recording cache size** sensor on the Reolink Viewer device, off to start
   with.
+- **Clearer options.** Reolink Viewer's options are grouped: **Learn what is
+  normal** at the top, then **Unusual activity**, **Saved clips**, **Dashboards** and
+  **Advanced**, each with a short explanation. Your settings are kept as they were.
+  Some names changed: "Start deep in recordings over the Reolink protocol" is now
+  **Faster seeking in recordings**, and the house-wide signals are **Context from
+  your home**.
+- **Adding Reolink Viewer before the Reolink integration** now says to set up the
+  cameras in the Reolink integration first, and adding it says where it went.
 - **Less to break on a Home Assistant update.** Reolink Viewer now relies on fewer
   parts of the Reolink integration, so a change there is less likely to turn its
   video off.

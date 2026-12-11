@@ -1485,11 +1485,11 @@ function ut(e) {
 //#endregion
 //#region src/views.ts
 var dt = {
-	events: () => import("./events-view-B0EMsVGf.js"),
-	list: () => import("./device-list-ChL4hYL0.js"),
-	device: () => import("./device-page-B7gLAakF.js"),
-	"live-check": () => import("./live-check-USzZw8bU.js"),
-	wall: () => import("./wall-CBx_Brn-.js")
+	events: () => import("./events-view-DiqpTazM.js"),
+	list: () => import("./device-list-CZiRCrAk.js"),
+	device: () => import("./device-page-BENy160g.js"),
+	"live-check": () => import("./live-check-DHvXRS1J.js"),
+	wall: () => import("./wall-DDcFEHNy.js")
 }, $ = /* @__PURE__ */ new Map();
 function ft(e) {
 	let t = dt[e];

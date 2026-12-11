@@ -8,8 +8,9 @@ Assistant that has never seen it:
 
 - the integration is found there (not in this repository) at the release's
   version, and its code imports;
-- its config flow adds the entry, as Settings → Add integration does;
-- the entry sets up with no Reolink camera yet;
+- its config flow adds the entry, as Settings → Add integration does, once a
+  Reolink entry exists (one turned off, so no camera is contacted);
+- the entry sets up with no Reolink camera loaded;
 - the sidebar panel and the dashboard card's module are registered, and the
   built panel and card are served with every module they import.
 
@@ -65,10 +66,11 @@ from pathlib import Path
 import re
 from unittest.mock import patch
 
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 
 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL, DATA_PANELS
-from homeassistant.config_entries import ConfigEntryState
+from homeassistant.config_entries import ConfigEntryDisabler, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.loader import async_get_integration
@@ -90,7 +92,11 @@ async def test_the_release_installs_and_sets_up(
     await integration.async_get_component()
     await integration.async_get_platform("config_flow")
 
-    # Settings → Add integration: one confirmation, then the entry.
+    # Settings → Add integration: one confirmation, then the entry. It asks
+    # for the Reolink integration first: an entry of it, turned off.
+    MockConfigEntry(
+        domain="reolink", data={{}}, disabled_by=ConfigEntryDisabler.USER
+    ).add_to_hass(hass)
     with patch("homeassistant.components.reolink.PLATFORMS", []):
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={{"source": "user"}}

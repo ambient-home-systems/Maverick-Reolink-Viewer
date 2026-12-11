@@ -51,7 +51,9 @@ With HACS:
 2. Find **Reolink Viewer** in HACS, choose **Download**, then restart Home Assistant
    (Settings → System → Restart).
 3. Go to Settings → Devices & services → **Add integration**, and choose **Reolink
-   Viewer**. There is nothing to fill in.
+   Viewer**. There is nothing to fill in. If your cameras are not in the Reolink
+   integration yet, it says "Set up your cameras in the Reolink integration first,
+   then add Reolink Viewer."
 
 By hand: download `reolink_viewer.zip` from the
 [latest release](https://github.com/ambient-home-systems/Maverick-Reolink-Viewer/releases/latest),
@@ -371,11 +373,11 @@ follows a household that changes.
   many a day, and the latest, each with a sentence saying why: "Person at 03:12 on
   Doorbell — seen twice in 3 weeks, and nothing fired first." **The numbers behind it**
   show how the line was drawn, and what stood out most in the marks.
-- **How much to mark unusual** (in the options): **Only the strangest** (under one a
+- **Sensitivity** (in the options, under **Unusual activity**): **Only the strangest** (under one a
   day), **Balanced** (the default: a few a day at most, fewer on a quiet property) or
   **More, including borderline ones** (about 6 a day at most, counting as new what a
   camera has seen fewer than 20 times rather than 10).
-- **House-wide signals to learn with** (in the options, optional): states from
+- **Context from your home** (in the options, under **Unusual activity**; optional): states from
   around the house that say something a camera cannot, such as anyone home, the
   alarm, a gate or door lock, the camera's day/night state or the light outside.
   Each detection is learned with what they stood at, so a person on the drive with
@@ -385,7 +387,7 @@ follows a household that changes.
   The cameras' own detection sensors, and equipment reporting on itself (batteries,
   connectivity, diagnostics), are not offered. They are kept in the same journal
   file, on this Home Assistant.
-- **What each camera is compared with** (in the options): every camera is judged
+- **Compare cameras** (in the options, under **Unusual activity**): every camera is judged
   against its own past first; this decides what a camera with little history may
   borrow from, and which cameras count as having seen something just before another.
   **All cameras together** suits most homes; **each NVR, Home Hub or camera on its own
@@ -561,8 +563,8 @@ and what was seen: `front-door-20261113-081603-person.mp4`.
 - A clip stays within its recording: an event at the very start or end of one gets
   what that recording holds.
 - How much it keeps before and after: **Settings → Devices & services → Reolink
-  Viewer → Configure → Save event: seconds before the event / after the event** (0
-  to 120 seconds).
+  Viewer → Configure → Saved clips → Clip lead-in / Clip lead-out** (0 to 120
+  seconds).
 
 #### Starting deep in a recording
 
@@ -570,11 +572,11 @@ A recording that has not been played lately is copied from the recorder as it pl
 from its start. Jumping 45 minutes into an hour-long recording would therefore wait
 until the copy reaches that point: 7 to 13 seconds on an NVR. Instead, the recorder
 is asked for that moment directly, over the Reolink app's own protocol, so the first
-picture shows in about a second. It is on by default since 0.38.0, and can be turned
-off (no restart is needed):
+picture shows in about a second. It is on by default, and can be turned off (no
+restart is needed):
 
-**Settings → Devices & services → Reolink Viewer → Configure → Start deep in
-recordings over the Reolink protocol.**
+**Settings → Devices & services → Reolink Viewer → Configure → Advanced → Faster
+seeking in recordings.**
 
 - A recorder or camera that does not take the protocol is found out at its first
   deep start, and left alone for six hours: its starts wait for the copy, as with the
@@ -746,8 +748,8 @@ They are an option, off to start with. To turn them on:
 
 1. Go to **Settings → Devices & services → Reolink Viewer** and choose
    **Configure**.
-2. Turn on **Camera entities for other cards** and choose **Submit**. They are
-   added at once.
+2. Under **Dashboards**, turn on **Camera entities for other cards** and choose
+   **Submit**. They are added at once.
 3. In the card, choose the camera ending in "Reolink Viewer", for instance
    `camera.front_door_reolink_viewer`.
 

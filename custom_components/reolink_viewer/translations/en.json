@@ -1,13 +1,17 @@
 {
   "config": {
     "abort": {
-      "single_instance_allowed": "Reolink Viewer is already set up."
+      "single_instance_allowed": "Reolink Viewer is already set up.",
+      "reolink_not_set_up": "Set up your cameras in the Reolink integration first, then add Reolink Viewer."
     },
     "step": {
       "user": {
         "description": "Adds a Reolink sidebar panel for the cameras, NVRs and Home Hubs set up in the Reolink integration. Nothing else needs to be configured.",
         "title": "Reolink Viewer"
       }
+    },
+    "create_entry": {
+      "default": "Reolink is now in the sidebar."
     }
   },
   "issues": {
@@ -59,26 +63,55 @@
     "step": {
       "init": {
         "title": "Reolink Viewer options",
-        "description": "Deep starts are on by default since 0.38.0: a recorder that does not take the Reolink protocol is found out at its first deep start and left alone.",
         "data": {
-          "baichuan_deep_start": "Start deep in recordings over the Reolink protocol",
-          "camera_entities": "Camera entities for other cards",
-          "learn_normal": "Learn what is normal",
-          "unusual_sensitivity": "How much to mark unusual",
-          "unusual_scope": "What each camera is compared with",
-          "unusual_signals": "House-wide signals to learn with",
-          "event_clip_before": "Save event: seconds before the event",
-          "event_clip_after": "Save event: seconds after the event"
+          "learn_normal": "Learn what is normal"
         },
         "data_description": {
-          "baichuan_deep_start": "When a start or a seek lands well past what is cached of a recording, ask the device for that moment directly (its own protocol, port 9000) instead of downloading everything before it. The first picture shows in about a second, and the recording is copied in two pieces, nothing twice. Adds one logged-in user on the device while in use. Falls back to the download on any failure; a device that refuses the protocol is not asked again for 6 hours.",
-          "camera_entities": "Adds a camera entity per camera, \"Front Door (Reolink Viewer)\", for Home Assistant's own cards, the Advanced Camera Card and the Home Assistant app's camera views. Its picture shows at once, and on a camera kept warm its video skips connecting to the camera. Battery cameras get none. Turning this off removes them.",
-          "learn_normal": "Keep a journal of what each camera detects (people, vehicles, animals, motion, doorbell presses) and when, so Reolink Viewer can learn what is normal for each camera and mark what is unusual. The journal shows when your cameras see people, and so when the house is empty: it stays in a file on this Home Assistant (reolink_viewer_journal.db, in the config folder), included in its backups, and is never sent anywhere. Turning this off deletes it, and so does removing Reolink Viewer. It starts with the last 10 days of Home Assistant's own history of these sensors.",
-          "unusual_sensitivity": "Unusual means rare for that camera, never dangerous: a burglar in a busy driveway at 3 pm is not unusual. A camera marks once it has a week of history and 200 detections.",
-          "unusual_scope": "Each camera is judged against its own past first. This decides what a camera with little history may borrow from, and which cameras count as having fired just before another.",
-          "unusual_signals": "Optional. States from around the house that say something a camera cannot: anyone home, the alarm, a gate or door lock, the camera's day/night state, the light outside. Each detection is learned with what they stood at, so a person on the drive with everyone away can stand out where the same person with someone home does not. Their last days come from Home Assistant's history; the cameras' own detection sensors are not offered.",
-          "event_clip_before": "\"Save event\" on the Playback page saves an MP4 of the event playing. It starts this long before the event, at the key frame just before that.",
-          "event_clip_after": "How long the saved clip goes on after the event ends. A clip stays within the recording its event is in."
+          "learn_normal": "Keeps a journal of what each camera detects and when, so Reolink Viewer can mark what is unusual for it. The journal shows when people are seen, and so when the house is empty: it stays on this Home Assistant (reolink_viewer_journal.db in the config folder, included in backups) and is never sent anywhere. Turning this off deletes it."
+        },
+        "sections": {
+          "unusual": {
+            "name": "Unusual activity",
+            "data": {
+              "unusual_sensitivity": "Sensitivity",
+              "unusual_scope": "Compare cameras",
+              "unusual_signals": "Context from your home (optional)"
+            },
+            "data_description": {
+              "unusual_sensitivity": "Unusual means rare for that camera, not dangerous. A camera starts marking once it has a week of history and 200 detections.",
+              "unusual_scope": "Each camera is judged against its own past first. This sets what a camera with little history may borrow from.",
+              "unusual_signals": "States that say what a camera cannot: whether anyone is home, the alarm, a door lock. A person on the drive while everyone is away can then stand out."
+            }
+          },
+          "clips": {
+            "name": "Saved clips",
+            "data": {
+              "event_clip_before": "Clip lead-in",
+              "event_clip_after": "Clip lead-out"
+            },
+            "data_description": {
+              "event_clip_before": "Seconds a saved clip starts before its event.",
+              "event_clip_after": "Seconds a saved clip continues after its event ends."
+            }
+          },
+          "dashboards": {
+            "name": "Dashboards",
+            "data": {
+              "camera_entities": "Camera entities for other cards"
+            },
+            "data_description": {
+              "camera_entities": "Adds a camera entity per mains-powered camera, \"Front Door Reolink Viewer\", for Home Assistant's own cards and the Home Assistant app. Its picture shows at once. Turning this off removes them."
+            }
+          },
+          "advanced": {
+            "name": "Advanced",
+            "data": {
+              "baichuan_deep_start": "Faster seeking in recordings"
+            },
+            "data_description": {
+              "baichuan_deep_start": "Jump straight to a moment in a recording instead of downloading everything before it. Uses one more login on the recorder while in use. Turn off if seeking fails on your recorder."
+            }
+          }
         }
       }
     }

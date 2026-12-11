@@ -1,6 +1,6 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
 import { M as i, Y as a, at as o, h as s, jt as c, n as l, yt as u } from "./live-CySSMuTz.js";
-import { G as d, J as f } from "./home-CqSV3V8a.js";
+import { G as d, J as f } from "./home-CZYF7u0S.js";
 import { n as p } from "./format-PkS7ugEv.js";
 //#region src/components/learning-check.ts
 var m = (e, t) => `${e.toLocaleString("en-US")} ${t}${e === 1 ? "" : "s"}`, h = (e) => e.replace(/_/g, " ");
@@ -13,7 +13,7 @@ function g(e, t, n) {
 	if (a.push(e.built ? {
 		ok: !0,
 		text: "Learning is on, and it has learned from the journal."
-	} : { text: "Learning is on; it has not learned yet (a minute or so after Home Assistant starts)." }), !e.signals.length) a.push({ text: "No house-wide signal is chosen (optional: Reolink Viewer's options → House-wide signals to learn with)." });
+	} : { text: "Learning is on; it has not learned yet (a minute or so after Home Assistant starts)." }), !e.signals.length) a.push({ text: "No context from your home is chosen (optional: Reolink Viewer's options → Unusual activity → Context from your home)." });
 	else for (let t of e.signals) {
 		let e = t.state === null || t.state === "unavailable" || t.state === "unknown";
 		a.push({
