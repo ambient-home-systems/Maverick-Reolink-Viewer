@@ -1193,6 +1193,25 @@ export function fakeHass(options: {
       return empty.includes("day") ? { ...found, segments: [], events: [] } : found;
     },
     "reolink_viewer/timeline/warm": () => ({ cameras: 6 }),
+    // Every recording plays the same 30 s synthetic clip (make-media.sh), from
+    // the time asked: enough to show Playback playing.
+    "reolink_viewer/playback/url": (m) => {
+      const found = day(String(m.date), typeof m.device_id === "string" ? m.device_id : "");
+      const segment = found.segments.find((x) => x.id === m.segment_id);
+      const start = typeof m.at === "number" ? m.at : (segment?.start ?? NOW);
+      return {
+        url: "media/recording.mp4",
+        clip_url: "media/recording.mp4",
+        stream: m.stream === "main" ? "main" : "sub",
+        segment_id: String(m.segment_id),
+        start,
+        end: Math.min(segment?.end ?? start + 30_000, start + 30_000),
+        media: null,
+        cache: { complete: true, bytes: 0, error: null },
+        file: "plain",
+        expires_in: 300,
+      };
+    },
     "reolink_viewer/playback/media_info": () => ({
       sub: {
         codec: "avc1.640016",

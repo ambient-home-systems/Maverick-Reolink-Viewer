@@ -2,13 +2,13 @@
 version: 1
 slug: "frontend-src-reolink-viewer-panel-ts"
 primary_target: "frontend/src/reolink-viewer-panel.ts"
-related_targets: ["frontend/src/components/live-grid.ts","frontend/src/components/device-list.ts","frontend/src/components/device-page.ts","frontend/src/components/playback.ts"]
+related_targets: ["frontend/src/components/live-grid.ts","frontend/src/components/device-list.ts","frontend/src/components/device-page.ts","frontend/src/components/playback-view.ts","frontend/src/components/playback.ts"]
 ---
 
 # Reolink Viewer panel
 
-Scope: the whole sidebar panel (home view, events, devices, device page with
-overview, settings, playback and live, the live check and soak report).
+Scope: the whole sidebar panel (home view, Playback, events, devices, device
+page with overview, live and settings, the live check and soak report).
 Mode: Operate.
 
 Audience: Reolink owners on HACS, one camera to several NVRs and hubs, on the
@@ -46,13 +46,15 @@ Live, Starting, Picture hh:mm, Asleep, Offline, Waiting for a slot.
 STORY: The owner opens Reolink and every camera is already playing. Below
 the board, today reads like a departure board: what happened, where, and how
 long. Events not yet seen stay lit. One tap on a row plays that recording. A
-tap on a tile goes full screen. Devices and their settings are one tab away.
+tap on a tile goes full screen. Playback is a tab of its own: pick a camera
+by its board number, and its day plays on the same ink board. Devices and
+their settings are one tab away.
 
 FIRST VIEWPORT:
 
 - Desktop, 1440:
-  - A 64px band holds the title, the Live, Events and Devices tabs, and a
-    32px clock on the right.
+  - A 64px band holds the title, the Live, Playback, Events and Devices
+    tabs, and a 30px clock on the right.
   - The board shows "Live" with playing counts and a Full screen control.
   - Tiles are packed by camera shape on 5 columns: the doorbell runs tall
     and panoramas run wide. Each tile has its number chip at top left, its
@@ -63,10 +65,33 @@ FIRST VIEWPORT:
     time, the pictogram and type, the platform chip and camera, the length,
     and a thumbnail.
 - iPhone, 390:
-  - A 56px band, with a 44px tab row beneath it.
+  - A 56px band, with a 44px row of four tabs beneath it.
   - A two-column board.
   - Rows show the time, then type over camera and length, then the
     thumbnail.
+
+Playback's first viewport:
+
+- Desktop, 1440:
+  - The band, then the ink board flush under it: the camera picker (number
+    chips and names, the chosen one inverted), then the player at up to the
+    height that leaves the deck on screen, its number chip, state, name, and
+    sound and full-screen buttons; idle, the newest event's picture, a play
+    button and its caption.
+  - Under the board, on paper: the day control (‹, "Today ▾", ›) and the
+    30px position clock; the 96px timeline with the red labelled now line and
+    the keylined playhead; one transport row (previous, play, next; speeds;
+    SD/HD; picture in picture, save event, download).
+  - Beside board and deck, a 380px column as tall as the window: "Today",
+    the count, the kind filters, the red "21:24 now" rule and the event rows,
+    the playing one marked by an ink bar.
+- iPhone, 390:
+  - The band and its tab row; the picker as one sideways row (the chosen
+    camera named, the others as 44px numbers); the player full width, which
+    stays at the top while the page scrolls.
+  - The deck: the day control and 24px clock, the 88px timeline with a
+    44px zoom column, the transport with the rest under "…".
+  - The events under a strong rule.
 
 The primary actions are tapping an event row and tapping a tile.
 

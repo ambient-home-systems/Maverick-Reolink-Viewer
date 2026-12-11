@@ -96,19 +96,28 @@ frontend/            # Lit + TypeScript panel, built with Vite
   src/integration.ts # when Reolink Viewer cannot reach the cameras, in plain words,
                      # and why a view's data could not load
   src/problem.ts     # a problem banner: plain words, what to do, More help, Details
+  src/keys.ts        # whether a key belongs to what has the focus, not a page's shortcuts
+  src/full-screen.ts # full screen for a picture: the browser's, else the window
   src/help.ts        # links to the user docs of this release (src/version.ts)
   scripts/bundle-budget.mjs  # the home view's size against its budget (npm run budget)
   preview/           # the design preview: the panel on a fake hass (see Design preview)
-  src/components/    # device list, device page, overview, settings, playback tab,
+  src/components/    # device list, device page, overview, settings,
+                     # the Playback tab (playback-view.ts: the camera picker, and which
+                     # page a camera gets) with a camera's recordings (playback.ts), or
+                     # the pictures of its events (event-pictures.ts); the day control
+                     # Playback and Events share (day-control.ts);
                      # live grid and Live tab (live-grid.ts) with their tiles (live-tile.ts),
                      # the timetable of a day's events (timetable.ts), under the board and
                      # in the Events view (events-view.ts)
                      # and the camera's controls (live-controls.ts) and debug view
                      # (live-debug.ts) over them
-  src/playback/      # timeline canvas + math, calendar, event list, player (MSE feeder in
+  src/playback/      # timeline canvas + math (timeline.ts, its tests in timeline.test.ts),
+                     # calendar, event list, player (MSE feeder in
                      # mse-feeder.ts, else a file URL), codec checks, the playback check
                      # (check.ts) and its MSE probe (mse-probe.ts, mse-sample.ts); why
-                     # recordings cannot be read or played, in plain words (explain.ts)
+                     # recordings cannot be read or played, in plain words (explain.ts);
+                     # what a camera's Playback shows and why (source.ts); the Playback
+                     # page's frame, shared by its two pages (frame.ts)
   src/live/          # the live sessions: WebRTC (ours and HA's), MSE over the signed
                      # websocket (session.ts); the player that keeps one playing
                      # (player.ts); what the live views share (data.ts); which stream
@@ -185,10 +194,15 @@ cameras, every setting and a day of events. Its pictures are synthetic. Add
 `?offline=cam-dogs,cam-garage` for cameras Home Assistant cannot reach,
 `?disk=cam-door,dev-nvr` for the Doorbell's SD card or the NVR's disk not ready,
 `?degraded=changed|stopped|none` for Reolink Viewer unable to reach the cameras,
-and `?fail=board,events,day,tiles,devices` to fail those requests.
+`?fail=board,events,day,tiles,devices,play` to fail those requests (`play`: a
+recording that will not start), `?slow=day` (or `play`) for a request that never
+answers (a day being read, a recording starting), and `?empty=day` for a day with
+nothing recorded. Every recording plays the same 30-second synthetic clip from
+`make-media.sh`. The capture scripts fix the page's clock at the preview's own now
+(21:24:13 on 27 October 2026, Chicago time).
 
 ```bash
-frontend/preview/make-media.sh                     # once: the synthetic pictures (ffmpeg)
+frontend/preview/make-media.sh                     # once: the synthetic pictures and recording (ffmpeg)
 cd frontend && npx vite build -c vite.preview.config.ts
 node ../scripts/preview_capture.cjs <out-dir> [view ...]   # light and dark, desktop and phone
 node ../scripts/preview_capture.cjs <out-dir> errors       # every error state

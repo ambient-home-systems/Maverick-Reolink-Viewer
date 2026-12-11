@@ -19,8 +19,11 @@ It adds a **Reolink** panel to Home Assistant's sidebar:
 - **Events:** today's events from every camera under the board, and any day's in the
   Events tab, filtered by camera and by what was seen (person, vehicle, animal,
   package, a doorbell press).
-- **Recordings:** each day on a timeline with the camera's own detections and
-  thumbnails, from the NVR or the camera's SD card, in HD or SD, from half speed to 8×.
+- **Playback:** a tab of its own, with a camera picker numbered as the Live board:
+  each day on a timeline with the camera's own detections and thumbnails, from the
+  NVR or the camera's SD card, in HD or SD, from half speed to 8×, with sound, full
+  screen, picture-in-picture and keyboard shortcuts. A camera's page links to its
+  recordings.
 - **Unusual activity (optional):** turn on **Learn what is normal**, and Reolink
   Viewer learns each camera's usual detections, marks the unusual ones, and fires an
   event and a sensor that automations can use.

@@ -32,7 +32,7 @@ put on it:
 | 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Done** (2026-12-09): step 2 not needed, the owner's choice. **Step 1 done** (v0.73.0–v0.74.0): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, or (v0.74.0) against the same stream over HTTP-FLV at the same time; decoder errors per 10 s and six frame strips. The Duo 3 over RTSP: 1 window with errors in 136 (one key frame cut short, in run 5), against reostream's 147 of 178 segments; its sub (10 min) and main (3 min) clean over RTSP and HTTP-FLV alike, and the frames clean in every run. See "Phase 13" |
 | 14 | Copies of detection clips on a NAS or cloud | High | — | **TBD** (the owner, 2026-11-02): may be built here later; sketched, not scheduled. See "Phase 14" |
 | 15 | Production cleanup: remove the build phases' instruments, entities on each camera, options in sections, setup hardening | Standard | 1–2 wk | **Done** (2026-12-11, v0.77.0): all seven steps. See "Phase 15" |
-| 16 | Playback as a top-level tab, a sleek Playback, and the cleanup follow-ups | Standard / High | 1–2 wk | **Started** (2026-12-11). Steps 1–7 done. See "Phase 16" |
+| 16 | Playback as a top-level tab, a sleek Playback, and the cleanup follow-ups | Standard / High | 1–2 wk | Done (2026-12-11, v0.78.0). See "Phase 16" |
 
 Phases 1 and 2 can overlap once Phase 0 is done. Phase 5 can start any time after
 Phase 0 as a separate track. Phases 6–13 are the second round, planned in
@@ -9907,7 +9907,7 @@ types in step 3; their option goes in a section of its own, "Dashboards", in ste
 
 ## Phase 16 — Playback as a top-level tab (difficulty: Standard / High, 1–2 wk)
 
-**Status: started (2026-12-11).**
+**Status: done (2026-12-11, v0.78.0).**
 
 Watching recordings was the original core feature, and it sat three steps deep
 (Devices → a camera → Playback). It moves to the band, beside Live, Events and
@@ -10078,6 +10078,34 @@ request and one release, v0.78.0.
    clip; its clock is fixed; the docs, DESIGN.md and the surface brief describe
    the new Playback; v0.78.0.
    *Exit:* every check passes in CI; the docs' pictures show the new Playback.
+   **Done** (locally; CI runs on the pull request). As built: `make-media.sh` makes a
+   30-second synthetic recording (H.264 and silent AAC, the Front Yard Right scene
+   with someone walking across and its clock running), and the fake answers
+   `playback/url` with it from the time asked, so the preview plays. It gained
+   `?slow=day|play` (a request that never answers), `?empty=day` and `?fail=play`.
+   preview_capture.cjs and a11y_check.cjs fix the page's clock at the preview's
+   own now (21:24:13 on 27 October 2026) in Chicago time for every capture, and
+   serve byte ranges for the video; preview_capture gained playback-loading,
+   playback-empty-day, playback-starting and playback-playing (and failed-start
+   with the errors), a11y_check the same five. The accessibility job in CI does
+   not run make-media.sh (it would need ffmpeg there), so it checks the playing
+   state only where the recording was made, and says so when it was not. The user
+   guide has Playback as its own section after Live; the README, cameras.md and
+   the troubleshooting guide follow; the docs' pictures were taken again (all at
+   the preview's now). DESIGN.md: the band's four tabs, the Playback Timeline as
+   built, Camera Picker and Player Chrome, the Playback layout and breakpoints,
+   and the readout's shadow gone from the vocabulary; `.impeccable/design.json`
+   edited by hand to match (the band's tabs, three new components, three
+   breakpoints, the shadow); the surface brief has Playback's first viewport.
+
+Phase 16 deviations from the brief, all told to the owner: the zoom became a
+44px column on a narrow strip (a 22px label row cannot hold 44px targets); the
+timeline's tests moved to their own file; `timeline/day` gained one field, `new`,
+from the existing per-user seen store; an empty day shows the whole day with no
+playhead (it centred on midnight); the shared `.small` (14px, used across the
+panel) was left as it is and Playback sets its own 13px, pending the owner's
+choice; the preview's fake gained slow, empty and play-failure modes in step 7,
+where its pictures needed them.
 
 ---
 

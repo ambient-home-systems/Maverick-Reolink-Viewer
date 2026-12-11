@@ -19,7 +19,14 @@ const SHOW_TABS = args.includes("--tabs");
 // --only=wall,wall-layout: check just these views (all by default).
 const ONLY = args.find((a) => a.startsWith("--only="))?.slice("--only=".length).split(",");
 const AXE = require.resolve("axe-core/axe.min.js", { paths: [path.join(__dirname, "..", "frontend")] });
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".mp4": "video/mp4" };
+// The preview's now (fake-hass.ts NOW) and Home Assistant's time zone there:
+// the calendar, the strip and the now line as on the preview's own day.
+const NOW = "2026-10-27T21:24:13-05:00";
+const ZONE = "America/Chicago";
+// The synthetic recording (frontend/preview/make-media.sh): without it the
+// playing state cannot be shown, and is left out (said so).
+const HAS_RECORDING = fs.existsSync(path.join(ROOT, "media", "recording.mp4"));
 
 // Every view, and the states that change what is on it: a query and hash,
 // or that and what to press first (a selector, through the shadow roots).
@@ -41,6 +48,11 @@ const VIEWS = {
   "offline-board": "&offline=cam-dogs,cam-garage",
   "tile-errors": "&fail=tiles",
   "day-error": "&fail=day#playback/cam-fyr",
+  "playback-loading": "&slow=day#playback/cam-fyr",
+  "playback-empty-day": "&empty=day#playback/cam-fyr",
+  "playback-starting": { hash: "&slow=play#playback/cam-fyr", press: "button.row" },
+  "failed-start": { hash: "&fail=play#playback/cam-fyr", press: "button.row" },
+  ...(HAS_RECORDING ? { "playback-playing": { hash: "#playback/cam-fyr", press: "button.row", wait: 2000 } } : {}),
   "disk-not-ready": "&disk=cam-door#device/cam-door/overview",
   "changed-board": "&degraded=changed",
   "changed-devices": "&degraded=changed#devices",
@@ -148,22 +160,24 @@ async function main() {
   const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
   let failures = 0;
+  if (!HAS_RECORDING) console.log("playback-playing not checked: no media/recording.mp4 (run frontend/preview/make-media.sh before the build)");
   try {
     for (const [name, view] of Object.entries(VIEWS)) {
       if (ONLY && !ONLY.includes(name)) continue;
-      const { hash, press } = typeof view === "string" ? { hash: view, press: undefined } : view;
+      const { hash, press, wait = 500 } = typeof view === "string" ? { hash: view, press: undefined } : view;
       for (const theme of ["light", "dark"]) {
         for (const [size, viewport] of Object.entries(VIEWPORTS)) {
-          const page = await browser.newPage({ viewport });
+          const page = await browser.newPage({ viewport, timezoneId: ZONE });
           const errors = [];
           page.on("pageerror", (err) => errors.push(String(err)));
+          await page.clock.setFixedTime(new Date(NOW));
           await page.goto(`${origin}/index.html?theme=${theme}${hash}`);
           await page.waitForTimeout(hash.includes("fail=tiles") ? 6000 : 1500);
           if (press) {
             // The keyboard's way in: focus it, then Enter.
             await page.locator(press).first().focus();
             await page.keyboard.press("Enter");
-            await page.waitForTimeout(500);
+            await page.waitForTimeout(wait);
           }
           const where = `${name} · ${theme} · ${size}`;
           const violations = await axe(page);
