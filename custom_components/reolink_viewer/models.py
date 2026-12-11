@@ -1,6 +1,5 @@
 """Runtime data of the Reolink Viewer config entry."""
 
-import asyncio
 from dataclasses import dataclass, field
 
 from homeassistant.config_entries import ConfigEntry
@@ -36,7 +35,6 @@ class ReolinkViewerData:
     seen: SeenStore
     grants: Grants = field(default_factory=Grants)
     live: LiveService | None = None
-    probe_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     # False in degraded mode: no live features that need the bridge.
     compat_ok: bool = True
     # Phase 5b's deep starts over the Reolink protocol (the option decides).

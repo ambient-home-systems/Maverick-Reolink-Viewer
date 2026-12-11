@@ -13,6 +13,7 @@ from xml.etree import ElementTree as ET
 from aiohttp import ClientSession
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+from reolink_aio.exceptions import ReolinkError
 from reolink_aio.typings import VOD_trigger
 
 from custom_components.reolink_viewer import bridge, devices, vodcache
@@ -42,7 +43,37 @@ from .test_baichuan_media import (
     info_block,
     video,
 )
-from .test_probe_doorbell import FakeCut, chunked
+
+
+def chunked(data: bytes, size: int = 1000) -> list[bytes]:
+    """The data in chunks, as the device sends a cut."""
+    return [data[i : i + size] for i in range(0, len(data), size)]
+
+
+class FakeCut:
+    """reolink-aio 0.23.0's ``send_payload_stream``: yields the chunks given."""
+
+    def __init__(self, chunks: list[bytes], *, fail_after: int | None = None) -> None:
+        self.chunks = chunks
+        self.fail_after = fail_after
+        self.calls: list[dict[str, Any]] = []
+        self.closed = False
+        self.sent = 0
+
+    def __call__(self, **kwargs: Any) -> AsyncGenerator[bytes]:
+        self.calls.append(kwargs)
+        return self._stream()
+
+    async def _stream(self) -> AsyncGenerator[bytes]:
+        try:
+            for index, chunk in enumerate(self.chunks):
+                if self.fail_after is not None and index >= self.fail_after:
+                    raise ReolinkError("the device went quiet")
+                await asyncio.sleep(0)
+                self.sent += 1
+                yield chunk
+        finally:
+            self.closed = True
 
 
 def _playback_sources(hass: HomeAssistant) -> list[devices.PlaybackSource]:

@@ -1,7 +1,8 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { M as i, Y as a, st as o } from "./live-CSYdma0i.js";
-import { V as s, f as c, i as l, n as u, o as d, r as f } from "./home-B46AK_mR.js";
-import "./device-list-BaLWSEMK.js";
+import { M as i, Y as a, st as o } from "./live-Sh6ud3AJ.js";
+import { P as s, a as c } from "./home-CWGWjIX9.js";
+import { a as l, n as u, r as d, t as f } from "./format-PkS7ugEv.js";
+import "./device-list-CEskucfo.js";
 var p = (e) => `${String(e % 24).padStart(2, "0")}:00`, m = (e) => e.toLocaleString("en-US");
 function h(e) {
 	let t = s(c(e));
@@ -353,7 +354,7 @@ var b = 3e4, x = {
 		return n`<section class="card">
       <h2>Cameras</h2>
       ${this.devices && e ? n`<rv-device-list .devices=${this.devices} .cameras=${this.cameras} .hostId=${e.id}></rv-device-list>` : n`<p class="muted">
-            ${r} ${r === 1 ? "camera" : "cameras"} on this ${f(e?.kind ?? "nvr")}.
+            ${r} ${r === 1 ? "camera" : "cameras"} on this ${u(e?.kind ?? "nvr")}.
           </p>`}
     </section>`;
 	}
@@ -361,7 +362,7 @@ var b = 3e4, x = {
 		let i = e.details, a = r.node.kind === "camera", o = [e.channel !== void 0 && e.channel !== null && e.via === "nvr" ? `channel ${String(e.channel + 1)}` : void 0, e.playback_source ? "playback source" : void 0].filter((e) => e !== void 0);
 		return n`<section class="card">
       <div class="header">
-        <h2>${a ? u(e) : "Device"}</h2>
+        <h2>${a ? f(e) : "Device"}</h2>
         ${o.length ? n`<span class="muted">${o.join(" · ")}</span>` : t}
       </div>
       ${i === null ? n`<p class="muted">
@@ -463,9 +464,9 @@ function C(e) {
     <dt>Status</dt>
     <dd>${r}</dd>
     <dt>Clear stream</dt>
-    <dd>${l(e.encodings.main)}</dd>
+    <dd>${d(e.encodings.main)}</dd>
     <dt>Fluent stream</dt>
-    <dd>${l(e.encodings.sub)}</dd>
+    <dd>${d(e.encodings.sub)}</dd>
     <dt>Network</dt>
     <dd>${D(e.network)}</dd>
     ${e.battery ? n`<dt>Battery</dt>
@@ -497,9 +498,9 @@ function w(e) {
     </dd>
     <dt>Protocols</dt>
     <dd>
-      RTSP ${d(r.rtsp.enabled)}${r.rtsp.port ? ` (${r.rtsp.port})` : ""} · RTMP
-      ${d(r.rtmp.enabled)}${r.rtmp.port ? ` (${r.rtmp.port})` : ""} · ONVIF
-      ${d(r.onvif.enabled)}${r.onvif.port ? ` (${r.onvif.port})` : ""}
+      RTSP ${l(r.rtsp.enabled)}${r.rtsp.port ? ` (${r.rtsp.port})` : ""} · RTMP
+      ${l(r.rtmp.enabled)}${r.rtmp.port ? ` (${r.rtmp.port})` : ""} · ONVIF
+      ${l(r.onvif.enabled)}${r.onvif.port ? ` (${r.onvif.port})` : ""}
     </dd>
     <dt>HA stream protocol</dt>
     <dd>${e.stream_protocol ?? "?"}</dd>

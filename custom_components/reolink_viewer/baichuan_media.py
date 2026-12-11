@@ -14,9 +14,8 @@ keeping any media: the video codec from the NAL units themselves (the label
 in the header can be wrong), the parameter sets (SPS/PPS/VPS, kept as hex),
 the profile and level, the picture types (B-frames mean composition offsets),
 the frame timestamps and their units, and the audio codec and its
-configuration (AAC object type, sample rate, channels). Its ``as_dict`` is
-safe to put in the redacted probe report: counts, sizes, times and parameter
-sets, nothing else.
+configuration (AAC object type, sample rate, channels). Its ``as_dict`` holds
+counts, sizes, times and parameter sets, nothing else.
 """
 
 from collections import Counter

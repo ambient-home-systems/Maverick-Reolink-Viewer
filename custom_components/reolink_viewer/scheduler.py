@@ -7,8 +7,6 @@ Each Reolink host (camera, NVR or Home Hub) gets a :class:`HostScheduler` with:
   priority;
 - de-duplication: a job submitted with a ``key`` that matches a queued or running
   job shares that job's result instead of hitting the device again;
-- exclusive jobs, which run alone (used by the probe's concurrent-stream test,
-  which opens several streams itself);
 - per-job timeouts, and cancellation: when every caller waiting on a job is
   cancelled, the job is dropped from the queue or its task is cancelled;
 - a separate **stream budget** for long-lived video streams (recording
@@ -59,7 +57,6 @@ class _Job:
     seq: int
     key: Hashable | None
     timeout: float | None
-    exclusive: bool
     future: asyncio.Future[Any]
     waiters: int = 1
     state: str = _QUEUED
@@ -275,7 +272,6 @@ class HostScheduler:
         self._heap: list[tuple[int, int, _Job]] = []
         self._by_key: dict[Hashable, _Job] = {}
         self._running: set[_Job] = set()
-        self._exclusive_running = False
         self._seq = itertools.count()
         self._closed = False
 
@@ -305,7 +301,6 @@ class HostScheduler:
         priority: Priority,
         key: Hashable | None = None,
         timeout: float | None = None,
-        exclusive: bool = False,
     ) -> T:
         """Run ``factory()`` against the host when a slot is free; return its result.
 
@@ -329,7 +324,6 @@ class HostScheduler:
                 seq=next(self._seq),
                 key=key,
                 timeout=timeout,
-                exclusive=exclusive,
                 future=future,
             )
             if key is not None:
@@ -388,22 +382,13 @@ class HostScheduler:
 
     def _dispatch(self) -> None:
         loop = asyncio.get_running_loop()
-        while not self._closed and not self._exclusive_running:
+        while not self._closed:
             job = self._peek()
-            if job is None:
-                return
-            if job.exclusive:
-                if self._running:
-                    # Head-of-line: wait for the host to drain so exclusive jobs
-                    # are not starved by a stream of smaller ones.
-                    return
-            elif len(self._running) >= self.limit:
+            if job is None or len(self._running) >= self.limit:
                 return
             heapq.heappop(self._heap)
             job.state = _RUNNING
             self._running.add(job)
-            if job.exclusive:
-                self._exclusive_running = True
             job.task = loop.create_task(
                 self._execute(job), name=f"reolink_viewer {self.name}"
             )
@@ -424,8 +409,6 @@ class HostScheduler:
         finally:
             job.state = _DONE
             self._running.discard(job)
-            if job.exclusive:
-                self._exclusive_running = False
             self._forget(job)
             if not self._closed:
                 self._dispatch()
@@ -531,11 +514,10 @@ class Scheduler:
         priority: Priority,
         key: Hashable | None = None,
         timeout: float | None = None,
-        exclusive: bool = False,
     ) -> T:
         """Run a job on a host's scheduler."""
         return await self.host(host_key).run(
-            factory, priority=priority, key=key, timeout=timeout, exclusive=exclusive
+            factory, priority=priority, key=key, timeout=timeout
         )
 
     def raise_priority(self, host_key: str, key: Hashable, priority: Priority) -> bool:

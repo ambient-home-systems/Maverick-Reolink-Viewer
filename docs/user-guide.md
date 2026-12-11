@@ -292,7 +292,6 @@ Below the list:
   [below](#this-device).
 - **Help**: this guide, [Troubleshooting](troubleshooting.md) and
   [Cameras and NVRs](cameras.md), for the version you have installed (it says which).
-- **Hardware probe**, for administrators: see [below](#the-hardware-probe).
 
 **Refresh** reads your devices again, after you add or change one in Home Assistant.
 
@@ -796,31 +795,14 @@ Run it on each device you use, at home and away, and compare. Each run is saved
 well recordings play on this device: how fast they start, seek and change speed, and,
 if you tick them, switching to HD and back, and playing on for a few minutes.
 
-### The hardware probe
+### Diagnostics
 
-**Devices → Hardware probe**, for administrators. It tests which ways of getting live
-and recorded video work on each of your cameras, and how fast. Run it when you report
-a problem with a camera model: it makes a file to attach to your report. It only reads
-from your cameras, and leaves passwords, addresses, serial numbers and other private
-details out of the file. Battery cameras are left out unless you tick them, since the
-test wakes them. A battery camera on wired power never sleeps, so the test of events on
-cameras whose recordings Reolink Viewer cannot play (a doorbell's SD card) checks it
-either way.
-
-**Ask each camera for its settings' factory values** finds out whether your cameras
-keep their factory settings, and which of their settings you have changed. It is a
-question for a future version: if the cameras can say, Settings could mark what differs
-from factory. It only reads. The camera's on-screen text, which names it, stays out of
-the file.
-
-**Test the doorbell's recordings and talk** finds out whether Reolink Viewer could play
-your doorbell's SD card recordings, and later let you talk through it. It uses Home
-Assistant's own connection to the doorbell: it reads which sound format the doorbell
-takes for talk, and times the first 10 seconds of its newest recording. It only reads,
-and nothing is said at the door. It runs only while the doorbell is on wired power, and
-needs Home Assistant 2026.11.2 or later for the recording part. The file says how soon
-the first picture came, and whether Home Assistant's connection kept answering. It
-holds no event's time of day.
+For administrators: **Settings → Devices & services → Reolink Viewer → ⋮ → Download diagnostics**. Home Assistant saves a file that says how Reolink Viewer
+and your cameras are set up and how it is doing: versions, each camera's model,
+firmware and streams, and the state of live view and the recordings it keeps. Attach
+it when you report a problem. It reads only what Reolink Viewer already knows, so it
+wakes no camera, and it leaves out passwords, addresses, serial numbers and other
+private details.
 
 ## On a phone
 

@@ -285,33 +285,6 @@ async def test_cancel_one_of_two_waiters_keeps_job() -> None:
     assert await b == 42
 
 
-async def test_exclusive_runs_alone() -> None:
-    """An exclusive job waits for the host to drain and blocks others."""
-    sched = HostScheduler("h", limit=3)
-    log: list[str] = []
-    normal = Gate(log, "normal")
-    exclusive = Gate(log, "exclusive")
-    after = Gate(log, "after")
-    t1 = asyncio.create_task(sched.run(normal, priority=Priority.LIVE))
-    await normal.started.wait()
-    t2 = asyncio.create_task(
-        sched.run(exclusive, priority=Priority.PREFETCH, exclusive=True)
-    )
-    t3 = asyncio.create_task(sched.run(after, priority=Priority.PREFETCH))
-    await _settle()
-    # Head-of-line: the exclusive job waits and nothing overtakes it at its level.
-    assert log == ["normal"]
-    normal.release.set()
-    await exclusive.started.wait()
-    await _settle()
-    assert log == ["normal", "exclusive"]
-    assert sched.running == 1
-    exclusive.release.set()
-    await after.started.wait()
-    after.release.set()
-    await asyncio.gather(t1, t2, t3)
-
-
 async def test_shutdown() -> None:
     """Shutdown fails queued and running jobs and refuses new ones."""
     registry = Scheduler(default_limit=1, limits={"special": 3})

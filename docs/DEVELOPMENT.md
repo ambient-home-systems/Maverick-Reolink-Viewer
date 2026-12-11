@@ -13,10 +13,7 @@ custom_components/reolink_viewer/
   catalog.py         # loads catalog/*.json; catalog keys for entities
   catalog/           # categories.json, settings-catalog.json (keyed by domain, key)
   scheduler.py       # per-host queue: concurrency limit, priorities, de-duplication
-  media.py           # ffmpeg time-to-first-frame, HTTP first byte / ranged and paced GET
   mp4.py             # minimal MP4 box reader (layout from a few Range requests)
-  probe.py           # Phase 0 hardware probe
-  probe_playback.py  # Phase 2 gate: recording playback check (opt-in probe section)
   timeconv.py        # camera-local time -> UTC (device DST rules, repeated-hour hints)
   timeline.py        # day/month timelines: permanent cache for past days, 60 s for today
   events.py          # a day's events across cameras (the timetables), the days with
@@ -29,7 +26,7 @@ custom_components/reolink_viewer/
   thumbnails.py      # recording thumbnails: time buckets, de-duplication, disk LRU
   checks.py          # saved check reports, playback and live (a phone's run, read on a desktop)
   views.py           # /mse (HA auth) and signed, short-lived /vod, /clip, /thumb URLs (no camera URLs)
-  websocket_api.py   # status, devices, catalog, probe, timeline/*, playback/*, thumbnail/*
+  websocket_api.py   # status, devices, catalog, timeline/*, playback/*, thumbnail/*
   live/              # live view (Phase 3):
     binary.py        #   go2rtc: HA's binary, else a pinned download (SHA-256 checked)
     go2rtc.py        #   our go2rtc: config (no secrets), supervision, its API
@@ -37,11 +34,9 @@ custom_components/reolink_viewer/
     relay.py         #   the key-frame cache: one shared MSE feed per stream; keep warm
     images.py        #   each camera's last picture, taken while a live page watches
     warm.py          #   keeps warm what the cameras' keep-warm switches ask for
-    soak.py          #   the soak run and samples of what live view holds, for the soak report
     service.py       #   the above per entry; WebRTC sessions
     views.py         #   signed MSE websocket (from the cache), frames and pictures
-    websocket.py     #   live/* commands (WebRTC signaling, pictures, keep warm, capacity test)
-    capacity.py      #   how many streams a host serves at once
+    websocket.py     #   live/* commands (WebRTC signaling, pictures, keep warm)
   switch.py          # a "keep live view warm" switch per mains-powered camera
   models.py          # runtime data of the config entry
   translations/en.json
@@ -66,7 +61,7 @@ frontend/            # Lit + TypeScript panel, built with Vite
                      # the timetable of a day's events (timetable.ts), under the board and
                      # in the Events view (events-view.ts)
                      # and the camera's controls (live-controls.ts) and debug view
-                     # (live-debug.ts) over them; the soak report (live-soak.ts)
+                     # (live-debug.ts) over them
   src/playback/      # timeline canvas + math, calendar, event list, player (MSE feeder in
                      # mse-feeder.ts, else a file URL), codec checks, the playback check
                      # (check.ts) and its MSE probe (mse-probe.ts, mse-sample.ts); why
@@ -76,13 +71,12 @@ frontend/            # Lit + TypeScript panel, built with Vite
                      # (player.ts); what the live views share (data.ts); which stream
                      # full screen plays in HD (hd.ts); a tile's debug text
                      # (debug.ts); why video cannot play, in plain words (explain.ts);
-                     # the soak report's text (soak.ts) and what a page
-                     # counts for the soak run (soak-tally.ts); the live check
+                     # the live check
 tests/               # pytest-homeassistant-custom-component; test_mse_browser.py and
                      # test_live_browser.py drive Playwright's Chromium (mse_append.cjs,
                      # live_browser.cjs, live_grid_browser.cjs: the panel's grid);
                      # go2rtc_fixtures.py runs go2rtc and a fake camera
-scripts/             # setup_dev.sh, probe_to_matrix.py, make_mse_sample.py (writes mse-sample.ts),
+scripts/             # setup_dev.sh, make_mse_sample.py (writes mse-sample.ts),
                      # build_release.py (the release package), bump_version.py,
                      # ha_requirements.py (what a Home Assistant release pins for us),
                      # fetch_go2rtc.py (the pinned go2rtc for the tests);
@@ -212,7 +206,7 @@ pytest tests/test_live_go2rtc.py tests/test_live_browser.py
 Tests set up HA's real Reolink integration on a mocked `reolink_aio.api.Host`.
 `tests/ha_reolink_mock.py` is a verbatim copy of `_init_host_mock` from HA core's
 `tests/components/reolink/conftest.py` (re-sync it when bumping the HA pin);
-`tests/conftest.py` adds what the bridge and the probe read. Media tests run real
+`tests/conftest.py` adds what the bridge reads. Media tests run real
 ffmpeg against a generated clip when ffmpeg is installed and skip otherwise.
 
 ## User docs

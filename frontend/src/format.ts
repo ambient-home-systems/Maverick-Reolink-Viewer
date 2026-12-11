@@ -35,12 +35,6 @@ export function portLabel(enabled: boolean | null): string {
   return enabled ? "on" : "off";
 }
 
-/** reolink-viewer-probe-2026-10-17T12-00-00.json */
-export function probeFilename(now: Date): string {
-  const stamp = now.toISOString().slice(0, 19).replace(/:/g, "-");
-  return `reolink-viewer-probe-${stamp}.json`;
-}
-
 /** A connection in words: "Through Garage NVR", "Added directly". */
 export function connectionLabel(conn: Pick<DeviceConnection, "via" | "host_name" | "entry_title">): string {
   return conn.via === "nvr" ? `Through ${conn.host_name ?? conn.entry_title}` : "Added directly";

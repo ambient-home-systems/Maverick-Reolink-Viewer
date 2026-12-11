@@ -52,8 +52,8 @@ Then: settings with plain-language explanations, and each camera's health
 - A Home Assistant sidebar panel ("Reolink"), inside Home Assistant's own
   frontend: its theme (light and dark), its header and menu button, its narrow
   (phone) layout. Users move between it and the rest of Home Assistant.
-- Home Assistant users may be admins or not; some tools (the probe, the
-  capacity test) are admin-only.
+- Home Assistant users may be admins or not; some tools (the checks and
+  diagnostics) are admin-only.
 - Remote use goes through Nabu Casa or a VPN; some networks cut long-lived
   connections (seen: a filtered work network through Nabu Casa).
 - Cameras sleep (battery), go offline, record nowhere (snapshot-only), or

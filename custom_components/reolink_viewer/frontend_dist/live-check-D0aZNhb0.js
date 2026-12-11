@@ -1,7 +1,7 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { At as i, B as a, C as o, D as s, G as c, H as l, K as u, L as d, M as f, Mt as p, O as m, S as h, U as g, V as _, W as v, Y as y, _ as b, ct as x, dt as S, h as ee, it as te, jt as ne, lt as C, n as w, q as T, ut as E, w as D, z as O } from "./live-CSYdma0i.js";
-import { $ as re, st as ie } from "./home-B46AK_mR.js";
-import { _ as k, b as A, d as ae, g as oe, h as j, m as M, p as N, r as P, v as F, y as I } from "./findings-CO5KltHF.js";
+import { At as i, B as a, C as o, D as s, G as c, H as l, K as u, L as d, M as f, O as p, S as m, U as h, V as g, W as _, Y as v, _ as y, ct as b, dt as x, h as ee, it as S, jt as C, kt as w, lt as te, n as ne, q as T, ut as E, w as D, z as O } from "./live-Sh6ud3AJ.js";
+import { K as k, et as A } from "./home-CWGWjIX9.js";
+import { _ as j, b as M, d as re, g as ie, h as N, m as ae, p as oe, r as P, v as F, y as I } from "./findings-CMmqJjQ2.js";
 //#region src/live/check.ts
 var L = [
 	"Desktop Chrome, LAN",
@@ -51,14 +51,14 @@ var L = [
 			}
 			this._summary(e);
 		} catch (e) {
-			this._log(e instanceof G ? "Stopped." : `Check failed: ${p(e).message}`);
+			this._log(e instanceof G ? "Stopped." : `Check failed: ${C(e).message}`);
 		} finally {
 			this._session?.close(), await this._go2rtcLog(), this.running = !1, this.status = "", this.plainStatus = "", this._log(`Done at ${(/* @__PURE__ */ new Date()).toLocaleTimeString()}.`), await this._save(!0);
 		}
 		return this.text;
 	}
 	async _go2rtcLog() {
-		let e = (await S(this._hass).catch(() => void 0))?.go2rtc.log;
+		let e = (await x(this._hass).catch(() => void 0))?.go2rtc.log;
 		if (e?.length) {
 			this._log(""), this._log(`go2rtc log (last ${String(e.length)} lines):`);
 			for (let t of e) this._log(`  ${t}`);
@@ -84,40 +84,40 @@ var L = [
 	}
 	async _header() {
 		let e = this._hass.user?.is_admin === !0;
-		this._log(`Reolink Viewer live check v${ie} · ${this.options.setup} · ${(/* @__PURE__ */ new Date()).toLocaleString()}`), this._log(`Browser: ${ae(navigator.userAgent)} · page ${b(location.hostname)} over ${location.protocol.replace(":", "")} · screen ${screen.width}×${screen.height} @${window.devicePixelRatio}x`), this._log(`User agent: ${navigator.userAgent}`);
+		this._log(`Reolink Viewer live check v${A} · ${this.options.setup} · ${(/* @__PURE__ */ new Date()).toLocaleString()}`), this._log(`Browser: ${re(navigator.userAgent)} · page ${y(location.hostname)} over ${location.protocol.replace(":", "")} · screen ${screen.width}×${screen.height} @${window.devicePixelRatio}x`), this._log(`User agent: ${navigator.userAgent}`);
 		let t = s(), n = t ? window[t] : void 0;
-		this._log(`MSE: ${t ?? "none"}${n ? `, takes ${g((e) => n.isTypeSupported(e)) || "none of go2rtc's codecs"}` : ""}`), this._log(`WebRTC receives: ${ue()}`);
-		let r = await te(this._hass).catch(() => []);
-		this._ice = c(r), this._log(`ICE servers (Home Assistant's): ${_(r)}`);
+		this._log(`MSE: ${t ?? "none"}${n ? `, takes ${h((e) => n.isTypeSupported(e)) || "none of go2rtc's codecs"}` : ""}`), this._log(`WebRTC receives: ${ue()}`);
+		let r = await S(this._hass).catch(() => []);
+		this._ice = c(r), this._log(`ICE servers (Home Assistant's): ${g(r)}`);
 		let i = this.options;
 		this._log(`Streams: ${i.streams.join(", ")} · warm: ${i.warm && e ? "yes" : e ? "no" : "no (not an admin)"} · Home Assistant's view: ${i.stock ? "yes" : "no"}`);
-		let a = performance.now(), o = (await S(this._hass)).go2rtc;
+		let a = performance.now(), o = (await x(this._hass)).go2rtc;
 		this._log(`go2rtc: ${o.state}${o.version ? ` ${o.version}` : ""}${o.binary ? ` (${o.binary === "system" ? "Home Assistant's binary" : "downloaded, checksum verified"})` : ""}${o.error ? ` · error: ${o.error}` : ""} · restarts ${o.restarts} · WebRTC port ${o.webrtc_port} · status in ${Math.round(performance.now() - a)} ms`);
 	}
 	async _cameras() {
-		let { cameras: e } = await x(this._hass), t = this.options.cameraIds?.length ? new Set(this.options.cameraIds) : void 0, n = e.filter((e) => !t || t.has(e.id));
+		let { cameras: e } = await b(this._hass), t = this.options.cameraIds?.length ? new Set(this.options.cameraIds) : void 0, n = e.filter((e) => !t || t.has(e.id));
 		return this._log(`Cameras: ${n.map((e) => `${e.name}${e.connections.length > 1 ? ` (${e.connections.map((e) => e.via).join(" + ")})` : ""}`).join(", ")}`), n;
 	}
 	async _ourImages(e) {
 		this._checkStopped(), this._status("our pictures");
-		let t = /* @__PURE__ */ new Map(), n, r = () => void 0, i = performance.now(), a;
+		let t = /* @__PURE__ */ new Map(), n, r = () => void 0, a = performance.now(), o;
 		this._log("");
 		try {
-			a = await ne(this._hass, (e) => {
-				n ??= performance.now() - i;
+			o = await i(this._hass, (e) => {
+				n ??= performance.now() - a;
 				for (let [n, r] of Object.entries(e.images)) t.set(n, r);
 				r();
 			});
 		} catch (e) {
-			this._log(`First images (ours): failed (${p(e).message})`);
+			this._log(`First images (ours): failed (${C(e).message})`);
 			return;
 		}
-		let o = () => new Promise((e) => {
+		let s = () => new Promise((e) => {
 			r = e, setTimeout(e, 100);
 		});
 		try {
-			let r = i + H;
-			for (; n === void 0 && performance.now() < r;) await o();
+			let r = a + H;
+			for (; n === void 0 && performance.now() < r;) await s();
 			if (n === void 0) {
 				this._log(`First images (ours): no list in ${u(H)}`);
 				return;
@@ -126,30 +126,30 @@ var L = [
 			for (let r of e) {
 				this._checkStopped();
 				let e = performance.now();
-				for (; !t.has(r.id) && performance.now() < e + H;) await o();
+				for (; !t.has(r.id) && performance.now() < e + H;) await s();
 				let i = t.get(r.id);
 				if (!i) {
 					this._log(`  ${r.name}: none in ${u(H)}`);
 					continue;
 				}
-				let a = performance.now() - e, s = await Y(i.url);
-				s.ms !== void 0 && this._posters.push({
+				let a = performance.now() - e, o = await Y(i.url);
+				o.ms !== void 0 && this._posters.push({
 					kind: "ours",
-					ms: n + a + s.ms,
+					ms: n + a + o.ms,
 					cameraId: r.id
 				});
 				let c = Math.max(0, Date.now() - i.taken) / 1e3;
-				this._log(`  ${r.name}: ${s.text}, taken ${c < 100 ? c.toFixed(1) : Math.round(c)} s before` + (a >= 50 ? ` (none kept: waited ${Math.round(a)} ms for it)` : ""));
+				this._log(`  ${r.name}: ${o.text}, taken ${c < 100 ? c.toFixed(1) : Math.round(c)} s before` + (a >= 50 ? ` (none kept: waited ${Math.round(a)} ms for it)` : ""));
 			}
 		} finally {
-			await a().catch(() => void 0);
+			await o().catch(() => void 0);
 		}
 	}
 	async _hdChoices(e) {
 		this._log(""), this._log("Full screen (HD), in this browser:");
 		for (let t of e) {
 			let e = d(t);
-			e && this._log(`  ${t.name}: ${(await m(e)).reason}`);
+			e && this._log(`  ${t.name}: ${(await p(e)).reason}`);
 		}
 	}
 	async _measureStream(e, t, n) {
@@ -157,13 +157,13 @@ var L = [
 		let r = {
 			connectionId: t.connection_id,
 			stream: n
-		}, o = t.streams[n], s = t.via === "nvr" ? `via ${t.entry_title}` : "direct";
-		if (this._log(""), !o) {
-			this._log(`${e.name}${e.model ? ` (${e.model})` : ""} · ${s} · ${n}: not served by this connection`);
+		}, i = t.streams[n], o = t.via === "nvr" ? `via ${t.entry_title}` : "direct";
+		if (this._log(""), !i) {
+			this._log(`${e.name}${e.model ? ` (${e.model})` : ""} · ${o} · ${n}: not served by this connection`);
 			return;
 		}
-		this._log(`${e.name}${e.model ? ` (${e.model})` : ""} · ${s} · ${T(n, o.encoding)}`);
-		let c = `${e.name} ${s} ${n}`, l = (r, i, a) => {
+		this._log(`${e.name}${e.model ? ` (${e.model})` : ""} · ${o} · ${T(n, i.encoding)}`);
+		let s = `${e.name} ${o} ${n}`, c = (r, i, a) => {
 			this._measured.push({
 				cameraId: e.id,
 				camera: e.name,
@@ -173,19 +173,19 @@ var L = [
 				transport: i,
 				result: a
 			});
-		}, f = [], m = (e.keep_warm_entity ? this._hass.states[e.keep_warm_entity]?.state === "on" : !1) && n === "sub" && d(e) === t, h = m ? "kept warm by its switch; turn it off to measure cold" : "a viewer kept it running";
+		}, l = [], f = (e.keep_warm_entity ? this._hass.states[e.keep_warm_entity]?.state === "on" : !1) && n === "sub" && d(e) === t, p = f ? "kept warm by its switch; turn it off to measure cold" : "a viewer kept it running";
 		for (let e of ["WebRTC", "MSE"]) {
-			this._status(`${c}: cold ${e}`);
-			let t = !m && await this._waitCold(r), n = await this._session_(e, r, R);
-			l("cold", e, n), f.push(`${e} ${J(n)}${t ? "" : ` (${h}: not cold)`}`), e === "MSE" && f.push(...await this._videoOnly(n, r, R, c));
+			this._status(`${s}: cold ${e}`);
+			let t = !f && await this._waitCold(r), n = await this._session_(e, r, R);
+			c("cold", e, n), l.push(`${e} ${J(n)}${t ? "" : ` (${p}: not cold)`}`), e === "MSE" && l.push(...await this._videoOnly(n, r, R, s));
 		}
-		if (this._log(`  cold: ${f.join(" · ")}`), this.options.stock) {
-			let e = o.entity_id;
+		if (this._log(`  cold: ${l.join(" · ")}`), this.options.stock) {
+			let e = i.entity_id;
 			if (!e) this._log(`  Home Assistant's view: no enabled camera entity for ${n}`);
 			else {
-				this._status(`${c}: Home Assistant's view`);
+				this._status(`${s}: Home Assistant's view`);
 				let t = await this._stockPoster(e), n = await this._stock(e);
-				l("stock", "WebRTC", n), this._log(`  Home Assistant's view (${e}): snapshot ${t} · WebRTC ${J(n)}`);
+				c("stock", "WebRTC", n), this._log(`  Home Assistant's view (${e}): snapshot ${t} · WebRTC ${J(n)}`);
 			}
 		}
 		if (this.options.warm && this._hass.user?.is_admin) {
@@ -193,27 +193,27 @@ var L = [
 				this._log("  warm: not measured (battery camera: never kept warm)");
 				return;
 			}
-			this._status(`${c}: keeping it warm`);
+			this._status(`${s}: keeping it warm`);
 			let e = performance.now(), n;
 			try {
-				({key_frame: n} = await i(this._hass, r, !0));
+				({key_frame: n} = await w(this._hass, r, !0));
 			} catch (e) {
-				this._log(`  warm: keeping it warm failed: ${p(e).message}`);
+				this._log(`  warm: keeping it warm failed: ${C(e).message}`);
 				return;
 			}
-			let o = performance.now() - e;
+			let i = performance.now() - e;
 			try {
 				await this._pause(V);
 				let e = await this._frame(r), t = [];
 				for (let e of ["WebRTC", "MSE"]) {
-					this._status(`${c}: warm ${e}`);
+					this._status(`${s}: warm ${e}`);
 					let n = await this._session_(e, r, z);
-					l("warm", e, n), t.push(`${e} ${J(n)}`), e === "MSE" && t.push(...await this._videoOnly(n, r, z, c));
+					c("warm", e, n), t.push(`${e} ${J(n)}`), e === "MSE" && t.push(...await this._videoOnly(n, r, z, s));
 				}
-				let i = (await E(this._hass, r).catch(() => void 0))?.cache, s = n ? `key frame cached in ${u(o)}` : `no key frame in ${u(o)}`;
-				this._log(`  warm (${s}${a(i)}): frame ${e} · ${t.join(" · ")}`);
+				let o = (await E(this._hass, r).catch(() => void 0))?.cache, l = n ? `key frame cached in ${u(i)}` : `no key frame in ${u(i)}`;
+				this._log(`  warm (${l}${a(o)}): frame ${e} · ${t.join(" · ")}`);
 			} finally {
-				await i(this._hass, r, !1).catch(() => void 0);
+				await w(this._hass, r, !1).catch(() => void 0);
 			}
 		}
 	}
@@ -230,10 +230,10 @@ var L = [
 		for (; performance.now() < t;) this._checkStopped(), await q(Math.min(250, t - performance.now()));
 	}
 	async _session_(e, t, n) {
-		return this._watch((r) => e === "WebRTC" ? new o(this._hass, r, t, this._ice, n) : new h(this._hass, r, t, n));
+		return this._watch((r) => e === "WebRTC" ? new o(this._hass, r, t, this._ice, n) : new m(this._hass, r, t, n));
 	}
 	async _videoOnly(e, t, n, r) {
-		return !e.ok || e.firstFrameMs === void 0 || !("appended" in e.steps) || e.firstFrameMs - e.steps.appended <= U ? [] : (this._status(`${r}: MSE video only`), [`MSE video only ${J(await this._watch((e) => new h(this._hass, e, t, n, location.href, !0)))}`]);
+		return !e.ok || e.firstFrameMs === void 0 || !("appended" in e.steps) || e.firstFrameMs - e.steps.appended <= U ? [] : (this._status(`${r}: MSE video only`), [`MSE video only ${J(await this._watch((e) => new m(this._hass, e, t, n, location.href, !0)))}`]);
 	}
 	_stock(e) {
 		return this._watch((t) => new D(this._hass, t, e, R));
@@ -262,13 +262,13 @@ var L = [
 	}
 	async _frame(e) {
 		try {
-			let { path: t } = await C(this._hass, e), n = await Y(t);
+			let { path: t } = await te(this._hass, e), n = await Y(t);
 			return n.ms !== void 0 && this._posters.push({
 				kind: "go2rtc frame",
 				ms: n.ms
 			}), n.text;
 		} catch (e) {
-			return `failed (${p(e).message})`;
+			return `failed (${C(e).message})`;
 		}
 	}
 	inShort(e = !this.running) {
@@ -290,7 +290,7 @@ var L = [
 				continue;
 			}
 			n.push(f);
-			let p = u.length ? o(l.filter((e) => e.stream !== "sub")) : void 0, m = o(c.filter((e) => e.phase === "warm" && e.stream === "sub")), h = A(f, K, se);
+			let p = u.length ? o(l.filter((e) => e.stream !== "sub")) : void 0, m = o(c.filter((e) => e.phase === "warm" && e.stream === "sub")), h = M(f, K, se);
 			h === "slow" && r.push(e.name);
 			let g = [`live video starts in ${I(f)}`];
 			p !== void 0 && g.push(`full screen in HD in ${I(p)}`), m !== void 0 && g.push(`kept warm, in ${I(m)}`);
@@ -301,9 +301,9 @@ var L = [
 				..._ ? { advice: _ } : {}
 			});
 		}
-		let s = this._posters.filter((e) => e.kind === "ours").map((e) => e.ms), c = k(s);
+		let s = this._posters.filter((e) => e.kind === "ours").map((e) => e.ms), c = j(s);
 		c !== void 0 && t.push({
-			grade: A(c, 1e3, 2500),
+			grade: M(c, 1e3, 2500),
 			text: `A still picture of each camera shows in ${c < 100 ? "" : "about "}${I(c)}, while its live video starts.`
 		});
 		let l = this._measured.filter((e) => e.phase === "stock"), u = [];
@@ -312,10 +312,10 @@ var L = [
 			t !== void 0 && e.result.ok && u.push([t, e.result.firstFrameMs ?? 0]);
 		}
 		if (u.length) {
-			let e = u.filter(([e, t]) => e < t).length, n = k(u.map(([e]) => e)) ?? 0, r = k(u.map(([, e]) => e)) ?? 0;
+			let e = u.filter(([e, t]) => e < t).length, n = j(u.map(([e]) => e)) ?? 0, r = j(u.map(([, e]) => e)) ?? 0;
 			t.push({
 				grade: "note",
-				text: `Compared with Home Assistant's own camera view: this viewer was quicker on ${String(e)} of ${j(u.length, "stream")} (typically ${I(n)} against ${I(r)}).`
+				text: `Compared with Home Assistant's own camera view: this viewer was quicker on ${String(e)} of ${N(u.length, "stream")} (typically ${I(n)} against ${I(r)}).`
 			});
 		}
 		let f = this._measured.filter((e) => e.transport === "WebRTC" && e.phase !== "stock"), p = this._measured.some((e) => e.transport === "MSE" && e.result.ok);
@@ -323,7 +323,7 @@ var L = [
 			grade: "note",
 			text: "WebRTC could not connect from this device, so live video used the viewer's other way of streaming (MSE), which worked."
 		});
-		let m = k(n), h = i - a, g = a ? `${String(h)} of ${j(i, "camera")} started live video; ${String(a)} did not` : `${i === 1 ? "The camera" : i === 2 ? "Both cameras" : `All ${j(i, "camera")}`} started live video` + (m === void 0 ? "" : `, typically in ${I(m)}`), _ = r.length ? `; ${String(r.length)} ${r.length === 1 ? "is" : "are"} slow: ${r.join(", ")}` : "";
+		let m = j(n), h = i - a, g = a ? `${String(h)} of ${N(i, "camera")} started live video; ${String(a)} did not` : `${i === 1 ? "The camera" : i === 2 ? "Both cameras" : `All ${N(i, "camera")}`} started live video` + (m === void 0 ? "" : `, typically in ${I(m)}`), _ = r.length ? `; ${String(r.length)} ${r.length === 1 ? "is" : "are"} slow: ${r.join(", ")}` : "";
 		return {
 			headline: i ? `${e ? "" : "So far: "}${g}${_}.` : e ? "No camera was measured." : "Measuring…",
 			findings: t
@@ -332,7 +332,7 @@ var L = [
 	_summary(e) {
 		let t = this._measured;
 		this._log("");
-		for (let e of oe(this.inShort(!0))) this._log(e);
+		for (let e of ie(this.inShort(!0))) this._log(e);
 		this._log(""), this._log("Summary:");
 		let n = t.filter((e) => e.transport === "WebRTC" && e.phase !== "stock"), r = n.filter((e) => "connected" in e.result.steps), i = le(r.map((e) => `${e.result.pair?.local ?? "?"} ↔ ${e.result.pair?.remote ?? "?"}`));
 		this._log(`- WebRTC connected ${r.length} of ${n.length} sessions${i ? ` (${i})` : ""}`);
@@ -451,10 +451,10 @@ var X = [
 		let e = this.hass;
 		if (e) {
 			try {
-				let [t, n] = await Promise.all([S(e), x(e)]);
+				let [t, n] = await Promise.all([x(e), b(e)]);
 				this._status = t, this._cameras = n.cameras;
 			} catch (e) {
-				this._error = p(e).message;
+				this._error = C(e).message;
 			}
 			this._loadReports();
 		}
@@ -491,10 +491,10 @@ var X = [
 		}
 	}
 	async _refreshStatus() {
-		this.hass && (this._status = await S(this.hass).catch(() => this._status));
+		this.hass && (this._status = await x(this.hass).catch(() => this._status));
 	}
 	async _copy(e, t) {
-		await w(e) ? this._copied = t : (this._copied = void 0, this._shown = t, re(this, "Copying is blocked here: select the text instead, or copy it from Saved reports on a computer", "error"));
+		await ne(e) ? this._copied = t : (this._copied = void 0, this._shown = t, k(this, "Copying is blocked here: select the text instead, or copy it from Saved reports on a computer", "error"));
 	}
 	render() {
 		let e = this._check?.running === !0;
@@ -573,7 +573,7 @@ var X = [
                 >` : t}
         </div>
       </div>
-      ${M(this._setup, navigator.userAgent) ? n`<div class="banner warning" role="alert">
+      ${ae(this._setup, navigator.userAgent) ? n`<div class="banner warning" role="alert">
             “${this._setup}” is for another kind of device: pick the one for this device, so the report is
             filed under it.
           </div>` : t}
@@ -583,7 +583,7 @@ var X = [
               ?disabled=${!this._streams.length || !this._cameras}
               @click=${() => {
 			this.runCheck({ setup: this._setup }).catch((e) => {
-				this._error = p(e).message;
+				this._error = C(e).message;
 			});
 		}}
             >
@@ -595,7 +595,7 @@ var X = [
       <div class="stage" ?hidden=${!e} aria-label="Live video being measured"></div>
       ${this._check ? n`<rv-findings class="result" .summary=${this._check.inShort()}></rv-findings>` : t}
       ${this._checkText ? n`<details class="support">
-            <summary>Details for support${y("chevronDown")}</summary>
+            <summary>Details for support${v("chevronDown")}</summary>
             <p class="muted small">Every measurement, for a bug report or to compare devices.</p>
             <div class="actions">
               <button @click=${() => void this._copy(this._checkText, "current")}>
@@ -616,14 +616,14 @@ var X = [
         ${r.state === "stopped" ? n`<span class="muted">(it starts with the first live video)</span>` : t}
       </p>
       ${r.log?.length ? n`<details>
-            <summary class="small">Its log${y("chevronDown")}</summary>
+            <summary class="small">Its log${v("chevronDown")}</summary>
             <pre class="report">${r.log.join("\n")}</pre>
           </details>` : t}`;
 	}
 	_renderReports() {
 		let e = this._reports;
 		return e?.length ? n`<details class="saved">
-      <summary>Saved reports (${e.length})${y("chevronDown")}</summary>
+      <summary>Saved reports (${e.length})${v("chevronDown")}</summary>
       <ul class="reports">
         ${e.map((e) => n`<li>
             <div class="report-row">
@@ -631,7 +631,7 @@ var X = [
                 >${[
 			ee(Date.parse(e.updated), this.hass?.config?.time_zone),
 			e.setup.slice(O.length),
-			v(e.text)
+			_(e.text)
 		].filter(Boolean).join(" · ")}${e.done ? "" : " (not finished)"}</span
               >
               <button class="text" @click=${() => void this._copy(e.text, e.id)}>
@@ -656,7 +656,7 @@ var X = [
 		let t = F(e);
 		return t ? n`<rv-findings .summary=${t}></rv-findings>
       <details>
-        <summary class="small">Details for support${y("chevronDown")}</summary>
+        <summary class="small">Details for support${v("chevronDown")}</summary>
         <pre class="report">${e}</pre>
       </details>` : n`<pre class="report">${e}</pre>`;
 	}
@@ -746,7 +746,7 @@ function de() {
 		let e = window.localStorage.getItem(Z);
 		if (e && L.includes(e)) return e;
 	} catch {}
-	return N(navigator.userAgent);
+	return oe(navigator.userAgent);
 }
 function fe(e) {
 	try {

@@ -10,12 +10,9 @@ from typing import Any
 import probatio
 
 from homeassistant.components import websocket_api
-from homeassistant.components.ffmpeg import get_ffmpeg_manager
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.loader import async_get_integration, async_get_loaded_integration
-from homeassistant.util.ssl import SSLCipherList
+from homeassistant.loader import async_get_loaded_integration
 
 from . import bridge, devices, events
 from .binary_sensor import UNUSUAL_DEVICE, UNUSUAL_SENSOR_SUFFIX
@@ -27,16 +24,8 @@ from .const import (
     CONF_EVENT_CLIP_BEFORE,
     DEFAULT_EVENT_CLIP_MARGIN,
     DOMAIN,
-    PROBE_HARD_MAX_STREAMS,
-    PROBE_PLAYBACK_HARD_MAX_STREAMS,
 )
 from .models import ReolinkViewerConfigEntry
-from .probe import ProbeOptions, Prober
-from .probe_baichuan import BaichuanOptions
-from .probe_doorbell import DoorbellOptions
-from .probe_events import EventsOptions
-from .probe_factory import FactoryOptions
-from .probe_playback import PlaybackOptions
 from .scheduler import Priority
 from .thumbnails import BUCKETS_S
 from .timeconv import epoch_ms
@@ -69,7 +58,6 @@ _LOGGER = logging.getLogger(__name__)
 
 ERR_NOT_LOADED = "not_loaded"
 ERR_INCOMPATIBLE = "incompatible"
-ERR_PROBE_RUNNING = "probe_running"
 ERR_NO_PLAYBACK = "no_playback"
 ERR_SEARCH_FAILED = "search_failed"
 ERR_CACHE_FAILED = "cache_failed"
@@ -88,7 +76,6 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_device)
     websocket_api.async_register_command(hass, ws_catalog)
     websocket_api.async_register_command(hass, ws_settings_factory)
-    websocket_api.async_register_command(hass, ws_probe)
     websocket_api.async_register_command(hass, ws_timeline_days)
     websocket_api.async_register_command(hass, ws_timeline_day)
     websocket_api.async_register_command(hass, ws_timeline_warm)
@@ -284,173 +271,6 @@ def _device_call[T](
                 reolink_aio_version=compat.reolink_aio_version,
             )
     return compat, build(True)
-
-
-def _redacted_error(err: Exception, hosts: list[bridge.ReolinkHostHandle]) -> str:
-    """Return an error message safe to send to the browser."""
-    secrets: list[str] = []
-    for host in hosts:
-        try:
-            secrets.extend(host.secrets())
-        except Exception:  # noqa: BLE001 - the regexes in redact_text still run
-            _LOGGER.debug("Cannot collect secrets of %s", host.entry_id)
-    return bridge.redact_text(str(err) or type(err).__name__, secrets)
-
-
-@websocket_api.websocket_command(
-    {
-        probatio.Required("type"): f"{DOMAIN}/probe",
-        probatio.Optional("entry_ids"): [str],
-        probatio.Optional("include_battery", default=False): bool,
-        probatio.Optional("concurrency_test", default=False): bool,
-        probatio.Optional("max_streams", default=4): probatio.All(
-            int, probatio.Range(min=1, max=PROBE_HARD_MAX_STREAMS)
-        ),
-        probatio.Optional("playback_test", default=False): bool,
-        probatio.Optional("playback_only", default=False): bool,
-        probatio.Optional("playback_concurrency_test", default=False): bool,
-        probatio.Optional("playback_max_streams", default=4): probatio.All(
-            int, probatio.Range(min=1, max=PROBE_PLAYBACK_HARD_MAX_STREAMS)
-        ),
-        probatio.Optional("baichuan_test", default=False): bool,
-        probatio.Optional("baichuan_only", default=False): bool,
-        probatio.Optional("baichuan_streams", default=["sub"]): [
-            probatio.In(["sub", "main"])
-        ],
-        probatio.Optional("baichuan_download", default=True): bool,
-        probatio.Optional("baichuan_session", default=False): bool,
-        probatio.Optional("baichuan_scrub", default=False): bool,
-        probatio.Optional("baichuan_cameras", default=""): probatio.All(
-            str, probatio.Length(max=300)
-        ),
-        probatio.Optional("baichuan_hold", default=5): probatio.All(
-            int, probatio.Range(min=1, max=120)
-        ),
-        probatio.Optional("baichuan_cut", default=20): probatio.All(
-            int, probatio.Range(min=5, max=120)
-        ),
-        probatio.Optional("events_test", default=False): bool,
-        probatio.Optional("events_only", default=False): bool,
-        probatio.Optional("factory_test", default=False): bool,
-        probatio.Optional("factory_only", default=False): bool,
-        probatio.Optional("doorbell_test", default=False): bool,
-        probatio.Optional("doorbell_only", default=False): bool,
-    }
-)
-@websocket_api.require_admin
-@websocket_api.async_response
-async def ws_probe(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Run the hardware probe (admin only).
-
-    This is a subscription: it sends ``progress`` events, then one ``result``
-    event with the redacted report. Unsubscribing cancels the probe.
-    """
-    if (entry := _loaded_entry(hass)) is None:
-        connection.send_error(msg["id"], ERR_NOT_LOADED, "Reolink Viewer is not loaded")
-        return
-    compat = bridge.async_check_compat(hass)
-    if not compat.ok:
-        connection.send_error(
-            msg["id"],
-            ERR_INCOMPATIBLE,
-            "Reolink integration internals changed: " + "; ".join(compat.errors),
-        )
-        return
-    data = entry.runtime_data
-    if data.probe_lock.locked():
-        connection.send_error(
-            msg["id"], ERR_PROBE_RUNNING, "A probe is already running"
-        )
-        return
-
-    try:
-        hosts = bridge.async_get_hosts(hass)
-    except bridge.IncompatibleError as err:
-        connection.send_error(
-            msg["id"],
-            ERR_INCOMPATIBLE,
-            f"Reolink integration internals changed: {err}",
-        )
-        return
-
-    ffmpeg = get_ffmpeg_manager(hass)
-    ffmpeg_version, _major = await ffmpeg.async_get_version()
-    integration = await async_get_integration(hass, DOMAIN)
-    options = ProbeOptions(
-        entry_ids=msg.get("entry_ids"),
-        include_battery=msg["include_battery"],
-        concurrency_test=msg["concurrency_test"],
-        max_streams=msg["max_streams"],
-        playback=PlaybackOptions(
-            enabled=msg["playback_test"],
-            only=msg["playback_only"],
-            concurrency_test=msg["playback_concurrency_test"],
-            max_streams=msg["playback_max_streams"],
-        ),
-        baichuan=BaichuanOptions(
-            enabled=msg["baichuan_test"],
-            only=msg["baichuan_only"],
-            hold_seconds=msg["baichuan_hold"],
-            streams=tuple(msg["baichuan_streams"]),
-            download=msg["baichuan_download"],
-            session=msg["baichuan_session"],
-            cameras=msg["baichuan_cameras"],
-            cut_seconds=msg["baichuan_cut"],
-            scrub=msg["baichuan_scrub"],
-        ),
-        events=EventsOptions(enabled=msg["events_test"], only=msg["events_only"]),
-        factory=FactoryOptions(enabled=msg["factory_test"], only=msg["factory_only"]),
-        doorbell=DoorbellOptions(
-            enabled=msg["doorbell_test"], only=msg["doorbell_only"]
-        ),
-    )
-
-    def progress(message: str) -> None:
-        connection.send_message(
-            websocket_api.event_message(
-                msg["id"], {"type": "progress", "message": message}
-            )
-        )
-
-    prober = Prober(
-        data.scheduler,
-        hosts,
-        options=options,
-        compat=compat,
-        ffmpeg_binary=ffmpeg.binary,
-        ffmpeg_version=ffmpeg_version,
-        session=async_get_clientsession(
-            hass, verify_ssl=False, ssl_cipher=SSLCipherList.INSECURE
-        ),
-        integration_version=str(integration.version),
-        progress=progress,
-    )
-
-    async def run() -> None:
-        async with data.probe_lock:
-            try:
-                report = await prober.async_run()
-            except Exception as err:
-                _LOGGER.exception("Reolink Viewer probe failed")
-                connection.send_message(
-                    websocket_api.event_message(
-                        msg["id"],
-                        {"type": "error", "message": _redacted_error(err, hosts)},
-                    )
-                )
-                return
-        connection.send_message(
-            websocket_api.event_message(msg["id"], {"type": "result", "report": report})
-        )
-
-    # Ack first: the task starts eagerly and may send events right away.
-    connection.send_result(msg["id"])
-    task = entry.async_create_background_task(hass, run(), "reolink_viewer probe")
-    connection.subscriptions[msg["id"]] = task.cancel
 
 
 # ---- Playback ----

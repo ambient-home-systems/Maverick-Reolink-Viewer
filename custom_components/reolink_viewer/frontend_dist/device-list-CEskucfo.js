@@ -1,6 +1,7 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { M as i, Mt as a, Y as o, at as s, h as c, n as l, yt as u } from "./live-CSYdma0i.js";
-import { $ as d, X as f, r as p } from "./home-B46AK_mR.js";
+import { M as i, Y as a, at as o, h as s, jt as c, n as l, yt as u } from "./live-Sh6ud3AJ.js";
+import { K as d, U as f } from "./home-CWGWjIX9.js";
+import { n as p } from "./format-PkS7ugEv.js";
 //#region src/components/learning-check.ts
 var m = (e, t) => `${e.toLocaleString("en-US")} ${t}${e === 1 ? "" : "s"}`, h = (e) => e.replace(/_/g, " ");
 function g(e, t, n) {
@@ -8,7 +9,7 @@ function g(e, t, n) {
 		ok: !1,
 		text: "Learning is off: turn on Learn what is normal in Reolink Viewer's options."
 	}];
-	let r = (e) => c(e, t), i = (e) => n.get(e) ?? e, a = [];
+	let r = (e) => s(e, t), i = (e) => n.get(e) ?? e, a = [];
 	if (a.push(e.built ? {
 		ok: !0,
 		text: "Learning is on, and it has learned from the journal."
@@ -20,21 +21,21 @@ function g(e, t, n) {
 			text: `House-wide signal ${t.name}: ${e ? `${t.state ?? "not found"} now` : `${t.state} now`}, ${m(t.changes, "change")} learned with`
 		});
 	}
-	let o = `since ${r(e.since)}`, s = e.marks;
-	if (!s.length) a.push({ text: `No mark ${o}: nothing to compare yet. Each mark from now on is compared with the event fired for it; open this again in a few days.` });
+	let o = `since ${r(e.since)}`, c = e.marks;
+	if (!c.length) a.push({ text: `No mark ${o}: nothing to compare yet. Each mark from now on is compared with the event fired for it; open this again in a few days.` });
 	else {
-		let t = s.filter((e) => e.fired === 1), n = e.built_at ?? void 0, c = s.filter((e) => e.fired === 0 && (e.quiet ?? 0) > 0), l = s.filter((e) => e.fired === 0 && !(e.quiet ?? 0)), u = l.filter((e) => n === void 0 || e.start >= n), d = l.filter((e) => n !== void 0 && e.start < n), f = s.filter((e) => e.fired > 1), p = (e) => `${r(e.start)}, ${h(e.kind)} on ${(e.cameras ?? []).join(", ") || i(e.camera)}`;
+		let t = c.filter((e) => e.fired === 1), n = e.built_at ?? void 0, s = c.filter((e) => e.fired === 0 && (e.quiet ?? 0) > 0), l = c.filter((e) => e.fired === 0 && !(e.quiet ?? 0)), u = l.filter((e) => n === void 0 || e.start >= n), d = l.filter((e) => n !== void 0 && e.start < n), f = c.filter((e) => e.fired > 1), p = (e) => `${r(e.start)}, ${h(e.kind)} on ${(e.cameras ?? []).join(", ") || i(e.camera)}`;
 		a.push({
-			ok: t.length + d.length + c.length === s.length,
-			text: `${m(s.length, "mark")} ${o}: ${String(t.length)} of ${String(s.length)} fired its event once`,
+			ok: t.length + d.length + s.length === c.length,
+			text: `${m(c.length, "mark")} ${o}: ${String(t.length)} of ${String(c.length)} fired its event once`,
 			details: [
 				...u.map((e) => `not fired: ${p(e)}`),
 				...f.map((e) => `fired ${String(e.fired)} times: ${p(e)}`),
 				...d.map((e) => `not fired, marked since by the nightly relearn: ${p(e)}`),
-				...c.map((e) => `kept quiet, its camera's visit had fired already (one alert per visit): ${p(e)}`)
+				...s.map((e) => `kept quiet, its camera's visit had fired already (one alert per visit): ${p(e)}`)
 			]
 		});
-		let g = s.filter((e) => e.fired > 0);
+		let g = c.filter((e) => e.fired > 0);
 		if (g.length) {
 			let t = g.filter((e) => e.when === "start"), n = g.filter((e) => e.when === "end"), r = g.filter((e) => e.when === "late");
 			a.push({
@@ -49,7 +50,7 @@ function g(e, t, n) {
 		ok: !1,
 		text: `${m(l.length, "event")} fired for no mark`,
 		details: l.map(d)
-	}) : s.length && a.push({
+	}) : c.length && a.push({
 		ok: !0,
 		text: "No event fired that is not marked"
 	}), u.length && a.push({
@@ -60,7 +61,7 @@ function g(e, t, n) {
 		text: "No automation listens for unusual activity, so nothing is notified: make the user guide's example (Settings → Automations & scenes, triggered by Reolink Viewer's Unusual activity)."
 	});
 	else {
-		let t = s.filter((e) => e.fired > 0);
+		let t = c.filter((e) => e.fired > 0);
 		for (let n of e.automations) {
 			let e = t.filter((e) => e.automations.includes(n.entity_id)).length;
 			a.push({
@@ -74,7 +75,7 @@ function g(e, t, n) {
 function _(e, t, n) {
 	let r = (e) => e === void 0 ? "·" : e ? "✓" : "✗", i = e.filter((e) => e.ok === !1).length;
 	return [
-		`Reolink Viewer learning check · ${c(t, n)}`,
+		`Reolink Viewer learning check · ${s(t, n)}`,
 		i ? `${m(i, "thing")} to look at.` : "Everything checked is as it should be.",
 		...e.flatMap((e) => [`${r(e.ok)} ${e.text}`, ...(e.details ?? []).map((e) => `    ${e}`)])
 	].join("\n");
@@ -97,9 +98,9 @@ var v = class extends r {
 	async _load(e) {
 		this._read = !0;
 		try {
-			this._state = await s(e);
+			this._state = await o(e);
 		} catch (e) {
-			this._state = { error: a(e).message };
+			this._state = { error: c(e).message };
 		}
 	}
 	render() {
@@ -120,7 +121,7 @@ var v = class extends r {
 					report: _(i, Date.now(), n)
 				};
 			} catch (e) {
-				this._check = { error: a(e).message };
+				this._check = { error: c(e).message };
 			}
 		}
 	}
@@ -173,7 +174,7 @@ var v = class extends r {
       </p>`;
 		let r = this.hass?.config?.time_zone, i = e.cameras, a = e.unusual;
 		return n`<p>
-        On since ${c(e.created, r)}:
+        On since ${s(e.created, r)}:
         ${y(e.detections, "detection")} from
         ${y(i.length, "camera")} so far
         (${T(e.bytes)}).${e.imported ? ` It started with ${y(e.imported, "change")} from Home Assistant's history.` : ""}
@@ -183,7 +184,7 @@ var v = class extends r {
                   <span class="name">${e.name}</span>:
                   <span class="muted"
                     >${y(e.detections, "detection")}, since
-                    ${c(e.first, r)}</span
+                    ${s(e.first, r)}</span
                   >${a?.built ? n`. ${C(a.cameras[e.id])}` : t}
                 </li>`)}
           </ul>` : t}
@@ -194,7 +195,7 @@ var v = class extends r {
                     >${t.name}</span
                   >
                   <span class="muted"
-                    >(${y(t.changes, "change")} since ${c(t.first, r)})</span
+                    >(${y(t.changes, "change")} since ${s(t.first, r)})</span
                   >`)}.
           </p>` : t}
       ${a ? this._renderUnusual(a, r, new Map(i.map((e) => [e.id, e.name]))) : t}`;
@@ -216,7 +217,7 @@ var v = class extends r {
           </p>`}
       ${e.latest.length ? n`<ol class="marks">
             ${e.latest.map((e) => n`<li>
-                  <span class="when">${c(e.start, r)}</span>
+                  <span class="when">${s(e.start, r)}</span>
                   <span>${e.reason}</span>
                 </li>`)}
           </ol>` : t}
@@ -244,7 +245,7 @@ var v = class extends r {
           <dd>${x[e.scope]}</dd>
           <dt>Learned</dt>
           <dd>
-            ${c(e.built, r)}, in ${e.built_in_s}
+            ${s(e.built, r)}, in ${e.built_in_s}
             s${e.computed_s === void 0 ? "" : `, ${e.computed_s} s of it computing`}
           </dd>
         </dl>
@@ -446,7 +447,7 @@ var E = class extends r {
       </ul>`;
 	}
 	_renderCamera(e, r) {
-		let i = r ? e.connections.find((e) => e.host_id === r.id)?.channel : void 0, a = r !== void 0 && e.connections.some((e) => e.via === "direct"), s = this.cameras.find((t) => t.id === e.id)?.number, c = [a ? "Also added directly" : void 0, e.primary_view === "snapshot" ? "Snapshots only" : void 0].filter((e) => e !== void 0);
+		let i = r ? e.connections.find((e) => e.host_id === r.id)?.channel : void 0, o = r !== void 0 && e.connections.some((e) => e.via === "direct"), s = this.cameras.find((t) => t.id === e.id)?.number, c = [o ? "Also added directly" : void 0, e.primary_view === "snapshot" ? "Snapshots only" : void 0].filter((e) => e !== void 0);
 		return n`<li>
       <button
         class="row"
@@ -463,7 +464,7 @@ var E = class extends r {
         <span class="ch muted">${i == null ? "Direct" : `Ch ${String(i + 1)}`}</span>
         <span class="model muted">${e.model ?? ""}</span>
         <span class="state">${D(e)}${c.length ? n`<span class="flags muted">${c.join(" · ")}</span>` : t}</span>
-        ${o("chevron")}
+        ${a("chevron")}
       </button>
     </li>`;
 	}

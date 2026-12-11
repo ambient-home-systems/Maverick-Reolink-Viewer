@@ -1,6 +1,7 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { M as i, Mt as a, Y as o, Z as s, et as c, rt as l } from "./live-CSYdma0i.js";
-import { $ as u, a as d, n as f } from "./home-B46AK_mR.js";
+import { M as i, Y as a, Z as o, et as s, jt as c, rt as l } from "./live-Sh6ud3AJ.js";
+import { K as u } from "./home-CWGWjIX9.js";
+import { i as d, t as f } from "./format-PkS7ugEv.js";
 //#region src/catalog.ts
 var p = {
 	id: "other",
@@ -353,7 +354,7 @@ var q = class extends r {
 		let n = I(t.entities, e.states, this._categories), r = this._otherCameras.filter((e) => this._targets.has(e.id));
 		this._plans = await Promise.all(r.map(async (t) => {
 			try {
-				let r = K((await c(e, t.id)).connections);
+				let r = K((await s(e, t.id)).connections);
 				return {
 					camera: t,
 					items: H(n, r?.entities ?? [], this.hass?.states ?? e.states)
@@ -362,7 +363,7 @@ var q = class extends r {
 				return {
 					camera: t,
 					items: [],
-					error: a(e).message
+					error: c(e).message
 				};
 			}
 		}));
@@ -377,7 +378,7 @@ var q = class extends r {
 				try {
 					await e.callService(n.domain, n.service, n.data, { entity_id: t.target.entity_id }, !1), r = { at: performance.now() };
 				} catch (e) {
-					r = { refused: a(e).message };
+					r = { refused: c(e).message };
 				}
 				this._sent = new Map([...this._sent, [t.target.entity_id, r]]);
 			}
@@ -805,11 +806,11 @@ var Y = 1, X = class extends r {
     </div>`;
 	}
 	_renderRow(e) {
-		let { entity: r, entry: i, label: a } = e, s = this._open.has(r.entity_id);
+		let { entity: r, entry: i, label: o } = e, s = this._open.has(r.entity_id);
 		return n`<li class="row" data-entity-id=${r.entity_id}>
       <div class="info">
         <div class="label">
-          ${a}
+          ${o}
           ${r.sub_device ? n`<span class="badge">${r.sub_device}</span>` : t}
           ${r.disabled_by === null ? t : n`<span class="badge">Turned off</span>`}
           ${r.hidden_by === null ? t : n`<span class="badge">Hidden</span>`}
@@ -817,9 +818,9 @@ var Y = 1, X = class extends r {
           ${i?.impact === "disruptive" ? n`<span class="badge warning" title=${i.impact_note ?? ""}>Asks first</span>` : t}
         </div>
         ${i ? n`<div class="muted small">${i.summary}</div>` : t}
-        ${this._renderFactory(r, a)}
+        ${this._renderFactory(r, o)}
       </div>
-      <div class="control">${this._renderControl(r, a)}</div>
+      <div class="control">${this._renderControl(r, o)}</div>
       ${i ? n`<details
             class="about"
             .open=${s}
@@ -827,7 +828,7 @@ var Y = 1, X = class extends r {
 			this._setOpen(r.entity_id, e.target.open);
 		}}
           >
-            <summary class="small" aria-label=${`About this setting: ${a}`}>About this setting${o("chevronDown")}</summary>
+            <summary class="small" aria-label=${`About this setting: ${o}`}>About this setting${a("chevronDown")}</summary>
             ${s ? this._renderAbout(i) : t}
           </details>` : t}
     </li>`;
@@ -1008,16 +1009,16 @@ var Y = 1, X = class extends r {
     </span>`;
 	}
 	async _write(e, t, n, r, i) {
-		let o = this.hass;
-		if (!o) return;
-		let s = _(m(this.catalog, e.domain, e.key), r);
-		if (s !== null && !await this.confirm(t, s)) return;
-		let c = i ?? w(e.domain, e.domain === "button" ? "press" : e.domain === "update" ? "install" : n), l = e.entity_id, d = this.writes.begin(l, n, o.states[l]);
+		let a = this.hass;
+		if (!a) return;
+		let o = _(m(this.catalog, e.domain, e.key), r);
+		if (o !== null && !await this.confirm(t, o)) return;
+		let s = i ?? w(e.domain, e.domain === "button" ? "press" : e.domain === "update" ? "install" : n), l = e.entity_id, d = this.writes.begin(l, n, a.states[l]);
 		this.requestUpdate();
 		try {
-			await o.callService(c.domain, c.service, c.data, { entity_id: l }, !1), this.writes.confirm(l, d), this._scheduleSettle();
+			await a.callService(s.domain, s.service, s.data, { entity_id: l }, !1), this.writes.confirm(l, d), this._scheduleSettle();
 		} catch (e) {
-			this.writes.fail(l, d) && u(this, `Could not change ${t}: ${a(e).message}`, "error");
+			this.writes.fail(l, d) && u(this, `Could not change ${t}: ${c(e).message}`, "error");
 		}
 		this.requestUpdate();
 	}
@@ -1070,13 +1071,13 @@ var Y = 1, X = class extends r {
 		if (n) {
 			this._enabling = /* @__PURE__ */ new Set([...this._enabling, e.entity_id]);
 			try {
-				let r = (await s(n, e.entity_id)).reload_delay;
+				let r = (await o(n, e.entity_id)).reload_delay;
 				u(this, `${t} enabled. Home Assistant reloads the Reolink entry${r ? ` in about ${r} seconds` : ""}; the entity becomes available after that.`), this.dispatchEvent(new CustomEvent("rv-entity-enabled", {
 					bubbles: !0,
 					composed: !0
 				}));
 			} catch (e) {
-				u(this, `Could not enable ${t}: ${a(e).message}`, "error");
+				u(this, `Could not enable ${t}: ${c(e).message}`, "error");
 			} finally {
 				let t = new Set(this._enabling);
 				t.delete(e.entity_id), this._enabling = t;

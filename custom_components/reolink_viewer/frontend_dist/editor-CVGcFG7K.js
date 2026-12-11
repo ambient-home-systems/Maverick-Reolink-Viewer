@@ -1,5 +1,5 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { I as i, L as a, Mt as o, ct as s } from "./live-CSYdma0i.js";
+import { I as i, L as a, ct as o, jt as s } from "./live-Sh6ud3AJ.js";
 import { a as c, c as l, r as u } from "./config-D80frQMF.js";
 import { t as d } from "./editor-event-DOL4ACcL.js";
 //#region src/card/editor.ts
@@ -31,9 +31,9 @@ var f = class extends r {
 	async _load(e) {
 		this._loading = !0;
 		try {
-			this._cameras = (await s(e)).cameras;
+			this._cameras = (await o(e)).cameras;
 		} catch (e) {
-			this._error = o(e).message;
+			this._error = s(e).message;
 		} finally {
 			this._loading = !1;
 		}
@@ -101,9 +101,9 @@ var f = class extends r {
         A battery camera is never kept warm, so it can sleep: the card shows its last picture, and its video plays when
         tapped.
       </p>`;
-		let s = e.keep_warm_entity;
-		if (!s) return t;
-		let c = i(this.hass, e), l = this.hass?.states[s]?.state;
+		let o = e.keep_warm_entity;
+		if (!o) return t;
+		let c = i(this.hass, e), l = this.hass?.states[o]?.state;
 		return n`<div class=${c ? "warm" : "warm cold"}>
       ${c || r.quality === "hd" ? t : n`<p class="warning" role="status">
             Not kept warm: its video takes a few seconds to start. Keep it warm to start at once.
@@ -115,8 +115,8 @@ var f = class extends r {
           ?disabled=${l !== "on" && l !== "off"}
           @change=${(e) => {
 			let t = e.target.checked;
-			this._switchError = void 0, this.hass?.callService("switch", t ? "turn_on" : "turn_off", { entity_id: s }).catch((e) => {
-				this._switchError = o(e).message;
+			this._switchError = void 0, this.hass?.callService("switch", t ? "turn_on" : "turn_off", { entity_id: o }).catch((e) => {
+				this._switchError = s(e).message;
 			});
 		}}
         />

@@ -71,6 +71,6 @@ update"), and your devices and their settings keep working until an update is ou
 | [docs/PLAN.md](docs/PLAN.md) | Evaluation: what the Reolink integration and `reolink-aio` already provide, the recommended architecture, live/playback design, the Reolink-app (Baichuan) reverse-engineering assessment, and the second round's evaluation (dashboards, scrubbing, the Wall, the Doorbell, Reolink Stamina and reostream) |
 | [DESIGN.md](DESIGN.md) | The panel's design: the Timetable world, its tokens (light and dark), type, components and rules |
 | [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Phased implementation plan with tasks, exit criteria, risks and the testing strategy |
-| [docs/hardware-matrix.md](docs/hardware-matrix.md) | Measured behavior per camera model, filled from the probe |
+| [docs/hardware-matrix.md](docs/hardware-matrix.md) | Measured behavior per camera model (a record) |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Repository layout, dev environment, checks, Home Assistant versions, releasing |
 | [CHANGELOG.md](CHANGELOG.md) | What each release brings |

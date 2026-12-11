@@ -40,16 +40,6 @@ PREFETCH_STREAM_BUDGET: Final = 1
 # directly plays its own.
 NVR_TILE_HD_STREAMS: Final = 2
 
-# Probe safety limits.
-PROBE_DEFAULT_MAX_STREAMS: Final = 4
-PROBE_HARD_MAX_STREAMS: Final = 6
-PROBE_STEP_TIMEOUT: Final = 20.0
-PROBE_SEARCH_DAYS: Final = 3
-PROBE_SCHEMA_VERSION: Final = 2
-# Recording playback check (Phase 2 gate): simultaneous DOWNLOAD streams.
-PROBE_PLAYBACK_DEFAULT_STREAMS: Final = 4
-PROBE_PLAYBACK_HARD_MAX_STREAMS: Final = 6
-
 # Options. Phase 5b: start deep in recordings over the Reolink protocol.
 CONF_BAICHUAN_DEEP_START: Final = "baichuan_deep_start"
 # On unless turned off (Phase 5c): devices that refuse it are found out.

@@ -19,6 +19,9 @@ it. What you use every day works as before.
 - **The playback check is shorter.** It no longer watches whether Home Assistant
   itself was slow, and no longer plays two viewers of one camera at once. Its other
   measurements are the same.
+- **The hardware probe is gone.** To send what Reolink Viewer knows about your cameras
+  with a problem report, use Home Assistant's own **Download diagnostics** instead:
+  **Settings → Devices & services → Reolink Viewer → ⋮ → Download diagnostics**.
 - Code nothing used any more is gone.
 
 ## 0.76.0

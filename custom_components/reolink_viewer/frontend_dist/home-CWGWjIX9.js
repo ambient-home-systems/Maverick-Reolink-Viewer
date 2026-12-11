@@ -1,7 +1,7 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { Ct as i, F as a, I as o, L as s, M as c, Mt as l, P as u, R as d, St as ee, Y as f, bt as te, d as p, f as ne, gt as re, ht as ie, m as ae } from "./live-CSYdma0i.js";
+import { Ct as i, F as a, I as o, L as s, M as c, P as l, R as u, St as d, Y as f, bt as ee, d as p, f as te, gt as ne, ht as re, jt as m, m as h } from "./live-Sh6ud3AJ.js";
 //#region src/integration.ts
-function oe(e) {
+function ie(e) {
 	if (e?.degraded) return e.compat.ok ? !e.hosts.length && !e.cameras.length ? {
 		kind: "none",
 		title: "No Reolink devices yet",
@@ -17,10 +17,10 @@ function oe(e) {
 		title: "Reolink Viewer needs an update",
 		text: "A Home Assistant update changed its Reolink integration, and this version of Reolink Viewer cannot work with it.",
 		advice: "Update Reolink Viewer in HACS when a new version is out. Until then, live view, recordings and events are off here. Your cameras keep recording, the Reolink app still works, and your devices and their settings are still here.",
-		technical: le(e.compat)
+		technical: se(e.compat)
 	};
 }
-function se(e, t) {
+function ae(e, t) {
 	let n = (e) => e.split(".").map((e) => Number.parseInt(e, 10) || 0), [r, i] = [n(e), n(t)];
 	for (let e = 0; e < Math.max(r.length, i.length); e += 1) {
 		let t = (r[e] ?? 0) - (i[e] ?? 0);
@@ -28,10 +28,10 @@ function se(e, t) {
 	}
 	return !1;
 }
-function ce(e, t) {
+function oe(e, t) {
 	if (!e) return;
 	let n = e.version;
-	if (n !== t) return n === void 0 || se(t, n) ? {
+	if (n !== t) return n === void 0 || ae(t, n) ? {
 		text: `This page is Reolink Viewer ${t}, but Home Assistant is still running ${n ?? "an older version"}: it has not restarted since the update.`,
 		advice: "Restart Home Assistant (Settings → System → Restart), then reload this page."
 	} : {
@@ -39,10 +39,10 @@ function ce(e, t) {
 		advice: "Reload this page: Ctrl+F5 on a computer; in the Home Assistant app, pull down on the page."
 	};
 }
-function le(e) {
+function se(e) {
 	return [...e.errors, ...e.reolink_aio_version ? [`reolink-aio ${e.reolink_aio_version}`] : []].join("\n");
 }
-function m(e, t) {
+function g(e, t) {
 	return /not loaded/i.test(e) ? {
 		text: `${t} could not load: Reolink Viewer is not running.`,
 		advice: "Check it under Settings → Devices & services, then try again."
@@ -59,7 +59,7 @@ function m(e, t) {
 }
 //#endregion
 //#region src/version.ts
-var h = "0.77.0", ue = "https://github.com/ambient-home-systems/Maverick-Reolink-Viewer", de = {
+var _ = "0.77.0", ce = "https://github.com/ambient-home-systems/Maverick-Reolink-Viewer", le = {
 	guide: ["user-guide"],
 	troubleshooting: ["troubleshooting"],
 	cameras: ["cameras"],
@@ -70,66 +70,66 @@ var h = "0.77.0", ue = "https://github.com/ambient-home-systems/Maverick-Reolink
 	updated: ["troubleshooting", "after-an-update"],
 	recordings: ["troubleshooting", "recordings-and-events"]
 };
-function fe(e) {
-	let [t, n] = de[e];
-	return `${ue}/blob/v${h}/docs/${t}.md${n ? `#${n}` : ""}`;
+function v(e) {
+	let [t, n] = le[e];
+	return `${ce}/blob/v${_}/docs/${t}.md${n ? `#${n}` : ""}`;
 }
 //#endregion
 //#region src/problem.ts
-function g(e, r, i = {}) {
+function y(e, r, i = {}) {
 	return n`<div class="banner ${i.kind ?? "error"} problem" role="alert">
     <strong>${e.text}</strong>${e.advice ? n` ${e.advice}` : t}
-    ${i.action ?? t} ${i.help ? _(i.help) : t}
+    ${i.action ?? t} ${i.help ? b(i.help) : t}
     ${r ? n`<details>
           <summary>Details</summary>
           <span class="technical">${r}</span>
         </details>` : t}
   </div>`;
 }
-function _(e, t = "More help") {
-	return n`<a class="help-link" href=${fe(e)} target="_blank" rel="noopener noreferrer"
+function b(e, t = "More help") {
+	return n`<a class="help-link" href=${v(e)} target="_blank" rel="noopener noreferrer"
     >${t}${f("external")}</a
   >`;
 }
 //#endregion
 //#region src/wall/remember.ts
-var v = "rv-live-mode", y = "rv-wall-layout";
-function b(e) {
+var x = "rv-live-mode", S = "rv-wall-layout";
+function C(e) {
 	try {
 		return window.localStorage.getItem(e);
 	} catch {
 		return null;
 	}
 }
-function x(e, t) {
+function w(e, t) {
 	try {
 		t === void 0 ? window.localStorage.removeItem(e) : window.localStorage.setItem(e, t);
 	} catch {}
 }
-function pe() {
-	return b(v) === "wall" ? "wall" : "board";
+function ue() {
+	return C(x) === "wall" ? "wall" : "board";
 }
-function S(e) {
-	x(v, e);
+function de(e) {
+	w(x, e);
 }
-function me() {
-	return b(y) ?? void 0;
+function fe() {
+	return C(S) ?? void 0;
 }
-function he(e) {
-	x(y, e);
+function pe(e) {
+	w(S, e);
 }
 //#endregion
 //#region src/components/navigation.ts
-var C = "rv-navigate", w = "rv-toast";
-function T(e, t) {
-	e.dispatchEvent(new CustomEvent(C, {
+var T = "rv-navigate", E = "rv-toast";
+function D(e, t) {
+	e.dispatchEvent(new CustomEvent(T, {
 		detail: t,
 		bubbles: !0,
 		composed: !0
 	}));
 }
-function ge(e, t, n = "info") {
-	e.dispatchEvent(new CustomEvent(w, {
+function me(e, t, n = "info") {
+	e.dispatchEvent(new CustomEvent(E, {
 		detail: {
 			message: t,
 			kind: n
@@ -138,7 +138,7 @@ function ge(e, t, n = "info") {
 		composed: !0
 	}));
 }
-function _e(e) {
+function he(e) {
 	if (e.view === "live-check") return "#live-check";
 	if (e.view === "wall") return e.layout ? `#wall/${encodeURIComponent(e.layout)}` : "#wall";
 	if (e.view === "list") return "#devices";
@@ -147,7 +147,7 @@ function _e(e) {
 	let t = e.tab === "playback" && e.at !== void 0 ? `/${e.at}` : "";
 	return `#device/${encodeURIComponent(e.id)}/${e.tab}${t}`;
 }
-function ve(e) {
+function ge(e) {
 	if (e === "#live-check") return { view: "live-check" };
 	if (e === "#wall") return { view: "wall" };
 	let t = /^#wall\/([^/]+)$/.exec(e);
@@ -178,7 +178,7 @@ function ve(e) {
 }
 //#endregion
 //#region src/components/live-grid.ts
-var E = 8, ye = "rv-board", be = class extends r {
+var O = 8, _e = "rv-board", ve = class extends r {
 	static properties = {
 		hass: { attribute: !1 },
 		_full: { state: !0 },
@@ -186,7 +186,7 @@ var E = 8, ye = "rv-board", be = class extends r {
 		_width: { state: !0 },
 		_live: { state: !0 }
 	};
-	_data = new u(this);
+	_data = new l(this);
 	_resize;
 	_announced;
 	constructor() {
@@ -214,8 +214,8 @@ var E = 8, ye = "rv-board", be = class extends r {
 		let e = this._data.cameras;
 		if (e && e !== this._announced) {
 			this._announced = e;
-			let t = D(e);
-			this.dispatchEvent(new CustomEvent(ye, {
+			let t = k(e);
+			this.dispatchEvent(new CustomEvent(_e, {
 				detail: { cameras: t },
 				bubbles: !0,
 				composed: !0
@@ -227,12 +227,12 @@ var E = 8, ye = "rv-board", be = class extends r {
 		return n`<div class="head">
         <h1>Live</h1>
         ${r?.length ? n`<p class="count">
-              ${xe(r, this._live, r.filter((e) => d(this.hass, s(e)) !== void 0).length)}
+              ${ye(r, this._live, r.filter((e) => u(this.hass, s(e)) !== void 0).length)}
             </p>` : t}
         ${r?.length ? n`<button
               class="text with-icon wall"
               @click=${() => {
-			S("wall"), T(this, { view: "wall" });
+			de("wall"), D(this, { view: "wall" });
 		}}
             >
               ${f("enterFull")}Wall
@@ -243,7 +243,7 @@ var E = 8, ye = "rv-board", be = class extends r {
               ${f(this._boardFull ? "exitFull" : "enterFull")}${this._boardFull ? "Exit full screen" : "Full screen"}
             </button>` : t}
       </div>
-      ${e.error ? g(m(e.error, "Live view"), e.error, {
+      ${e.error ? y(g(e.error, "Live view"), e.error, {
 			action: n`<button
               @click=${() => {
 				e.reload();
@@ -256,12 +256,12 @@ var E = 8, ye = "rv-board", be = class extends r {
       ${r === void 0 ? e.error ? t : n`<p class="note">Loading…</p>` : r.length === 0 ? n`<p class="note">No camera can be watched live.</p>` : this._renderGrid(r)}`;
 	}
 	_renderGrid(e) {
-		let t = this._data, r = O(e), i = r.map((e) => k(s(e))), a = i.reduce((e, t) => e + (t ? 2 : 1), 0), c = this._width, l = Math.max(2, Math.min(c >= 1100 ? 5 : c >= 800 ? 4 : c >= 540 ? 3 : 2, a)), u = c ? (c - (l - 1) * E) / l : 0, d = 9 / 16 * u;
+		let t = this._data, r = A(e), i = r.map((e) => j(s(e))), a = i.reduce((e, t) => e + (t ? 2 : 1), 0), c = this._width, l = Math.max(2, Math.min(c >= 1100 ? 5 : c >= 800 ? 4 : c >= 540 ? 3 : 2, a)), u = c ? (c - (l - 1) * O) / l : 0, d = 9 / 16 * u;
 		return n`<div
       class="grid"
       style=${`--cols: ${l}; --row: ${d ? `${d.toFixed(1)}px` : "auto"}`}
       @rv-live-open=${(e) => {
-			T(this, {
+			D(this, {
 				view: "device",
 				id: e.detail.cameraId,
 				tab: "live"
@@ -278,7 +278,7 @@ var E = 8, ye = "rv-board", be = class extends r {
       ${r.map((e, r) => n`<rv-live-tile
             class=${i[r] ?? ""}
             fill
-            .fit=${Se(s(e), i[r], u)}
+            .fit=${be(s(e), i[r], u)}
             .number=${r + 1}
             .hass=${this.hass}
             .camera=${e}
@@ -336,7 +336,7 @@ var E = 8, ye = "rv-board", be = class extends r {
         grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
         grid-auto-rows: var(--row, auto);
         grid-auto-flow: dense;
-        gap: ${E}px;
+        gap: ${O}px;
       }
       rv-live-tile.tall {
         grid-row: span 2;
@@ -351,45 +351,45 @@ var E = 8, ye = "rv-board", be = class extends r {
       }
     `];
 };
-function xe(e, t, n = 0) {
+function ye(e, t, n = 0) {
 	let r = e.filter((e) => t.has(e.id)).length, i = r ? `${String(r)} of ${String(e.length)} playing` : `${String(e.length)} ${e.length === 1 ? "camera" : "cameras"}`;
 	return n ? `${i} · ${String(n)} offline` : i;
 }
-function D(e) {
-	return O(e).map((e, t) => ({
+function k(e) {
+	return A(e).map((e, t) => ({
 		id: e.id,
 		name: e.name,
 		number: t + 1
 	}));
 }
-function O(e) {
-	let t = e.filter((e) => k(s(e)) === "tall");
+function A(e) {
+	let t = e.filter((e) => j(s(e)) === "tall");
 	return [...t, ...e.filter((e) => !t.includes(e))];
 }
-function Se(e, t, n) {
-	let r = A(e);
+function be(e, t, n) {
+	let r = xe(e);
 	if (!r) return "cover";
-	let i = n ? E / n : 0, a = 9 / 16;
+	let i = n ? O / n : 0, a = 9 / 16;
 	return r > (t === "tall" ? 1 / (2 * a + i) : t === "wide" ? (2 + i) / a : 1 / a) * 1.02 ? "contain" : "cover";
 }
-function k(e) {
-	let t = A(e);
+function j(e) {
+	let t = xe(e);
 	if (t) {
 		if (t < 1.2) return "tall";
 		if (t > 2.4) return "wide";
 	}
 }
-function A(e) {
+function xe(e) {
 	let t = e?.streams.sub?.encoding, n = t?.width, r = t?.height;
 	return n && r ? n / r : void 0;
 }
-var Ce = class extends r {
+var Se = class extends r {
 	static properties = {
 		hass: { attribute: !1 },
 		deviceId: { attribute: !1 },
 		_error: { state: !0 }
 	};
-	_data = new u(this);
+	_data = new l(this);
 	willUpdate() {
 		this._data.hass = this.hass;
 	}
@@ -434,7 +434,7 @@ var Ce = class extends r {
         @change=${(e) => {
 			let t = e.target.checked;
 			this.hass?.callService("switch", t ? "turn_on" : "turn_off", { entity_id: r }).catch((e) => {
-				this._error = l(e).message;
+				this._error = m(e).message;
 			});
 		}}
       />
@@ -471,24 +471,24 @@ var Ce = class extends r {
       }
     `];
 };
-customElements.get("rv-live-grid") || customElements.define("rv-live-grid", be), customElements.get("rv-live-camera") || customElements.define("rv-live-camera", Ce);
+customElements.get("rv-live-grid") || customElements.define("rv-live-grid", ve), customElements.get("rv-live-camera") || customElements.define("rv-live-camera", Se);
 //#endregion
 //#region src/playback/timeline-math.ts
-var j = 6e4, M = 60 * j, N = 24 * M, P = [
+var M = 6e4, N = 60 * M, P = 24 * N, F = [
+	P,
+	6 * N,
 	N,
-	6 * M,
-	M,
-	15 * j,
-	5 * j
+	15 * M,
+	5 * M
 ];
-function we(e, t, n) {
+function Ce(e, t, n) {
 	return (e - t.start) / t.span * n;
 }
-function Te(e, t, n) {
+function we(e, t, n) {
 	return t.start + e / n * t.span;
 }
-function F(e, t) {
-	let n = t.end - t.start, r = P[P.length - 1] ?? 6e4, i = Math.min(Math.max(e.span, r), Math.max(n, r));
+function I(e, t) {
+	let n = t.end - t.start, r = F[F.length - 1] ?? 6e4, i = Math.min(Math.max(e.span, r), Math.max(n, r));
 	return i >= n ? {
 		start: t.start,
 		span: n
@@ -497,45 +497,45 @@ function F(e, t) {
 		span: i
 	};
 }
-function Ee(e, t, n, r) {
-	return F({
+function Te(e, t, n, r) {
+	return I({
 		start: n - (n - e.start) / e.span * t,
 		span: t
 	}, r);
 }
-function De(e, t) {
+function Ee(e, t) {
 	let n = e * .01;
-	return t > 0 ? P.find((t) => t < e - n) : [...P].reverse().find((t) => t > e + n);
+	return t > 0 ? F.find((t) => t < e - n) : [...F].reverse().find((t) => t > e + n);
 }
-function Oe(e, t, n) {
-	return F({
+function De(e, t, n) {
+	return I({
 		start: t - e.span / 2,
 		span: e.span
 	}, n);
 }
-var I = [
+var L = [
 	1e4,
 	3e4,
-	j,
-	5 * j,
-	10 * j,
-	15 * j,
-	30 * j,
 	M,
-	2 * M,
-	3 * M,
-	6 * M
+	5 * M,
+	10 * M,
+	15 * M,
+	30 * M,
+	N,
+	2 * N,
+	3 * N,
+	6 * N
 ];
-function L(e, t, n = 60) {
-	for (let r of I) if (r / e.span * t >= n) return r;
-	return I[I.length - 1] ?? 36e5;
+function R(e, t, n = 60) {
+	for (let r of L) if (r / e.span * t >= n) return r;
+	return L[L.length - 1] ?? 36e5;
 }
-function ke(e, t, n) {
-	let r = L(e, t), i = [], a = e.start + e.span, o = n(e.start), s = Math.ceil((e.start + o) / r) * r - o;
+function Oe(e, t, n) {
+	let r = R(e, t), i = [], a = e.start + e.span, o = n(e.start), s = Math.ceil((e.start + o) / r) * r - o;
 	for (let e = 0; s <= a && e < 500; e += 1) i.push(s), s += r;
 	return i;
 }
-function Ae(e, t, n, r = 1) {
+function ke(e, t, n, r = 1) {
 	let i = r / n * t.span, a = t.start + t.span, o = [];
 	for (let n of e) {
 		if (n.end < t.start || n.start > a) continue;
@@ -547,7 +547,7 @@ function Ae(e, t, n, r = 1) {
 	}
 	return o;
 }
-function R(e, t) {
+function z(e, t) {
 	let n = 0, r = e.length - 1, i;
 	for (; n <= r;) {
 		let a = n + r >> 1, o = e.at(a);
@@ -556,46 +556,46 @@ function R(e, t) {
 	}
 	return i;
 }
-function je(e, t) {
+function Ae(e, t) {
 	return e.find((e) => e.start > t);
 }
-function Me(e, t) {
-	let n = R(e, t);
+function je(e, t) {
+	let n = z(e, t);
 	if (n) return {
 		segment: n,
 		offset: t - n.start
 	};
-	let r = je(e, t);
+	let r = Ae(e, t);
 	return r ? {
 		segment: r,
 		offset: 0
 	} : void 0;
 }
-function Ne(e, t) {
-	return t.size === 0 ? e : e.filter((e) => G(e.types).some((e) => t.has(e)));
+function Me(e, t) {
+	return t.size === 0 ? e : e.filter((e) => K(e.types).some((e) => t.has(e)));
 }
-function z(e) {
-	let t = G(e.types);
+function B(e) {
+	let t = K(e.types);
 	return t.length === 1 && t[0] === "MOTION";
 }
-function Pe(e, t, n) {
-	let r = Ne(e, t);
-	return n && !t.has("MOTION") ? r.filter((e) => !z(e)) : r;
+function Ne(e, t, n) {
+	let r = Me(e, t);
+	return n && !t.has("MOTION") ? r.filter((e) => !B(e)) : r;
 }
-var B = 10 * j;
-function Fe(e) {
-	return e.some((e) => e.end - e.start >= B);
+var V = 10 * M;
+function Pe(e) {
+	return e.some((e) => e.end - e.start >= V);
 }
-function Ie(e, t) {
+function Fe(e, t) {
 	return e.find((e) => e.start > t + 500);
 }
-function Le(e, t) {
+function Ie(e, t) {
 	let n;
 	for (let r of e) if (r.start < t - 1500) n = r;
 	else break;
 	return n;
 }
-function Re(e, t, n = ze) {
+function Le(e, t, n = Re) {
 	let r;
 	for (let i of e) {
 		if (i.start > t) break;
@@ -603,7 +603,7 @@ function Re(e, t, n = ze) {
 	}
 	return r;
 }
-var ze = 15e3, V = [
+var Re = 15e3, H = [
 	{
 		type: "PERSON",
 		label: "Person"
@@ -664,43 +664,43 @@ var ze = 15e3, V = [
 		type: "TIMER",
 		label: "Scheduled"
 	}
-], H = new Map(V.map((e, t) => [e.type, t]));
-function Be(e) {
+], U = new Map(H.map((e, t) => [e.type, t]));
+function ze(e) {
 	let t;
-	for (let n of e) (t === void 0 || (H.get(n) ?? 99) < (H.get(t) ?? 99)) && (t = n);
+	for (let n of e) (t === void 0 || (U.get(n) ?? 99) < (U.get(t) ?? 99)) && (t = n);
 	return t ?? "MOTION";
 }
-function U(e) {
-	return V[H.get(e) ?? -1]?.label ?? e.toLowerCase();
-}
 function W(e) {
-	return [...e].sort((e, t) => (H.get(e) ?? 99) - (H.get(t) ?? 99));
+	return H[U.get(e) ?? -1]?.label ?? e.toLowerCase();
 }
 function G(e) {
+	return [...e].sort((e, t) => (U.get(e) ?? 99) - (U.get(t) ?? 99));
+}
+function K(e) {
 	let t = e.filter((e) => e !== "MOTION");
-	return W(t.length ? t : e.length ? e : ["MOTION"]);
+	return G(t.length ? t : e.length ? e : ["MOTION"]);
+}
+function Be(e) {
+	return G(new Set(e.flatMap((e) => K(e.types))));
 }
 function Ve(e) {
-	return W(new Set(e.flatMap((e) => G(e.types))));
-}
-function He(e) {
 	return e >= 216e5 ? 300 : e >= 36e5 ? 60 : e >= 9e5 ? 10 : 5;
 }
-function Ue(e, t, n) {
+function He(e, t, n) {
 	let r = new Date(Date.UTC(e, t - 1, 1)).getUTCDay(), i = new Date(Date.UTC(e, t, 0)).getUTCDate(), a = (r - n % 7 + 7) % 7, o = [...Array.from({ length: a }, () => null), ...Array.from({ length: i }, (e, t) => t + 1)];
 	for (; o.length % 7;) o.push(null);
 	let s = [];
 	for (let e = 0; e < o.length; e += 7) s.push(o.slice(e, e + 7));
 	return s;
 }
-function We(e, t, n) {
+function Ue(e, t, n) {
 	let r = e * 12 + (t - 1) + n;
 	return [Math.floor(r / 12), r % 12 + 1];
 }
-function Ge(e, t, n) {
+function We(e, t, n) {
 	return `${String(e).padStart(4, "0")}-${String(t).padStart(2, "0")}-${String(n).padStart(2, "0")}`;
 }
-var Ke = {
+var Ge = {
 	person: "PERSON",
 	vehicle: "VEHICLE",
 	animal: "ANIMAL",
@@ -712,25 +712,25 @@ var Ke = {
 	taken_item: "TAKEN_ITEM",
 	motion: "MOTION"
 };
-function K(e) {
-	return Ke[e] ?? e.toUpperCase();
-}
 function q(e) {
+	return Ge[e] ?? e.toUpperCase();
+}
+function J(e) {
 	return `${e.camera_id}:${String(e.start)}`;
 }
-function J(e, t, n, r) {
+function Y(e, t, n, r) {
 	let i = /* @__PURE__ */ new Map();
 	for (let t of e) i.set(t.camera_id, [...i.get(t.camera_id) ?? [], t]);
 	let a = /* @__PURE__ */ new Map(), o = [];
 	for (let e of t) {
-		let t = K(e.kind);
+		let t = q(e.kind);
 		for (let s of e.members ?? [{
 			camera: e.camera,
 			start: e.start,
 			end: e.end
 		}]) {
 			let c = s.end ?? s.start, l = (i.get(s.camera) ?? []).filter((e) => e.start <= c + 3e4 && e.end >= s.start - 3e4), u = l.filter((e) => e.types.includes(t)), d = u.length ? u : l;
-			if (d.length) for (let t of d) a.set(q(t), e);
+			if (d.length) for (let t of d) a.set(J(t), e);
 			else if (s.start >= n && s.start < r) {
 				let n = {
 					camera_id: s.camera,
@@ -741,7 +741,7 @@ function J(e, t, n, r) {
 					new: !1,
 					journal: !0
 				};
-				o.push(n), a.set(q(n), e);
+				o.push(n), a.set(J(n), e);
 			}
 		}
 	}
@@ -750,7 +750,7 @@ function J(e, t, n, r) {
 		journal: o
 	};
 }
-var qe = {
+var Ke = {
 	kind: "What it was",
 	clock: "Time of day",
 	solar: "Light",
@@ -758,15 +758,15 @@ var qe = {
 	predecessor: "What came before",
 	weekend: "Day"
 };
-function Je(e) {
-	return e.name === "signal" ? e.subject || "Signal" : qe[e.name] ?? e.name;
+function qe(e) {
+	return e.name === "signal" ? e.subject || "Signal" : Ke[e.name] ?? e.name;
 }
-function Ye(e) {
+function Je(e) {
 	let t = e.replace(/_/g, " ").trim();
 	return t.charAt(0).toUpperCase() + t.slice(1);
 }
-function Xe(e) {
-	if (e.name === "signal") return Ye(e.label);
+function Ye(e) {
+	if (e.name === "signal") return Je(e.label);
 	if (e.name !== "duration") return e.label;
 	if (e.label === "open") return "Still going";
 	if (e.label === "instant") return "An instant";
@@ -776,23 +776,23 @@ function Xe(e) {
 	let n = Math.round(t / 60);
 	return n >= 2 ? `About ${String(n)} min` : "About a minute";
 }
-function Ze(e) {
+function Xe(e) {
 	return e.contribution > .05 ? "rarer than chance" : e.contribution < -.05 ? "more usual" : "as by chance";
 }
 //#endregion
 //#region src/components/unusual-reason.ts
-var Qe = 4, $e = class extends r {
+var Ze = 4, Qe = class extends r {
 	static properties = { mark: { attribute: !1 } };
 	render() {
 		let e = this.mark;
 		return e ? n`<p class="sentence">${e.reason}</p>
       <ul class="terms" aria-label="Each signal">
         ${e.terms.map((e) => {
-			let t = Math.abs(e.contribution), r = t > .05 ? Math.min(1, t / Qe) * 50 : 0, i = e.contribution >= 0 ? "rarer" : "usual";
+			let t = Math.abs(e.contribution), r = t > .05 ? Math.min(1, t / Ze) * 50 : 0, i = e.contribution >= 0 ? "rarer" : "usual";
 			return n`<li>
-            <span class="name">${Je(e)}</span>
-            <span class="value">${Xe(e)}</span>
-            <span class="way">${Ze(e)}</span>
+            <span class="name">${qe(e)}</span>
+            <span class="value">${Ye(e)}</span>
+            <span class="way">${Xe(e)}</span>
             <span class="bar" aria-hidden="true">
               <span
                 class="fill ${i}"
@@ -877,8 +877,8 @@ var Qe = 4, $e = class extends r {
       }
     `];
 };
-customElements.get("rv-unusual-reason") || customElements.define("rv-unusual-reason", $e);
-var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-marks", at = class extends r {
+customElements.get("rv-unusual-reason") || customElements.define("rv-unusual-reason", Qe);
+var $e = 12e4, et = 3600, tt = 10, nt = "rv-timetable-feed", rt = "rv-timetable-marks", it = class extends r {
 	static properties = {
 		hass: { attribute: !1 },
 		cameras: { attribute: !1 },
@@ -908,7 +908,7 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
 	connectedCallback() {
 		super.connectedCallback(), document.addEventListener("visibilitychange", this._onVisibility), this._refresh = setInterval(() => {
 			document.visibilityState !== "hidden" && this._isToday && this._load(!0);
-		}, et), this._tick();
+		}, $e), this._tick();
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), document.removeEventListener("visibilitychange", this._onVisibility), clearInterval(this._refresh), clearTimeout(this._clock);
@@ -936,21 +936,21 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
 		if (!t) return;
 		let n = ++this._seq, r = this.date;
 		try {
-			let i = await ie(t, {
+			let i = await re(t, {
 				...r === void 0 ? {} : { date: r },
-				...e ? { background: e } : { maxAge: tt }
+				...e ? { background: e } : { maxAge: et }
 			});
 			if (n !== this._seq || r !== this.date) return;
-			this._newestBefore = e ? this._feed?.events[0]?.start : void 0, this._feed = i, this._error = void 0, this.dispatchEvent(new CustomEvent(rt, { detail: { feed: i } })), this._loadMarks(t, i, n), this._loadThumbs();
+			this._newestBefore = e ? this._feed?.events[0]?.start : void 0, this._feed = i, this._error = void 0, this.dispatchEvent(new CustomEvent(nt, { detail: { feed: i } })), this._loadMarks(t, i, n), this._loadThumbs();
 		} catch (e) {
-			n === this._seq && (this._error = l(e).message);
+			n === this._seq && (this._error = m(e).message);
 		}
 	}
 	async _loadMarks(e, t, n) {
 		try {
-			let r = e.config?.time_zone, [i, a] = ne(this.date ?? p(t.now, r), r), o = await te(e, i, a);
+			let r = e.config?.time_zone, [i, a] = te(this.date ?? p(t.now, r), r), o = await ee(e, i, a);
 			if (n !== this._seq) return;
-			this._marks = J(t.events, o.marks, i, a), this.dispatchEvent(new CustomEvent(it, { detail: { marks: o } }));
+			this._marks = Y(t.events, o.marks, i, a), this.dispatchEvent(new CustomEvent(rt, { detail: { marks: o } }));
 		} catch {}
 	}
 	get _rows() {
@@ -958,11 +958,11 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
 		return t.length ? [...e, ...t].sort((e, t) => t.start - e.start) : e;
 	}
 	_markOf(e) {
-		return this._marks?.marks.get(q(e));
+		return this._marks?.marks.get(J(e));
 	}
 	get _matching() {
 		let e = this.cameraFilter.size ? this.cameraFilter : this._pick, t = this.typeFilter;
-		return this._rows.filter((n) => (!e.size || e.has(n.camera_id)) && (!t.size || G(n.types).some((e) => t.has(e))) && (!this.unusualOnly || this._markOf(n) !== void 0));
+		return this._rows.filter((n) => (!e.size || e.has(n.camera_id)) && (!t.size || K(n.types).some((e) => t.has(e))) && (!this.unusualOnly || this._markOf(n) !== void 0));
 	}
 	get _shown() {
 		let e = this._matching;
@@ -973,19 +973,19 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
 		if (!e) return;
 		let t = /* @__PURE__ */ new Map();
 		for (let e of this._shown) {
-			let n = Y(e);
+			let n = X(e);
 			this._thumbsAsked.has(n) || (this._thumbsAsked.add(n), t.set(e.camera_id, [...t.get(e.camera_id) ?? [], e.start]));
 		}
 		await Promise.all([...t].map(async ([t, n]) => {
 			try {
-				let { urls: r } = await re(e, t, n, nt), i = new Map(this._thumbs);
+				let { urls: r } = await ne(e, t, n, tt), i = new Map(this._thumbs);
 				r.forEach((e, r) => i.set(`${t}:${String(n[r] ?? e.time)}`, e.url)), this._thumbs = i;
 			} catch {}
 		}));
 	}
 	_open(e) {
 		let t = this.hass;
-		t && e.new && (this._markOpened(e), i(t, e.camera_id, e.start).catch(() => void 0)), T(this, {
+		t && e.new && (this._markOpened(e), i(t, e.camera_id, e.start).catch(() => void 0)), D(this, {
 			view: "device",
 			id: e.camera_id,
 			tab: "playback",
@@ -1013,9 +1013,9 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
 				}))
 			};
 			try {
-				await ee(e);
+				await d(e);
 			} catch (e) {
-				this._error = l(e).message;
+				this._error = m(e).message;
 			}
 		}
 	}
@@ -1035,14 +1035,14 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
         ${this.filters ? n`<button
               class="text with-icon all-events"
               @click=${() => {
-			T(this, { view: "events" });
+			D(this, { view: "events" });
 		}}
             >
               All events${f("chevron")}
             </button>` : t}
       </div>
       ${this.filters && e ? this._renderPick(e) : t}
-      ${this._error ? g(m(this._error, this._isToday ? "Today's events" : "This day's events"), this._error, {
+      ${this._error ? y(g(this._error, this._isToday ? "Today's events" : "This day's events"), this._error, {
 			action: n`<button @click=${() => void this._load(!1)}>
                 Try again
               </button>`,
@@ -1072,7 +1072,7 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
         ><span class="right">Length</span><span></span>
       </div>
       ${s ? n`<div class="now">
-            <b>${ae(this._now, r)} now</b>
+            <b>${h(this._now, r)} now</b>
           </div>` : t}
       ${i.length ? n`<ol class="rows">
             ${this._shown.map((e) => this._renderRow(e, a.get(e.camera_id), r))}
@@ -1086,11 +1086,11 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
             Show all ${i.length} events
           </button>` : t}
       ${e.failed.length ? n`<p class="failed">
-            ${ot(e.failed.map((e) => a.get(e.camera_id)?.name ?? "A camera"), s)}
+            ${at(e.failed.map((e) => a.get(e.camera_id)?.name ?? "A camera"), s)}
           </p>` : t}`;
 	}
 	_renderRow(e, r, i) {
-		let a = Z(e.types), o = ae(e.start, i), s = r?.name ?? "Camera", c = this._thumbs.get(Y(e)), l = this._newestBefore !== void 0 && e.start > this._newestBefore, u = this._markOf(e);
+		let a = ot(e.types), o = h(e.start, i), s = r?.name ?? "Camera", c = this._thumbs.get(X(e)), l = this._newestBefore !== void 0 && e.start > this._newestBefore, u = this._markOf(e);
 		return n`<li class=${l ? "arrived" : ""}>
       <button
         class="row ${e.new ? "new" : ""}"
@@ -1103,14 +1103,14 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
           ${f(st(e.types))}<span>${a}</span>${e.new ? n`<span class="tag">New</span>` : t}${u ? n`<span class="badge unusual">Unusual</span>` : t}
         </span>
         <span class="cam"
-          >${X(r)}<span class="name">${s}</span></span
+          >${Z(r)}<span class="name">${s}</span></span
         >
         <span class="len">${Q(e.end - e.start)}</span>
         <span class="thumb"
           >${c ? n`<img src=${c} alt="" loading="lazy" />` : t}</span
         >
         <span class="meta"
-          >${X(r)}${s} ·
+          >${Z(r)}${s} ·
           ${Q(e.end - e.start)}</span
         >
       </button>
@@ -1437,21 +1437,21 @@ var et = 12e4, tt = 3600, nt = 10, rt = "rv-timetable-feed", it = "rv-timetable-
       }
     `];
 };
-function ot(e, t) {
+function at(e, t) {
 	return `${e.join(", ")}: ${t ? "today's" : "this day's"} recordings could not be searched, so some events may be missing.`;
 }
-function Y(e) {
+function X(e) {
 	return `${e.camera_id}:${String(e.start)}`;
 }
-function X(e) {
+function Z(e) {
 	return e ? n`<span class="plat" aria-hidden="true">${e.number}</span>` : t;
 }
-function Z(e) {
-	return G(e).map(U).join(" · ");
+function ot(e) {
+	return K(e).map(W).join(" · ");
 }
 function st(e) {
 	if (e.includes("DOORBELL")) return "visitor";
-	switch (Be(e)) {
+	switch (ze(e)) {
 		case "PERSON":
 		case "FACE": return "person";
 		case "VEHICLE": return "vehicle";
@@ -1466,58 +1466,18 @@ function Q(e) {
 	let t = Math.max(0, Math.round(e / 1e3)), n = Math.floor(t / 3600), r = Math.floor(t % 3600 / 60), i = String(t % 60).padStart(2, "0");
 	return n ? `${String(n)}:${String(r).padStart(2, "0")}:${i}` : `${String(r)}:${i}`;
 }
-customElements.get("rv-timetable") || customElements.define("rv-timetable", at);
-//#endregion
-//#region src/download.ts
-function ct(e, t, n = document) {
-	let r = new Blob([JSON.stringify(e, null, 2)], { type: "application/json" }), i = URL.createObjectURL(r), a = n.createElement("a");
-	a.href = i, a.download = t, a.rel = "noopener", n.body.appendChild(a), a.click(), a.remove(), setTimeout(() => {
-		URL.revokeObjectURL(i);
-	}, 1e3);
-}
-//#endregion
-//#region src/format.ts
-var lt = {
-	camera: "Camera",
-	nvr: "NVR",
-	hub: "Home Hub"
-}, ut = (e) => lt[e];
-function dt(e) {
-	let t = [];
-	return e.codec && t.push(ft(e.codec)), e.width && e.height && t.push(`${e.width}×${e.height}`), e.frame_rate && t.push(`${e.frame_rate} fps`), e.bit_rate && t.push(`${e.bit_rate} kbps`), t.length ? t.join(" · ") : "unknown";
-}
-function ft(e) {
-	switch (e.toLowerCase()) {
-		case "h264": return "H.264";
-		case "h265":
-		case "hevc": return "H.265";
-		default: return e;
-	}
-}
-function pt(e) {
-	return e === null ? "unknown" : e ? "on" : "off";
-}
-function mt(e) {
-	return `reolink-viewer-probe-${e.toISOString().slice(0, 19).replace(/:/g, "-")}.json`;
-}
-function ht(e) {
-	return e.via === "nvr" ? `Through ${e.host_name ?? e.entry_title}` : "Added directly";
-}
-function gt(e) {
-	let t = e.replace(/_/g, " ").replace(/\s*&\s*/g, " & ").trim();
-	return t.charAt(0).toUpperCase() + t.slice(1);
-}
+customElements.get("rv-timetable") || customElements.define("rv-timetable", it);
 //#endregion
 //#region src/views.ts
-var _t = {
-	events: () => import("./events-view-D9RBgkTW.js"),
-	list: () => import("./device-list-BaLWSEMK.js"),
-	device: () => import("./device-page-e5kFfU_y.js"),
-	"live-check": () => import("./live-check-DIrlPJ4X.js"),
-	wall: () => import("./wall-DdNgcVHa.js")
+var ct = {
+	events: () => import("./events-view-CAQgp0ZX.js"),
+	list: () => import("./device-list-CEskucfo.js"),
+	device: () => import("./device-page-BkJ7KvGM.js"),
+	"live-check": () => import("./live-check-D0aZNhb0.js"),
+	wall: () => import("./wall-BYmsZV-x.js")
 }, $ = /* @__PURE__ */ new Map();
-function vt(e) {
-	let t = _t[e];
+function lt(e) {
+	let t = ct[e];
 	if (!t) return Promise.resolve();
 	let n = $.get(e);
 	return n || (n = t().catch((t) => {
@@ -1525,4 +1485,4 @@ function vt(e) {
 	}), $.set(e, n)), n;
 }
 //#endregion
-export { ge as $, Ve as A, we as B, F as C, z as D, Ue as E, W as F, D as G, Pe as H, De as I, C as J, O as K, He as L, Fe as M, R as N, Ie as O, G as P, _e as Q, L as R, Oe as S, Ge as T, Te as U, U as V, Ee as W, T as X, w as Y, ve as Z, M as _, gt as a, g as at, We as b, ct as c, m as ct, st as d, he as et, K as f, N as g, B as h, dt as i, _ as it, Le as j, Me as k, Z as l, oe as lt, q as m, ht as n, me as nt, pt as o, fe as ot, J as p, k as q, ut as r, pe as rt, mt as s, h as st, vt as t, S as tt, Q as u, ce as ut, j as v, Re as w, Ae as x, P as y, ke as z };
+export { v as $, Ve as A, j as B, Be as C, K as D, z as E, Ne as F, he as G, E as H, we as I, de as J, me as K, Te as L, Oe as M, Ce as N, G as O, W as P, y as Q, k as R, je as S, Pe as T, D as U, T as V, ge as W, ue as X, fe as Y, b as Z, Le as _, q as a, B as b, V as c, M as d, _ as et, F as f, I as g, De as h, st as i, R as j, Ee as k, P as l, ke as m, ot as n, ie as nt, Y as o, Ue as p, pe as q, Q as r, oe as rt, J as s, lt as t, g as tt, N as u, We as v, Ie as w, Fe as x, He as y, A as z };

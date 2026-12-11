@@ -4,10 +4,8 @@ import {
   fetchCatalog,
   fetchDevices,
   fetchLiveCameras,
-  runProbe,
   toError,
   warmTimelines,
-  type ProbeRun,
 } from "./api";
 import "./components/live-grid";
 import "./components/timetable";
@@ -20,9 +18,7 @@ import {
   type Route,
   type ToastDetail,
 } from "./components/navigation";
-import { downloadJson } from "./download";
 import { loadFonts } from "./fonts";
-import { probeFilename } from "./format";
 import { helpUrl, type HelpTopic } from "./help";
 import { icon } from "./icons";
 import { explainLoad, integrationProblem, versionProblem, type IntegrationProblem } from "./integration";
@@ -30,7 +26,7 @@ import { fullScreenHd, keepsFullScreenTaps, rememberFullScreenHd, setKeepsFullSc
 import { formatClock } from "./playback/time";
 import { helpLink, problem } from "./problem";
 import { sharedStyles, themeTokens } from "./styles";
-import type { DevicesResponse, HomeAssistant, ProbeReport } from "./types";
+import type { DevicesResponse, HomeAssistant } from "./types";
 import { VERSION } from "./version";
 import { loadView } from "./views";
 import { rememberedLayout, rememberedMode } from "./wall/remember";
@@ -38,7 +34,6 @@ import { rememberedLayout, rememberedMode } from "./wall/remember";
 // Scripts and the browser tests load a view's elements without opening it.
 export { loadView };
 
-const MAX_LOG_LINES = 8;
 /** What each view is called, for a screen reader arriving on it. */
 const VIEW_NAMES: Record<Route["view"], string> = {
   live: "Live",
@@ -50,12 +45,6 @@ const VIEW_NAMES: Record<Route["view"], string> = {
 };
 const TOAST_MS = 6_000;
 
-type ProbeState =
-  | { status: "idle" }
-  | { status: "running"; started: number; log: string[] }
-  | { status: "done"; report: ProbeReport; filename: string }
-  | { status: "error"; message: string };
-
 export class ReolinkViewerPanel extends LitElement {
   static override properties = {
     hass: { attribute: false },
@@ -64,29 +53,6 @@ export class ReolinkViewerPanel extends LitElement {
     _board: { state: true },
     _devices: { state: true },
     _loadError: { state: true },
-    _probe: { state: true },
-    _includeBattery: { state: true },
-    _concurrency: { state: true },
-    _maxStreams: { state: true },
-    _playback: { state: true },
-    _playbackOnly: { state: true },
-    _playbackConcurrency: { state: true },
-    _playbackStreams: { state: true },
-    _baichuan: { state: true },
-    _baichuanOnly: { state: true },
-    _baichuanMain: { state: true },
-    _baichuanDownload: { state: true },
-    _baichuanSession: { state: true },
-    _baichuanScrub: { state: true },
-    _baichuanCameras: { state: true },
-    _baichuanHold: { state: true },
-    _events: { state: true },
-    _eventsOnly: { state: true },
-    _factory: { state: true },
-    _factoryOnly: { state: true },
-    _doorbell: { state: true },
-    _doorbellOnly: { state: true },
-    _copied: { state: true },
     _route: { state: true },
     _toast: { state: true },
     _viewError: { state: true },
@@ -100,38 +66,11 @@ export class ReolinkViewerPanel extends LitElement {
   declare _board: BoardCamera[];
   declare _devices: DevicesResponse | undefined;
   declare _loadError: string | undefined;
-  declare _probe: ProbeState;
-  declare _includeBattery: boolean;
-  declare _concurrency: boolean;
-  declare _maxStreams: number;
-  declare _playback: boolean;
-  declare _playbackOnly: boolean;
-  declare _playbackConcurrency: boolean;
-  declare _playbackStreams: number;
-  declare _baichuan: boolean;
-  declare _baichuanOnly: boolean;
-  declare _baichuanMain: boolean;
-  declare _baichuanDownload: boolean;
-  declare _baichuanSession: boolean;
-  declare _baichuanScrub: boolean;
-  declare _baichuanCameras: string;
-  declare _baichuanHold: number;
-  /** The events check of cameras that record but cannot be played (Phase 6). */
-  declare _events: boolean;
-  declare _eventsOnly: boolean;
-  /** The factory values check (Phase 11 step 5, research). */
-  declare _factory: boolean;
-  declare _factoryOnly: boolean;
-  /** The Doorbell check (Phase 12 step a): a cut and talk over HA's session. */
-  declare _doorbell: boolean;
-  declare _doorbellOnly: boolean;
-  declare _copied: boolean;
   declare _route: Route;
   /** The current view's file could not be loaded. */
   declare _viewError: string | undefined;
   declare _toast: ToastDetail | undefined;
 
-  private _run: ProbeRun | undefined;
   private _loading = false;
   private _warmed = false;
   private _toastTimer: ReturnType<typeof setTimeout> | undefined;
@@ -145,29 +84,6 @@ export class ReolinkViewerPanel extends LitElement {
     this.narrow = false;
     this._now = Date.now();
     this._board = [];
-    this._probe = { status: "idle" };
-    this._includeBattery = false;
-    this._concurrency = false;
-    this._maxStreams = 4;
-    this._playback = false;
-    this._playbackOnly = false;
-    this._playbackConcurrency = false;
-    this._playbackStreams = 4;
-    this._baichuan = false;
-    this._baichuanOnly = true;
-    this._baichuanMain = false;
-    this._baichuanDownload = true;
-    this._baichuanSession = false;
-    this._baichuanScrub = false;
-    this._baichuanCameras = "";
-    this._baichuanHold = 5;
-    this._events = false;
-    this._eventsOnly = true;
-    this._factory = false;
-    this._factoryOnly = true;
-    this._doorbell = false;
-    this._doorbellOnly = true;
-    this._copied = false;
     this._route = { view: "live" };
     this.addEventListener(NAVIGATE_EVENT, (e) => {
       this.navigate((e as CustomEvent<Route>).detail);
@@ -190,8 +106,6 @@ export class ReolinkViewerPanel extends LitElement {
     window.removeEventListener("hashchange", this._onHashChange);
     clearTimeout(this._toastTimer);
     clearTimeout(this._clockTimer);
-    this._run?.cancel();
-    this._run = undefined;
   }
 
   /** The clock moves on at the start of each minute. */
@@ -283,10 +197,6 @@ export class ReolinkViewerPanel extends LitElement {
     } finally {
       this._loading = false;
     }
-  }
-
-  private get _isAdmin(): boolean {
-    return this.hass?.user?.is_admin === true;
   }
 
   protected override render(): TemplateResult {
@@ -400,8 +310,7 @@ export class ReolinkViewerPanel extends LitElement {
             : html`<rv-device-list .devices=${this._devices} .cameras=${this._board}></rv-device-list>`}
           ${this._renderChecks()}
           ${this._devices && !this._devices.degraded ? html`<rv-learning .hass=${this.hass}></rv-learning>` : nothing}
-          ${this._renderThisDevice()} ${this._renderHelp()}
-          ${this._isAdmin ? this._renderProbe() : nothing}`;
+          ${this._renderThisDevice()} ${this._renderHelp()}`;
     }
   }
 
@@ -552,424 +461,6 @@ export class ReolinkViewerPanel extends LitElement {
         )}
       </ul>
     </section>`;
-  }
-
-  private _renderProbe(): TemplateResult {
-    const probe = this._probe;
-    const running = probe.status === "running";
-    const disabled = running || !this._devices || this._devices.degraded;
-    return html`<section class="card">
-      <h2>Hardware probe</h2>
-      <p>
-        Tests which ways of getting live and recorded video work on each of your cameras, and how fast
-        they are. Run it when you report a problem with a camera model: it makes a file to attach to
-        your report.
-      </p>
-      <p class="muted">
-        It only reads from your cameras and changes no settings. Passwords, addresses, serial numbers and
-        other private details are left out of the file.
-      </p>
-      <div class="options">
-        <label class="option">
-          <input
-            type="checkbox"
-            .checked=${this._includeBattery}
-            ?disabled=${running}
-            @change=${(e: Event) => {
-              this._includeBattery = (e.target as HTMLInputElement).checked;
-            }}
-          />
-          <span>Include battery cameras <span class="muted">(this wakes them, which uses some battery)</span></span>
-        </label>
-        <label class="option">
-          <input
-            type="checkbox"
-            .checked=${this._concurrency}
-            ?disabled=${running}
-            @change=${(e: Event) => {
-              this._concurrency = (e.target as HTMLInputElement).checked;
-            }}
-          />
-          <span
-            >Test several live streams at once: up to
-            <select
-              aria-label="Most live streams at once"
-              .value=${String(this._maxStreams)}
-              ?disabled=${running || !this._concurrency}
-              @change=${(e: Event) => {
-                this._maxStreams = Number((e.target as HTMLSelectElement).value);
-              }}
-            >
-              ${[2, 3, 4, 5, 6].map((n) => html`<option value=${n} ?selected=${n === this._maxStreams}>${n}</option>`)}
-            </select>
-            on one camera of each device, stopping at the first that fails</span
-          >
-        </label>
-        <label class="option">
-          <input
-            type="checkbox"
-            .checked=${this._playback}
-            ?disabled=${running}
-            @change=${(e: Event) => {
-              this._playback = (e.target as HTMLInputElement).checked;
-            }}
-          />
-          <span>Test recordings: how they download and play, on one recent recording per camera</span>
-        </label>
-        <label class="option nested">
-          <input
-            type="checkbox"
-            .checked=${this._playbackOnly}
-            ?disabled=${running || !this._playback}
-            @change=${(e: Event) => {
-              this._playbackOnly = (e.target as HTMLInputElement).checked;
-            }}
-          />
-          <span>Only test recordings (skip the live video tests)</span>
-        </label>
-        <label class="option nested">
-          <input
-            type="checkbox"
-            .checked=${this._playbackConcurrency}
-            ?disabled=${running || !this._playback}
-            @change=${(e: Event) => {
-              this._playbackConcurrency = (e.target as HTMLInputElement).checked;
-            }}
-          />
-          <span
-            >Test several recordings at once: up to
-            <select
-              aria-label="Most recordings at once"
-              .value=${String(this._playbackStreams)}
-              ?disabled=${running || !this._playback || !this._playbackConcurrency}
-              @change=${(e: Event) => {
-                this._playbackStreams = Number((e.target as HTMLSelectElement).value);
-              }}
-            >
-              ${[2, 3, 4, 5, 6].map((n) => html`<option value=${n} ?selected=${n === this._playbackStreams}>${n}</option>`)}
-            </select>
-            , one per camera, stopping at the first that fails</span
-          >
-        </label>
-        <label class="option">
-          <input
-            type="checkbox"
-            .checked=${this._baichuan}
-            ?disabled=${running}
-            @change=${(e: Event) => {
-              this._baichuan = (e.target as HTMLInputElement).checked;
-            }}
-          />
-          <span
-            >Test replay over the Reolink app's own protocol (Phase 5): start a long recording of
-            a recorder 75 % in over Baichuan and over HTTP, and compare; decode what arrives.
-            Read-only, a few seconds of video per camera. It signs in on a connection of its own:
-            one more logged-in user on the recorder while it runs.</span
-          >
-        </label>
-        <label class="option nested">
-          <input
-            type="checkbox"
-            .checked=${this._baichuanOnly}
-            ?disabled=${running || !this._baichuan}
-            @change=${(e: Event) => {
-              this._baichuanOnly = (e.target as HTMLInputElement).checked;
-            }}
-          />
-          <span>Only this test (skip the live video and recording checks on every camera)</span>
-        </label>
-        <label class="option nested">
-          <input
-            type="checkbox"
-            .checked=${this._baichuanMain}
-            ?disabled=${running || !this._baichuan}
-            @change=${(e: Event) => {
-              this._baichuanMain = (e.target as HTMLInputElement).checked;
-            }}
-          />
-          <span>Also the HD (main) recordings</span>
-        </label>
-        <label class="option nested">
-          <input
-            type="checkbox"
-            .checked=${this._baichuanDownload}
-            ?disabled=${running || !this._baichuan}
-            @change=${(e: Event) => {
-              this._baichuanDownload = (e.target as HTMLInputElement).checked;
-            }}
-          />
-          <span>Also a download cut by time range (143) from the same point</span>
-        </label>
-        <label class="option nested">
-          <input
-            type="checkbox"
-            .checked=${this._baichuanSession}
-            ?disabled=${running || !this._baichuan}
-            @change=${(e: Event) => {
-              this._baichuanSession = (e.target as HTMLInputElement).checked;
-            }}
-          />
-          <span
-            >Session test: hold a replay open beside a full-speed download, then two replays at
-            once, and count the recorder's logged-in users</span
-          >
-        </label>
-        <label class="option nested">
-          <input
-            type="checkbox"
-            .checked=${this._baichuanScrub}
-            ?disabled=${running || !this._baichuan}
-            @change=${(e: Event) => {
-              this._baichuanScrub = (e.target as HTMLInputElement).checked;
-            }}
-          />
-          <span
-            >Scrub cuts (Phase 10): 2-second cuts at 20 moments through each sub recording, one
-            at a time, back to back as a drag would ask, and taking turns with a playing cut.
-            A minute or two per camera</span
-          >
-        </label>
-        <label class="option nested">
-          <span
-            >Cameras:
-            <input
-              type="text"
-              aria-label="Cameras to test, names separated by commas"
-              placeholder="every camera"
-              .value=${this._baichuanCameras}
-              ?disabled=${running || !this._baichuan}
-              @input=${(e: Event) => {
-                this._baichuanCameras = (e.target as HTMLInputElement).value;
-              }}
-            />
-            (names or models, separated by commas; empty for every camera, up to 8)</span
-          >
-        </label>
-        <label class="option nested">
-          <span
-            >Hold each stream for
-            <select
-              aria-label="Seconds to hold each stream"
-              .value=${String(this._baichuanHold)}
-              ?disabled=${running || !this._baichuan}
-              @change=${(e: Event) => {
-                this._baichuanHold = Number((e.target as HTMLSelectElement).value);
-              }}
-            >
-              ${[5, 10, 30, 90].map((n) => html`<option value=${n} ?selected=${n === this._baichuanHold}>${n}</option>`)}
-            </select>
-            seconds (90 leaves time to run the Live check's capacity test alongside)</span
-          >
-        </label>
-        <label class="option">
-          <input
-            type="checkbox"
-            .checked=${this._events}
-            ?disabled=${running}
-            @change=${(e: Event) => {
-              this._events = (e.target as HTMLInputElement).checked;
-            }}
-          />
-          <span
-            >Test the events of cameras that record where Reolink Viewer cannot play it, such as a
-            doorbell's SD card (Phase 6): the day and event searches, and a few pictures. Read-only.
-            A camera on its battery is tested only with "Include battery cameras"; one on wired
-            power is tested either way.</span
-          >
-        </label>
-        <label class="option nested">
-          <input
-            type="checkbox"
-            .checked=${this._eventsOnly}
-            ?disabled=${running || !this._events}
-            @change=${(e: Event) => {
-              this._eventsOnly = (e.target as HTMLInputElement).checked;
-            }}
-          />
-          <span>Only this test (skip the live video and recording checks on every camera)</span>
-        </label>
-        <label class="option">
-          <input
-            type="checkbox"
-            .checked=${this._factory}
-            ?disabled=${running}
-            @change=${(e: Event) => {
-              this._factory = (e.target as HTMLInputElement).checked;
-            }}
-          />
-          <span
-            >Ask each camera for its settings' factory values (Phase 11 step 5): whether it keeps
-            them, and which of its settings differ. Read-only: nothing is changed. The on-screen text,
-            which names the camera, is left out of the report.</span
-          >
-        </label>
-        <label class="option nested">
-          <input
-            type="checkbox"
-            .checked=${this._factoryOnly}
-            ?disabled=${running || !this._factory}
-            @change=${(e: Event) => {
-              this._factoryOnly = (e.target as HTMLInputElement).checked;
-            }}
-          />
-          <span>Only this test (skip the live video and recording checks on every camera)</span>
-        </label>
-        <label class="option">
-          <input
-            type="checkbox"
-            .checked=${this._doorbell}
-            ?disabled=${running}
-            @change=${(e: Event) => {
-              this._doorbell = (e.target as HTMLInputElement).checked;
-            }}
-          />
-          <span
-            >Test the doorbell's recordings and talk over Home Assistant's own connection to it
-            (Phase 12): its talk format, and the first 10 seconds of its newest recording, timed.
-            Read-only: nothing is said at the door. Only on wired power, never on its battery.</span
-          >
-        </label>
-        <label class="option nested">
-          <input
-            type="checkbox"
-            .checked=${this._doorbellOnly}
-            ?disabled=${running || !this._doorbell}
-            @change=${(e: Event) => {
-              this._doorbellOnly = (e.target as HTMLInputElement).checked;
-            }}
-          />
-          <span>Only this test (skip the live video and recording checks on every camera)</span>
-        </label>
-      </div>
-      <div class="actions">
-        ${running
-          ? html`<button @click=${() => {
-              this._cancelProbe();
-            }}>
-              Cancel
-            </button>`
-          : html`<button class="primary" ?disabled=${disabled} @click=${() => {
-              this._startProbe();
-            }}>
-              Run probe
-            </button>`}
-      </div>
-      ${this._renderProbeState()}
-    </section>`;
-  }
-
-  private _renderProbeState(): TemplateResult | typeof nothing {
-    const probe = this._probe;
-    switch (probe.status) {
-      case "idle":
-        return nothing;
-      case "running":
-        return html`<div class="progress" aria-live="polite">
-          <p class="now">Testing your cameras… this can take several minutes with an NVR.</p>
-          ${probe.log.length ? html`<p class="muted small">Now: ${probe.log.at(-1)}</p>` : nothing}
-          <details>
-            <summary class="small">Every step so far${icon("chevronDown")}</summary>
-            <ol class="log">
-              ${probe.log.map((line) => html`<li>${line}</li>`)}
-            </ol>
-          </details>
-        </div>`;
-      case "error":
-        return html`<div class="banner error" role="alert">The probe stopped: ${probe.message}</div>`;
-      case "done":
-        return html`<div class="done">
-          <p>
-            <strong>Done.</strong> The file was saved as <code>${probe.filename}</code>. Attach it to your
-            report. If your browser or the Companion app blocked the download, copy it instead.
-          </p>
-          <div class="actions">
-            <button @click=${() => {
-              downloadJson(probe.report, probe.filename);
-            }}>
-              Download again
-            </button>
-            <button @click=${() => void this._copy(probe.report)}>
-              ${this._copied ? "Copied" : "Copy JSON"}
-            </button>
-          </div>
-          <details>
-            <summary class="small">Show what is in the file${icon("chevronDown")}</summary>
-            <pre class="report">${JSON.stringify(probe.report, null, 2)}</pre>
-          </details>
-        </div>`;
-    }
-  }
-
-  _startProbe(): void {
-    if (!this.hass) return;
-    const log: string[] = [];
-    this._copied = false;
-    this._probe = { status: "running", started: Date.now(), log };
-    const run = runProbe(
-      this.hass,
-      {
-        include_battery: this._includeBattery,
-        concurrency_test: this._concurrency,
-        max_streams: this._maxStreams,
-        playback_test: this._playback,
-        playback_only: this._playback && this._playbackOnly,
-        playback_concurrency_test: this._playback && this._playbackConcurrency,
-        playback_max_streams: this._playbackStreams,
-        baichuan_test: this._baichuan,
-        baichuan_only: this._baichuan && this._baichuanOnly,
-        baichuan_streams: this._baichuanMain ? ["sub", "main"] : ["sub"],
-        baichuan_download: this._baichuanDownload,
-        baichuan_session: this._baichuanSession,
-        baichuan_scrub: this._baichuanScrub,
-        baichuan_cameras: this._baichuanCameras.trim(),
-        baichuan_hold: this._baichuanHold,
-        baichuan_cut: 20,
-        events_test: this._events,
-        events_only: this._events && this._eventsOnly,
-        factory_test: this._factory,
-        factory_only: this._factory && this._factoryOnly,
-        doorbell_test: this._doorbell,
-        doorbell_only: this._doorbell && this._doorbellOnly,
-      },
-      (message) => {
-        if (this._probe.status !== "running") return;
-        this._probe = {
-          ...this._probe,
-          log: [...this._probe.log, message].slice(-MAX_LOG_LINES),
-        };
-      },
-    );
-    this._run = run;
-    run.result.then(
-      (report) => {
-        if (this._run !== run) return;
-        this._run = undefined;
-        const filename = probeFilename(new Date());
-        this._probe = { status: "done", report, filename };
-        downloadJson(report, filename);
-      },
-      (err: unknown) => {
-        if (this._run !== run) return;
-        this._run = undefined;
-        this._probe = { status: "error", message: toError(err).message };
-      },
-    );
-  }
-
-  _cancelProbe(): void {
-    const run = this._run;
-    this._run = undefined;
-    run?.cancel();
-    this._probe = { status: "idle" };
-  }
-
-  private async _copy(report: ProbeReport): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(report, null, 2));
-      this._copied = true;
-    } catch {
-      this._copied = false;
-    }
   }
 
   static override styles = [
@@ -1235,25 +726,6 @@ export class ReolinkViewerPanel extends LitElement {
       .options select {
         margin: -4px 4px 0;
         padding: 2px 6px;
-      }
-      .progress .now {
-        font-family: var(--rv-font-cond);
-        font-size: 19px;
-        font-weight: 600;
-      }
-      .progress,
-      .done {
-        margin-top: 14px;
-      }
-      .done .actions {
-        margin: 10px 0;
-      }
-      .log {
-        margin: 6px 0 0;
-        padding-left: 22px;
-        color: var(--rv-muted);
-        font-family: var(--rv-mono);
-        font-size: 13px;
       }
       .toast {
         position: fixed;

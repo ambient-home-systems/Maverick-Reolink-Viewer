@@ -281,8 +281,7 @@ stream cannot play, full screen stays in SD.
 ### Battery cameras and doorbells
 
 To save their battery, battery cameras stay asleep until you tap them, are never kept
-warm, and are skipped by the hardware probe unless you ask for them. A doorbell on
-wired power is watched like any other camera.
+warm. A doorbell on wired power is watched like any other camera.
 
 ### No Talk button
 
@@ -557,7 +556,6 @@ with:
 - the message you saw, and the text under its **Details**;
 - for live view, the tile's **ⓘ** view: press **Copy** and paste it;
 - the check's report: press its **Copy** button and paste it;
-- for a problem with a camera model, the hardware probe's file (administrators:
-  **Devices → Hardware probe → Run probe**). The probe only reads from your cameras,
-  and leaves passwords, addresses, serial numbers and other private details out of
-  the file.
+- Reolink Viewer's diagnostics file (administrators:
+  **Settings → Devices & services → Reolink Viewer → ⋮ → Download diagnostics**). It leaves passwords, addresses, serial numbers and other private details
+  out.

@@ -1305,7 +1305,7 @@ class ReolinkHostHandle:
                 raise NotApplicableError("NVRs do not support RTMP VOD")
             if api.rtmp_enabled is not True:
                 raise RtmpDisabledError(
-                    "RTMP port is not enabled; the probe never enables it"
+                    "RTMP port is not enabled; Reolink Viewer never enables it"
                 )
         mime, url = await api.get_vod_source(
             channel, filename, file.stream, VodRequestType[method.value]

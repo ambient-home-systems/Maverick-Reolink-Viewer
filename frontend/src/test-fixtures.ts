@@ -12,7 +12,6 @@ import type {
   HassEntity,
   HomeAssistant,
   HostNode,
-  ProbeEvent,
 } from "./types";
 
 const COMPAT = { ok: true, errors: [], reolink_aio_version: "0.21.18" };
@@ -283,22 +282,17 @@ export interface ServiceCallRecord {
 export interface FakeHass extends HomeAssistant {
   sent: Record<string, unknown>[];
   calls: ServiceCallRecord[];
-  emit: (event: ProbeEvent) => void;
   emitEvent: (event: unknown) => void;
-  unsubscribed: number;
-  failSubscribe?: { code: string; message: string };
   failService?: { code: string; message: string };
   responses: Record<string, unknown>;
 }
 
 /** A fake hass. callWS answers from `responses` by message type. */
 export function makeHass(devices: DevicesResponse, isAdmin = true): FakeHass {
-  let listener: ((event: ProbeEvent) => void) | undefined;
   let eventListener: ((event: unknown) => void) | undefined;
   const hass: FakeHass = {
     sent: [],
     calls: [],
-    unsubscribed: 0,
     states: { ...STATES },
     responses: {
       "reolink_viewer/devices": devices,
@@ -319,7 +313,6 @@ export function makeHass(devices: DevicesResponse, isAdmin = true): FakeHass {
       "reolink_viewer/wall/layouts": { layouts: [] },
     },
     user: { is_admin: isAdmin },
-    emit: (event) => listener?.(event),
     emitEvent: (event) => eventListener?.(event),
     callWS: <T>(message: Record<string, unknown>) => {
       hass.sent.push(message);
@@ -336,21 +329,9 @@ export function makeHass(devices: DevicesResponse, isAdmin = true): FakeHass {
     },
     connection: {
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- HA's signature
-      subscribeMessage: <T>(
-        callback: (message: T) => void,
-        message: Record<string, unknown>,
-      ) => {
+      subscribeMessage: <T>(_callback: (message: T) => void, message: Record<string, unknown>) => {
         hass.sent.push(message);
-        if (hass.failSubscribe) {
-          // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
-          return Promise.reject(hass.failSubscribe);
-        }
-        listener = callback as (event: ProbeEvent) => void;
-        return Promise.resolve(() => {
-          hass.unsubscribed += 1;
-          listener = undefined;
-          return Promise.resolve();
-        });
+        return Promise.resolve(() => Promise.resolve());
       },
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- HA's signature
       subscribeEvents: <T>(callback: (event: T) => void, eventType: string) => {

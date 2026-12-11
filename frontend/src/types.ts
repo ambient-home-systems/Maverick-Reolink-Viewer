@@ -294,46 +294,6 @@ export interface Catalog {
   entities: Record<string, Record<string, CatalogEntry> | undefined>;
 }
 
-// ---- Probe ----
-
-export interface ProbeOptions {
-  include_battery: boolean;
-  concurrency_test: boolean;
-  max_streams: number;
-  /** Recording playback check (Phase 2 gate). */
-  playback_test?: boolean;
-  playback_only?: boolean;
-  playback_concurrency_test?: boolean;
-  playback_max_streams?: number;
-  /** Baichuan replay and download check (Phase 5a, 5b step 1). */
-  baichuan_test?: boolean;
-  baichuan_only?: boolean;
-  baichuan_streams?: Stream[];
-  baichuan_download?: boolean;
-  baichuan_session?: boolean;
-  /** Scrub cuts on the sub stream (Phase 10 step 0). */
-  baichuan_scrub?: boolean;
-  baichuan_cameras?: string;
-  baichuan_hold?: number;
-  baichuan_cut?: number;
-  /** Events of cameras that record but cannot be played (Phase 6, step 1). */
-  events_test?: boolean;
-  events_only?: boolean;
-  /** Factory values of each camera's settings (Phase 11 step 5, research). */
-  factory_test?: boolean;
-  factory_only?: boolean;
-  /** The Doorbell's recordings and talk over HA's session (Phase 12 step a). */
-  doorbell_test?: boolean;
-  doorbell_only?: boolean;
-}
-
-export type ProbeReport = Record<string, unknown>;
-
-export type ProbeEvent =
-  | { type: "progress"; message: string }
-  | { type: "result"; report: ProbeReport }
-  | { type: "error"; message: string };
-
 export interface EntityRegistryUpdateResult {
   require_restart?: boolean;
   reload_delay?: number;
