@@ -1,4 +1,4 @@
-"""Baichuan blocks to MSE fragments (Phase 5b step 2: the muxer)."""
+"""Baichuan blocks to MSE fragments (the muxer)."""
 
 import io
 import itertools
@@ -168,7 +168,7 @@ def test_frames_before_the_first_key_frame_and_unreadable_ones_are_dropped() -> 
 
 def test_a_device_clock_far_from_the_asked_time_anchors_at_the_asked_time() -> None:
     muxer = BaichuanMuxer(ORIGIN, ASKED)
-    # An hour off (a zone error): held as perhaps another cut's (v0.63.1),
+    # An hour off (a zone error): held as perhaps another cut's,
     # then, one run of key frames all along, the stream's own.
     pieces: list[bytes] = []
     for second in range(HOLD_KEYS):
@@ -200,10 +200,10 @@ def test_a_device_clock_far_from_the_asked_time_anchors_at_the_asked_time() -> N
 
 
 def test_another_cuts_last_blocks_do_not_start_this_cut() -> None:
-    """The cut before on the channel still sends (v0.63.1): skipped, not placed here.
+    """The cut before on the channel still sends: skipped, not placed here.
 
-    The owner's run: a cut of the 9 PM hour began with the 10 PM hour's last
-    blocks, was placed at the asked time, and its own then 731 s past the
+    Placed, a cut of the 9 PM hour that begins with the 10 PM hour's last
+    blocks puts those at the asked time, and its own then 731 s past the
     recording's end.
     """
     muxer = BaichuanMuxer(ORIGIN, ASKED)

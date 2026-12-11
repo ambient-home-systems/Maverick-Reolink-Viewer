@@ -1,4 +1,4 @@
-"""The model kept from the journal (Phase 8 step 2, unusual/model.py).
+"""The model kept from the journal (unusual/model.py).
 
 The first group is ported from Reolink Stamina's tests/test_relevance_analysis.py
 (v1.9.2, MIT, Copyright (c) 2026 marl1w; see THIRD_PARTY.md), adapted to our
@@ -382,10 +382,9 @@ async def test_a_busy_property_is_kept_to_its_daily_marks(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Many odd events a day: about the sensitivity's number are marked, no more."""
-    # On a day it was written for: the history is laid out from today, and on
+    # On a fixed day it passes on: the history is laid out from today, and on
     # some days of the week the seven small-hours persons all score the same,
-    # so the cap (marks only above it) leaves none (2026-11-09: 0 marks; it
-    # passed from the 3rd to the 8th only).
+    # so the cap (marks only above it) leaves none.
     freezer.move_to("2026-11-04T12:00:00Z")
     monkeypatch.setattr(
         sys.modules[__name__], "_NOW", float(int(time.time() // _DAY) * _DAY)
@@ -710,7 +709,7 @@ async def test_a_restart_takes_the_saved_model(
     assert again.model.built_at == built_at
 
 
-# ------------------------------------------------- the panel's marks (Phase 8.3)
+# ------------------------------------------------- the panel's marks (ours)
 
 
 async def test_the_panel_gets_each_incident_with_every_camera_s_event(

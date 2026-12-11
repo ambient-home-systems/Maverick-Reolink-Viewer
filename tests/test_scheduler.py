@@ -165,7 +165,7 @@ async def test_dedup_raises_priority_of_queued_job() -> None:
 
 
 async def test_raise_priority_by_key() -> None:
-    """A queued job moves up by its key; a running or unknown one does not (v0.63.13)."""
+    """A queued job moves up by its key; a running or unknown one does not."""
     sched = Scheduler(default_limit=1)
     host = sched.host("h")
     log: list[str] = []

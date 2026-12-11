@@ -1,4 +1,4 @@
-"""Scrubbing that shows the picture (Phase 10 step 1): key frames from the server."""
+"""Scrubbing that shows the picture: key frames from the server."""
 
 import asyncio
 from datetime import date
@@ -528,7 +528,7 @@ async def test_a_scrub_cut_gives_the_key_frame_near_the_moment(rig: Rig) -> None
     assert "<hour>22</hour>\n<minute>10</minute>\n<second>2</second>" in xml
     assert "<streamType>subStream</streamType>" in xml
     # The picture is answered first; the cut's end (and any drain) follow it,
-    # still holding the channel's turn and the slot (Phase 10 step 3).
+    # still holding the channel's turn and the slot.
     await asyncio.gather(*rig.source._closing)
     assert rig.nvr.ended == [4]
     assert rig.source.stats()["scrub_cuts"] == {
@@ -641,8 +641,8 @@ async def test_the_picture_is_answered_before_the_drain(
 ) -> None:
     """A playing cut waits for the turn: the picture goes first, the drain after.
 
-    Phase 10 step 3: a picture waited for its cut's drain (0.3 s each while a
-    recording played the camera); the drain still holds the turn, so the
+    A picture that waits for its cut's drain is 0.3 s late each time while a
+    recording plays the camera; the drain still holds the turn, so the
     playing cut resumes only after it, unharmed.
     """
     rig.nvr.media = camera_blocks(CUT_ASKED - 3, seconds=20)
@@ -776,8 +776,8 @@ async def test_a_scrub_session_end_to_end(
         sample = key_sample(init, fragment)
         assert sample is not None
         assert set(init_tracks(init)) == {1}
-        # Again nearby, at a drag's time (a fraction of a millisecond, which
-        # v0.59.0's server left unanswered): from the store.
+        # Again nearby, at a drag's time (with a fraction of a millisecond,
+        # which must still be answered): from the store.
         header, _body = await ask(socket, 2, segment["start"] + 6_000.37)
         assert header["source"] == "store"
         assert header["at"] == segment["start"] + 6_000

@@ -1,4 +1,4 @@
-"""Chromium plays what the MSE view serves (Phase 2B step 2, Phase 5b step 2).
+"""Chromium plays what the MSE view serves, from the download and from the cut.
 
 A real recording (VP9 and Opus: Playwright's Chromium has no H.264 or AAC)
 is put in the NVR's fragment shape, served by the fake NVR, cached and
@@ -6,15 +6,15 @@ normalized by the integration, and fetched by Chromium through the real view
 with HA's auth. Chromium starts deep in it, plays across a window boundary to
 the end, and refuses the NVR's own fragment (the control).
 
-Phase 5b: with the option on, a deep start in a recording whose download
+With the option on, a deep start in a recording whose download
 has not reached it is served from the device's cut (a fake NVR sending x264
 and AAC in Baichuan blocks), muxed by the integration; Chromium appends the
 cut's init and two windows and plays across them.
 
-v0.63.10: the drag painter for browsers without WebCodecs (MsePainter, its
-own code built with the frontend's Vite) shows a lone key frame, made by the
-server's key_sample, from a stream whose decoder holds frames back (x264 with
-B-frames), as the owner's Mac did: ending the stream gives the frame up.
+The drag painter for browsers without WebCodecs (MsePainter, its own code
+built with the frontend's Vite) shows a lone key frame, made by the server's
+key_sample, from a stream whose decoder holds frames back (x264 with
+B-frames, as Chrome on a Mac does): ending the stream gives the frame up.
 
 Needs ffmpeg (libvpx-vp9, libopus; libx264 and AAC for the cut and the
 painter), node and Playwright with Chromium (1.57 or later for H.264: Chrome
@@ -320,10 +320,10 @@ def _pictures(nvr: bytes, fragments: tuple[int, ...]) -> list[dict[str, Any]]:
 def test_chromium_paints_a_lone_key_frame_that_the_decoder_holds(
     tmp_path: Path,
 ) -> None:
-    """v0.63.10: a drag's picture is shown though the decoder holds frames back.
+    """A drag's picture is shown though the decoder holds frames back.
 
     The control (the same picture, its stream left open) stays at ready
-    state 1 without seeking, as the owner's Chrome did; the painter ends the
+    state 1 without seeking, as Chrome on a Mac does; the painter ends the
     stream, and each picture, and the first again, is shown.
     """
     node_path = _node_path()

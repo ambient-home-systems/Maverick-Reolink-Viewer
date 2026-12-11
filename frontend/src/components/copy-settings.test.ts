@@ -103,7 +103,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("copy settings to other cameras (Phase 11 step 4)", () => {
+describe("copy settings to other cameras", () => {
   it("offers what can be copied, and the other cameras, the same model first", async () => {
     const el = await mount(copyHass());
     expect(text(el.renderRoot.querySelector("h2"))).toBe("Copy settings from Front Yard");

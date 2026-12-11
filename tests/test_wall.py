@@ -1,4 +1,4 @@
-"""Tests for the Wall's saved layouts (Phase 9 step 1: wall.py and wall/layouts)."""
+"""Tests for the Wall's saved layouts (wall.py and wall/layouts)."""
 
 from datetime import timedelta
 from pathlib import Path
@@ -36,8 +36,8 @@ def test_a_layout_is_checked_and_its_name_is_its_address() -> None:
         "grid": "1+5",
         "cameras": ["a", None],
         "tour_s": None,
-        # Step 4: the feeds' floodlight and siren buttons and the strip, shown
-        # unless said (a layout kept before reads as it did).
+        # The feeds' floodlight and siren buttons and the strip, shown unless
+        # said (a layout saved without these keys shows them).
         "floodlight": True,
         "siren": True,
         "strip": True,

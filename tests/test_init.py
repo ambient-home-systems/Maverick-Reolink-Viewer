@@ -72,7 +72,7 @@ async def test_setup_registers_panel(
 async def test_today_is_kept_up_every_15_minutes(
     hass: HomeAssistant, loaded_viewer: MockConfigEntry
 ) -> None:
-    """Each camera's today is caught up in the background (v0.63.14), until unloaded."""
+    """Each camera's today is caught up in the background, until unloaded."""
     timeline = loaded_viewer.runtime_data.timeline
     with patch.object(timeline, "async_keep_today", AsyncMock()) as keep:
         async_fire_time_changed(
