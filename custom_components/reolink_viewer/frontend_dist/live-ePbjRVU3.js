@@ -3335,7 +3335,7 @@ var En = 3e3, Dn = 6e4, On = "rv-live-open", kn = "rv-live-full", An = "rv-live-
       }
       :host([full]) .tile {
         aspect-ratio: auto;
-        /* A pinch and a pan are the zoom's (Phase 11 step 1). */
+        /* A pinch and a pan are the zoom's. */
         touch-action: none;
       }
       .zoom {
@@ -3493,7 +3493,7 @@ var En = 3e3, Dn = 6e4, On = "rv-live-open", kn = "rv-live-full", An = "rv-live-
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      /* A detection now (a Wall tile, Phase 9 step 4): red, as now is. */
+      /* A detection now (a Wall tile): red, as now is. */
       :host([detecting]:not([full])) .tile::after {
         content: "";
         position: absolute;

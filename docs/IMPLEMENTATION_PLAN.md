@@ -31,7 +31,7 @@ put on it:
 | 12 | Optional R&D: the Doorbell's recordings and talk | Very high | 3–5 wk, gated | **Done** (2026-12-07): step d not needed. **Step c done** (v0.72.0): talk is Home Assistant's own two-way audio (2026.11's Labs preview); the panel's Talk button opens HA's camera dialog. The owner's test (2026-12-07): HA's talk and v0.71.0's own both worked through the Doorbell over HTTPS, so v0.71.0's own (which wrote through reolink-aio's private session) was removed. **Step b done** (2026-11-21, v0.70.5): the Doorbell's recordings play in Playback, each fetched as cuts over HA's session and muxed into the cache's original; in the owner's fifth try a second event picked started in 2.1 s. **Step a done** (v0.69.0): the gate reuses Home Assistant's own UDP session to the Doorbell (reolink-aio 0.23.0 streams a 143 cut over it), so no UDP client of our own; the probe's Doorbell test reads its talk format and times a 10 s cut. The owner's runs: talk go (2026-11-14; ADPCM 16 kHz mono, full duplex); playback go on HA 2026.11.2 (2026-11-20; first picture in 0.44 s, twice real time, the main stream in H.265). See "Phase 12" |
 | 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Done** (2026-12-09): step 2 not needed, the owner's choice. **Step 1 done** (v0.73.0–v0.74.0): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, or (v0.74.0) against the same stream over HTTP-FLV at the same time; decoder errors per 10 s and six frame strips. The Duo 3 over RTSP: 1 window with errors in 136 (one key frame cut short, in run 5), against reostream's 147 of 178 segments; its sub (10 min) and main (3 min) clean over RTSP and HTTP-FLV alike, and the frames clean in every run. See "Phase 13" |
 | 14 | Copies of detection clips on a NAS or cloud | High | — | **TBD** (the owner, 2026-11-02): may be built here later; sketched, not scheduled. See "Phase 14" |
-| 15 | Production cleanup: remove the build phases' instruments, entities on each camera, options in sections, setup hardening | Standard | 1–2 wk | **Started** (2026-12-11). Steps 1–6 done (v0.77.0). See "Phase 15" |
+| 15 | Production cleanup: remove the build phases' instruments, entities on each camera, options in sections, setup hardening | Standard | 1–2 wk | **Done** (2026-12-11, v0.77.0): all seven steps. See "Phase 15" |
 
 Phases 1 and 2 can overlap once Phase 0 is done. Phase 5 can start any time after
 Phase 0 as a separate track. Phases 6–13 are the second round, planned in
@@ -9815,7 +9815,7 @@ unusual-event rule.
 
 ## Phase 15 — Production cleanup (difficulty: Standard, 1–2 wk)
 
-**Status: steps 1–6 done (v0.77.0).**
+**Status: done (2026-12-11, v0.77.0).**
 
 An audit at v0.75.0 found the core sound and the rest mostly scaffolding: the
 measurement tools of the build phases, two under-specified entity types and an
@@ -9892,7 +9892,17 @@ types in step 3; their option goes in a section of its own, "Dashboards", in ste
 7. **Documentation and comments.** The user docs describe the product as it is;
    `DEVELOPMENT.md`'s layout is current; shipped comments say what the code does,
    not how it came to be.
-   *Exit:* every check passes; no phase number in a user-visible string.
+   *Exit:* every check passes; no phase number in a user-visible string. **Done.**
+   As built: about 400 comments and docstrings in the shipped code (not the
+   tests) now say what the code does and why, with measured figures kept and
+   who found them, when and in which phase dropped. Each file was checked to
+   differ from before in comments only (Python syntax trees without
+   docstrings, TypeScript tokens without comments). Kept: version numbers that
+   mark a compatibility boundary (triggers stored before v0.77.0, when
+   `leftovers.py` can go) or a ported library's version. No user-visible string
+   named a phase. The README lists the Wall, unusual activity and Download
+   diagnostics; `DEVELOPMENT.md` lists every module; the docs' pictures were
+   retaken from the design preview.
 
 ---
 

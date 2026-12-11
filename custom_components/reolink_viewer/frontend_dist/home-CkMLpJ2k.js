@@ -1,5 +1,5 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { Ct as i, F as a, I as o, L as s, M as c, P as l, R as u, St as d, Y as f, bt as ee, d as p, f as te, gt as ne, ht as re, jt as m, m as h } from "./live-CySSMuTz.js";
+import { Ct as i, F as a, I as o, L as s, M as c, P as l, R as u, St as d, Y as f, bt as ee, d as p, f as te, gt as ne, ht as re, jt as m, m as h } from "./live-ePbjRVU3.js";
 //#region src/integration.ts
 function ie(e) {
 	if (e?.degraded) return e.compat.ok ? !e.hosts.length && !e.cameras.length ? {
@@ -1284,7 +1284,7 @@ var $e = 12e4, et = 3600, tt = 10, nt = "rv-timetable-feed", rt = "rv-timetable-
       .ev .badge {
         flex: none;
       }
-      /* Why a row is unusual (Phase 8.3): a disclosure under it, in line with its event. */
+      /* Why a row is unusual: a disclosure under it, in line with its event. */
       .why {
         padding: 0 8px 10px 124px;
       }
@@ -1485,11 +1485,11 @@ function ut(e) {
 //#endregion
 //#region src/views.ts
 var dt = {
-	events: () => import("./events-view-DiqpTazM.js"),
-	list: () => import("./device-list-CZiRCrAk.js"),
-	device: () => import("./device-page-BENy160g.js"),
-	"live-check": () => import("./live-check-DHvXRS1J.js"),
-	wall: () => import("./wall-DDcFEHNy.js")
+	events: () => import("./events-view-Dgq8PbxA.js"),
+	list: () => import("./device-list-isA2VT0W.js"),
+	device: () => import("./device-page-C8zqzkhl.js"),
+	"live-check": () => import("./live-check-BEQbzJB7.js"),
+	wall: () => import("./wall-K9JCzw1b.js")
 }, $ = /* @__PURE__ */ new Map();
 function ft(e) {
 	let t = dt[e];

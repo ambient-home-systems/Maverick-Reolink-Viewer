@@ -1,8 +1,8 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { A as i, D as a, Dt as o, E as s, Et as c, J as l, M as u, Mt as d, Q as f, T as p, Tt as m, Y as h, _t as ee, a as g, c as te, d as _, ft as ne, g as re, gt as v, h as ie, i as y, jt as b, k as ae, l as oe, m as x, mt as S, n as se, o as ce, p as le, pt as C, r as ue, s as de, u as fe, vt as pe, wt as me, z as he } from "./live-CySSMuTz.js";
-import { C as ge, D as _e, E as ve, F as ye, I as w, J as T, L as be, M as xe, N as Se, O as E, P as Ce, R as we, S as Te, T as Ee, _ as D, a as De, d as Oe, et as O, f as ke, g as Ae, i as je, j as k, k as A, m as j, o as M, p as N, r as Me, v as P, w as F, y as Ne, z as I } from "./home-CZYF7u0S.js";
-import { dayLabel as Pe, shortDay as Fe } from "./events-view-DiqpTazM.js";
-import { a as Ie, c as Le, f as Re, i as L, l as ze, n as R, o as Be, r as Ve, s as z, t as He, u as Ue, v as We } from "./findings-Cj4HLQYF.js";
+import { A as i, D as a, Dt as o, E as s, Et as c, J as l, M as u, Mt as d, Q as f, T as p, Tt as m, Y as h, _t as ee, a as g, c as te, d as _, ft as ne, g as re, gt as v, h as ie, i as y, jt as b, k as ae, l as oe, m as x, mt as S, n as se, o as ce, p as le, pt as C, r as ue, s as de, u as fe, vt as pe, wt as me, z as he } from "./live-ePbjRVU3.js";
+import { C as ge, D as _e, E as ve, F as ye, I as w, J as T, L as be, M as xe, N as Se, O as E, P as Ce, R as we, S as Te, T as Ee, _ as D, a as De, d as Oe, et as O, f as ke, g as Ae, i as je, j as k, k as A, m as j, o as M, p as N, r as Me, v as P, w as F, y as Ne, z as I } from "./home-CkMLpJ2k.js";
+import { dayLabel as Pe, shortDay as Fe } from "./events-view-Dgq8PbxA.js";
+import { a as Ie, c as Le, f as Re, i as L, l as ze, n as R, o as Be, r as Ve, s as z, t as He, u as Ue, v as We } from "./findings-BwoBSzH2.js";
 var Ge = class extends r {
 	static properties = {
 		events: { attribute: !1 },
@@ -650,7 +650,7 @@ var Ye = [
         font-size: 15px;
         text-align: center;
       }
-      /* What a scrub shows over the video (Phase 10, rv-scrub-picture): over the
+      /* What a scrub shows over the video (rv-scrub-picture): over the
          zoomed layer, not in it, its picture zoomed by ZOOM_VAR and its time not. */
       ::slotted([slot="over"]) {
         position: absolute;
@@ -1072,7 +1072,7 @@ var at = class extends r {
       height: 100%;
       object-fit: contain;
       visibility: hidden;
-      /* Zoomed as the player's picture is (Phase 11 step 1, ZOOM_VAR); its time is not. */
+      /* Zoomed as the player's picture is (ZOOM_VAR); its time is not. */
       transform: var(--rv-zoom-transform, none);
       transform-origin: 0 0;
     }
@@ -1083,7 +1083,7 @@ var at = class extends r {
     }
     /*
      * The MSE painter's video stays rendered, only transparent, until it shows
-     * a picture: a browser may leave a hidden video's seek undone (v0.63.9).
+     * a picture: a browser may leave a hidden video's seek undone.
      */
     video {
       visibility: visible;
