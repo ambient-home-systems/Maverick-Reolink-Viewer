@@ -22,6 +22,9 @@ it. What you use every day works as before.
 - **The hardware probe is gone.** To send what Reolink Viewer knows about your cameras
   with a problem report, use Home Assistant's own **Download diagnostics** instead:
   **Settings → Devices & services → Reolink Viewer → ⋮ → Download diagnostics**.
+  The file lists versions, each camera's model, firmware and streams, and how the
+  live view and the caches are doing. It leaves out passwords, addresses, serial
+  numbers and camera IDs, and reading it does not wake a battery camera.
 - **Less to break on a Home Assistant update.** Reolink Viewer now relies on fewer
   parts of the Reolink integration, so a change there is less likely to turn its
   video off.
