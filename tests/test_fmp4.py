@@ -264,7 +264,7 @@ def test_set_sample_size() -> None:
 
 
 def test_a_clip_starts_at_the_key_frame_before_it() -> None:
-    """Saving an event (Phase 11 step 2): the fragments that hold the stretch."""
+    """Saving an event: the fragments that hold the stretch."""
     index = _index(NVR)  # four fragments of 2 s
     assert clip_fragments(index, 4500, 6500) == (2, 3)
     assert clip_fragments(index, 0, 2000) == (0, 0)

@@ -136,7 +136,7 @@ describe("events", () => {
     expect(shownTypes([])).toEqual(["MOTION"]);
   });
 
-  it("saves the event at the play position, or one just ended (Phase 11 step 2)", () => {
+  it("saves the event at the play position, or one just ended", () => {
     // Each lasts 30 s.
     expect(eventToSave(events, T0 + 10_000)?.start).toBe(T0);
     expect(eventToSave(events, T0 + 30_000 + SAVE_GRACE_MS - 1)?.start).toBe(T0);
@@ -149,7 +149,7 @@ describe("events", () => {
     expect(eventToSave([], T0)).toBeUndefined();
   });
 
-  it("hides motion-only events on request, unless motion is chosen (Phase 11 step 3)", () => {
+  it("hides motion-only events on request, unless motion is chosen", () => {
     // [motion only, motion and a person, an animal]
     expect(events.map(motionOnly)).toEqual([true, false, false]);
     expect(visibleEvents(events, new Set(), false)).toBe(events);

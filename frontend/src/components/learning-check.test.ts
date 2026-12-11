@@ -72,7 +72,7 @@ describe("the learning check's lines", () => {
     ]);
   });
 
-  it("says what the nightly relearn judged again as a note, not a fault (v0.63.13: the owner's 3 fired for no mark)", () => {
+  it("says what the nightly relearn judged again as a note, not a fault", () => {
     const built = DAY + 3_000_000;
     const vehicle = mark({
       kind: "vehicle",
@@ -121,7 +121,7 @@ describe("the learning check's lines", () => {
     expect(marks(after)).toContainEqual([false, "1 event fired for no mark"]);
   });
 
-  it("counts a mark kept quiet within its camera's visit as right (v0.63.14: one alert per visit)", () => {
+  it("counts a mark kept quiet within its camera's visit as right (one alert per visit)", () => {
     const quiet = mark({ start: DAY + 300_000, fired: 0, quiet: 1, delay: null, when: null, automations: [] });
     const lines = learningCheckLines(check({ marks: [mark(), quiet] }), ZONE, NAMES);
     expect(marks(lines)).toContainEqual([true, "2 marks since Oct 31, 2026, 10:00: 1 of 2 fired its event once"]);

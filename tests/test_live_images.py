@@ -127,7 +127,7 @@ async def test_refreshes_while_watched_only(setup: Setup) -> None:
 
 
 async def test_a_camera_entitys_picture(setup: Setup) -> None:
-    """Phase 7.3: the kept one at once, a new one behind it once old; batteries once."""
+    """The kept one at once, a new one behind it once old; batteries once."""
     service = setup.service
     # None kept: the first is waited for.
     image = await service.async_latest("cam1", 10)

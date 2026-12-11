@@ -325,7 +325,7 @@ async def test_mse_fragments(
     assert resp.status == 200
     assert resp.headers["X-RV-Mime"] == MIME
     assert resp.headers["X-RV-Source"] == "file"
-    # The server's own time to the answer, for the playback check (v0.62.2).
+    # The server's own time to the answer, for the playback check.
     assert re.fullmatch(r"rv;dur=\d+\.\d", resp.headers["Server-Timing"])
     assert await resp.read() == FTYP + av_moov()
     # The init of what serves a start (the option is off: the recording).
@@ -348,7 +348,7 @@ async def test_mse_fragments(
     assert len(moofs) == 2
     _check_mse_ready(data[moofs[0] :], {1: 5 * 50 * 3600, 2: 5 * 31 * 1024})
     assert "X-RV-Init" not in resp.headers
-    # A player with this source's init: the fragments alone (v0.63.4).
+    # A player with this source's init: the fragments alone.
     resp = await http.get(f"{base}/frags?at=10500&ms=4000&have=file")
     assert "X-RV-Init" not in resp.headers
     assert await resp.read() == data
@@ -900,7 +900,7 @@ async def test_peek_stats_and_check_reports(
     assert vod["prefetching"] == 0
     assert "files" in msg["result"]["thumbnails"]
     assert "loop" not in msg["result"]
-    # Saved events' clips kept (Phase 11 step 2): none yet.
+    # Saved events' clips kept: none yet.
     assert msg["result"]["event_clips"] == {"kept": 0}
 
     for text, done in (("first part", False), ("all of it", True)):

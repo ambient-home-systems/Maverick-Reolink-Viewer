@@ -209,7 +209,7 @@ async def test_a_camera_whose_recordings_cannot_be_played(
     viewer_entry: MockConfigEntry,
     today: None,
 ) -> None:
-    """The battery Doorbell's events, from its event search alone (Phase 6)."""
+    """The battery Doorbell's events, from its event search alone."""
     handle = bridge.ReolinkHostHandle
     # Its SD card keeps recordings this integration cannot play, and it has no
     # HTTP Search (Baichuan only).

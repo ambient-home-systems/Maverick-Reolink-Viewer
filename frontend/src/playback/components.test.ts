@@ -78,7 +78,7 @@ describe("rv-player", () => {
     expect((advanced[0] as { segmentId: string }).segmentId).toBe("b");
   });
 
-  it("zooms into the picture, hiding the video's controls until Reset (Phase 11 step 1)", async () => {
+  it("zooms into the picture, hiding the video's controls until Reset", async () => {
     const el = await mount("rv-player");
     const frame = () => el.renderRoot.querySelector<HTMLElement>(".frame");
     // Nothing playing: no zoom.
@@ -119,11 +119,11 @@ describe("rv-player", () => {
     expect(el.zoomed).toBe(false);
   });
 
-  it("keeps a play() the browser refused, and tries again when asked (v0.63.6)", async () => {
+  it("keeps a play() the browser refused, and tries again when asked", async () => {
     const el = await mount("rv-player");
     const play = vi.spyOn(HTMLMediaElement.prototype, "play");
     try {
-      // Safari let go of a drag and showed nothing: a refusal was dropped then.
+      // Safari can refuse play() when a drag is let go; a dropped refusal leaves nothing shown.
       play.mockRejectedValueOnce(new DOMException("The request is not allowed", "NotAllowedError"));
       await el.play(item("a"));
       await Promise.resolve();
@@ -311,7 +311,7 @@ describe("rv-timeline", () => {
     const before = el.view.start;
     canvas?.dispatchEvent(wheel({ deltaY: 100, shiftKey: true }, 500));
     expect(views[1]?.view.start).toBeGreaterThan(before);
-    // Shown at once, before the owner passes the view back.
+    // Shown at once, before the parent passes the view back.
     expect(el.view).toEqual(views[1]?.view);
     canvas?.dispatchEvent(new KeyboardEvent("keydown", { key: "-", bubbles: true }));
     expect(views.at(-1)?.view.span).toBe(DAY);
@@ -370,7 +370,7 @@ describe("rv-timeline", () => {
     vi.useRealTimers();
   });
 
-  describe("centred (v0.63.7: the play point in the middle, the strip dragged)", () => {
+  describe("centred (the play point in the middle, the strip dragged)", () => {
     /** An hour shown, the play time at 01:30: 3.6 s a pixel, 01:30 at x 500. */
     async function centred(): Promise<RvTimeline> {
       const el = await timeline();
@@ -576,7 +576,7 @@ describe("rv-timeline", () => {
     canvas?.dispatchEvent(wheel({ deltaY: -100, ctrlKey: true }, 250));
     expect(views[0]?.view.span).toBeCloseTo(DAY * Math.exp(-1));
     expect(el.timeAt(250)).toBeCloseTo(T0 + 6 * HOUR, -1);
-    // Each step builds on the last (the view is shown before the owner passes it back).
+    // Each step builds on the last (the view is shown before the parent passes it back).
     canvas?.dispatchEvent(wheel({ deltaY: -100, ctrlKey: true }, 250));
     expect(views[1]?.view.span).toBeCloseTo(DAY * Math.exp(-2));
     // The zoom buttons step from there to the next level.

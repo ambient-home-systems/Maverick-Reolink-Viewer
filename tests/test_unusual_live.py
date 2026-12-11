@@ -1,5 +1,5 @@
-"""Tests for unusual events as they happen (Phase 8 step 4: unusual/live.py,
-binary_sensor.py and device_trigger.py)."""
+"""Tests for unusual events as they happen (unusual/live.py, binary_sensor.py
+and device_trigger.py)."""
 
 from collections.abc import AsyncGenerator
 from datetime import timedelta
@@ -168,7 +168,7 @@ async def test_one_incident_is_said_once_and_lights_every_camera_in_it(
 
 
 async def test_one_alert_per_visit(hass: HomeAssistant) -> None:
-    """The owner's night: an animal on Front Yard Right every few minutes (v0.63.14).
+    """A night with an animal back every few minutes: one alert per visit.
 
     The first says it; the rest of the visit, unusual or not, keeps it going
     and says nothing (logged as kept quiet); after VISIT_S without one, a new
@@ -209,7 +209,7 @@ async def test_one_alert_per_visit(hass: HomeAssistant) -> None:
 
 
 async def test_one_visit_across_cameras(hass: HomeAssistant) -> None:
-    """The owner's visitor at 8:16 (v0.64.0): the front, the doorbell, the back yard.
+    """A visitor seen at the front, the doorbell and the back yard, minutes apart.
 
     A person at the front is said; the doorbell press is its own kind, said
     too; the person in the back yard 4 minutes on is the same visit, kept

@@ -1,4 +1,4 @@
-// Phase 3 step 2: the panel's live grid in a real browser.
+// The panel's live grid in a real browser.
 //
 // Run by tests/test_live_browser.py with the HA test server's origin and an
 // access token. In the page: a minimal `hass` over Home Assistant's websocket

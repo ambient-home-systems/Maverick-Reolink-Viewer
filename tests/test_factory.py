@@ -1,4 +1,4 @@
-"""Tests for settings changed from factory (Phase 11.5)."""
+"""Tests for settings changed from factory."""
 
 import asyncio
 from collections.abc import AsyncGenerator
@@ -29,7 +29,7 @@ def _convert(domain: str, key: str, value: Any) -> Any:
     return FIELDS[(domain, key)].convert(value)
 
 
-# Replies' values as the owner's cameras gave them (the probe, 2026-12-09).
+# Replies' values as real cameras give them.
 ISP = {
     "Isp": {
         "channel": 0,

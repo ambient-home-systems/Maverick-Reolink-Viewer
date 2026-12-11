@@ -163,9 +163,9 @@ describe("PlaybackCheck", () => {
     expect(await noteInterruptedCheck(hass)).toBeUndefined();
   });
 
-  it("asks again when today's event search failed, and says so, not \"no events today\" (v0.8.8)", async () => {
-    // The owner's run just after a restart: the search the panel began as the tab opened, joined;
-    // its event search failed, and B said "no events today" of a day with events.
+  it("asks again when today's event search failed, and says so, not \"no events today\"", async () => {
+    // Just after a restart: the search the panel began as the tab opened is joined; its event
+    // search fails, and B must not say "no events today" of a day with events.
     const timing = { cache: "fresh", files_ms: 6158, events_ms: 9263, total_ms: 938 };
     const failedDay: TimelineDay = { ...emptyDay(), events_error: "ReolinkError 1", timing };
     const run = async (answer: TimelineDay) => {
@@ -361,7 +361,7 @@ describe("PlaybackCheck: scrubbing and HD", () => {
     expect(stream).toBe("sub");
   });
 
-  it("decodes the key frames of the recording playing, one at a time (Phase 10's gate)", async () => {
+  it("decodes the key frames of the recording playing, one at a time (the scrubbing gate)", async () => {
     vi.spyOn(PlaybackCheck.prototype as unknown as { _pause: () => Promise<void> }, "_pause").mockResolvedValue();
     const bytes = (base64: string) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
     const sample = MSE_SAMPLES.h264;
@@ -423,7 +423,7 @@ describe("PlaybackCheck: scrubbing and HD", () => {
     expect(report).toMatch(/gate 30 ms: (passes|fails) · from the cut/);
   });
 
-  it("asks the server for pictures over the day, twice (Phase 10 step 1)", async () => {
+  it("asks the server for pictures over the day, twice", async () => {
     vi.spyOn(PlaybackCheck.prototype as unknown as { _pause: () => Promise<void> }, "_pause").mockResolvedValue();
     const bytes = (base64: string) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
     const sample = MSE_SAMPLES.h264;
@@ -533,7 +533,7 @@ describe("PlaybackCheck: scrubbing and HD", () => {
         stream = next;
         metrics.firstFrameMs = undefined;
         setTimeout(() => {
-          // As Safari did (v0.61.1, the owner's Mac): HD plays, SD again fails.
+          // As Safari on a Mac does: HD plays, SD again fails.
           if (next === "sub") failure = "media error 4";
           else Object.assign(metrics, { stream: next, firstFrameMs: 744, codec: "avc1.640033" });
         }, 5);
@@ -653,7 +653,7 @@ describe("PlaybackCheck: starts that waited for the recorder", () => {
     expect(report).not.toContain("older Reolink Viewer");
   });
 
-  it("says a row that fails, and runs the rest (v0.63.2: a lost connection ended the check)", async () => {
+  it("says a row that fails, and runs the rest (a lost connection does not end the check)", async () => {
     // Home Assistant's connection gave up on a command: the result, its error inside.
     vi.spyOn(PlaybackCheck.prototype as unknown as { _drag: () => Promise<void> }, "_drag").mockRejectedValue({
       type: "result",
@@ -681,7 +681,7 @@ describe("PlaybackCheck: starts that waited for the recorder", () => {
   });
 });
 
-describe("a release that showed no first frame (v0.63.6)", () => {
+describe("a release that shows no first frame", () => {
   /** The tab's player as the check sees it: a paused video at 368 s, fed through ManagedMediaSource. */
   function stuckPlayer(answer: string | undefined, refusedAt?: number, time?: number): RvPlayer {
     const video = document.createElement("video");
@@ -731,8 +731,8 @@ describe("a release that showed no first frame (v0.63.6)", () => {
 });
 
 describe("the month's recording days", () => {
-  it("are asked of the server once a run, not taken from the tab's list alone (v0.9.1)", async () => {
-    // The tablet: today shown at once, the tab's month list not come yet.
+  it("are asked of the server once a run, not taken from the tab's list alone", async () => {
+    // A tablet: today shown at once, the tab's month list not come yet.
     const hass = reportingHass();
     const asked: Record<string, unknown>[] = [];
     const base = hass.callWS.bind(hass);
@@ -754,8 +754,8 @@ describe("the month's recording days", () => {
 });
 
 describe("the rates' recording", () => {
-  it("takes one long enough for every rate, from an earlier day when today has none (v0.9.0)", async () => {
-    // The tablet at 6:27 AM: today one 40 s recording; the 16th a 3.7 min one.
+  it("takes one long enough for every rate, from an earlier day when today has none", async () => {
+    // A tablet at 6:27 AM: today one 40 s recording; the 16th a 3.7 min one.
     const seg = (start: number, ms: number) => ({ id: String(start), start, end: start + ms, triggers: [], ambiguous: false });
     const today = { ...emptyDay(), segments: [seg(T0 + 3_600_000, 40_000)] };
     const earlier = { ...emptyDay(), date: "2026-10-16", now: T0, segments: [seg(T0 - 50_000_000, 222_000), seg(T0 - 40_000_000, 60_000)] };
@@ -783,7 +783,7 @@ describe("the rates' recording", () => {
 });
 
 describe("the drag beside a second viewer", () => {
-  it("says why the viewer did not start, and leaves the row to go on (v0.63.2)", async () => {
+  it("says why the viewer did not start, and leaves the row to go on", async () => {
     const hass = reportingHass();
     const target: CheckTarget = {
       ...stubTarget(hass),
@@ -806,7 +806,7 @@ describe("the drag beside a second viewer", () => {
     );
   });
 
-  it("names the recording, and what the server did where it did not start (v0.8.9: 27.5 s on the owner's iPhone)", async () => {
+  it("names the recording, and what the server did where it did not start (an iPhone can wait 27.5 s)", async () => {
     const hass = reportingHass();
     const base = hass.callWS.bind(hass);
     const asked: string[] = [];
@@ -842,7 +842,7 @@ describe("the drag beside a second viewer", () => {
 });
 
 describe("the request lines", () => {
-  it("give the server's own time beside each answer where the browser has it (v0.62.2)", () => {
+  it("give the server's own time beside each answer where the browser has it", () => {
     const base = "https://ha.example/api/reolink_viewer/mse/tok";
     const entry = (name: string, start: number, serverTiming?: { name: string; duration: number }[]) => ({
       name,
