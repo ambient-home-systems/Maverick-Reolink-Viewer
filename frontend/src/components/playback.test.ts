@@ -152,6 +152,14 @@ describe("rv-playback", () => {
     expect(el.renderRoot.textContent).toContain("Details and playback check");
   });
 
+  it("shows Details and the playback check to administrators only", async () => {
+    const hass = playbackHass();
+    hass.user = { is_admin: false };
+    const el = await mount(hass);
+    expect(el.renderRoot.textContent).not.toContain("Details and playback check");
+    expect(el.renderRoot.querySelector("details.debug")).toBeNull();
+  });
+
   it("in HD, keeps the timeline's recordings though HD copies start apart from them", async () => {
     const day = makeDay();
     day.segments.push({ id: "s3", start: T0 + 64 * MIN, end: T0 + 66 * MIN, triggers: ["MOTION"], ambiguous: false });

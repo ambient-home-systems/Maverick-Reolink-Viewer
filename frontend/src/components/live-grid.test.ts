@@ -123,14 +123,14 @@ const CAMERAS: LiveCamera[] = [
   },
 ];
 
-function fakeHass(fail = false) {
+function fakeHass(fail = false, admin = true) {
   const sent: Record<string, unknown>[] = [];
   const services: unknown[][] = [];
   let failService = false;
   let unsubscribed = 0;
   let images: ((event: LiveImagesEvent) => void) | undefined;
   const hass = {
-    user: { is_admin: false },
+    user: { is_admin: admin },
     states: { "switch.garage_keep_live_view_warm": { state: "on" } },
     callService: vi.fn((...args: unknown[]) => {
       services.push(args);
@@ -448,6 +448,14 @@ describe("rv-live-grid", () => {
       "Network: it cut MSE's connections twice, so WebRTC goes first until",
     );
     pageCuts.giveUp();
+  });
+
+  it("shows the info button to administrators only", async () => {
+    const { hass } = fakeHass(false, false);
+    const { tiles } = await mountGrid(hass);
+    const garage = tiles().at(0);
+    if (!garage) throw new Error("no tile");
+    expect(garage.shadowRoot?.querySelector(".corner-button.info")).toBeNull();
   });
 
   it("plays again when a tile is attached again", async () => {

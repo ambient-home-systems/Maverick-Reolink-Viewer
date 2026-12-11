@@ -181,8 +181,8 @@ Each tile has small buttons, bottom right:
   starts, see [This device](#this-device).
 - **Picture in picture** keeps the camera playing in a small window over your other
   windows and apps, where your browser offers it.
-- **ⓘ** shows what the tile plays and how, for when you ask for help. Its **Copy**
-  button copies it all.
+- **ⓘ** (for administrators) shows what the tile plays and how, for when you ask for
+  help. Its **Copy** button copies it all.
 
 Press **Esc**, or the full-screen button again, to leave full screen.
 
@@ -275,7 +275,7 @@ instead; play the recordings themselves in the Reolink app.
 
 ## Devices
 
-![The Devices tab: NVRs and their cameras, the checks, this device's settings and the help](images/devices.jpg)
+![The Devices tab: NVRs and their cameras, diagnostics, this device's settings and the help](images/devices.jpg)
 
 The **Devices** tab lists your NVRs and Home Hubs with their cameras, then the
 cameras added on their own. Each row has the camera's number on the board, its
@@ -285,10 +285,13 @@ only" marks a camera that keeps no recordings.
 
 Below the list:
 
-- **Checks**: the [live check](#the-live-check).
+- **Diagnostics**, for administrators: the [live check](#the-live-check), where to
+  find the [playback check](#the-playback-check), and how to
+  [download diagnostics](#diagnostics).
 - **Learning what is normal**: whether Reolink Viewer keeps a journal of what each
   camera detects, and what it marks as unusual, [below](#learning-what-is-normal).
-- **This device**: how full screen plays on the phone or computer you are using,
+- **This device**: how full screen and the Playback timeline work on the phone or
+  computer you are using,
   [below](#this-device).
 - **Help**: this guide, [Troubleshooting](troubleshooting.md) and
   [Cameras and NVRs](cameras.md), for the version you have installed (it says which).
@@ -447,8 +450,7 @@ The model is ported from
 
 ### This device
 
-How a camera plays in full screen on the phone or computer you are using. Each device
-keeps its own:
+How a camera plays on the phone or computer you are using. Each device keeps its own:
 
 - **At home, full screen starts in** HD (as it comes) or SD.
 - **Away from home or on mobile data, it starts in** the lighter SD (as it comes), to
@@ -458,6 +460,8 @@ keeps its own:
 - **Remember HD or SD when I tap it in full screen**: on, tapping **HD** in full
   screen changes the setting above for where you are. Off, a tap lasts until you
   leave full screen, and full screen starts as set here every time.
+- **Playback timeline**: "Play point in the middle: drag the strip" (as it comes), or
+  "Moving play point: drag it along" a still timeline.
 
 ## A camera's page
 
@@ -499,8 +503,8 @@ The camera's recordings, from its NVR or its own SD card.
   it plays from that picture. Click an event's mark, or any time on the timeline, to
   play from there. On a computer, hovering over the timeline shows the picture at
   that time, and a sideways swipe on a trackpad moves through the time too.
-- Prefer the play point moving along a still timeline? Under **Details**, set
-  **Timeline** to "Moving play point: drag it along".
+- Prefer the play point moving along a still timeline? Under **Devices → This
+  device**, set **Playback timeline** to "Moving play point: drag it along".
 - **⏮ ▶ ⏭**: the previous event, play or pause, the next event. At the end of a
   recording, the next one plays by itself.
 - **SD / HD**: switch quality; playback carries on from the same moment. HD may take
@@ -771,7 +775,7 @@ it is the dashboard's width and eight rows tall until you resize it; elsewhere i
 
 ## Checks
 
-The checks test how well Reolink Viewer works on your cameras and your devices, and
+For administrators. The checks test how well Reolink Viewer works on your cameras and your devices, and
 say so in plain words: a headline, then a line for each camera or part, marked
 **Good**, **Fine**, **Slow** or **Problem**, with what to do about anything slow or
 wrong. The full measurements are underneath, with a **Copy** button for when you ask
@@ -779,7 +783,7 @@ for help. None of them changes a camera setting.
 
 ### The live check
 
-**Devices → Live check.** How quickly each camera's live video starts on this device,
+**Devices → Diagnostics → Live check.** How quickly each camera's live video starts on this device,
 on this network.
 
 1. Choose **This device and network** (say, "iPhone app, Nabu Casa"), and the cameras.

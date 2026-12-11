@@ -50,6 +50,7 @@ import { ThumbLoader } from "../playback/thumb-loader";
 import { dateIn, firstDayOfWeek, formatClock, formatStamp } from "../playback/time";
 import "../playback/timeline";
 import type { HoverDetail, RvTimeline, TimeDetail } from "../playback/timeline";
+import { rememberedTimelineStyle, type TimelineStyle } from "../playback/timeline-style";
 import {
   CONTINUOUS_RECORDING_MS,
   DAY,
@@ -140,8 +141,6 @@ export type PlayerMode = "auto" | "file";
  * fixed in the middle and the strip dragged under it (as Nest and UniFi
  * Protect), or "moving", the playhead dragged along a still strip.
  */
-export type TimelineStyle = "centred" | "moving";
-const TIMELINE_STYLE_KEY = "reolink-viewer-timeline";
 /** Centred, a day opens at this span: a whole day would leave half the strip past its edges. */
 const CENTRED_SPAN = 6 * HOUR;
 /** A check cut short is looked for once per page load. */
@@ -1074,17 +1073,6 @@ export class RvPlayback extends LitElement {
     this._rate = rate;
   }
 
-  private _setTimelineStyle(style: TimelineStyle): void {
-    this._timelineStyle = style;
-    try {
-      window.localStorage.setItem(TIMELINE_STYLE_KEY, style);
-    } catch {
-      // Not remembered.
-    }
-    // Moving: the strip is kept within the day again.
-    if (style === "moving" && this._day) this._view = centreOn(this._view, this._cursor ?? this._view.start, this._day);
-  }
-
   private _setMode(mode: PlayerMode): void {
     this._mode = mode;
     this._mseFailed.clear();
@@ -1746,18 +1734,6 @@ export class RvPlayback extends LitElement {
             <option value="file" ?selected=${this._mode === "file"}>File player only</option>
           </select>
         </dd>
-        <dt>Timeline</dt>
-        <dd>
-          <select
-            aria-label="Timeline style"
-            @change=${(e: Event) => {
-              this._setTimelineStyle((e.target as HTMLSelectElement).value as TimelineStyle);
-            }}
-          >
-            <option value="centred" ?selected=${this._timelineStyle === "centred"}>Play point in the middle: drag the strip</option>
-            <option value="moving" ?selected=${this._timelineStyle === "moving"}>Moving play point: drag it along</option>
-          </select>
-        </dd>
         <dt>Pictures while dragging</dt>
         <dd>${describeScrub(m.scrub, this._scrubber?.unavailable === true, this._scrubView?.path)}</dd>
         <dt>Fell back to the file player</dt>
@@ -1879,7 +1855,7 @@ export class RvPlayback extends LitElement {
           ${day && !day.segments.length && !this._loading
             ? html`<p class="muted">No recordings on this day.</p>`
             : nothing}
-          ${this._renderDebug()}
+          ${this.hass?.user?.is_admin ? this._renderDebug() : nothing}
         </div>
         <div class="side">
           <rv-calendar
@@ -2365,14 +2341,6 @@ function rememberedSetup(): string {
     // No storage: guess from the browser.
   }
   return checkSetup(navigator.userAgent);
-}
-
-function rememberedTimelineStyle(): TimelineStyle {
-  try {
-    return window.localStorage.getItem(TIMELINE_STYLE_KEY) === "moving" ? "moving" : "centred";
-  } catch {
-    return "centred";
-  }
 }
 
 function rememberedMode(): PlayerMode {

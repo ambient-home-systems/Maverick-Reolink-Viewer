@@ -202,6 +202,18 @@ describe("reolink-viewer-panel", () => {
     }
   });
 
+  it("shows administrators the Diagnostics card, and no one else", async () => {
+    const diagnostics = (el: Element) =>
+      [...(el.shadowRoot?.querySelectorAll("section.card") ?? [])].find(
+        (s) => s.querySelector("h2")?.textContent === "Diagnostics",
+      );
+    const admin = diagnostics(await mount(makeHass(okDevices())));
+    expect(admin?.querySelector(".name")?.textContent).toBe("Live check");
+    expect(admin?.textContent).toContain("“Details and playback check”");
+    expect(admin?.textContent).toContain("Reolink Viewer → ⋮ → Download diagnostics");
+    expect(diagnostics(await mount(makeHass(okDevices(), false)))).toBeUndefined();
+  });
+
   it("sets how full screen plays on this device, at home and away", async () => {
     localStorage.clear();
     try {
@@ -216,18 +228,25 @@ describe("reolink-viewer-panel", () => {
       expect(selects().map((s) => s.getAttribute("aria-label"))).toEqual([
         "At home, full screen starts in",
         "Away from home or on mobile data, it starts in",
+        "Playback timeline",
       ]);
-      expect(selects().map((s) => s.value)).toEqual(["hd", "sd"]);
+      expect(selects().map((s) => s.value)).toEqual(["hd", "sd", "centred"]);
       expect(keep()?.checked).toBe(true);
       // Chosen here: kept for this device, as a tap in full screen would be.
-      const [home, away] = selects() as [HTMLSelectElement, HTMLSelectElement];
+      const [home, away, timeline] = selects() as [HTMLSelectElement, HTMLSelectElement, HTMLSelectElement];
       away.value = "hd";
       away.dispatchEvent(new Event("change"));
       home.value = "sd";
       home.dispatchEvent(new Event("change"));
       await el.updateComplete;
       expect(JSON.parse(localStorage.getItem("reolink-viewer.full-screen-hd") ?? "{}")).toEqual({ away: true, home: false });
-      expect(selects().map((s) => s.value)).toEqual(["sd", "hd"]);
+      expect(selects().map((s) => s.value)).toEqual(["sd", "hd", "centred"]);
+      // The Playback timeline's style, kept for this device too.
+      timeline.value = "moving";
+      timeline.dispatchEvent(new Event("change"));
+      await el.updateComplete;
+      expect(localStorage.getItem("reolink-viewer-timeline")).toBe("moving");
+      expect(selects().map((s) => s.value)).toEqual(["sd", "hd", "moving"]);
       const box = keep();
       if (!box) throw new Error("no checkbox");
       box.checked = false;

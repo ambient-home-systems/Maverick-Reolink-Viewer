@@ -229,8 +229,8 @@ briefly loses its network. The tile starts again by itself.
 > **Live video stopped.**
 
 Live video stopped for another reason. The tile tries again by itself. If it keeps
-happening, open the tile's **ⓘ** view, press **Copy**, and include that text when
-you ask for help.
+happening, an administrator can open the tile's **ⓘ** view, press **Copy**, and
+include that text when you ask for help.
 
 In full screen, **HD cannot play:** followed by one of these messages means the HD
 video could not start; full screen keeps playing the smaller stream meanwhile.
@@ -423,7 +423,8 @@ The recorder has the recording, but nothing in it. Pick another event.
 Reolink Viewer fetches a battery doorbell's recordings from its SD card over Home
 Assistant's own connection to it, and the doorbell sent nothing, or stopped part way.
 Check that it is online and on wired power, then play the recording again. If it keeps
-happening, open **Details** under the player: it says how far the recording came.
+happening, an administrator can open **Details** under the player: it says how far
+the recording came.
 
 The doorbell sends one recording at a time. The one you pick goes first, and stops any
 other it was sending; meanwhile the player says "Waiting for the doorbell to finish
@@ -462,7 +463,8 @@ and goes back to SD.
 
 With **Start deep in recordings over the Reolink protocol** on (the default; see the user guide,
 Playback), a start more than 30 seconds past what is copied should show its first
-picture in about a second. When it does not, **Details** under the player says why, on
+picture in about a second. When it does not, **Details** under the player (shown to
+administrators) says why, on
 the line about the recording, after **Reolink protocol cut not used:**
 
 - **"no stream slot within 5 s …"**: the recorder had no stream to spare. The start
@@ -554,7 +556,7 @@ with:
 - the camera or NVR model and its firmware (its **Overview**);
 - the device and network you watched from ("iPhone app through Nabu Casa");
 - the message you saw, and the text under its **Details**;
-- for live view, the tile's **ⓘ** view: press **Copy** and paste it;
+- for live view, the tile's **ⓘ** view (administrators): press **Copy** and paste it;
 - the check's report: press its **Copy** button and paste it;
 - Reolink Viewer's diagnostics file (administrators:
   **Settings → Devices & services → Reolink Viewer → ⋮ → Download diagnostics**). It leaves passwords, addresses, serial numbers and other private details

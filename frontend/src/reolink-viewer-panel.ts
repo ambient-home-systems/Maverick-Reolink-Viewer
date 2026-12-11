@@ -24,6 +24,7 @@ import { icon } from "./icons";
 import { explainLoad, integrationProblem, versionProblem, type IntegrationProblem } from "./integration";
 import { fullScreenHd, keepsFullScreenTaps, rememberFullScreenHd, setKeepsFullScreenTaps, type Where } from "./network";
 import { formatClock } from "./playback/time";
+import { rememberTimelineStyle, rememberedTimelineStyle, type TimelineStyle } from "./playback/timeline-style";
 import { helpLink, problem } from "./problem";
 import { sharedStyles, themeTokens } from "./styles";
 import type { DevicesResponse, HomeAssistant } from "./types";
@@ -367,7 +368,7 @@ export class ReolinkViewerPanel extends LitElement {
 
   /** How live view does on this device, and how it held up over a day. */
   private _renderChecks(): TemplateResult | typeof nothing {
-    if (!this._devices || this._devices.degraded) return nothing;
+    if (!this._devices || this._devices.degraded || !this.hass?.user?.is_admin) return nothing;
     const check = (name: string, about: string, route: Route) => html`<li>
       <button
         class="row"
@@ -380,8 +381,8 @@ export class ReolinkViewerPanel extends LitElement {
       </button>
     </li>`;
     return html`<section class="card">
-      <h2>Checks</h2>
-      <p class="muted">See how well live view works on your devices, in plain words.</p>
+      <h2>Diagnostics</h2>
+      <p class="muted">For administrators: see how well Reolink Viewer works here, and what to send with a problem report.</p>
       <ul class="checks">
         ${check(
           "Live check",
@@ -393,10 +394,14 @@ export class ReolinkViewerPanel extends LitElement {
         To check recordings, open a camera's Playback tab, then “Details and playback check” under the
         player.
       </p>
+      <p class="muted small">
+        To send what Reolink Viewer knows about your cameras with a problem report: Settings → Devices &amp;
+        services → Reolink Viewer → ⋮ → Download diagnostics. It leaves out passwords and addresses.
+      </p>
     </section>`;
   }
 
-  /** How full screen plays on this device: HD or SD, at home and away, and whether a tap is kept. */
+  /** How a camera plays on this device: full screen in HD or SD, at home and away, and the Playback timeline. */
   private _renderThisDevice(): TemplateResult {
     const starts = (where: Where, label: string, choices: [string, string]) => {
       const hd = fullScreenHd({ where, why: "" }).hd;
@@ -416,9 +421,10 @@ export class ReolinkViewerPanel extends LitElement {
         >
       </label>`;
     };
+    const timeline = rememberedTimelineStyle();
     return html`<section class="card">
       <h2>This device</h2>
-      <p class="muted">How a camera plays in full screen here. Each phone and computer keeps its own.</p>
+      <p class="muted">How a camera plays here. Each phone and computer keeps its own.</p>
       <div class="options">
         ${starts("home", "At home, full screen starts in", ["HD", "SD"])}
         ${starts("away", "Away from home or on mobile data, it starts in", ["HD", "the lighter SD"])}
@@ -434,6 +440,21 @@ export class ReolinkViewerPanel extends LitElement {
           <span
             >Remember HD or SD when I tap it in full screen
             <span class="muted">(off: full screen starts as set here every time)</span></span
+          >
+        </label>
+        <label class="option">
+          <span
+            >Playback timeline
+            <select
+              aria-label="Playback timeline"
+              @change=${(e: Event) => {
+                rememberTimelineStyle((e.target as HTMLSelectElement).value as TimelineStyle);
+                this.requestUpdate();
+              }}
+            >
+              <option value="centred" ?selected=${timeline === "centred"}>Play point in the middle: drag the strip</option>
+              <option value="moving" ?selected=${timeline === "moving"}>Moving play point: drag it along</option>
+            </select></span
           >
         </label>
       </div>

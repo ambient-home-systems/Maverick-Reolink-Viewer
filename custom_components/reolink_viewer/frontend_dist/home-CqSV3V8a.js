@@ -1,5 +1,5 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { Ct as i, F as a, I as o, L as s, M as c, P as l, R as u, St as d, Y as f, bt as ee, d as p, f as te, gt as ne, ht as re, jt as m, m as h } from "./live-Sh6ud3AJ.js";
+import { Ct as i, F as a, I as o, L as s, M as c, P as l, R as u, St as d, Y as f, bt as ee, d as p, f as te, gt as ne, ht as re, jt as m, m as h } from "./live-CySSMuTz.js";
 //#region src/integration.ts
 function ie(e) {
 	if (e?.degraded) return e.compat.ok ? !e.hosts.length && !e.cameras.length ? {
@@ -1468,16 +1468,31 @@ function Q(e) {
 }
 customElements.get("rv-timetable") || customElements.define("rv-timetable", it);
 //#endregion
+//#region src/playback/timeline-style.ts
+var ct = "reolink-viewer-timeline";
+function lt() {
+	try {
+		return localStorage.getItem(ct) === "moving" ? "moving" : "centred";
+	} catch {
+		return "centred";
+	}
+}
+function ut(e) {
+	try {
+		localStorage.setItem(ct, e);
+	} catch {}
+}
+//#endregion
 //#region src/views.ts
-var ct = {
-	events: () => import("./events-view-CAQgp0ZX.js"),
-	list: () => import("./device-list-CEskucfo.js"),
-	device: () => import("./device-page-BkJ7KvGM.js"),
-	"live-check": () => import("./live-check-D0aZNhb0.js"),
-	wall: () => import("./wall-BYmsZV-x.js")
+var dt = {
+	events: () => import("./events-view-B0EMsVGf.js"),
+	list: () => import("./device-list-ChL4hYL0.js"),
+	device: () => import("./device-page-B7gLAakF.js"),
+	"live-check": () => import("./live-check-USzZw8bU.js"),
+	wall: () => import("./wall-CBx_Brn-.js")
 }, $ = /* @__PURE__ */ new Map();
-function lt(e) {
-	let t = ct[e];
+function ft(e) {
+	let t = dt[e];
 	if (!t) return Promise.resolve();
 	let n = $.get(e);
 	return n || (n = t().catch((t) => {
@@ -1485,4 +1500,4 @@ function lt(e) {
 	}), $.set(e, n)), n;
 }
 //#endregion
-export { v as $, Ve as A, j as B, Be as C, K as D, z as E, Ne as F, he as G, E as H, we as I, de as J, me as K, Te as L, Oe as M, Ce as N, G as O, W as P, y as Q, k as R, je as S, Pe as T, D as U, T as V, ge as W, ue as X, fe as Y, b as Z, Le as _, q as a, B as b, V as c, M as d, _ as et, F as f, I as g, De as h, st as i, R as j, Ee as k, P as l, ke as m, ot as n, ie as nt, Y as o, Ue as p, pe as q, Q as r, oe as rt, J as s, lt as t, g as tt, N as u, We as v, Ie as w, Fe as x, He as y, A as z };
+export { b as $, G as A, k as B, Fe as C, Pe as D, Ie as E, Ce as F, D as G, j as H, W as I, me as J, ge as K, Ne as L, Ve as M, R as N, z as O, Oe as P, ue as Q, we as R, B as S, Be as T, T as U, A as V, E as W, de as X, pe as Y, fe as Z, De as _, Q as a, oe as at, We as b, Y as c, P as d, y as et, N as f, ke as g, Ue as h, ot as i, ie as it, Ee as j, K as k, J as l, F as m, ut as n, _ as nt, st as o, M as p, he as q, lt as r, g as rt, q as s, ft as t, v as tt, V as u, I as v, je as w, He as x, Le as y, Te as z };

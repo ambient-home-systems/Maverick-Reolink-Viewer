@@ -1,15 +1,15 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { $ as i, M as a, N as o, Nt as s, Y as c, b as l, ct as u, jt as d, m as f, t as p, tt as m, v as h, x as g, y as _ } from "./live-Sh6ud3AJ.js";
-import { $ as v, G as y, H as b, Q as x, R as S, V as C, W as w, X as T, Y as E, Z as D, et as O, nt as k, rt as A, t as j, tt as M } from "./home-CWGWjIX9.js";
+import { $ as i, M as a, N as o, Nt as s, Y as c, b as l, ct as u, jt as d, m as f, t as p, tt as m, v as h, x as g, y as _ } from "./live-CySSMuTz.js";
+import { $ as v, B as y, K as b, Q as x, U as S, W as C, Z as w, at as T, et as E, it as D, n as O, nt as k, q as A, r as j, rt as M, t as N, tt as P } from "./home-CqSV3V8a.js";
 //#region src/reolink-viewer-panel.ts
-var N = {
+var F = {
 	live: "Live",
 	events: "Events",
 	list: "Devices",
 	device: "Device",
 	"live-check": "Live check",
 	wall: "Wall"
-}, P = 6e3, F = class extends r {
+}, I = 6e3, L = class extends r {
 	static properties = {
 		hass: { attribute: !1 },
 		narrow: {
@@ -29,17 +29,17 @@ var N = {
 	_toastTimer;
 	_clockTimer;
 	_onHashChange = () => {
-		this._route = w(window.location.hash);
+		this._route = b(window.location.hash);
 	};
 	constructor() {
-		super(), this.narrow = !1, this._now = Date.now(), this._board = [], this._route = { view: "live" }, this.addEventListener(C, (e) => {
+		super(), this.narrow = !1, this._now = Date.now(), this._board = [], this._route = { view: "live" }, this.addEventListener(S, (e) => {
 			this.navigate(e.detail);
-		}), this.addEventListener(b, (e) => {
+		}), this.addEventListener(C, (e) => {
 			this.showToast(e.detail);
 		});
 	}
 	connectedCallback() {
-		super.connectedCallback(), p(import.meta.url), this._route = this._start(w(window.location.hash)), window.addEventListener("hashchange", this._onHashChange), this._tick();
+		super.connectedCallback(), p(import.meta.url), this._route = this._start(b(window.location.hash)), window.addEventListener("hashchange", this._onHashChange), this._tick();
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), window.removeEventListener("hashchange", this._onHashChange), clearTimeout(this._toastTimer), clearTimeout(this._clockTimer);
@@ -52,7 +52,7 @@ var N = {
 	willUpdate(e) {
 		if (this.toggleAttribute("dark", this.hass?.themes?.darkMode === !0), e.has("_route")) {
 			let e = this._route.view;
-			this._viewError = void 0, j(e).catch((t) => {
+			this._viewError = void 0, N(e).catch((t) => {
 				this._route.view === e && (this._viewError = d(t).message);
 			});
 		}
@@ -64,15 +64,15 @@ var N = {
 		}
 	}
 	_start(e) {
-		if (e.view !== "live" || T() !== "wall") return e;
-		let t = E(), n = t ? {
+		if (e.view !== "live" || x() !== "wall") return e;
+		let t = w(), n = t ? {
 			view: "wall",
 			layout: t
-		} : { view: "wall" }, r = y(n);
+		} : { view: "wall" }, r = A(n);
 		return window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${r}`), n;
 	}
 	navigate(e) {
-		let t = this._start(e), n = y(t);
+		let t = this._start(e), n = A(t);
 		if (window.location.hash !== n) {
 			let e = `${window.location.pathname}${window.location.search}${n}`;
 			window.history.pushState(null, "", e);
@@ -82,14 +82,14 @@ var N = {
 	showToast(e) {
 		clearTimeout(this._toastTimer), this._toast = e, this._toastTimer = setTimeout(() => {
 			this._toast = void 0;
-		}, P);
+		}, I);
 	}
 	async _load() {
 		if (this.hass) {
 			this._loading = !0;
 			try {
 				this._devices = await m(this.hass), this._loadError = void 0, !this._board.length && !this._devices.degraded && u(this.hass).then(({ cameras: e }) => {
-					this._board.length || (this._board = S(e));
+					this._board.length || (this._board = y(e));
 				}).catch(() => void 0), !this._warmed && !this._devices.degraded && (this._warmed = !0, s(this.hass).catch(() => void 0));
 			} catch (e) {
 				this._loadError = d(e).message;
@@ -100,7 +100,7 @@ var N = {
 	}
 	render() {
 		let e = this._route;
-		return e.view === "wall" ? n`<main class="wall" tabindex="-1" aria-label=${N.wall}>${this._renderView()}</main>` : n`
+		return e.view === "wall" ? n`<main class="wall" tabindex="-1" aria-label=${F.wall}>${this._renderView()}</main>` : n`
       <header class="band">
         <ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>
         <div class="title">Reolink</div>
@@ -116,7 +116,7 @@ var N = {
       <main
         class=${e.view === "live" || e.view === "events" ? "wide" : "page"}
         tabindex="-1"
-        aria-label=${N[e.view]}
+        aria-label=${F[e.view]}
       >${this._renderView()}</main>
       ${this._toast ? n`<div class="toast ${this._toast.kind}" role="status" aria-live="polite">
             <span>${this._toast.message}</span>
@@ -143,7 +143,7 @@ var N = {
         Could not load this page: ${this._viewError}. Check the connection to Home Assistant, then
         <button
           @click=${() => {
-			this._viewError = void 0, j(e.view).catch((e) => {
+			this._viewError = void 0, N(e.view).catch((e) => {
 				this._viewError = d(e).message;
 			});
 		}}
@@ -151,7 +151,7 @@ var N = {
           Try again
         </button>
       </div>`;
-		let r = k(this._devices), i = r ? this._renderIntegration(r) : t;
+		let r = D(this._devices), i = r ? this._renderIntegration(r) : t;
 		switch (e.view) {
 			case "live": return r ? n`<div class="wide-note">${i}</div>` : n`<rv-live-grid
             .hass=${this.hass}
@@ -195,14 +195,14 @@ var N = {
     </div>`;
 	}
 	_renderBanner() {
-		if (this._loadError) return x(M(this._loadError, "Your devices"), this._loadError, {
+		if (this._loadError) return E(M(this._loadError, "Your devices"), this._loadError, {
 			action: n`<button @click=${() => void this._load()} ?disabled=${this._loading}>Try again</button>`,
 			help: "loading"
 		});
-		let e = A(this._devices, O), r = e ? x(e, `This page: ${O} · Home Assistant: ${this._devices?.version ?? "older than 0.61.1"}`, {
+		let e = T(this._devices, k), r = e ? E(e, `This page: ${k} · Home Assistant: ${this._devices?.version ?? "older than 0.61.1"}`, {
 			kind: "warning",
 			help: "updated"
-		}) : t, i = k(this._devices);
+		}) : t, i = D(this._devices);
 		return !i || i.kind === "none" ? r : n`${r}${this._renderIntegration(i)}`;
 	}
 	_renderIntegration(e) {
@@ -215,7 +215,7 @@ var N = {
         <button class="check" @click=${() => void this._load()} ?disabled=${this._loading}>
           ${c("refresh")}${this._loading ? "Checking…" : "Check again"}
         </button>
-        ${D(e.kind)}
+        ${v(e.kind)}
       </div>
       ${e.technical ? n`<details>
             <summary>Details</summary>
@@ -224,9 +224,9 @@ var N = {
     </section>`;
 	}
 	_renderChecks() {
-		return !this._devices || this._devices.degraded ? t : n`<section class="card">
-      <h2>Checks</h2>
-      <p class="muted">See how well live view works on your devices, in plain words.</p>
+		return !this._devices || this._devices.degraded || !this.hass?.user?.is_admin ? t : n`<section class="card">
+      <h2>Diagnostics</h2>
+      <p class="muted">For administrators: see how well Reolink Viewer works here, and what to send with a problem report.</p>
       <ul class="checks">
         ${((e, t, r) => n`<li>
       <button
@@ -243,6 +243,10 @@ var N = {
       <p class="muted small">
         To check recordings, open a camera's Playback tab, then “Details and playback check” under the
         player.
+      </p>
+      <p class="muted small">
+        To send what Reolink Viewer knows about your cameras with a problem report: Settings → Devices &amp;
+        services → Reolink Viewer → ⋮ → Download diagnostics. It leaves out passwords and addresses.
       </p>
     </section>`;
 	}
@@ -266,10 +270,10 @@ var N = {
           </select></span
         >
       </label>`;
-		};
+		}, t = j();
 		return n`<section class="card">
       <h2>This device</h2>
-      <p class="muted">How a camera plays in full screen here. Each phone and computer keeps its own.</p>
+      <p class="muted">How a camera plays here. Each phone and computer keeps its own.</p>
       <div class="options">
         ${e("home", "At home, full screen starts in", ["HD", "SD"])}
         ${e("away", "Away from home or on mobile data, it starts in", ["HD", "the lighter SD"])}
@@ -286,19 +290,33 @@ var N = {
             <span class="muted">(off: full screen starts as set here every time)</span></span
           >
         </label>
+        <label class="option">
+          <span
+            >Playback timeline
+            <select
+              aria-label="Playback timeline"
+              @change=${(e) => {
+			O(e.target.value), this.requestUpdate();
+		}}
+            >
+              <option value="centred" ?selected=${t === "centred"}>Play point in the middle: drag the strip</option>
+              <option value="moving" ?selected=${t === "moving"}>Moving play point: drag it along</option>
+            </select></span
+          >
+        </label>
       </div>
     </section>`;
 	}
 	_renderHelp() {
 		let e = (e, t, r) => n`<li>
-      <a class="row" href=${v(r)} target="_blank" rel="noopener noreferrer">
+      <a class="row" href=${P(r)} target="_blank" rel="noopener noreferrer">
         <span class="what"><span class="name">${e}</span><span class="muted">${t}</span></span>
         ${c("external")}
       </a>
     </li>`;
 		return n`<section class="card">
       <h2>Help</h2>
-      <p class="muted">The guides to this version of Reolink Viewer (${O}). They open in a new tab.</p>
+      <p class="muted">The guides to this version of Reolink Viewer (${k}). They open in a new tab.</p>
       <ul class="checks">
         ${e("User guide", "What each part of the panel does, and how to use it.", "guide")}
         ${e("Troubleshooting", "What a message means, and what to do about it.", "troubleshooting")}
@@ -599,6 +617,6 @@ var N = {
     `
 	];
 };
-customElements.get("reolink-viewer-panel") || customElements.define("reolink-viewer-panel", F);
+customElements.get("reolink-viewer-panel") || customElements.define("reolink-viewer-panel", L);
 //#endregion
-export { F as ReolinkViewerPanel, j as loadView };
+export { L as ReolinkViewerPanel, N as loadView };

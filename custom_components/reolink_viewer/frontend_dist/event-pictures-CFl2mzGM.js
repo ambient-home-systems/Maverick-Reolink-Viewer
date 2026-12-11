@@ -1,6 +1,6 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { M as i, Y as a, _t as o, d as s, gt as c, jt as l, m as u } from "./live-Sh6ud3AJ.js";
-import { n as d, r as f } from "./home-CWGWjIX9.js";
+import { M as i, Y as a, _t as o, d as s, gt as c, jt as l, m as u } from "./live-CySSMuTz.js";
+import { a as d, i as f } from "./home-CqSV3V8a.js";
 //#region src/components/event-pictures.ts
 var p = 5e3, m = 15, h = 5, g = 1e3;
 function _(e) {
@@ -139,15 +139,15 @@ var y = class extends r {
 			this._open(e);
 		}}>
               <span class="time">${u(e.start, this._zone, !0)}</span>
-              <span class="what">${d(e.types)}</span>
-              <span class="muted">${f(e.end - e.start)}</span>
+              <span class="what">${f(e.types)}</span>
+              <span class="muted">${d(e.end - e.start)}</span>
             </button>
           </li>`)}
       </ol>
     </div>`;
 	}
 	_renderViewer(e) {
-		let r = this._urls.length, i = this._urls[this._index], o = e.start + this._index * p, s = d(e.types);
+		let r = this._urls.length, i = this._urls[this._index], o = e.start + this._index * p, s = f(e.types);
 		return n`<figure class="viewer">
       <div class="frame">
         ${i ? n`<img
@@ -165,7 +165,7 @@ var y = class extends r {
       </div>
       <figcaption>
         <strong>${u(e.start, this._zone, !0)}</strong> · ${s} ·
-        ${f(e.end - e.start)}
+        ${d(e.end - e.start)}
       </figcaption>
       <div class="controls" role="group" aria-label="Pictures">
         <button class="step" aria-label="The picture before" ?disabled=${this._index <= 0} @click=${() => {

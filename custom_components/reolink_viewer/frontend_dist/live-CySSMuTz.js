@@ -3140,26 +3140,7 @@ var En = 3e3, Dn = 6e4, On = "rv-live-open", kn = "rv-live-full", An = "rv-live-
         ${this.hdShown && this._full ? n : this._renderStatus(this.hdShown ? this._hdState : e)}
         ${this._renderHd()}
       </div>
-      ${this._debug ? r`<rv-live-debug
-            .hass=${this.hass}
-            .info=${this._debugInfo(i)}
-            @rv-live-debug-close=${() => {
-			this._debug = !1, this.updateComplete.then(() => {
-				this.renderRoot.querySelector(".corner-button.info")?.focus();
-			});
-		}}
-          ></rv-live-debug>` : n}
-      <button
-        class="corner-button info"
-        aria-label=${`${i} debug info`}
-        aria-pressed=${this._debug ? "true" : "false"}
-        title="What this tile plays, and how"
-        @click=${() => {
-			this._debug = !this._debug;
-		}}
-      >
-        ${_("info")}
-      </button>
+      ${this.hass?.user?.is_admin ? this._renderDebug(i) : n}
       ${this.controls && (this._full || o) ? r`<rv-live-controls
             .hass=${this.hass}
             .controls=${this.controls}
@@ -3186,6 +3167,28 @@ var En = 3e3, Dn = 6e4, On = "rv-live-open", kn = "rv-live-full", An = "rv-live-
         ${_(this._full ? "exitFull" : "enterFull")}
       </button>
     </div>`;
+	}
+	_renderDebug(e) {
+		return r`${this._debug ? r`<rv-live-debug
+            .hass=${this.hass}
+            .info=${this._debugInfo(e)}
+            @rv-live-debug-close=${() => {
+			this._debug = !1, this.updateComplete.then(() => {
+				this.renderRoot.querySelector(".corner-button.info")?.focus();
+			});
+		}}
+          ></rv-live-debug>` : n}
+      <button
+        class="corner-button info"
+        aria-label=${`${e} debug info`}
+        aria-pressed=${this._debug ? "true" : "false"}
+        title="What this tile plays, and how"
+        @click=${() => {
+			this._debug = !this._debug;
+		}}
+      >
+        ${_("info")}
+      </button>`;
 	}
 	_debugInfo(e) {
 		let t = [], n = (e, n, r, i) => {

@@ -20,8 +20,8 @@ It adds a **Reolink** panel to Home Assistant's sidebar:
   thumbnails, from the NVR or the camera's SD card, in HD or SD, from half speed to 8×.
 - **Devices and settings:** every detail and setting the Reolink integration has,
   each explained in plain words.
-- **Checks:** a live check and a playback check say in plain words how well it works
-  on your devices, and what to do when it does not.
+- **Checks:** for administrators, a live check and a playback check say in plain words
+  how well it works on your devices, and what to do when it does not.
 - On a computer and in the Home Assistant app on a phone, light and dark, from the
   keyboard and with a screen reader. No accounts, passwords or cloud service of its
   own: it works through Home Assistant's Reolink integration and Home Assistant's

@@ -1,6 +1,6 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { J as i, M as a, Mt as o, Q as s, _ as c, _t as l, ft as u, jt as d, vt as f, wt as p } from "./live-Sh6ud3AJ.js";
-import { et as m, rt as h } from "./home-CWGWjIX9.js";
+import { J as i, M as a, Mt as o, Q as s, _ as c, _t as l, ft as u, jt as d, vt as f, wt as p } from "./live-CySSMuTz.js";
+import { at as m, nt as h } from "./home-CqSV3V8a.js";
 //#region src/plain.ts
 var g = {
 	good: "Good",
@@ -857,8 +857,8 @@ var Y = (e) => new Date(e).toLocaleTimeString(), Dt = class {
 		this._log(`Reolink Viewer playback check v${Ke} · ${this.options.setup} · ${e.cameraName} · ${(/* @__PURE__ */ new Date()).toLocaleString()}`), this._log(`Browser: ${A(navigator.userAgent)} · page ${c(location.hostname)} over ${location.protocol.replace(":", "")} · screen ${screen.width}×${screen.height} @${window.devicePixelRatio}x` + (t?.effectiveType ? ` · network ${t.effectiveType}, ${t.downlink ?? "?"} Mbit/s (browser estimate)` : ""));
 		let n = performance.getEntriesByType("navigation")[0];
 		this._log(`User agent: ${navigator.userAgent}`), this._log(`Connection: page loaded over ${n?.nextHopProtocol || "? (from the app's cache)"}; each video request line gives its own (h2/h3 share one connection; http/1.1 allows 6 at once)`), this._log(`Player: ${e.mode} · file player delivery: ${e.progressive ? "progressive" : "whole file first (WebKit)"}`), this._summary.push(`Player: ${e.mode}`);
-		let r = await e.hass.callWS({ type: "reolink_viewer/devices" }).catch(() => void 0), i = h(r, m);
-		this._log(`Reolink Viewer: this page ${m}, Home Assistant ${r ? r.version ?? "older than 0.61.1" : "not read"}` + (i ? ` · NOT THE SAME: ${i.advice ?? ""}` : "")), i && this._plain.push({
+		let r = await e.hass.callWS({ type: "reolink_viewer/devices" }).catch(() => void 0), i = m(r, h);
+		this._log(`Reolink Viewer: this page ${h}, Home Assistant ${r ? r.version ?? "older than 0.61.1" : "not read"}` + (i ? ` · NOT THE SAME: ${i.advice ?? ""}` : "")), i && this._plain.push({
 			grade: "problem",
 			text: i.text,
 			...i.advice ? { advice: i.advice } : {}

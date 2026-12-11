@@ -25,6 +25,12 @@ it. What you use every day works as before.
   The file lists versions, each camera's model, firmware and streams, and how the
   live view and the caches are doing. It leaves out passwords, addresses, serial
   numbers and camera IDs, and reading it does not wake a battery camera.
+- **The checks are for administrators.** The Devices page's **Checks** card is now
+  **Diagnostics**, with the live check, where to find the playback check and how to
+  download diagnostics. **Details and playback check** under the Playback player, and
+  the **ⓘ** button on each live tile, show only to administrators too.
+- **The Playback timeline style moved** from **Details** under the player to
+  **Devices → This device**, as **Playback timeline**. Your choice is kept.
 - **Less to break on a Home Assistant update.** Reolink Viewer now relies on fewer
   parts of the Reolink integration, so a change there is less likely to turn its
   video off.

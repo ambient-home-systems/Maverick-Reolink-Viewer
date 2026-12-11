@@ -1,6 +1,6 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { M as i, Y as a, at as o, h as s, jt as c, n as l, yt as u } from "./live-Sh6ud3AJ.js";
-import { K as d, U as f } from "./home-CWGWjIX9.js";
+import { M as i, Y as a, at as o, h as s, jt as c, n as l, yt as u } from "./live-CySSMuTz.js";
+import { G as d, J as f } from "./home-CqSV3V8a.js";
 import { n as p } from "./format-PkS7ugEv.js";
 //#region src/components/learning-check.ts
 var m = (e, t) => `${e.toLocaleString("en-US")} ${t}${e === 1 ? "" : "s"}`, h = (e) => e.replace(/_/g, " ");
@@ -140,7 +140,7 @@ var v = class extends r {
         ${typeof e == "object" && "report" in e ? n`<button
               class="text"
               @click=${async () => {
-			d(this, await l(e.report) ? "Report copied" : "Could not copy the report", "info");
+			f(this, await l(e.report) ? "Report copied" : "Could not copy the report", "info");
 		}}
             >
               Copy the report
@@ -416,7 +416,7 @@ var E = class extends r {
       <div class="head">
         <h2>
           <button class="link host" @click=${() => {
-			f(this, {
+			d(this, {
 				view: "device",
 				id: e.id,
 				tab: "overview"
@@ -452,7 +452,7 @@ var E = class extends r {
       <button
         class="row"
         @click=${() => {
-			f(this, {
+			d(this, {
 				view: "device",
 				id: e.id,
 				tab: "overview"

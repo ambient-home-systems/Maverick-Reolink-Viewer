@@ -667,30 +667,7 @@ export class RvLiveTile extends LitElement {
         ${this.hdShown && this._full ? nothing : this._renderStatus(this.hdShown ? this._hdState : state)}
         ${this._renderHd()}
       </div>
-      ${this._debug
-        ? html`<rv-live-debug
-            .hass=${this.hass}
-            .info=${this._debugInfo(name)}
-            @rv-live-debug-close=${() => {
-              this._debug = false;
-              // Back to the button that opened it.
-              void this.updateComplete.then(() => {
-                this.renderRoot.querySelector<HTMLElement>(".corner-button.info")?.focus();
-              });
-            }}
-          ></rv-live-debug>`
-        : nothing}
-      <button
-        class="corner-button info"
-        aria-label=${`${name} debug info`}
-        aria-pressed=${this._debug ? "true" : "false"}
-        title="What this tile plays, and how"
-        @click=${() => {
-          this._debug = !this._debug;
-        }}
-      >
-        ${icon("info")}
-      </button>
+      ${this.hass?.user?.is_admin ? this._renderDebug(name) : nothing}
       ${this.controls && (this._full || own)
         ? html`<rv-live-controls
             .hass=${this.hass}
@@ -724,6 +701,34 @@ export class RvLiveTile extends LitElement {
         ${icon(this._full ? "exitFull" : "enterFull")}
       </button>
     </div>`;
+  }
+
+  /** What this tile plays, and how: the debug panel and its corner button, for administrators. */
+  private _renderDebug(name: string): TemplateResult {
+    return html`${this._debug
+        ? html`<rv-live-debug
+            .hass=${this.hass}
+            .info=${this._debugInfo(name)}
+            @rv-live-debug-close=${() => {
+              this._debug = false;
+              // Back to the button that opened it.
+              void this.updateComplete.then(() => {
+                this.renderRoot.querySelector<HTMLElement>(".corner-button.info")?.focus();
+              });
+            }}
+          ></rv-live-debug>`
+        : nothing}
+      <button
+        class="corner-button info"
+        aria-label=${`${name} debug info`}
+        aria-pressed=${this._debug ? "true" : "false"}
+        title="What this tile plays, and how"
+        @click=${() => {
+          this._debug = !this._debug;
+        }}
+      >
+        ${icon("info")}
+      </button>`;
   }
 
   /** What the debug view shows: the players, their state and their last events. */
