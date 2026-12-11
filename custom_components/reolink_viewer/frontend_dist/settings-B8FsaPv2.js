@@ -1,6 +1,6 @@
 import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
 import { Ht as i, P as a, et as o, rt as s, st as c, ut as l } from "./live-gOWIgM1B.js";
-import { $ as u, a as d, n as f } from "./home-BKd7pe-M.js";
+import { $ as u, a as d, n as f } from "./home-D1B1CO9f.js";
 //#region src/catalog.ts
 var p = {
 	id: "other",

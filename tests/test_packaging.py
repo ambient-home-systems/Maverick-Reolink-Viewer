@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import tomllib
 import zipfile
 
 import pytest
@@ -19,6 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 def test_the_version_is_the_same_everywhere() -> None:
     release = build_release.version()
     assert re.fullmatch(r"\d+\.\d+\.\d+", release)
+    # The Python project says the same as the manifest (it drifted once).
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    assert project["project"]["version"] == release
     # Each version says what it brings, which becomes its release's notes.
     notes = build_release.notes(release)
     assert "## Install" in notes
@@ -62,6 +66,7 @@ def copy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         "frontend/src/version.ts",
         "CHANGELOG.md",
         "hacs.json",
+        "pyproject.toml",
     ):
         (root / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / path, root / path)
@@ -86,6 +91,14 @@ def test_it_says_what_is_wrong_before_packaging(copy: Path) -> None:
         build_release.build(out)
     data["version"] = good
     package.write_text(json.dumps(data))
+    project = copy / "pyproject.toml"
+    text = project.read_text()
+    project.write_text(text.replace(f'version = "{good}"', 'version = "0.2.7"'))
+    with pytest.raises(
+        build_release.ReleaseError, match=re.escape("pyproject.toml says 0.2.7")
+    ):
+        build_release.build(out)
+    project.write_text(text)
     # No changelog entry for it.
     changelog = copy / "CHANGELOG.md"
     changelog.write_text(changelog.read_text().replace(f"## {good}", "## 9.9.9"))
@@ -115,6 +128,8 @@ def test_the_version_is_set_everywhere_at_once(copy: Path) -> None:
     before = manifest.read_text()
     bump_version.bump("9.8.7", copy)
     assert build_release.version() == "9.8.7"
+    project = tomllib.loads((copy / "pyproject.toml").read_text())
+    assert project["project"]["version"] == "9.8.7"
     lock = json.loads((copy / "frontend" / "package-lock.json").read_text())
     assert lock["version"] == lock["packages"][""]["version"] == "9.8.7"
     # Only the version changed: the files keep their layout.

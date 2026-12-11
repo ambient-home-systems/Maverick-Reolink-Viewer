@@ -449,15 +449,17 @@ async def test_a_waiting_ticket_defers_to_those_queued_since() -> None:
     assert budget.stats()["streams"] == 0
 
 
-async def test_stream_slot_context_and_close() -> None:
-    """slot() holds and frees; close() fails waiters; closed budgets refuse."""
+async def test_stream_budget_close() -> None:
+    """close() fails waiters; closed budgets refuse."""
     budget = StreamBudget("h", limit=1)
-    async with budget.slot(Priority.PLAYBACK) as ticket:
-        assert ticket.granted
-        waiting = budget.request(Priority.PLAYBACK)
-        budget.close()
-        with pytest.raises(SchedulerClosedError):
-            await waiting.wait()
+    ticket = budget.request(Priority.PLAYBACK)
+    await ticket.wait()
+    assert ticket.granted
+    waiting = budget.request(Priority.PLAYBACK)
+    budget.close()
+    with pytest.raises(SchedulerClosedError):
+        await waiting.wait()
+    ticket.release()
     with pytest.raises(SchedulerClosedError):
         budget.request(Priority.PLAYBACK)
     with pytest.raises(ValueError, match="at least 1"):

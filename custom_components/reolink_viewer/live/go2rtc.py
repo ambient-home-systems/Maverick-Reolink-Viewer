@@ -178,7 +178,6 @@ class Go2rtcServer:
         self.error: str | None = None
         self.version: str | None = None
         self.started_at: datetime | None = None
-        self._listeners: list[Callable[[], None]] = []
 
     # ---- Lifecycle ----
 
@@ -223,16 +222,6 @@ class Go2rtcServer:
                     wait.cancel()
         if not self._ready.is_set():
             raise Go2rtcError(self.error or "go2rtc did not start")
-
-    def add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
-        """Call ``listener`` after each (re)start; returns the remover."""
-        self._listeners.append(listener)
-
-        def remove() -> None:
-            if listener in self._listeners:
-                self._listeners.remove(listener)
-
-        return remove
 
     def memory_kb(self) -> int | None:
         """Return go2rtc's resident memory (kB) from /proc (Linux), if it runs.
@@ -363,8 +352,6 @@ class Go2rtcServer:
             _LOGGER.debug(
                 "go2rtc %s running (generation %d)", self.version, self.generation
             )
-            for listener in list(self._listeners):
-                listener()
             await self._watch(exited)
         finally:
             self._ready.clear()
@@ -457,18 +444,6 @@ class Go2rtcServer:
             data = await response.json(content_type=None)
         return data if isinstance(data, dict) else {}
 
-    async def _api_change(self, method: str, path: str, params: dict[str, str]) -> None:
-        """Make a change go2rtc applies, then fails to save to /dev/null.
-
-        go2rtc applies a change in memory first and then saves it to its
-        config path; /dev/null has nothing to patch, so some answers are an
-        error about that. The caller checks the result where it matters.
-        """
-        async with self.request(method, path, params) as response:
-            text = await response.text()
-            if response.status != 200 and "yaml" not in text:
-                raise Go2rtcError(f"{path}: HTTP {response.status}: {redact(text)}")
-
     async def async_set_stream(self, name: str, source: str) -> None:
         """Register (or replace) a stream in memory; nothing is saved."""
         async with self.request(
@@ -479,10 +454,6 @@ class Go2rtcServer:
                 raise Go2rtcError(
                     f"cannot register a stream: HTTP {response.status} {text}"
                 )
-
-    async def async_delete_stream(self, name: str) -> None:
-        """Remove a stream (its producer stops)."""
-        await self._api_change("DELETE", "/api/streams", {"src": name})
 
     async def async_stream_state(self, name: str) -> dict[str, Any] | None:
         """Return a stream's state without its sources (they carry credentials).

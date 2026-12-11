@@ -50,8 +50,12 @@ def version() -> str:
         r'VERSION = "([^"]+)"',
         (ROOT / "frontend" / "src" / "version.ts").read_text(),
     )
+    project = re.search(
+        r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(), re.MULTILINE
+    )
     found = {
         "manifest.json": manifest,
+        "pyproject.toml": project.group(1) if project else "(none)",
         "frontend/package.json": package,
         "frontend/src/version.ts": panel.group(1) if panel else "(none)",
     }

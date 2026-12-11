@@ -21,7 +21,7 @@ from custom_components.reolink_viewer import baichuan_client
 from custom_components.reolink_viewer.baichuan_client import (
     BaichuanClientError,
     BaichuanReplayClient,
-    ReplayStats,
+    StreamStats,
     stop_name,
 )
 from custom_components.reolink_viewer.bridge import BaichuanEndpoint
@@ -428,7 +428,7 @@ async def test_not_connected(socket_enabled: None) -> None:
 
 
 def test_replay_stats_scanner_resyncs() -> None:
-    stats = ReplayStats(started=0.0)
+    stats = StreamStats(started=0.0)
     stats.feed(b"junk!!!!" + media(frames=1)[:40], 1.0)
     stats.feed(media(frames=1)[40:] + b"\x00" * 3, 2.0)
     assert stats.key_frames == 1
@@ -459,7 +459,7 @@ def test_stop_name() -> None:
 
 
 def test_scanner_waits_for_more_and_skips_short_info() -> None:
-    stats = ReplayStats(started=0.0)
+    stats = StreamStats(started=0.0)
     # No magic anywhere: all but the last three bytes are dropped.
     stats.feed(b"\x00" * 40, 1.0)
     assert stats._reader.pending == 3

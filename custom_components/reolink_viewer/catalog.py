@@ -59,11 +59,6 @@ class Catalog:
         entities: dict[str, dict[str, str]] = self.categories["entities"]
         return entities.get(domain, {}).get(key, OTHER_CATEGORY)
 
-    def has_entry(self, domain: str, key: str | None) -> bool:
-        """Return True if the settings catalog explains this key."""
-        entities: dict[str, dict[str, Any]] = self.settings["entities"]
-        return key is not None and key in entities.get(domain, {})
-
     def as_dict(self) -> dict[str, Any]:
         """Return the payload sent to the panel."""
         return {

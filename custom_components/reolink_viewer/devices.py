@@ -936,12 +936,6 @@ def async_camera_hosts(
     return {camera.id: camera.primary.entry_id for camera in model.cameras}
 
 
-def async_playback_sources(hass: HomeAssistant) -> list[PlaybackSource]:
-    """Return the playback source of every camera that records."""
-    model = _async_build(hass, degraded=False)
-    return [s for c in model.cameras if (s := _playback_source(c)) is not None]
-
-
 @callback
 def async_event_sources(hass: HomeAssistant) -> list[PlaybackSource]:
     """Return where the events of every camera that records can be searched.
@@ -989,7 +983,6 @@ def _details(
         return None
 
 
-@callback
 @dataclass(frozen=True, slots=True)
 class SettingsTarget:
     """One camera connection's settings: its host, channel and entities (Phase 11.5)."""

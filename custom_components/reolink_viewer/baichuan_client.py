@@ -232,10 +232,6 @@ class StreamStats:
                 self._block(block, now)
 
 
-# The Phase 5a name.
-ReplayStats = StreamStats
-
-
 @dataclass(slots=True)
 class _Stream:
     stats: StreamStats

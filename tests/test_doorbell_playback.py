@@ -44,6 +44,12 @@ from .test_baichuan_media import (
 )
 from .test_probe_doorbell import FakeCut, chunked
 
+
+def _playback_sources(hass: HomeAssistant) -> list[devices.PlaybackSource]:
+    """The cameras whose recordings play here."""
+    return [s for s in devices.async_event_sources(hass) if s.playable]
+
+
 # A recording that starts at this UTC moment, 10 s long.
 ORIGIN = datetime(2026, 11, 19, 18, 30, 0, tzinfo=UTC)
 
@@ -504,9 +510,9 @@ async def test_the_doorbell_is_a_playback_source_on_wired_power(
     """Played by cut, its Playback tab plays video, not pictures."""
     handle = bridge.ReolinkHostHandle
     with patch.object(handle, "records_locally", return_value=False):
-        assert devices.async_playback_sources(hass) == []
+        assert _playback_sources(hass) == []
         with patch.object(handle, "plays_by_cut", return_value=True):
-            (source,) = devices.async_playback_sources(hass)
+            (source,) = _playback_sources(hass)
             assert source.playable is True
             (event_source,) = devices.async_event_sources(hass)
             assert event_source == source

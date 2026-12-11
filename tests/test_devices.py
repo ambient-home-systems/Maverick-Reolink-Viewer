@@ -46,6 +46,11 @@ def assert_no_secrets(payload: Any) -> None:
     assert "://" not in text
 
 
+def _playback_sources(hass: HomeAssistant) -> list[devices.PlaybackSource]:
+    """The cameras whose recordings play here."""
+    return [s for s in devices.async_event_sources(hass) if s.playable]
+
+
 async def _ws(
     hass: HomeAssistant, client_factory: WebSocketGenerator, **msg: Any
 ) -> Any:
@@ -157,7 +162,7 @@ async def test_a_camera_records_without_playback(
         assert camera["records"] is True
         (source,) = devices.async_image_sources(hass).values()
         assert source.records is True
-        assert devices.async_playback_sources(hass) == []
+        assert _playback_sources(hass) == []
         with patch.object(handle, "stores_recordings", return_value=False):
             (camera,) = devices.async_live_cameras(hass)
             assert camera["records"] is False
@@ -172,7 +177,7 @@ async def test_event_sources(
 ) -> None:
     """Every camera that records has its events searched, playable or not."""
     (playable,) = devices.async_event_sources(hass)
-    assert playable == devices.async_playback_sources(hass)[0]
+    assert playable == _playback_sources(hass)[0]
     assert playable.playable is True
 
     handle = bridge.ReolinkHostHandle

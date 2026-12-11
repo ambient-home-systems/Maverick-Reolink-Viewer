@@ -31,6 +31,7 @@ put on it:
 | 12 | Optional R&D: the Doorbell's recordings and talk | Very high | 3–5 wk, gated | **Done** (2026-12-07): step d not needed. **Step c done** (v0.72.0): talk is Home Assistant's own two-way audio (2026.11's Labs preview); the panel's Talk button opens HA's camera dialog. The owner's test (2026-12-07): HA's talk and v0.71.0's own both worked through the Doorbell over HTTPS, so v0.71.0's own (which wrote through reolink-aio's private session) was removed. **Step b done** (2026-11-21, v0.70.5): the Doorbell's recordings play in Playback, each fetched as cuts over HA's session and muxed into the cache's original; in the owner's fifth try a second event picked started in 2.1 s. **Step a done** (v0.69.0): the gate reuses Home Assistant's own UDP session to the Doorbell (reolink-aio 0.23.0 streams a 143 cut over it), so no UDP client of our own; the probe's Doorbell test reads its talk format and times a 10 s cut. The owner's runs: talk go (2026-11-14; ADPCM 16 kHz mono, full duplex); playback go on HA 2026.11.2 (2026-11-20; first picture in 0.44 s, twice real time, the main stream in H.265). See "Phase 12" |
 | 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Done** (2026-12-09): step 2 not needed, the owner's choice. **Step 1 done** (v0.73.0–v0.74.0): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, or (v0.74.0) against the same stream over HTTP-FLV at the same time; decoder errors per 10 s and six frame strips. The Duo 3 over RTSP: 1 window with errors in 136 (one key frame cut short, in run 5), against reostream's 147 of 178 segments; its sub (10 min) and main (3 min) clean over RTSP and HTTP-FLV alike, and the frames clean in every run. See "Phase 13" |
 | 14 | Copies of detection clips on a NAS or cloud | High | — | **TBD** (the owner, 2026-11-02): may be built here later; sketched, not scheduled. See "Phase 14" |
+| 15 | Production cleanup: remove the build phases' instruments, entities on each camera, options in sections, setup hardening | Standard | 1–2 wk | **Started** (2026-12-11). Step 1 done (v0.77.0). See "Phase 15" |
 
 Phases 1 and 2 can overlap once Phase 0 is done. Phase 5 can start any time after
 Phase 0 as a separate track. Phases 6–13 are the second round, planned in
@@ -9809,6 +9810,60 @@ unusual-event rule.
 - **Storyboards:** only as Phase 10.5's fallback.
 - **reostream's endpoints, metrics, MQTT and Frigate features:** they serve
   Frigate setups (PLAN.md §6.6).
+
+---
+
+## Phase 15 — Production cleanup (difficulty: Standard, 1–2 wk)
+
+**Status: step 1 done (v0.77.0).**
+
+An audit at v0.75.0 found the core sound and the rest mostly scaffolding: the
+measurement tools of the build phases, two under-specified entity types and an
+options dialog written in build-phase words. This phase takes the integration to a
+production release without changing what it does for its users beyond the steps
+below. Decided with the owner (2026-12-11): the steps are stacked as commits on one
+branch and one pull request; the whole cleanup ships as one release, v0.77.0; the
+camera entities of v0.76.0 (Phase 7.3) follow the same rules as the other two entity
+types in step 3; their option goes in a section of its own, "Dashboards", in step 4.
+
+1. **Safe deletions and metadata.** Code with no production caller goes, with the
+   tests that exist only for it; `pyproject.toml` carries the release's version
+   (`scripts/bump_version.py` sets it and the release check reads it); the README's
+   build diary moves to the end of `CHANGELOG.md`.
+   *Exit:* every check passes and the diff changes no behaviour. **Done.**
+2. **Remove the instruments, add diagnostics.** The soak report, the dashboard-card
+   log, the picture integrity check, the NVR capacity test, the event-loop watchdog
+   and the hardware probe go; the Live and Playback checks stay, trimmed; the bridge
+   loses what only they read; Home Assistant's Download diagnostics replaces the
+   probe; the Devices page's "Checks" card becomes "Diagnostics", for administrators.
+   *Exit:* every check passes; a grep for the removed names finds only what is
+   justified; the bundle budget passes; coverage at least 90%.
+3. **Entities.** One shared discovery for every platform; the keep-warm switch,
+   the unusual-activity sensor and the camera entity on each camera's own device,
+   with unchanged unique IDs; the shared "Reolink Viewer" device kept for stored
+   device triggers; unusual-activity sensors only while learning is on; stale
+   entities removed only when their camera's device is gone; icons; one diagnostic
+   sensor for the recording cache's size.
+   *Exit:* every check passes; tests cover attachment, migration of existing
+   registry entries, both trigger forms, learning on and off, and stale cleanup
+   (including a Reolink entry that is merely unloaded).
+4. **Config flow, options flow, strings, panel preferences.** Setup aborts without
+   the Reolink integration; the options dialog in sections, stored flat; plain help
+   texts; the timeline style moves to the Devices page.
+   *Exit:* every check passes; tests cover the abort, the success message, the
+   sectioned options round trip and options saved by the old form.
+5. **Setup hardening and repairs.** `ConfigEntryNotReady` on file-system failures;
+   a repair issue when live view cannot start; the compatibility check re-run when
+   a Reolink entry loads; the runtime data's always-set fields made required.
+   *Exit:* every check passes; tests cover a failing cache folder, the go2rtc issue
+   appearing and clearing, and the compatibility issue after setup.
+6. **Module splits.** `websocket_api.py` becomes a package; `__init__.py` keeps a
+   short setup. Pure moves.
+   *Exit:* every check passes; the tests change only in their imports.
+7. **Documentation and comments.** The user docs describe the product as it is;
+   `DEVELOPMENT.md`'s layout is current; shipped comments say what the code does,
+   not how it came to be.
+   *Exit:* every check passes; no phase number in a user-visible string.
 
 ---
 

@@ -22,8 +22,7 @@ holder is asked to end it (``on_yield``), newest first.
 """
 
 import asyncio
-from collections.abc import AsyncIterator, Awaitable, Callable, Hashable
-from contextlib import asynccontextmanager
+from collections.abc import Awaitable, Callable, Hashable
 from dataclasses import dataclass, field
 from enum import IntEnum
 import heapq
@@ -191,16 +190,6 @@ class StreamBudget:
         ticket.granted_priority = priority
         ticket.future.set_result(None)
         return ticket
-
-    @asynccontextmanager
-    async def slot(self, priority: Priority) -> AsyncIterator[StreamTicket]:
-        """Hold a stream slot for the duration of the block."""
-        ticket = self.request(priority)
-        try:
-            await ticket.wait()
-            yield ticket
-        finally:
-            ticket.release()
 
     def _prefetch_active(self) -> int:
         return sum(1 for t in self._active if t.granted_priority is Priority.PREFETCH)

@@ -98,8 +98,6 @@ async def test_go2rtc_runs_supervised(
             assert state is not None
             assert state["active"]
             assert state["codecs"] == ["aac", "h264"]
-        await server.async_delete_stream(name)
-        assert await server.async_stream_state(name) is None
 
         # Nothing with the camera's password was written anywhere.
         assert await asyncio.to_thread(_files_with, work, SECRET) == []
