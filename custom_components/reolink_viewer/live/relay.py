@@ -1,11 +1,11 @@
 """The key-frame cache: one shared MSE feed per stream, starting at a key frame.
 
 go2rtc gives a new viewer nothing until the camera's next key frame, and the
-cameras send one every 1 to 4 s, so that wait is most of every start (Phase 3
-step 1, run 5). A *feed* is one go2rtc MSE consumer of a stream, shared by
-every viewer of it. It keeps the init segment and every fragment since the
-last video key frame. A viewer who joins gets them at once, so the browser
-decodes from the key frame and shows the newest frame without waiting.
+cameras send one every 1 to 4 s, so that wait is most of every start. A
+*feed* is one go2rtc MSE consumer of a stream, shared by every viewer of it.
+It keeps the init segment and every fragment since the last video key frame.
+A viewer who joins gets them at once, so the browser decodes from the key
+frame and shows the newest frame without waiting.
 
 - A stream kept warm keeps its feed open without viewers, and with it the
   camera connection and one stream slot. If the feed ends (go2rtc restarted,
@@ -25,8 +25,8 @@ decodes from the key frame and shows the newest frame without waiting.
 - H.264 streams that do not say their frames come in decode order (no VUI
   bitstream restriction, and picture order count type 0 or 1) get an SPS
   that does, in the init segment and in the key frames: without it, Chrome on
-  macOS holds up to 16 frames back before showing the first over MSE (run 8:
-  1 to 4 s late on such sub streams). These cameras' streams play in decode
+  macOS holds up to 16 frames back before showing the first over MSE (1 to
+  4 s late on such sub streams). These cameras' streams play in decode
   order over WebRTC.
 - Each stream's feed ends are counted, with the last reason, for the check.
 

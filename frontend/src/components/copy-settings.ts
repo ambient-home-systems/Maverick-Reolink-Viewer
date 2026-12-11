@@ -45,7 +45,7 @@ export function fullestConnection<T extends { entities: readonly unknown[] }>(co
 }
 
 /**
- * "Copy to…" (Phase 11 step 4): a camera's settings, by category, to other
+ * "Copy to…": a camera's settings, by category, to other
  * cameras. Choose; see each change and what each camera cannot take; then
  * each is set through its standard HA action, one at a time, with a result
  * for each as HA's state shows it.

@@ -1,4 +1,4 @@
-// Which of the Wall's tiles play HD (Phase 9 step 3): a tile drawn larger
+// Which of the Wall's tiles play HD: a tile drawn larger
 // than its sub stream's own picture, or the large slot of 1 + N (and a camera
 // alone on the screen), within what each host allows at once (its
 // `hd_tiles`: one per NVR today, as its stream budget is six subs and one

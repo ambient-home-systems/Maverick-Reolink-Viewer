@@ -1,6 +1,6 @@
 // Why recordings cannot be read or played, in plain words, and what to do
-// (Phase 4 step 4.2). The Playback tab shows these; the technical text stays
-// under Details, where support can read it.
+// The Playback tab shows these; the technical text stays under Details,
+// where support can read it.
 import type { Explained } from "../live/explain";
 
 /** Why a day's (or a month's) recordings could not be read. */
@@ -47,14 +47,14 @@ export function explainPlayback(error: string): Explained {
     return { text: "This recording is empty.", advice: "Pick another event." };
   }
   if (/the doorbell( sent nothing| stopped|'s cut failed)/i.test(error)) {
-    // A recording fetched from a battery doorbell's SD card (Phase 12b).
+    // A recording fetched from a battery doorbell's SD card.
     return {
       text: "The doorbell did not send this recording.",
       advice: "Check that it is online and on wired power, then play it again.",
     };
   }
   if (/hvc1|hev1|hevc|h\.?265/i.test(error)) {
-    // The Doorbell records only H.265, its SD copy too (Phase 12b).
+    // The battery Doorbell records only H.265, its SD copy too.
     return {
       text: "This browser cannot play H.265, the video format of this recording.",
       advice: "Safari plays it, and so does Chrome on a computer or tablet that decodes H.265.",

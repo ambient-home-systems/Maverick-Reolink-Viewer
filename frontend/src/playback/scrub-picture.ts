@@ -1,4 +1,4 @@
-// The picture a scrub shows over the player (Phase 10 step 2): the key frame
+// The picture a scrub shows over the player: the key frame
 // the server sent for the moment under the pointer, drawn where the video is
 // (it goes in the player's `over` slot), with the picture's own time. Pictures
 // are painted newest first: one that comes while another is painted waits,
@@ -23,7 +23,7 @@ export interface PaintPath {
   how: "WebCodecs" | "MSE" | "none";
   /** Why not WebCodecs, in words. */
   why?: string;
-  /** MSE: why the last picture could not be shown, if it could not (v0.63.9). */
+  /** MSE: why the last picture could not be shown, if it could not. */
   failure?: string;
 }
 
@@ -101,7 +101,7 @@ export class RvScrubPicture extends LitElement {
     return this.picture !== undefined && this._shown !== undefined;
   }
 
-  /** Why the last picture could not be painted through MSE (v0.63.9), if it could not. */
+  /** Why the last picture could not be painted through MSE, if it could not. */
   get paintFailure(): string | undefined {
     return this.codecs.available ? undefined : this.mse.lastFailure;
   }
@@ -240,7 +240,7 @@ export class RvScrubPicture extends LitElement {
       height: 100%;
       object-fit: contain;
       visibility: hidden;
-      /* Zoomed as the player's picture is (Phase 11 step 1, ZOOM_VAR); its time is not. */
+      /* Zoomed as the player's picture is (ZOOM_VAR); its time is not. */
       transform: var(--rv-zoom-transform, none);
       transform-origin: 0 0;
     }
@@ -251,7 +251,7 @@ export class RvScrubPicture extends LitElement {
     }
     /*
      * The MSE painter's video stays rendered, only transparent, until it shows
-     * a picture: a browser may leave a hidden video's seek undone (v0.63.9).
+     * a picture: a browser may leave a hidden video's seek undone.
      */
     video {
       visibility: visible;

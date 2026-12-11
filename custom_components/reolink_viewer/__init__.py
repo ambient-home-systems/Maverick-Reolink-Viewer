@@ -140,7 +140,7 @@ def _async_start_background_work(
     @callback
     def keep_today(_now: Any) -> None:
         # Today's timeline of each playable camera, caught up in the background
-        # (v0.63.14): the panel shows it at once at any time.
+        # so the panel can show it at once at any time.
         if not entry.runtime_data.compat_ok:
             return
         entry.async_create_background_task(

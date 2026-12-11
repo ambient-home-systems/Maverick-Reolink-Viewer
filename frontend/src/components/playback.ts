@@ -137,7 +137,7 @@ const PLAYER_MODE_KEY = "reolink-viewer-player";
 /** "auto": MSE where the browser has it (else the file player); "file": always the file player. */
 export type PlayerMode = "auto" | "file";
 /**
- * The timeline's style (v0.63.7, the owner's ask): "centred", the playhead
+ * The timeline's style: "centred", the playhead
  * fixed in the middle and the strip dragged under it (as Nest and UniFi
  * Protect), or "moving", the playhead dragged along a still strip.
  */
@@ -167,7 +167,7 @@ export interface Metrics {
   /** HD failures (back to the sub stream), and why. */
   hdFailures?: number;
   lastHdFailure?: string;
-  /** Pictures from the server while dragging (Phase 10): asked, shown, missed, and the last. */
+  /** Pictures from the server while dragging: asked, shown, missed, and the last. */
   scrub?: { asked: number; shown: number; missed: number; last?: string };
 }
 
@@ -247,7 +247,7 @@ export class RvPlayback extends LitElement {
   declare _cursor: number | undefined;
   /** Only events showing one of these types (`shownTypes`; none: all). */
   declare _only: ReadonlySet<string>;
-  /** Motion-only events hidden (Phase 11 step 3): kept per camera, as `_only` is. */
+  /** Motion-only events hidden: kept per camera, as `_only` is. */
   declare _hideMotion: boolean;
   /** This camera's filters were kept here, or its first day has decided them. */
   private _filtersKnown = false;
@@ -257,7 +257,7 @@ export class RvPlayback extends LitElement {
   declare _stream: Stream;
   declare _hd: StreamDecision;
   declare _playing: PlaybackUrl | undefined;
-  /** "Save event" (Phase 11 step 2): the event being saved, or saved, and its clip. */
+  /** "Save event": the event being saved, or saved, and its clip. */
   declare _saving: { key: string; clip?: SavedClip } | undefined;
   declare _hover: { x: number; time: number; url?: string; gap?: boolean; bare?: boolean } | undefined;
   declare _thumbs: ReadonlyMap<number, string>;
@@ -471,7 +471,7 @@ export class RvPlayback extends LitElement {
       if (seq !== this._daySeq) {
         // A newer load answers.
       } else if (options.quiet && this._day?.date === date) {
-        // v0.70.5: a background refresh that failed (the Doorbell's event
+        // A background refresh that failed (the battery Doorbell's event
         // search, busy sending a recording) leaves the day on screen as it
         // was; Details says so, and the next refresh tries again.
         this._refreshError = toError(err).message;
@@ -485,7 +485,7 @@ export class RvPlayback extends LitElement {
     if (stale) await this._loadDay(date, { keepView: true, quiet: true });
   }
 
-  // ---- Filters (Phase 11 step 3) ----
+  // ---- Filters ----
 
   /** This camera's filters, as last left in this browser. */
   private _restoreFilters(): void {
@@ -565,7 +565,7 @@ export class RvPlayback extends LitElement {
   /**
    * Search the day's HD recordings in the background, once per day, where
    * HD plays: the first HD start of a day otherwise waits for that search
-   * (7.9 s on the owner's NVR, v0.36.0's hardware check).
+   * (7.9 s on an NVR).
    */
   private _warmHdDay(day: TimelineDay): void {
     const hass = this.hass;
@@ -742,10 +742,10 @@ export class RvPlayback extends LitElement {
         if (!waiting() || !status.cache || status.cache.complete || status.cache.error) break;
         const hd = playback.stream === "main" ? "HD " : "";
         const cut = status.cache.cut as { error?: string | null } | undefined;
-        // Phase 12b: the Doorbell sends one recording at a time.
+        // The battery Doorbell sends one recording at a time.
         const doorbell = doorbellNote(status.cache);
         if (doorbell) this._metrics = { ...this._metrics, cache: status.cache };
-        // Phase 5b: the recorder is asked for this moment (the download goes on behind).
+        // The recorder is asked for this moment (the download goes on behind).
         this._note =
           doorbell ??
           (cut && !cut.error && status.cache.cut_error === undefined
@@ -756,7 +756,7 @@ export class RvPlayback extends LitElement {
       }
     }
     if (seq === this._playSeq) this._note = undefined;
-    // Phase 5b: a start the device's cut served shows it in the debug panel.
+    // A start the device's cut served shows it in the debug panel.
     try {
       const status = await fetchCacheStatus(hass, token);
       if (seq === this._playSeq && (status.cache?.cut || status.cache?.sd_cut || status.cache?.cut_waiting)) {
@@ -768,11 +768,11 @@ export class RvPlayback extends LitElement {
   }
 
   /**
-   * Preload what comes after a start once it shows its first frame (v0.62.1).
-   * Before, the next recording's download, and the server's prefetch of it,
-   * shared the connection and the recorder with the start: in the owner's run
-   * through Nabu Casa, a start 2 minutes before its recording's end took
-   * 3.5 s beside 2.7 MB of the next one. An older preload, not what comes
+   * Preload what comes after a start once it shows its first frame. Started
+   * earlier, the next recording's download, and the server's prefetch of it,
+   * share the connection and the recorder with the start: through Nabu Casa,
+   * a start 2 minutes before its recording's end took 3.5 s beside 2.7 MB of
+   * the next one. An older preload, not what comes
    * after this recording, stops loading at once.
    */
   private _preloadAfterStart(segment: Segment, seq: number, from: number): void {
@@ -945,8 +945,8 @@ export class RvPlayback extends LitElement {
 
   /**
    * Dragging the cursor: move it, and show the frame there. The video shows it
-   * where it has it buffered; elsewhere the server's key frame (Phase 10) is
-   * painted over the video. The drag pauses the video (step 3): its picture is
+   * where it has it buffered; elsewhere the server's key frame is
+   * painted over the video. The drag pauses the video: its picture is
    * covered, and a recording the device sends would take the camera's channel
    * in turns with the pictures' cuts.
    */
@@ -1034,7 +1034,7 @@ export class RvPlayback extends LitElement {
   }
 
   /**
-   * Where a release plays from (Phase 10 step 3): the picture on screen when
+   * Where a release plays from: the picture on screen when
    * it is the pointer's (on time, in the same recording), so the video starts
    * on the frame chosen; else the pointer.
    */
@@ -1559,7 +1559,7 @@ export class RvPlayback extends LitElement {
     return eventToSave(this._day?.events ?? [], this._cursor);
   }
 
-  /** "Save event", "Saving event…", then the saved clip's link (Phase 11 step 2). */
+  /** "Save event", "Saving event…", then the saved clip's link. */
   private _renderSave(): TemplateResult | typeof nothing {
     const event = this._eventToSave();
     if (!event || !this._playing) return nothing;
@@ -1618,8 +1618,7 @@ export class RvPlayback extends LitElement {
 
   /**
    * What was detected in the day's events, to show only some. Motion-only
-   * events, while hidden, have a chip of their own that brings them back
-   * (Phase 11 step 3).
+   * events, while hidden, have a chip of their own that brings them back.
    */
   private _renderFilters(): TemplateResult | typeof nothing {
     const day = this._day;
@@ -2231,13 +2230,13 @@ export function describePlayer(player: RvPlayer | null): string {
     `${stats.windows} windows, ${(stats.bytes / 1_000_000).toFixed(1)} MB${stats.lastWaitMs === undefined ? "" : `, last in ${Math.round(stats.lastWaitMs)} ms`}`,
     `${Math.round(stats.ahead)} s ahead, ${Math.round(stats.behind)} s behind`,
     `${stats.trims} trims`,
-    // Phase 5b: the device's cut, or the recording's download.
+    // The device's cut, or the recording's download.
     `from ${stats.source === "cut" ? "Reolink protocol cut" : "download"}` +
       (stats.switches ? ` (${stats.switches} source switches)` : ""),
   ];
-  // ManagedMediaSource asked for a pause; the last play() refused (v0.63.6).
+  // ManagedMediaSource asked for a pause; the last play() refused.
   if (stats.streaming === false) parts.push("the browser asked to pause fetching");
-  // A video that stood still, nudged on (v0.63.7).
+  // A video that stood still, nudged on.
   if (stats.nudges) parts.push(`nudged on ${String(stats.nudges)}×`);
   const refusal = player.lastRefusal;
   if (refusal) parts.push(`play() last refused: ${refusal.text}`);
@@ -2245,15 +2244,14 @@ export function describePlayer(player: RvPlayer | null): string {
 }
 
 /**
- * The debug panel's line on pictures from the server while dragging (Phase
- * 10): how this browser paints them (step 3, the owner's ask), then what a
- * drag showed.
+ * The debug panel's line on pictures from the server while dragging: how
+ * this browser paints them, then what a drag showed.
  */
 export function describeScrub(scrub: Metrics["scrub"], unavailable: boolean, path: PaintPath | undefined): string {
   if (path?.how === "none") return `not here: ${path.why ?? "no way to paint them"}`;
   const how = path ? `painted with ${path.how}${path.why ? ` (${path.why})` : ""} · ` : "";
   if (unavailable) return `${how}the scrub session could not open: the buffer only`;
-  // The MSE painter's last failure (v0.63.9: Chrome on plain HTTP showed none).
+  // The MSE painter's last failure (Chrome on plain HTTP can show none).
   const failure = path?.failure ? ` · last picture not shown: ${path.failure}` : "";
   if (!scrub) return `${how}none yet${failure}`;
   const counts = `${String(scrub.shown)} shown of ${String(scrub.asked)} asked${scrub.missed ? `, ${String(scrub.missed)} missed` : ""}`;
@@ -2273,11 +2271,11 @@ export function describeCache(cache: CacheStatus): string {
   const fromDoorbell = describeSdCut(cache);
   const doorbell = fromDoorbell ? ` · ${fromDoorbell}` : "";
   if (cache.error) return `failed: ${cache.error}${doorbell}`;
-  // Phase 5c: the download stopped where the cut begins (the cut has the rest).
+  // The download stopped where the cut begins (the cut has the rest).
   const stopped = typeof cache.stopped_ms === "number" ? `copied to ${(cache.stopped_ms / 60_000).toFixed(1)} min (${mb})` : undefined;
   const state = cache.complete ? `cached (${mb})` : (stopped ?? `filling (${mb} so far)`);
   if (fromDoorbell) return `${state}${doorbell}`;
-  // Phase 5b: a deep start served by the device's cut, or why none did.
+  // A deep start served by the device's cut, or why none did.
   if (typeof cache.cut_error === "string") return `${state} · Reolink protocol cut not used: ${cache.cut_error}`;
   const cut = cache.cut as { first_fragment_ms?: number; login?: string; error?: string | null } | undefined;
   if (!cut) return state;
@@ -2289,7 +2287,7 @@ export function describeCache(cache: CacheStatus): string {
 
 /**
  * What the note under the player says while a recording played by cut has
- * not started (Phase 12b): the camera sends one recording at a time.
+ * not started: the camera sends one recording at a time.
  */
 export function doorbellNote(cache: CacheStatus): string | undefined {
   if (cache.cut_waiting === true) return "Waiting for the doorbell to finish sending another recording…";
@@ -2300,7 +2298,7 @@ export function doorbellNote(cache: CacheStatus): string | undefined {
   return `Fetching the recording from the doorbell: ${String(Math.round(cut.media_s))}${of} s`;
 }
 
-/** A battery doorbell's recording fetched as cuts over HA's session (Phase 12b). */
+/** A battery doorbell's recording fetched as cuts over HA's session. */
 function describeSdCut(cache: CacheStatus): string | undefined {
   const cut = cache.sd_cut as
     | {

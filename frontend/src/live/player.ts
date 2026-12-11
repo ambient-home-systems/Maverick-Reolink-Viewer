@@ -1,17 +1,17 @@
 // A live stream that keeps playing on one <video>. It starts over MSE when
 // the stream is kept warm (its cached key frame shows at once) and over WebRTC
-// otherwise, the other transport being the fallback (step 1's decision for
-// every setup, docs/IMPLEMENTATION_PLAN.md). When a playing session ends it
+// otherwise, the other transport being the fallback (the rule for every
+// setup, docs/IMPLEMENTATION_PLAN.md). When a playing session ends it
 // starts again at once; after a failed start it waits 1, 2, 5, 10, then 30 s.
 //
-// Some networks cut long-lived websockets (Phase 3's soak, run 15: a filtered
-// work network closed every MSE tile's every 5½ minutes), and MSE's video
+// Some networks cut long-lived websockets (a filtered work network can close
+// every MSE tile's every 5½ minutes), and MSE's video
 // crosses one; WebRTC's does not. When this page's MSE sessions are cut twice
 // within CUT_WINDOW_MS, every player on it starts over WebRTC first for
 // PREFER_WEBRTC_MS (CutWatch), then tries MSE first again; at once if WebRTC
 // cannot start there either.
 //
-// Other networks block WebRTC (the work PC, 2026-10-28: no frame in 15 s, then
+// Other networks block WebRTC (on one work network: no frame in 15 s, then
 // MSE in 1 s), so a stream not kept warm would wait 15 s at each start. Once
 // WebRTC is answered but never connects, and MSE then plays the stream, streams
 // start over MSE first for PREFER_MSE_MS on this device and Home Assistant

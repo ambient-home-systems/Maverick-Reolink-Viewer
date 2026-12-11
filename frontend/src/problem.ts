@@ -1,6 +1,6 @@
 // A problem in plain words: what happened, in bold, what to do, an action
 // (Try again), a link to more help in the docs, and the technical text under
-// Details, for support (Phase 4 steps 4 and 7). Its styles are `.problem` in
+// Details, for support. Its styles are `.problem` in
 // sharedStyles.
 import { html, nothing, type TemplateResult } from "lit";
 

@@ -1,4 +1,4 @@
-"""Keeping a model built from the journal, and scoring against it (Phase 8 step 2).
+"""Keeping a model built from the journal, and scoring against it.
 
 Adapted from Reolink Stamina's ``relevance/analysis.py`` (v1.9.2, MIT,
 Copyright (c) 2026 marl1w; licence in
@@ -134,7 +134,7 @@ def _groups(
 
 
 # A house-wide signal's changes in a window, and its state before it (the journal's
-# signal_changes; Phase 8, house-wide signals).
+# signal_changes).
 _SIGNAL_ROWS = (
     "SELECT c.at, c.state FROM signal_changes c JOIN signals s ON s.id = c.signal"
     " WHERE s.entity_id = ? AND c.at >= ? AND c.at < ? ORDER BY c.at"

@@ -1,10 +1,10 @@
-"""Settings changed from factory (Phase 11.5): each setting's factory value.
+"""Settings changed from factory: each setting's factory value.
 
 Reolink's HTTP API answers a ``Get`` asked with ``"action": 1`` with the
 current value and, where the firmware keeps it, the ``initial`` (factory)
-one. The owner's cameras did (the probe, 2026-12-09): 66 of the NVR's 72
-commands and every direct camera's but the Doorbell's (it speaks only the
-Reolink protocol). Nothing in Home Assistant holds a factory value, so
+one. On an RLN36 and its cameras, 66 of the NVR's 72 commands do, and every
+direct camera's but the battery Doorbell's (it speaks only the Reolink
+protocol). Nothing in Home Assistant holds a factory value, so
 Settings asks here.
 
 Each Home Assistant Reolink setting that has a factory value is mapped to
@@ -262,7 +262,7 @@ def skip_reason(handle: ReolinkHostHandle, channel: int) -> str | None:
 
 
 class FactoryValues:
-    """Each camera's factory values, asked once and kept (Phase 11.5)."""
+    """Each camera's factory values, asked once and kept."""
 
     def __init__(self, scheduler: Scheduler) -> None:
         """Ask through ``scheduler``."""

@@ -44,7 +44,7 @@ export interface PlayerErrorDetail {
 /** The speeds offered (playbackRate). */
 export const RATES = [0.5, 1, 2, 4, 8] as const;
 
-/** A play() the browser refused or cut short (v0.63.6). */
+/** A play() the browser refused or cut short. */
 export interface PlayRefusal {
   /** The error's name: NotAllowedError (autoplay), AbortError (a new load or a pause), … */
   name: string;
@@ -66,7 +66,7 @@ export interface PlayRefusal {
  * Events: `rv-time` (absolute time while playing), `rv-first-frame`,
  * `rv-advanced` (moved to the preloaded file), `rv-ended` (nothing preloaded),
  * `rv-player-error`, `rv-pip` (in or out of picture-in-picture), `rv-nudged`
- * (a video that stood still was nudged on, v0.63.7).
+ * (a video that stood still was nudged on).
  */
 export class RvPlayer extends LitElement {
   static override properties = {
@@ -101,10 +101,10 @@ export class RvPlayer extends LitElement {
   private _firstOnSeeked = false;
   private _endedAt: number | undefined;
   private _pendingOffset: [number, number] = [0, 0];
-  /** The last play() the browser refused or cut short (v0.63.6: once silent). */
+  /** The last play() the browser refused or cut short. */
   private _refusal: PlayRefusal | undefined;
   /**
-   * Zoom into the picture (Phase 11 step 1). While zoomed the video's own
+   * Zoom into the picture. While zoomed the video's own
    * controls are hidden (the transform would scale them too): the pill's Reset,
    * or 0, brings them back.
    */
@@ -194,9 +194,9 @@ export class RvPlayer extends LitElement {
 
   /**
    * The last time the browser refused a play() or cut it short (its error's
-   * name and message, and when: performance.now()). The owner's Safari run of
-   * v0.63.5 let go of a drag and saw no video for 20 s; a refusal was not
-   * kept, so the check could not say whether this was one.
+   * name and message, and when: performance.now()). Kept so that the check
+   * can say whether a refusal explains a video that does not show after a
+   * drag (in Safari, one can show none for 20 s).
    */
   get lastRefusal(): PlayRefusal | undefined {
     return this._refusal;
@@ -368,8 +368,8 @@ export class RvPlayer extends LitElement {
   }
 
   /**
-   * Pause the video on screen if it plays or is starting (a drag, Phase 10
-   * step 3); returns whether it did, so that a cancelled drag resumes it.
+   * Pause the video on screen if it plays or is starting (a drag); returns
+   * whether it did, so that a cancelled drag resumes it.
    */
   hold(): boolean {
     const video = this._video(this._active);
@@ -461,7 +461,7 @@ export class RvPlayer extends LitElement {
   private _start(video: HTMLVideoElement): void {
     const played = video.play() as Promise<void> | undefined;
     played?.catch((err: unknown) => {
-      // Kept for the check and the debug panel (v0.63.6), not shown as an error.
+      // Kept for the check and the debug panel, not shown as an error.
       this._noteRefusal(err);
       // Autoplay refusals are not errors: the user can press play.
       if (err instanceof DOMException && err.name === "NotAllowedError") {
@@ -602,7 +602,7 @@ export class RvPlayer extends LitElement {
         this._onTime(slot);
       }}
       @rv-nudge=${(e: CustomEvent<NudgeDetail>) => {
-        // The feeder nudged a video that stood still (v0.63.7): said on, for the check.
+        // The feeder nudged a video that stood still: said on, for the check.
         if (slot === this._active) this._emit("rv-nudged", { ...e.detail, segmentId: this.current?.segmentId });
       }}
       @error=${(e: Event) => {
@@ -697,7 +697,7 @@ export class RvPlayer extends LitElement {
         font-size: 15px;
         text-align: center;
       }
-      /* What a scrub shows over the video (Phase 10, rv-scrub-picture): over the
+      /* What a scrub shows over the video (rv-scrub-picture): over the
          zoomed layer, not in it, its picture zoomed by ZOOM_VAR and its time not. */
       ::slotted([slot="over"]) {
         position: absolute;

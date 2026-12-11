@@ -45,23 +45,23 @@ PREFETCH_STREAM_BUDGET: Final = 1
 # directly plays its own.
 NVR_TILE_HD_STREAMS: Final = 2
 
-# Options. Phase 5b: start deep in recordings over the Reolink protocol.
+# Options. Start deep in recordings over the Reolink protocol.
 CONF_BAICHUAN_DEEP_START: Final = "baichuan_deep_start"
-# On unless turned off (Phase 5c): devices that refuse it are found out.
+# On unless turned off: devices that refuse it are found out.
 DEFAULT_BAICHUAN_DEEP_START: Final = True
-# Phase 7.3: a camera entity per camera, for other cards (off by default).
+# A camera entity per camera, for other cards (off by default).
 CONF_CAMERA_ENTITIES: Final = "camera_entities"
 DEFAULT_CAMERA_ENTITIES: Final = False
-# Phase 8: the detection journal, "Learn what is normal" (off by default).
+# The detection journal, "Learn what is normal" (off by default).
 CONF_LEARN_NORMAL: Final = "learn_normal"
 DEFAULT_LEARN_NORMAL: Final = False
-# Phase 8 step 2: how much is marked unusual (unusual/const.py's
-# sensitivities) and what a camera is compared with (its scopes).
+# How much is marked unusual (unusual/const.py's sensitivities) and what a
+# camera is compared with (its scopes).
 CONF_UNUSUAL_SENSITIVITY: Final = "unusual_sensitivity"
 CONF_UNUSUAL_SCOPE: Final = "unusual_scope"
-# Phase 8: house-wide signals (anyone home, the alarm...) learned with, by entity id.
+# House-wide signals (anyone home, the alarm...) learned with, by entity id.
 CONF_UNUSUAL_SIGNALS: Final = "unusual_signals"
-# Phase 11 step 2: "Save event" keeps this much before and after the event (s).
+# "Save event" keeps this much before and after the event (s).
 CONF_EVENT_CLIP_BEFORE: Final = "event_clip_before"
 CONF_EVENT_CLIP_AFTER: Final = "event_clip_after"
 DEFAULT_EVENT_CLIP_MARGIN: Final = 10
@@ -71,11 +71,11 @@ VOD_CACHE_DIR: Final = "vod"
 # Our go2rtc's config file (no secret in it) and a downloaded binary, if any.
 GO2RTC_DIR: Final = "go2rtc"
 THUMB_CACHE_DIR: Final = "thumbs"
-# Phase 10: key frames a scrub found, kept for the next pass over them.
+# Key frames a scrub found, kept for the next pass over them.
 SCRUB_CACHE_DIR: Final = "scrub"
 # Each camera's last picture (live tiles show it at once).
 LIVE_IMAGES_DIR: Final = "live_images"
-# Phase 11 step 2: saved events' clips, each kept for a quarter of an hour.
+# Saved events' clips, each kept for a quarter of an hour.
 EVENT_CLIPS_DIR: Final = "event_clips"
 VOD_CACHE_MAX_BYTES: Final = 8 * 1024**3
 THUMB_CACHE_MAX_BYTES: Final = 256 * 1024**2

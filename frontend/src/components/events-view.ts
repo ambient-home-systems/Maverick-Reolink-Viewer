@@ -54,7 +54,7 @@ export class RvEvents extends LitElement {
   declare _daysLoading: boolean;
   declare _cameraFilter: ReadonlySet<string>;
   declare _typeFilter: ReadonlySet<string>;
-  /** Only the rows marked unusual (Phase 8.3). */
+  /** Only the rows marked unusual. */
   declare _unusualOnly: boolean;
   /** The day's marks, as the timetable read them. */
   declare _marks: UnusualMarks | undefined;
@@ -299,7 +299,7 @@ export class RvEvents extends LitElement {
     </div>`;
   }
 
-  /** Only what is unusual (Phase 8.3); "Learning…" while no camera marks yet. */
+  /** Only what is unusual; "Learning…" while no camera marks yet. */
   private _renderUnusual(marks: UnusualMarks): TemplateResult {
     const marking =
       marks.built !== false &&

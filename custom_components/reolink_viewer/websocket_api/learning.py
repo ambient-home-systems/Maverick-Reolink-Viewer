@@ -34,7 +34,7 @@ async def ws_journal_status(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Return whether the detection journal records, and what it holds (Phase 8)."""
+    """Return whether the detection journal records, and what it holds."""
     entry = _loaded_entry(hass)
     if entry is None:
         connection.send_error(msg["id"], ERR_NOT_LOADED, "Reolink Viewer is not loaded")
@@ -50,7 +50,7 @@ async def ws_journal_status(
         for signal in status.get("signals", [])
         if signal["entity_id"] in journal.signals
     ]
-    # Phase 8 step 2: what the model makes of each camera, and its marks.
+    # What the unusual-activity model makes of each camera, and its marks.
     if (unusual := entry.runtime_data.unusual) is not None:
         status["unusual"] = await unusual.async_status(
             [camera["id"] for camera in status["cameras"]]
@@ -69,7 +69,7 @@ async def ws_unusual_check(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Return the learning check (Phase 8's hand checks, automated).
+    """Return the learning check: the marks compared with what fired, automated.
 
     Whether it learns and with which house-wide signals; the panel's marks
     since the log of fired events began (at most a week), each with what
@@ -104,7 +104,7 @@ async def ws_unusual_check(
     marks = await unusual.async_marks(since=since, until=now)
     matched, unmarked = unusual_check.compare(marks, fired.entries(since))
     # The panel's marks are scored with the model of now; what fired before it
-    # was built was scored with the one before, and may differ (v0.63.13).
+    # was built was scored with the one before, and may differ.
     built_at = unusual.model.built_at
     # Who listens: the device trigger (Reolink Viewer's own device), a camera's
     # "Unusual activity" sensor, or an event trigger.
@@ -174,7 +174,7 @@ async def ws_unusual_events(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Return the journal's events in [since, until) (epoch ms), each scored (Phase 8).
+    """Return the journal's events in [since, until) (epoch ms), each scored.
 
     Each with its sentence and every signal's contribution; while a camera is
     still learning, its events are scored and none is unusual.
@@ -277,7 +277,7 @@ def ws_unusual_profile(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Return what one camera has learned (Phase 8.3), and whether it marks yet.
+    """Return what one camera has learned, and whether it marks yet.
 
     Per kind it has seen: when, for how long, what fired first and on which days.
     Read off the model in memory (built nightly), so it costs nothing to ask.

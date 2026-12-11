@@ -6,7 +6,7 @@ import { sharedStyles } from "../styles";
 import type { HomeAssistant, LiveCamera } from "../types";
 
 /**
- * Talk through a camera (Phase 12c): opens Home Assistant's own dialog of the
+ * Talk through a camera: opens Home Assistant's own dialog of the
  * camera, whose live view has "Start talking" (Home Assistant's two-way audio,
  * a Labs preview since 2026.11). Shown only for a camera Home Assistant offers
  * talk on: the Labs feature on, the camera and its integration taking talk

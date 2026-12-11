@@ -1,4 +1,4 @@
-// Which stream full screen plays in HD (step 1's rule for every setup,
+// Which stream full screen plays in HD (the rule for every setup,
 // docs/IMPLEMENTATION_PLAN.md): the main stream where it is H.264, or H.265
 // that this browser decodes smoothly at its size; otherwise the ext stream
 // (H.264 on every camera). A main wider than 4096 pixels (the Duo 3's

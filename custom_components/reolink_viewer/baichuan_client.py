@@ -282,7 +282,7 @@ class BaichuanReplayClient:
         fields (``sizeL``, ``sizeH``, ``FileCount`` on the NVR). ``bitmap``
         is the ``logicChnBitmap``: the channel's bit by default.
         ``support_sub`` is sent as is: with 1 the RLN36 sent the sub stream
-        whatever ``streamType`` said (5b run 1); reolink-downloader sends 0
+        whatever ``streamType`` said; reolink-downloader sends 0
         for the main stream.
         """
         xml = DOWNLOAD_XML.format(

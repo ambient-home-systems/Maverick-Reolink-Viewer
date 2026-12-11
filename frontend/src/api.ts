@@ -35,7 +35,7 @@ export const fetchDevices = (hass: HomeAssistant): Promise<DevicesResponse> =>
 export const fetchDevice = (hass: HomeAssistant, deviceId: string): Promise<DeviceResponse> =>
   hass.callWS<DeviceResponse>({ type: "reolink_viewer/device", device_id: deviceId });
 
-/** Each setting's factory value, for a camera connection's device (Phase 11.5). */
+/** Each setting's factory value, for a camera connection's device. */
 export const fetchFactoryValues = (hass: HomeAssistant, deviceId: string): Promise<FactoryValues> =>
   hass.callWS<FactoryValues>({ type: "reolink_viewer/settings/factory", device_id: deviceId });
 
@@ -70,8 +70,8 @@ export function toError(err: unknown): Error {
   if (typeof err === "object" && err !== null) {
     if ("message" in err && typeof err.message === "string") return new Error(err.message);
     // A command Home Assistant's connection gave up on (e.g. "Connection
-    // lost"): the whole result, its error inside (v0.63.2: it read
-    // "[object Object]").
+    // lost"): the whole result, its error inside (read as a string, it would
+    // say "[object Object]").
     if ("error" in err && typeof err.error === "object" && err.error !== null && "message" in err.error) {
       return new Error(String(err.error.message));
     }
@@ -221,7 +221,7 @@ export const fetchPlaybackMse = (
   });
 
 /**
- * Save an event (Phase 11 step 2): an MP4 from `start` minus the margin before
+ * Save an event: an MP4 from `start` minus the margin before
  * it to `end` plus the margin after (the options), in `ref`'s stream. Answers
  * once it is made, which waits for the recording's download to reach it.
  */
@@ -284,7 +284,7 @@ export const fetchThumbnailUrls = (
 export const fetchMediaInfo = (hass: HomeAssistant, deviceId: string): Promise<MediaInfoResponse> =>
   hass.callWS<MediaInfoResponse>({ type: "reolink_viewer/playback/media_info", device_id: deviceId });
 
-/** A scrub session for a camera's day (Phase 10): its signed websocket path. */
+/** A scrub session for a camera's day: its signed websocket path. */
 export const openScrubSession = (
   hass: HomeAssistant,
   deviceId: string,
@@ -297,19 +297,19 @@ export const openScrubSession = (
 export const fetchLiveStatus = (hass: HomeAssistant): Promise<LiveStatus> =>
   hass.callWS<LiveStatus>({ type: "reolink_viewer/live/status" });
 
-/** The detection journal: whether it records, and what it holds (Phase 8). */
+/** The detection journal: whether it records, and what it holds. */
 export const fetchJournalStatus = (hass: HomeAssistant): Promise<JournalStatus> =>
   hass.callWS<JournalStatus>({ type: "reolink_viewer/journal/status" });
 
-/** The learning check: the marks compared with the events fired, and who listens (Phase 8). */
+/** The learning check: the marks compared with the events fired, and who listens. */
 export const fetchUnusualCheck = (hass: HomeAssistant): Promise<UnusualCheck> =>
   hass.callWS<UnusualCheck>({ type: "reolink_viewer/unusual/check" });
 
-/** The incidents marked unusual in [since, until) (epoch ms), for the panel (Phase 8.3). */
+/** The incidents marked unusual in [since, until) (epoch ms), for the panel. */
 export const fetchUnusualMarks = (hass: HomeAssistant, since: number, until: number): Promise<UnusualMarks> =>
   hass.callWS<UnusualMarks>({ type: "reolink_viewer/unusual/marks", since, until });
 
-/** What one camera has learned (Phase 8.3): when, how long, after what, which days. */
+/** What one camera has learned: when, how long, after what, which days. */
 export const fetchLearnedProfile = (hass: HomeAssistant, cameraId: string): Promise<LearnedProfile> =>
   hass.callWS<LearnedProfile>({ type: "reolink_viewer/unusual/profile", camera_id: cameraId });
 
@@ -320,7 +320,7 @@ export interface LiveRef {
   connectionId: string;
   stream: LiveStreamKind;
   /**
-   * HD in a Wall tile (Phase 9 step 3): a stream not running yet starts only
+   * HD in a Wall tile: a stream not running yet starts only
    * on a free stream slot of its host, and ends when another stream needs it.
    */
   spare?: boolean;
@@ -387,7 +387,7 @@ export const subscribeLiveImages = (
     ...(cameraIds ? { camera_ids: [...cameraIds] } : {}),
   });
 
-/** This user's saved Wall layouts (Phase 9). */
+/** This user's saved Wall layouts. */
 export const fetchWallLayouts = (hass: HomeAssistant): Promise<{ layouts: WallLayout[] }> =>
   hass.callWS<{ layouts: WallLayout[] }>({ type: "reolink_viewer/wall/layouts" });
 

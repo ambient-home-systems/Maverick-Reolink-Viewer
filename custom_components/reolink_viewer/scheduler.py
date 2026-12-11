@@ -13,7 +13,7 @@ Each Reolink host (camera, NVR or Home Hub) gets a :class:`HostScheduler` with:
   downloads), so a stream never holds a request slot: streams wait for a stream
   slot by priority, and prefetch streams have their own, smaller cap.
 
-A **spare** stream (Phase 9 step 3: HD in a Wall tile, a nicety over the sub
+A **spare** stream (HD in a Wall tile, a nicety over the sub
 stream already shown) takes a slot only when one is free and nobody waits,
 and gives it back as soon as a live or playback stream waits for one: its
 holder is asked to end it (``on_yield``), newest first.
@@ -342,7 +342,7 @@ class HostScheduler:
         """Move the queued job with ``key`` up to ``priority``; True if it moved.
 
         For a caller that joins a job by its own means (the timeline's search
-        a panel waits on, joined while it was queued to warm, v0.63.13).
+        a panel waits on, joined while it was queued to warm).
         """
         job = self._by_key.get(key)
         return job is not None and self._raise(job, priority)

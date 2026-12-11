@@ -39,7 +39,7 @@ type PictureState = "loading" | "shown" | "missing";
 
 /**
  * The Playback tab of a camera whose recordings are kept where Reolink Viewer
- * cannot play them (Phase 6: the battery Doorbell's SD card): the day's
+ * cannot play them (the battery Doorbell's SD card): the day's
  * events, from its event search, and pictures of the one opened (the camera's
  * past pictures, every 5 s through it) in place of the video.
  */

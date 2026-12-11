@@ -60,7 +60,7 @@ export const TILE_STATE_EVENT = "rv-live-state";
  * picture-in-picture only in full screen, as on the board; it may play an HD
  * stream itself, and full screen then shows that one larger.
  *
- * A large Wall tile (`tileHd`, Phase 9 step 3) plays HD in place, the same
+ * A large Wall tile (`tileHd`) plays HD in place, the same
  * way: the sub stream until HD's first frame. Its HD is spare (a free stream
  * slot only, given back when another stream needs it); refused or given back,
  * it stays on SD for TILE_HD_RETRY_MS, then asks again. Away from home it
@@ -135,7 +135,7 @@ export class RvLiveTile extends LitElement {
   declare controls: LiveControls | undefined;
   /** A Wall tile: whether it plays HD in place, and why (its debug view says). */
   declare tileHd: TileHd | undefined;
-  /** A Wall tile whose camera detects something now (its sensors, Phase 9 step 4): what, said over it. */
+  /** A Wall tile whose camera detects something now (its sensors): what, said over it. */
   declare detecting: { label: string; icon: IconName } | undefined;
   declare _state: PlayerState;
   declare _onScreen: boolean;
@@ -266,14 +266,14 @@ export class RvLiveTile extends LitElement {
   private readonly _onKeydown = (e: KeyboardEvent): void => {
     // Filling the window: Esc leaves (the browser's full screen handles its own).
     if (e.key === "Escape" && this._full && !this._native) this.exitFull();
-    // Zoom from the keyboard wherever its focus is (Phase 11 step 1); on the tile, it handles them itself.
+    // Zoom from the keyboard wherever its focus is; on the tile, it handles them itself.
     if (!this._full || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === "+" || e.key === "=") this._zoom.step(ZOOM_KEY);
     else if (e.key === "-" || e.key === "_") this._zoom.step(1 / ZOOM_KEY);
     else if (e.key === "0") this._zoom.reset();
   };
 
-  /** Zoom into the picture in full screen (Phase 11 step 1): the shown stream's own size for the clamp. */
+  /** Zoom into the picture in full screen: the shown stream's own size for the clamp. */
   private readonly _zoom = new ZoomController(this, {
     enabled: () => this._full,
     content: () => {
@@ -359,8 +359,7 @@ export class RvLiveTile extends LitElement {
    * The browser's full screen refused (asked without a tap: a doorbell's
    * ring) or missing (the iPhone): fill the window from the top layer, where
    * no ancestor's layout (a dashboard's grid) holds a fixed position in its
-   * place (the owner's tablet, 2026-11-02). A browser without popovers fills
-   * what its fixed position reaches, as before.
+   * place. A browser without popovers fills what its fixed position reaches.
    */
   private _fillWindow(): void {
     if (!this._full || this._topLayer || typeof this.showPopover !== "function") return;
@@ -911,7 +910,7 @@ export class RvLiveTile extends LitElement {
       }
       :host([full]) .tile {
         aspect-ratio: auto;
-        /* A pinch and a pan are the zoom's (Phase 11 step 1). */
+        /* A pinch and a pan are the zoom's. */
         touch-action: none;
       }
       .zoom {
@@ -1069,7 +1068,7 @@ export class RvLiveTile extends LitElement {
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      /* A detection now (a Wall tile, Phase 9 step 4): red, as now is. */
+      /* A detection now (a Wall tile): red, as now is. */
       :host([detecting]:not([full])) .tile::after {
         content: "";
         position: absolute;
