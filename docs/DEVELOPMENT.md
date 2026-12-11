@@ -5,7 +5,9 @@
 ```
 custom_components/reolink_viewer/
   manifest.json      # depends on reolink, ffmpeg, frontend, http, panel_custom, websocket_api
-  __init__.py        # setup: compat check, scheduler, static path, sidebar panel
+  __init__.py        # setup and unload, as a short list of named steps
+  services.py        # builds the runtime data's services; prepares and shuts them down
+  panel.py           # static path, sidebar panel, the dashboard card's module
   config_flow.py     # single instance, no options
   const.py
   bridge.py          # ONLY module that touches the Reolink integration's internals
@@ -26,7 +28,14 @@ custom_components/reolink_viewer/
   thumbnails.py      # recording thumbnails: time buckets, de-duplication, disk LRU
   checks.py          # saved check reports, playback and live (a phone's run, read on a desktop)
   views.py           # /mse (HA auth) and signed, short-lived /vod, /clip, /thumb URLs (no camera URLs)
-  websocket_api.py   # status, devices, catalog, timeline/*, playback/*, thumbnail/*
+  websocket_api/     # the panel's websocket commands (async_register_commands):
+    common.py        #   error codes, the loaded entry, a camera's playback source
+    device_info.py   #   status, devices, a device, factory values, the catalog
+    history.py       #   timeline/*, events/*
+    playback.py      #   playback/*, thumbnail/*, media info, the playback check
+    reports.py       #   the checks' saved reports
+    learning.py      #   journal and unusual/*
+    wall_layouts.py  #   wall/* (each user's Wall layouts)
   live/              # live view (Phase 3):
     binary.py        #   go2rtc: HA's binary, else a pinned download (SHA-256 checked)
     go2rtc.py        #   our go2rtc: config (no secrets), supervision, its API
