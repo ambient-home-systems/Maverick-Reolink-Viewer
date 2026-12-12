@@ -8,18 +8,29 @@
 //
 // A view is one of the names below, or any hash (#device/cam-fyl/live), after
 // the preview's query if any (&offline=cam-dogs#device/cam-dogs/live).
-// Views: live (home), events, devices, overview, live-tab, settings, playback, live-check,
+// Views: live (home), events, devices, overview, live-tab, settings, playback,
+// playback-home (the Playback tab with no camera in the address), live-check,
 // event-pictures (a camera whose recordings are kept where they cannot be played),
+// continuous-playback (a camera recording around the clock),
+// playback-loading (a day being read), playback-empty-day (nothing recorded),
+// playback-starting (a recording asked for, not yet playing), playback-playing
+// (the synthetic recording playing, from the newest event),
 // dashboard (the Reolink camera card on a dashboard, and its editor).
 // `errors` takes every error state instead (ERRORS below). `guide` takes the
 // user docs' pictures (GUIDE below): light, as JPEGs, each at its own size.
-// The pictures are synthetic (frontend/preview/make-media.sh).
+// The pictures and the recording are synthetic (frontend/preview/make-media.sh).
+// Every capture's clock is the preview's own now (NOW), in its time zone.
 const { chromium } = require("playwright");
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..", "frontend", ".preview");
+// The preview's now (fake-hass.ts NOW) and Home Assistant's time zone there.
+const NOW = "2026-10-27T21:24:13-05:00";
+const ZONE = "America/Chicago";
+// A view is a hash, or a hash and what to do before the picture: "pick" chooses
+// the newest event in Playback's list (it starts playing).
 const VIEWS = {
   live: "",
   events: "#events",
@@ -27,9 +38,14 @@ const VIEWS = {
   overview: "#device/cam-fyr/overview",
   "live-tab": "#device/cam-fyr/live",
   settings: "#device/cam-fyr/settings",
-  playback: "#device/cam-fyr/playback",
+  playback: "#playback/cam-fyr",
+  "playback-home": "#playback",
   "live-check": "#live-check",
-  "event-pictures": "&elsewhere=cam-door#device/cam-door/playback",
+  "event-pictures": "&elsewhere=cam-door#playback/cam-door",
+  "playback-loading": "&slow=day#playback/cam-fyr",
+  "playback-empty-day": "&empty=day#playback/cam-fyr",
+  "playback-starting": { hash: "&slow=play#playback/cam-fyr", then: "pick" },
+  "playback-playing": { hash: "#playback/cam-fyr", then: "pick" },
   dashboard: "&dashboard=1",
 };
 // Every error state the panel has (Phase 4 step 4), as the preview shows them.
@@ -37,36 +53,39 @@ const ERRORS = {
   "offline-board": "&offline=cam-dogs,cam-garage",
   "tile-errors": "&fail=tiles",
   "board-error": "&fail=board,events",
-  "storage-playback": "&disk=cam-door#device/cam-door/playback",
+  "storage-playback": "&disk=cam-door#playback/cam-door",
   "storage-overview": "&disk=cam-door#device/cam-door/overview",
-  "nvr-disk-playback": "&disk=dev-nvr#device/cam-garage/playback",
-  "no-recordings": "#device/cam-laundry/playback",
-  "day-error": "&fail=day#device/cam-fyr/playback",
-  "offline-playback": "&offline=cam-door&fail=day#device/cam-door/playback",
+  "nvr-disk-playback": "&disk=dev-nvr#playback/cam-garage",
+  "no-recordings": "#playback/cam-laundry",
+  // A camera recording around the clock (the NVR's usual set-up).
+  "continuous-playback": "#playback/cam-garage",
+  "day-error": "&fail=day#playback/cam-fyr",
+  // A recording that will not start: said in the banner and on the board.
+  "failed-start": { hash: "&fail=play#playback/cam-fyr", then: "pick" },
+  "offline-playback": "&offline=cam-door&fail=day#playback/cam-door",
   "changed-board": "&degraded=changed",
   "changed-devices": "&degraded=changed#devices",
-  "changed-playback": "&degraded=changed#device/cam-fyr/playback",
+  "changed-playback": "&degraded=changed#playback/cam-fyr",
   "stopped-board": "&degraded=stopped",
   "none-board": "&degraded=none",
   "devices-error": "&fail=devices#devices",
 };
 // The pictures in docs/user-guide.md and docs/troubleshooting.md: the view,
 // and the window it is seen in (the part of the page in it).
-const GUIDE_NOW = "2026-10-27T21:30:00-05:00";
 const GUIDE = {
   "live-board": { hash: "", width: 1200, height: 760 },
   "live-board-phone": { hash: "", width: 390, height: 844, scale: 2 },
   events: { hash: "#events", width: 1200, height: 700 },
   devices: { hash: "#devices", width: 1200, height: 1360 },
-  playback: { hash: "#device/cam-fyr/playback", width: 1200, height: 860 },
+  playback: { hash: "#playback/cam-fyr", width: 1200, height: 860 },
   "needs-an-update": { hash: "&degraded=changed", width: 1200, height: 420 },
-  "sd-card-not-ready": { hash: "&disk=cam-door#device/cam-door/playback", width: 1200, height: 860 },
+  "sd-card-not-ready": { hash: "&disk=cam-door#playback/cam-door", width: 1200, height: 860 },
 };
 const VIEWPORTS = {
   desktop: { width: 1440, height: 900, deviceScaleFactor: 1 },
   mobile: { width: 390, height: 844, deviceScaleFactor: 2 },
 };
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".json": "application/json", ".woff2": "font/woff2" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".json": "application/json", ".woff2": "font/woff2", ".mp4": "video/mp4" };
 
 function serve() {
   const server = http.createServer((req, res) => {
@@ -76,10 +95,40 @@ function serve() {
       res.writeHead(404).end();
       return;
     }
-    res.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream" });
+    const type = TYPES[path.extname(file)] ?? "application/octet-stream";
+    // Ranges, as a video element asks for them.
+    const size = fs.statSync(file).size;
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? "");
+    if (range) {
+      const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(size - 1, Number(range[2])) : size - 1;
+      res.writeHead(206, { "content-type": type, "accept-ranges": "bytes", "content-range": `bytes ${start}-${end}/${size}`, "content-length": end - start + 1 });
+      fs.createReadStream(file, { start, end }).pipe(res);
+      return;
+    }
+    res.writeHead(200, { "content-type": type, "accept-ranges": "bytes", "content-length": size });
     fs.createReadStream(file).pipe(res);
   });
   return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server)));
+}
+
+/** What a view does before its picture (see VIEWS). */
+async function act(page, then) {
+  if (!then) return;
+  await page.evaluate((what) => {
+    const find = (root, selector) => {
+      const hit = root.querySelector(selector);
+      if (hit) return hit;
+      for (const el of root.querySelectorAll("*")) {
+        const found = el.shadowRoot && find(el.shadowRoot, selector);
+        if (found) return found;
+      }
+      return null;
+    };
+    if (what === "pick") find(document, "rv-event-list")?.shadowRoot?.querySelector("button.row")?.click();
+  }, then);
+  // A start, and a second of the recording.
+  await page.waitForTimeout(2000);
 }
 
 async function main() {
@@ -92,12 +141,12 @@ async function main() {
   try {
     if (wanted.length === 1 && wanted[0] === "guide") {
       for (const [name, shot] of Object.entries(GUIDE)) {
-        const page = await browser.newPage({ viewport: { width: shot.width, height: shot.height }, deviceScaleFactor: shot.scale ?? 1 });
+        const page = await browser.newPage({ viewport: { width: shot.width, height: shot.height }, deviceScaleFactor: shot.scale ?? 1, timezoneId: ZONE });
         page.on("pageerror", (err) => errors.push(`${name}: ${err}`));
-        // The preview's day: its events end at 21:24 in Home Assistant's time zone.
-        await page.clock.setFixedTime(new Date(GUIDE_NOW));
+        await page.clock.setFixedTime(new Date(NOW));
         await page.goto(`${origin}/index.html?theme=light${shot.hash}`);
         await page.waitForTimeout(1500);
+        await act(page, shot.then);
         const file = path.join(out, `${name}.jpg`);
         await page.screenshot({ path: file, type: "jpeg", quality: 82 });
         await page.close();
@@ -112,14 +161,18 @@ async function main() {
         : wanted.length
           ? wanted.map((view) => [view.replace(/^#/, "").replace(/[/&=,]/g, "-"), VIEWS[view] ?? view])
           : Object.entries(VIEWS);
-    for (const [name, hash] of views) {
+    for (const [name, view] of views) {
+      const { hash, then } = typeof view === "string" ? { hash: view } : view;
       for (const theme of ["light", "dark"]) {
         for (const [size, viewport] of Object.entries(VIEWPORTS)) {
-          const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: viewport.deviceScaleFactor });
+          const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: viewport.deviceScaleFactor, timezoneId: ZONE });
           page.on("pageerror", (err) => errors.push(`${name}/${theme}/${size}: ${err}`));
+          // The preview's day, not today's date: the calendar, the strip and the now line as designed.
+          await page.clock.setFixedTime(new Date(NOW));
           await page.goto(`${origin}/index.html?theme=${theme}${hash}`);
           // Long enough for a failing tile to give up its first try.
           await page.waitForTimeout(hash.includes("fail=tiles") ? 6000 : 1500);
+          await act(page, then);
           const file = path.join(out, `${name}-${theme}-${size}.png`);
           await page.screenshot({ path: file, fullPage: true });
           await page.close();

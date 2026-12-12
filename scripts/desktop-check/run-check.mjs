@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs the Reolink Viewer playback check, or the live check, in Google Chrome
 // on this computer, without clicking: it logs in to Home Assistant with a
-// long-lived access token, opens a camera's Playback tab (or Reolink → Live
+// long-lived access token, opens the Playback tab on a camera (or Reolink → Live
 // check), runs the check (the same one as the panel's button) and saves the
 // report. Give it several addresses (LAN, Tailscale, Nabu Casa) to run it
 // through each.
@@ -230,7 +230,7 @@ async function runAt(browser, base, options) {
     await login(page, base);
     const camera = await findCamera(page, options.camera);
     console.log(`Camera: ${camera.name}`);
-    await page.goto(`${base}/reolink-viewer#device/${encodeURIComponent(camera.id)}/playback`, {
+    await page.goto(`${base}/reolink-viewer#playback/${encodeURIComponent(camera.id)}`, {
       waitUntil: "domcontentloaded",
     });
     await page.waitForFunction(`(${playbackElement.toString()})()?._day !== undefined`, null, { timeout: 60_000 });

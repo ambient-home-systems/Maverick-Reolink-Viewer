@@ -351,7 +351,7 @@ Reolink**), then press **Refresh** on Reolink Viewer's **Devices** page.
 
 Recordings play from where the camera keeps them: on its NVR, or on its own SD card.
 
-![A camera's Playback tab when its SD card is not ready](images/sd-card-not-ready.jpg)
+![The Playback tab when a camera's SD card is not ready](images/sd-card-not-ready.jpg)
 
 ### No recordings to play
 
@@ -370,7 +370,7 @@ Play them in the Reolink app.
 ### Pictures of its events
 
 A camera whose recordings Reolink Viewer cannot play, such as a battery doorbell
-that keeps them on its SD card, shows its events on its **Playback** tab instead,
+that keeps them on its SD card, shows its events on the **Playback** tab instead,
 with pictures from each: one every 5 seconds through the event, up to 15. **‹** and
 **›** step through them, and the play button shows them one a second.
 
@@ -378,7 +378,19 @@ with pictures from each: one every 5 seconds through the event, up to 15. **‹*
   about half a second apart.
 - **"No picture of this moment."**: the camera had no picture to give at that second.
   The next one is often there.
+- **"Looking for events…"**: the camera's own event search for the day is under way.
+- **"Could not load this day's events: …"**: that search failed; the picture says
+  **This day's events could not be read.** **Try again** asks once more. If it keeps
+  failing, the camera may be asleep or out of reach (see its Live tile).
 - The recordings themselves play in the Reolink app.
+
+### A camera that is no longer there
+
+> **This camera is no longer in Home Assistant.**
+
+A link or bookmark opened **Playback** on a camera that has since been removed from
+Home Assistant's Reolink integration, or renamed so that it is a new device. Choose
+a camera in the row of cameras.
 
 ### Recordings cannot be played right now
 
@@ -395,7 +407,28 @@ not formatted yet, or it has failed. Format it in the Reolink app (this erases w
 on it), or replace it. The camera's **Overview** shows each disk's state, and the
 **Playback** tab warns above the timeline.
 
+### Reading a day, and a day with nothing on it
+
+> **Reading Tuesday's recordings…**
+
+Playback is asking the NVR or camera for the day's recordings and events; the picture
+says so, and the event list shows empty rows until they come. It takes 1 to 5 seconds,
+longer when the recorder is busy.
+
+> **Nothing was recorded on Tuesday 27 October.**
+
+The recorder kept nothing from that day: the camera was off or offline, its SD card or
+the NVR's disk was full or not ready, or recording was turned off in the Reolink app.
+The event list says **No events on this day.**
+
+> **No events for the chosen kinds.**
+
+The day has events, but none of the kinds chosen above the list. Choose **Show every
+event** to see them all.
+
 ### A day's recordings could not be read
+
+A day that could not be read says so at the top, with **Try again**.
 
 > **[Camera] is offline, so the recordings on its SD card cannot be read.**
 
@@ -559,6 +592,13 @@ things went. Each line under it starts with a word:
 A **Slow** or **Problem** line says what to do about it. Under **Details** (or
 **Details for support**) are the measurements, with a **Copy** button for your report.
 How to run each check is in the [user guide](user-guide.md#checks).
+
+> **Could not load the playback check: …**
+
+The playback check is fetched from Home Assistant the first time it is opened, and
+the page could not fetch it. Check that this device can reach Home Assistant, then
+press **Try again**. If Reolink Viewer was just updated, restart Home Assistant and
+reload the page first ([After an update](#after-an-update)).
 
 ## Asking for help
 

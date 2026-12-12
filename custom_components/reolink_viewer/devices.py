@@ -659,7 +659,7 @@ def _live_source(camera: _Camera, conn: _Connection) -> LiveSource | None:
 
 
 def _recordings(camera: _Camera) -> dict[str, str | None]:
-    """Return where a camera's recordings are, for its Playback tab.
+    """Return where a camera's recordings are, for the Playback tab.
 
     ``where``: "playable" (here), "elsewhere" (kept where this integration
     cannot play them, such as a battery camera's SD card) or "none" (no NVR and

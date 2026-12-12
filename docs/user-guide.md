@@ -15,6 +15,7 @@ The pictures in this guide show the panel with sample cameras.
 - [Before you start](#before-you-start)
 - [Install](#install)
 - [Live](#live)
+- [Playback](#playback)
 - [Events](#events)
 - [Devices](#devices)
 - [A camera's page](#a-cameras-page)
@@ -245,12 +246,147 @@ red line at the time now. Each row has the time, what was seen (person, vehicle,
 animal, face, package, a doorbell press, motion), the camera's number and name, how
 long it lasted, and a picture.
 
-- **Tap a row** to play that recording, on the camera's **Playback** tab.
+- **Tap a row** to play that recording on the **Playback** tab.
 - An event you have not opened yet is marked **New**, in red. Each Home Assistant
   user has their own marks: opening an event clears it for you, not for others.
   **Mark all seen** clears them all.
 - The camera buttons above the list show only those cameras' events.
 - **All events** opens the **Events** tab.
+
+## Playback
+
+![The Playback tab: the camera picker, the recording on the board, the day's timeline and its events](images/playback.jpg)
+
+The **Playback** tab plays what your cameras recorded, from the NVR or a camera's
+own SD card. It opens on the camera you watched last.
+
+- **Pick a camera** in the row at the top, by its number and name as on the Live
+  board (on a phone, the cameras not chosen show their numbers). A camera's page
+  has a **Recordings** link that opens it here.
+- **Pick a day** with **‹** and **›**, or tap the day (**Today ▾**) to open a
+  calendar: a dot marks each day with recordings.
+- **Pick an event** in the day's list, or **click the timeline** at any time, to play
+  from there. The large clock shows the time playing. The newest event is chosen
+  when the day opens: its picture is on the board, with **▶** to play it. Events you
+  have not opened yet have a red time and **New**; on today, a red line above the
+  list marks the time now.
+- The **timeline** shows the day's recordings as a band, and each event as a mark
+  under it. The play point stays in the middle, and the timeline moves under it as
+  the video plays. **−** and **+** zoom from the whole day to 5 minutes, around the
+  play point. Drag the timeline left or right to look through the recording: the
+  video pauses and the picture at the play point shows, with its time in the
+  corner. Let go, and it plays from that picture. Click an event's mark, or any
+  time on the timeline, to play from there. On a computer, hovering over the
+  timeline shows its time above the strip and the picture at that time in the
+  corner of the player; a sideways swipe on a trackpad moves through the time too.
+  Pinch on a trackpad, or hold **Ctrl** (**⌘** on a Mac) and turn the wheel, to
+  zoom; the wheel alone scrolls the page. A red line marks the time now: nothing is
+  recorded after it.
+- Prefer the play point moving along a still timeline? Under **Devices → This
+  device**, set **Playback timeline** to "Moving play point: drag it along".
+- **⏮ ▶ ⏭**: the previous event, play or pause, the next event. At the end of a
+  recording, the next one plays by itself.
+- **0.5× 1× 2× 4× 8×**: the speed. On a phone, one button steps through them.
+- **SD / HD**: switch quality; playback carries on from the same moment. HD may take
+  a few seconds to start: the recorder sends the full-quality recording first.
+- **Picture in picture** keeps the recording playing in a small window. **Save
+  event** saves the event playing as an MP4 (see [Save an event](#save-an-event)).
+  **Download recording** downloads the whole recording it is in. Where the row has
+  no room for their words they show as icons, and on a phone they are under **…**
+  (More).
+- In the corner of the picture: **sound** on or off (recordings start muted), and
+  **full screen**.
+- The buttons above the list (**Person 6**, **Vehicle 3**, …) show only those
+  events, with how many there were. Each camera remembers them in this browser.
+- On a camera that records all the time, most events are motion and nothing more:
+  those are hidden from its first visit on. The dashed **Motion only** button shows
+  them again, and **Hide motion only** hides them again.
+- On a phone, the picture stays at the top while you scroll through the events.
+- From the keyboard: see [Keyboard on the Playback tab](#keyboard-on-the-playback-tab).
+
+What the picture says when there is nothing to play:
+
+- **Reading Tuesday's recordings…** while the day is fetched.
+- **Nothing was recorded on …** for a day with no recordings.
+- A camera with **no recordings to play** (no SD card, no NVR) shows its latest
+  snapshot, and says what to do.
+- A camera whose recordings are kept where Reolink Viewer cannot play them (a battery
+  doorbell's SD card) shows **pictures of its events** instead: one every 5 seconds
+  through each, with **‹** and **›** to step through them and **▶** to show them one
+  a second.
+
+[Troubleshooting](troubleshooting.md#recordings-and-events) explains every message.
+
+### Zoom into the picture
+
+On a recording, and on a camera in full screen, you can zoom in on part of the picture:
+a number plate, a face at the door.
+
+- **On a phone or tablet:** pinch to zoom, and drag with one finger or two to move
+  around. **Double-tap** to zoom in there, and again to come back out.
+- **On a computer:** pinch on a trackpad, or hold **Ctrl** (or **⌘** on a Mac) and turn
+  the mouse wheel. Once zoomed, scrolling moves around the picture, and dragging moves it
+  too. Not zoomed, scrolling over the picture scrolls the page, as anywhere else.
+- **From the keyboard:** **+** and **−** zoom, **0** goes back.
+
+It zooms up to 8×, and never past the picture's edges into the black around it. While
+zoomed, a pill at the top shows how far, with **Reset**. On a recording, the video's own
+controls hide while zoomed (they would be zoomed too): **Reset** brings them back.
+Dragging along the timeline while zoomed shows the same part of each picture.
+
+### Save an event
+
+While an event plays, **Save event** under the player saves it as an MP4: from 10
+seconds before it starts to 10 seconds after it ends, in the quality playing (SD or
+HD). It is downloaded as soon as it is made, named for the camera, the day, the time
+and what was seen: `front-door-20261113-081603-person.mp4`.
+
+- It starts at the picture just before that (a key frame, where a video can start),
+  so it may hold a second or two more. Nothing is re-encoded: it is the recording's
+  own video and sound.
+- It takes as long as the recording takes to copy that far from the recorder: at
+  once if it is already copied, often a few seconds, longer for HD deep in a long
+  recording. The button says **Saving event…** meanwhile.
+- Once saved, the button becomes **Event saved**, with the file's size: click it to
+  download it again within the next 15 minutes.
+- A clip stays within its recording: an event at the very start or end of one gets
+  what that recording holds.
+- How much it keeps before and after: **Settings → Devices & services → Reolink
+  Viewer → Configure → Saved clips → Clip lead-in / Clip lead-out** (0 to 120
+  seconds).
+
+### Starting deep in a recording
+
+A recording that has not been played lately is copied from the recorder as it plays,
+from its start. Jumping 45 minutes into an hour-long recording would therefore wait
+until the copy reaches that point: 7 to 13 seconds on an NVR. Instead, the recorder
+is asked for that moment directly, over the Reolink app's own protocol, so the first
+picture shows in about a second. It is on by default, and can be turned off (no
+restart is needed):
+
+**Settings → Devices & services → Reolink Viewer → Configure → Advanced → Faster
+seeking in recordings.**
+
+- A recorder or camera that does not take the protocol is found out at its first
+  deep start, and left alone for six hours: its starts wait for the copy, as with the
+  option off. **Details** says "not supported by this device" and why.
+
+- It is used only for a start or a jump well past what is already copied (more than
+  30 seconds). Everything else plays as before.
+- The recording is then copied in two pieces: up to that moment as before, the
+  rest from the recorder's answer, so nothing is fetched twice. Downloading the
+  recording, saving an event, or the file player, fetches the rest of the copy
+  first.
+- Speeds, pausing and jumping work as usual. Jumping back before that moment plays
+  from the copy.
+- While it is in use, the recorder counts one more signed-in user, for about 30
+  seconds after the last such start.
+- It needs a stream on the recorder: with none free, it takes the copy's (the copy
+  goes on after it), so a start costs the recorder one stream.
+- On any failure, the start waits for the copy, as without the option.
+
+The playback check's deep-start rows and **Details** under the player say what served
+a start: "Reolink protocol cut" or the download.
 
 ## Events
 
@@ -266,14 +402,14 @@ board.
 - Tap a row to play its recording.
 
 A battery doorbell that keeps its recordings on its own SD card lists its events
-too, while it runs on wired power, and its recordings play in its **Playback** tab like
+too, while it runs on wired power, and its recordings play on the **Playback** tab like
 any other camera's. Reolink Viewer fetches each one from the doorbell's SD card over
 Home Assistant's own connection to it; this needs Home Assistant 2026.11.2 or later.
 The doorbell sends one recording at a time: the one you pick goes first, and the panel
 says when it waits for another to finish.
 The doorbell records in H.265 only, in its full size: Safari plays it, and so does Chrome
 on a computer or tablet that decodes H.265. A browser that cannot says so. On an older
-Home Assistant, its Playback tab shows pictures from each event (one every 5 seconds)
+Home Assistant, the Playback tab shows pictures from each event (one every 5 seconds)
 instead; play the recordings themselves in the Reolink app.
 
 ## Devices
@@ -472,8 +608,9 @@ How a camera plays on the phone or computer you are using. Each device keeps its
 ## A camera's page
 
 Tap a camera in the **Devices** list, or a tile on the board, to open its page. It has
-four tabs: **Overview**, **Live**, **Playback** and **Settings**. An NVR's page lists
-its cameras and its own details and settings.
+three tabs: **Overview**, **Live** and **Settings**, and a **Recordings** link beside
+its name that opens it on the [Playback](#playback) tab. An NVR's page lists its
+cameras and its own details and settings.
 
 ### Overview
 
@@ -490,114 +627,6 @@ A box warns when an SD card or hard disk is not ready to record.
 
 The camera live, larger, with its [controls](#the-cameras-controls) and the
 [Keep warm](#keep-warm) switch.
-
-### Playback
-
-![A camera's Playback tab: the player, the day's timeline and its events](images/playback.jpg)
-
-The camera's recordings, from its NVR or its own SD card.
-
-- **Pick a day** in the calendar (a dot marks each day with recordings), or with
-  **‹** and **›** under the player.
-- **Pick an event** in the list beside it, or **click the timeline** at any time, to
-  play from there. The large clock shows the time playing.
-- The **timeline** shows the day's recordings as a band, and each event as a mark.
-  The play point stays in the middle, and the timeline moves under it as the video
-  plays. **−** and **+** zoom from the whole day to 5 minutes, around the play point.
-  Drag the timeline left or right to look through the recording: the video pauses
-  and the picture at the play point shows, with its time in the corner. Let go, and
-  it plays from that picture. Click an event's mark, or any time on the timeline, to
-  play from there. On a computer, hovering over the timeline shows the picture at
-  that time, and a sideways swipe on a trackpad moves through the time too.
-- Prefer the play point moving along a still timeline? Under **Devices → This
-  device**, set **Playback timeline** to "Moving play point: drag it along".
-- **⏮ ▶ ⏭**: the previous event, play or pause, the next event. At the end of a
-  recording, the next one plays by itself.
-- **SD / HD**: switch quality; playback carries on from the same moment. HD may take
-  a few seconds to start: the recorder sends the full-quality recording first.
-- **Speed**: from half speed to 8 times.
-- The buttons under the timeline (**Person 6**, **Vehicle 3**, …) show only those
-  events, with how many there were. Each camera remembers them in this browser.
-- On a camera that records all the time, most events are motion and nothing more:
-  those are hidden from its first visit on. The dashed **Motion only** button shows
-  them again, and **Hide motion only** hides them again.
-- **Picture in picture** keeps the recording playing in a small window.
-- **Save event** saves the event playing as an MP4 (see
-  [Save an event](#save-an-event)). **Download recording** downloads the whole
-  recording it is in.
-
-A camera with no recordings to play says why, and what to do.
-
-#### Zoom into the picture
-
-On a recording, and on a camera in full screen, you can zoom in on part of the picture:
-a number plate, a face at the door.
-
-- **On a phone or tablet:** pinch to zoom, and drag with one finger or two to move
-  around. **Double-tap** to zoom in there, and again to come back out.
-- **On a computer:** pinch on a trackpad, or hold **Ctrl** (or **⌘** on a Mac) and turn
-  the mouse wheel. Once zoomed, scrolling moves around the picture, and dragging moves it
-  too. Not zoomed, scrolling over the picture scrolls the page, as anywhere else.
-- **From the keyboard:** **+** and **−** zoom, **0** goes back.
-
-It zooms up to 8×, and never past the picture's edges into the black around it. While
-zoomed, a pill at the top shows how far, with **Reset**. On a recording, the video's own
-controls hide while zoomed (they would be zoomed too): **Reset** brings them back.
-Dragging along the timeline while zoomed shows the same part of each picture.
-
-#### Save an event
-
-While an event plays, **Save event** under the player saves it as an MP4: from 10
-seconds before it starts to 10 seconds after it ends, in the quality playing (SD or
-HD). It is downloaded as soon as it is made, named for the camera, the day, the time
-and what was seen: `front-door-20261113-081603-person.mp4`.
-
-- It starts at the picture just before that (a key frame, where a video can start),
-  so it may hold a second or two more. Nothing is re-encoded: it is the recording's
-  own video and sound.
-- It takes as long as the recording takes to copy that far from the recorder: at
-  once if it is already copied, often a few seconds, longer for HD deep in a long
-  recording. The button says **Saving event…** meanwhile.
-- Once saved, the button becomes **Event saved**, with the file's size: click it to
-  download it again within the next 15 minutes.
-- A clip stays within its recording: an event at the very start or end of one gets
-  what that recording holds.
-- How much it keeps before and after: **Settings → Devices & services → Reolink
-  Viewer → Configure → Saved clips → Clip lead-in / Clip lead-out** (0 to 120
-  seconds).
-
-#### Starting deep in a recording
-
-A recording that has not been played lately is copied from the recorder as it plays,
-from its start. Jumping 45 minutes into an hour-long recording would therefore wait
-until the copy reaches that point: 7 to 13 seconds on an NVR. Instead, the recorder
-is asked for that moment directly, over the Reolink app's own protocol, so the first
-picture shows in about a second. It is on by default, and can be turned off (no
-restart is needed):
-
-**Settings → Devices & services → Reolink Viewer → Configure → Advanced → Faster
-seeking in recordings.**
-
-- A recorder or camera that does not take the protocol is found out at its first
-  deep start, and left alone for six hours: its starts wait for the copy, as with the
-  option off. **Details** says "not supported by this device" and why.
-
-- It is used only for a start or a jump well past what is already copied (more than
-  30 seconds). Everything else plays as before.
-- The recording is then copied in two pieces: up to that moment as before, the
-  rest from the recorder's answer, so nothing is fetched twice. Downloading the
-  recording, saving an event, or the file player, fetches the rest of the copy
-  first.
-- Speeds, pausing and jumping work as usual. Jumping back before that moment plays
-  from the copy.
-- While it is in use, the recorder counts one more signed-in user, for about 30
-  seconds after the last such start.
-- It needs a stream on the recorder: with none free, it takes the copy's (the copy
-  goes on after it), so a start costs the recorder one stream.
-- On any failure, the start waits for the copy, as without the option.
-
-The playback check's deep-start rows and **Details** under the player say what served
-a start: "Reolink protocol cut" or the download.
 
 ### Settings
 
@@ -731,7 +760,7 @@ ring_full_screen: 30 # a doorbell: seconds full screen when it rings (0: not)
 
 Home Assistant's own cards (**Picture entity**, **Picture glance**), the Advanced
 Camera Card and the Home Assistant app's camera views play a camera entity. Reolink
-Viewer can add one per camera, "Front Door Reolink Viewer" on the camera's own device
+Viewer can add one per camera, "Front Door Fast live view" on the camera's own device
 page, for those cards to use instead of the Reolink integration's own:
 
 - **Its picture** is the camera's last picture, which Reolink Viewer keeps, so it
@@ -750,8 +779,9 @@ They are an option, off to start with. To turn them on:
    **Configure**.
 2. Under **Dashboards**, turn on **Camera entities for other cards** and choose
    **Submit**. They are added at once.
-3. In the card, choose the camera ending in "Reolink Viewer", for instance
-   `camera.front_door_reolink_viewer`.
+3. In the card, choose the camera ending in "Fast live view", for instance
+   `camera.front_door_fast_live_view`. One added before version 0.78.0 keeps its
+   entity ID, `camera.front_door_reolink_viewer`.
 
 Turning the option off removes them again. To hide only some, disable those
 entities in Home Assistant as usual.
@@ -801,7 +831,8 @@ Run it on each device you use, at home and away, and compare. Each run is saved
 
 ### The playback check
 
-**A camera's Playback tab → Details and playback check → Run playback check.** How
+On the **Playback** tab, at the foot of the page: **Details and playback check → Run
+playback check.** How
 well recordings play on this device: how fast they start, seek and change speed, and,
 if you tick them, switching to HD and back, and playing on for a few minutes.
 
@@ -845,11 +876,26 @@ Everything works from the keyboard, and with a screen reader.
   **+** and **−** zoom.
 - **The calendar**: the arrow keys move by day and week, **Home** and **End** to the
   week's start and end, **Page Up** and **Page Down** by month.
-- **A camera's tabs**: **←** and **→** move between Overview, Live, Playback and
-  Settings.
+- **A camera's tabs**: **←** and **→** move between Overview, Live and Settings.
+- **The camera picker** (Playback): the arrow keys move between cameras, **Enter** or
+  **Space** chooses one.
 - **Esc** leaves full screen and closes questions such as the siren's.
 - **The picture** (a recording, or a camera in full screen): **+** and **−** zoom into
   it, **0** goes back.
+
+### Keyboard on the Playback tab
+
+With the focus anywhere on the Playback tab (but not in the timeline or the
+calendar, which have their own keys):
+
+| Key | What it does |
+| --- | --- |
+| **Space** or **K** | Play or pause (on a focused button, Space presses the button) |
+| **←** and **→** | Back or on 10 seconds |
+| **,** and **.** | The previous or next event |
+| **F** | Full screen, and back |
+| **M** | Sound on or off |
+| **1** to **9** | The camera with that number on the Live board |
 
 When your device asks for less motion, the panel stops its fades and movement.
 

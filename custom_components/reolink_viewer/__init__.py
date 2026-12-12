@@ -214,8 +214,9 @@ async def _async_options_updated(
 async def async_remove_entry(
     hass: HomeAssistant, entry: ReolinkViewerConfigEntry
 ) -> None:
-    """Delete the detection journal: removing Reolink Viewer removes it."""
+    """Delete the detection journal and the repair issues with Reolink Viewer."""
     await hass.async_add_executor_job(delete_journal, journal_path(hass))
+    issues.async_clear(hass)
 
 
 async def async_unload_entry(

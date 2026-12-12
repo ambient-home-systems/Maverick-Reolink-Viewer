@@ -48,7 +48,11 @@ async def async_setup_entry(
     @callback
     def discover() -> None:
         if not data.compat_ok:
-            return  # degraded mode: none, until a Reolink entry loads that works
+            # Degraded mode: no new ones, and those there are cannot keep
+            # anything warm until a Reolink entry loads that works.
+            for switch in switches.values():
+                switch.set_present(False)
+            return
         sources = devices.async_image_sources(hass)
         on = default_warm(sources, data.scheduler)
         new = []

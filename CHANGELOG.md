@@ -3,6 +3,50 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.78.0
+
+**Playback gets a tab of its own.** Watching recordings was three taps deep
+(Devices → a camera → Playback). It is now in the band, beside Live, and it has been
+redrawn to match the rest of the panel.
+
+- **The Playback tab.** The band reads **Live · Playback · Events · Devices**. Pick a
+  camera at the top of the tab by its number and name, as on the Live board; Playback
+  opens on the camera you watched last. A camera's page no longer has a Playback tab:
+  a **Recordings** link beside its name opens it here. Old bookmarks and dashboard
+  links to a camera's Playback still open the right camera and moment.
+- **The recording sits on the same ink board as Live**, with the camera's number, its
+  name, **sound** and **full screen** in the corners, and no browser controls over
+  it. Before it plays, the board shows the chosen event's picture and what it was,
+  with a large play button. On a phone the picture stays at the top while you scroll
+  through the events.
+- **One row of controls**: previous, play, next; the speeds; SD and HD; picture in
+  picture, save event and download. On a phone the speed is one button, and the rest
+  are under **More**.
+- **Keyboard shortcuts**: Space or K plays and pauses, ← and → move 10 seconds,
+  comma and full stop go to the previous and next event, F is full screen, M is the
+  sound, and 1 to 9 choose a camera by its number.
+- **A clearer timeline**: taller, with lanes for recordings and events, larger event
+  marks with their pictograms, the time now labelled in red (nothing can be chosen
+  after it), and a playhead you can see on any recording. Zoom with **−** and **+** at
+  its right, a pinch, or Ctrl (⌘ on a Mac) and the mouse wheel; the wheel alone now
+  scrolls the page.
+- **The day's events read like the Timetable**: the same rows, the time now in red
+  above them, and events you have not opened yet in red with **New**. Opening one
+  here marks it seen, as on the Timetable.
+- **Every state says what is true, on the picture**: a day being read, a day with
+  nothing recorded, a day that could not be read (with **Try again**), a recording
+  that would not start, and a camera with no recordings (over its latest snapshot).
+  A failed start is no longer reported twice.
+- **A doorbell whose recordings cannot be played here** shows the pictures of its
+  events in the same layout as Playback.
+- On a phone every control is large enough for a finger, and the Tab key follows
+  the page's order at every width.
+- **The camera entities for other cards are now "Fast live view"** ("Front Door
+  Fast live view"). Ones you already have keep their entity IDs; a new one gets an
+  entity ID ending in `_fast_live_view`.
+- The keep-warm switches and the fast live view cameras show as unavailable while
+  Reolink Viewer cannot reach the cameras, and come back with them.
+
 ## 0.77.0
 
 **A tidier Reolink Viewer.** This release clears out what was left over from building

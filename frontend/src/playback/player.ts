@@ -1,6 +1,10 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 
+import { enterFullScreen, exitFullScreen, type FullHow } from "../full-screen";
+import { icon } from "../icons";
+import type { Explained } from "../live/explain";
 import { enterPip, exitPip, inPip, movePip } from "../pip";
+import { boardChromeStyles, boardNumberStyles } from "../styles";
 import { ZoomController, zoomLabel, zoomStyles } from "../zoom";
 import { MseFeeder, MseUnsupported, type FeederStats, type MseSource, type NudgeDetail } from "./mse-feeder";
 
@@ -41,6 +45,18 @@ export interface PlayerErrorDetail {
   fallback: boolean;
 }
 
+/** The picture shown before a recording plays: the chosen event's, with what it is. */
+export interface PlayerPoster {
+  url?: string | undefined;
+  /** "20:58 Person · Doorbell · 1:25". */
+  caption: string;
+}
+
+/** The chrome over a playing picture fades after this long without the pointer moving. */
+export const CHROME_IDLE_MS = 3_000;
+/** A tap waits this long for a second one (a double tap zooms): then it plays or pauses. */
+const TAP_WAIT_MS = 300;
+
 /** The speeds offered (playbackRate). */
 export const RATES = [0.5, 1, 2, 4, 8] as const;
 
@@ -73,6 +89,14 @@ export class RvPlayer extends LitElement {
     muted: { type: Boolean },
     rate: { type: Number },
     note: { attribute: false },
+    message: { attribute: false },
+    cameraName: { attribute: false },
+    number: { attribute: false },
+    poster: { attribute: false },
+    starting: { attribute: false },
+    _shown: { state: true },
+    _chrome: { state: true },
+    _full: { state: true },
     _active: { state: true },
     _paused: { state: true },
     _waiting: { state: true },
@@ -85,6 +109,11 @@ export class RvPlayer extends LitElement {
   declare rate: number;
   /** Shown over the video while it waits (e.g. download progress). */
   declare note: string | undefined;
+  /**
+   * What the board says in place of the picture (a day being read, nothing
+   * recorded, a start that failed): over the board, as a tile says it.
+   */
+  declare message: Explained | undefined;
   declare _active: 0 | 1;
   declare _paused: boolean;
   declare _waiting: boolean;
@@ -92,6 +121,25 @@ export class RvPlayer extends LitElement {
   declare _started: boolean;
   /** One of its videos is in picture-in-picture. */
   declare _pip: boolean;
+  /** The camera's name, at the foot of the picture. */
+  declare cameraName: string;
+  /** Its number on the board, top left. */
+  declare number: number | undefined;
+  /** The chosen event's picture, until a recording shows its first frame. */
+  declare poster: PlayerPoster | undefined;
+  /** A start is on its way (the page asks for the recording): "Starting". */
+  declare starting: boolean;
+  /** The video on screen has shown a frame since its start (it fades in then). */
+  declare _shown: boolean;
+  /** The chrome over the picture shows (it fades while playing, untouched). */
+  declare _chrome: boolean;
+  /** Full screen (the browser's, or the window filled). */
+  declare _full: boolean;
+  private _fullHow: FullHow = "none";
+  private _chromeTimer: ReturnType<typeof setTimeout> | undefined;
+  private _tapTimer: ReturnType<typeof setTimeout> | undefined;
+  /** The kind of pointer of the last press on the picture (a touch's double tap zooms). */
+  private _pointerType = "mouse";
 
   private _items: [PlayItem | undefined, PlayItem | undefined] = [undefined, undefined];
   private _keys: [string | undefined, string | undefined] = [undefined, undefined];
@@ -103,11 +151,7 @@ export class RvPlayer extends LitElement {
   private _pendingOffset: [number, number] = [0, 0];
   /** The last play() the browser refused or cut short. */
   private _refusal: PlayRefusal | undefined;
-  /**
-   * Zoom into the picture. While zoomed the video's own
-   * controls are hidden (the transform would scale them too): the pill's Reset,
-   * or 0, brings them back.
-   */
+  /** Zoom into the picture: the label's Reset, or 0, brings it back. */
   private readonly _zoom = new ZoomController(this, {
     enabled: () => this._started,
     content: () => {
@@ -115,9 +159,9 @@ export class RvPlayer extends LitElement {
       return video?.videoWidth ? { w: video.videoWidth, h: video.videoHeight } : undefined;
     },
     onReset: () => {
-      // Back to the video (its controls), where the keyboard was.
+      // Reset pressed and gone: the keyboard back on the picture.
       void this.updateComplete.then(() => {
-        if (this.shadowRoot?.activeElement === null) this._video(this._active)?.focus();
+        if (this.shadowRoot?.activeElement === null) this.renderRoot.querySelector<HTMLElement>(".frame")?.focus();
       });
     },
   });
@@ -131,11 +175,125 @@ export class RvPlayer extends LitElement {
     this._waiting = false;
     this._started = false;
     this._pip = false;
+    this.cameraName = "";
+    this.starting = false;
+    this._shown = false;
+    this._chrome = true;
+    this._full = false;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    document.addEventListener("fullscreenchange", this._onFullscreenChange);
+    document.addEventListener("keydown", this._onDocumentKey);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    document.removeEventListener("fullscreenchange", this._onFullscreenChange);
+    document.removeEventListener("keydown", this._onDocumentKey);
+    clearTimeout(this._chromeTimer);
+    clearTimeout(this._tapTimer);
+    this.exitFull();
     for (const slot of [0, 1] as const) void exitPip(this._video(slot)).catch(() => undefined);
+  }
+
+  /** Whether the picture fills the screen. */
+  get full(): boolean {
+    return this._full;
+  }
+
+  /** Fill the screen with the picture and its chrome, or come back. */
+  toggleFull(): void {
+    if (this._full) this.exitFull();
+    else this.enterFull();
+  }
+
+  enterFull(): void {
+    if (this._full) return;
+    this._full = true;
+    void enterFullScreen(this, () => this._full).then((how) => {
+      if (this._full) this._fullHow = how;
+      else exitFullScreen(this, how); // left again before it was done
+    });
+  }
+
+  exitFull(): void {
+    if (!this._full) return;
+    this._full = false;
+    exitFullScreen(this, this._fullHow);
+    this._fullHow = "none";
+  }
+
+  /** Sound on or off (a recording starts muted until Sound is pressed). */
+  toggleSound(): void {
+    this.muted = !this.muted;
+    const video = this._video(this._active);
+    // Pressed: the browser lets the sound play (a press is a user's gesture).
+    if (video && !this.muted) video.muted = false;
+  }
+
+  private readonly _onFullscreenChange = (): void => {
+    // The browser left full screen (Esc, its own button): so does the player.
+    if (this._fullHow === "native" && !document.fullscreenElement) {
+      this._fullHow = "none";
+      this.exitFull();
+    }
+  };
+
+  private readonly _onDocumentKey = (e: KeyboardEvent): void => {
+    // Filling the window: Esc leaves (the browser's full screen handles its own).
+    if (e.key === "Escape" && this._full && this._fullHow !== "native") this.exitFull();
+  };
+
+  /** The chrome shows, and fades again after a while if the recording plays. */
+  private _wake(): void {
+    this._chrome = true;
+    clearTimeout(this._chromeTimer);
+    if (!this._started || this._paused) return;
+    this._chromeTimer = setTimeout(() => {
+      const within = this.shadowRoot?.activeElement;
+      if (!this._paused && !within) this._chrome = false;
+    }, CHROME_IDLE_MS);
+  }
+
+  /** A press on the picture: plays or pauses (or asks for a start); a gesture of the zoom is not one. */
+  private _onClick(e: MouseEvent): void {
+    if (this._onControl(e) || this._zoom.gestured) return;
+    clearTimeout(this._tapTimer);
+    if (this._pointerType === "touch") {
+      // A second tap soon is a double tap (the zoom's): the first does nothing then.
+      if (this._tapTimer !== undefined) {
+        this._tapTimer = undefined;
+        return;
+      }
+      this._tapTimer = setTimeout(() => {
+        this._tapTimer = undefined;
+        this._togglePlay();
+      }, TAP_WAIT_MS);
+      return;
+    }
+    this._togglePlay();
+  }
+
+  private _onDoubleClick(e: MouseEvent): void {
+    // A touch's double tap zooms; a mouse's goes full screen.
+    if (this._pointerType === "touch" || this._onControl(e)) return;
+    this.toggleFull();
+  }
+
+  /** Whether a press is on one of the chrome's controls (they take their own). */
+  private _onControl(e: Event): boolean {
+    return e.composedPath().some((node) => node instanceof HTMLElement && (node.tagName === "BUTTON" || node.tagName === "A"));
+  }
+
+  private _togglePlay(): void {
+    if (!this.current) {
+      this._emit("rv-play-request", {});
+      return;
+    }
+    if (this._video(this._active)?.paused) this.resume();
+    else this.pause();
   }
 
   /** Whether the recording plays in picture-in-picture. */
@@ -171,14 +329,14 @@ export class RvPlayer extends LitElement {
   }
 
   protected override updated(changed: Map<string, unknown>): void {
+    if (changed.has("_paused") || changed.has("_started")) {
+      this._wake();
+      if (changed.has("_paused")) this._emit("rv-paused", { paused: this._paused });
+    }
     if (changed.has("rate")) {
       for (const slot of [0, 1] as const) this._applyRate(this._video(slot));
     }
     this._zoom.bind(this.renderRoot.querySelector<HTMLElement>(".frame"), this.renderRoot.querySelector<HTMLElement>(".zoom"));
-    // Zoomed from the keyboard on the video: its controls are gone, so the keyboard goes to Reset.
-    if (this._zoom.zoomed && this.shadowRoot?.activeElement instanceof HTMLVideoElement) {
-      this.renderRoot.querySelector<HTMLButtonElement>(".zoom-pill button")?.focus();
-    }
   }
 
   /** Whether the picture is zoomed in. */
@@ -285,6 +443,7 @@ export class RvPlayer extends LitElement {
       this._seekTo(video, offsetMs);
     } else {
       // A new source, even of the same recording (e.g. after its URL expired).
+      this._shown = false;
       this._setItem(slot, item);
       this._load(slot, video, item, offsetMs);
     }
@@ -393,6 +552,7 @@ export class RvPlayer extends LitElement {
     }
     this._paused = true;
     this._waiting = false;
+    this._shown = false;
   }
 
   /** Put a recording in a slot; the one it replaces is released. */
@@ -465,6 +625,13 @@ export class RvPlayer extends LitElement {
       this._noteRefusal(err);
       // Autoplay refusals are not errors: the user can press play.
       if (err instanceof DOMException && err.name === "NotAllowedError") {
+        if (!video.muted) {
+          // Sound needs a recent press: started muted instead (Sound brings it back).
+          this.muted = true;
+          video.muted = true;
+          this._start(video);
+          return;
+        }
         this._paused = true;
         return;
       }
@@ -507,6 +674,7 @@ export class RvPlayer extends LitElement {
     if (slot !== this._active) return;
     this._paused = false;
     this._waiting = false;
+    this._shown = true;
     const item = this.current;
     if (!item) return;
     const now = performance.now();
@@ -524,6 +692,8 @@ export class RvPlayer extends LitElement {
   private _onSeeked(slot: 0 | 1): void {
     if (slot !== this._active) return;
     this._waiting = false;
+    // A frame at the position asked for (a start that the browser would not play shows it, paused).
+    this._shown = true;
     const item = this.current;
     if (!this._firstOnSeeked || this._requestedAt === undefined || !item) return;
     const detail: FirstFrameDetail = { segmentId: item.segmentId, ms: performance.now() - this._requestedAt };
@@ -575,10 +745,10 @@ export class RvPlayer extends LitElement {
   private _renderVideo(slot: 0 | 1): TemplateResult {
     return html`<video
       data-slot=${slot}
-      class=${slot === this._active ? "active" : "hidden"}
+      class=${slot === this._active ? `active ${this._shown ? "shown" : ""}` : "hidden"}
+      aria-label=${`${this.cameraName || "Camera"} recording`}
       playsinline
       .muted=${this.muted}
-      ?controls=${slot === this._active && this._started && !this._zoom.zoomed}
       preload="auto"
       @loadedmetadata=${(e: Event) => {
         this._onMetadata(slot, e);
@@ -614,17 +784,105 @@ export class RvPlayer extends LitElement {
     ></video>`;
   }
 
+  /** "Starting", "Paused", else nothing (playing says itself). */
+  private get _stateLabel(): string | undefined {
+    if (this.starting || (this._started && !this._shown && this._requestedAt !== undefined)) return "Starting";
+    if (this._started && this._paused && this.current) return "Paused";
+    return undefined;
+  }
+
   protected override render(): TemplateResult {
     const note = this._waiting || (this._requestedAt !== undefined && this.note) ? this.note : undefined;
     const zoomed = this._zoom.zoomed;
-    return html`<div class="frame ${zoomed ? "zoomed" : ""}">
-      <div class="zoom">${this._renderVideo(0)}${this._renderVideo(1)}</div>
+    const poster = this.poster;
+    // The chosen event's picture until the video has a frame (never an empty slab).
+    const posterShown = poster?.url !== undefined && !this._shown;
+    const idle = !this._started && !this.starting;
+    const state = this._stateLabel;
+    const name = this.cameraName || "Camera";
+    return html`<div
+      class="frame ${zoomed ? "zoomed" : ""} ${this._chrome ? "" : "quiet"}"
+      tabindex="0"
+      role="group"
+      aria-label=${`${name}: the recording`}
+      @pointermove=${() => {
+        this._wake();
+      }}
+      @pointerdown=${(e: PointerEvent) => {
+        this._pointerType = e.pointerType;
+        this._wake();
+      }}
+      @focusin=${() => {
+        this._wake();
+      }}
+      @click=${(e: MouseEvent) => {
+        this._onClick(e);
+      }}
+      @dblclick=${(e: MouseEvent) => {
+        this._onDoubleClick(e);
+      }}
+    >
+      <div class="zoom">
+        ${posterShown ? html`<img class="poster" src=${poster.url ?? ""} alt="" />` : nothing}
+        ${this._renderVideo(0)}${this._renderVideo(1)}
+      </div>
       <slot name="over"></slot>
+      <div class="message ${this.message ? "on" : ""}" role="status">${this.message
+        ? html`<span class="what">${this.message.text}</span>${this.message.advice
+            ? html`<span class="small">${this.message.advice}</span>`
+            : nothing}`
+        : nothing}</div>
+      ${idle && !this.message
+        ? poster
+          ? html`<div class="idle">
+              <button
+                class="big-play"
+                aria-label=${`Play ${poster.caption}`}
+                title="Play"
+                @click=${() => {
+                  this._emit("rv-play-request", {});
+                }}
+              >
+                ${icon("play")}
+              </button>
+              <p class="caption">${poster.caption}</p>
+            </div>`
+          : html`<p class="empty">Pick an event or a time on the timeline to play it.</p>`
+        : nothing}
+      <div class="chrome">
+        ${this.number !== undefined ? html`<span class="num board-num" aria-hidden="true">${this.number}</span>` : nothing}
+        <span class="state ${state ? "" : "none"}" role="status">${state ?? ""}</span>
+        <div class="label"><span class="name">${name}</span></div>
+        <div class="buttons">
+          <button
+            class="corner-button"
+            aria-label=${this.muted ? "Sound on" : "Sound off"}
+            aria-pressed=${this.muted ? "false" : "true"}
+            title=${this.muted ? "Sound on" : "Sound off"}
+            @click=${() => {
+              this.toggleSound();
+            }}
+          >
+            ${icon(this.muted ? "soundOff" : "sound")}
+          </button>
+          <button
+            class="corner-button"
+            aria-label=${this._full ? "Exit full screen" : "Full screen"}
+            title=${this._full ? "Exit full screen" : "Full screen"}
+            @click=${() => {
+              this.toggleFull();
+            }}
+          >
+            ${icon(this._full ? "exitFull" : "enterFull")}
+          </button>
+        </div>
+      </div>
       ${zoomed
         ? html`<div class="zoom-pill" role="status">
             ${zoomLabel(this._zoom.zoom)}
             <button
               aria-label="Reset zoom"
+              title="Reset zoom"
               @click=${() => {
                 this._zoom.reset();
               }}
@@ -633,57 +891,225 @@ export class RvPlayer extends LitElement {
             </button>
           </div>`
         : nothing}
-      ${note ? html`<div class="note" role="status">${note}</div>` : nothing}
-      ${this._started ? nothing : html`<p class="empty">Pick an event or a time on the timeline to play it.</p>`}
+      ${note ? html`<div class="note" role="status">${noteLines(note)}</div>` : nothing}
     </div>`;
   }
 
   static override styles = [
+    boardNumberStyles,
+    boardChromeStyles,
     zoomStyles,
     css`
       :host {
         display: block;
+        container-type: inline-size;
+      }
+      /* Full screen: the browser's (its own styles fill the screen), or the window from the top layer. */
+      :host(:popover-open) {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: var(--rv-board);
+      }
+      :host(:fullscreen) .frame,
+      :host(:popover-open) .frame {
+        height: 100%;
+        aspect-ratio: auto;
       }
       .frame {
         position: relative;
         width: 100%;
         aspect-ratio: 16 / 9;
-        background: var(--rv-board, #000);
+        background: var(--rv-board);
+        color: var(--rv-on-board);
         overflow: hidden;
         /* A pinch is ours (zoom); a one-finger scroll stays the page's. */
         touch-action: pan-x pan-y;
+        cursor: pointer;
+      }
+      /* The shared focus ring, on ink: every control here sits on the board. */
+      button:focus-visible {
+        outline: 2px solid var(--rv-on-board);
+        outline-offset: 2px;
+      }
+      .frame:focus-visible {
+        outline: 2px solid var(--rv-on-board);
+        outline-offset: -4px;
       }
       /* Zoomed: a finger or the pointer moves the picture. */
       .frame.zoomed {
         touch-action: none;
         cursor: grab;
       }
+      .frame.quiet {
+        cursor: none;
+      }
       .zoom {
         position: absolute;
         inset: 0;
       }
-      video {
+      video,
+      .poster {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
         object-fit: contain;
-        background: var(--rv-board, #000);
       }
+      video {
+        background: var(--rv-board);
+      }
+      /* The video on screen fades in over the event's picture at its first frame. */
+      video.active {
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      video.active.shown {
+        opacity: 1;
+      }
+      /* The hidden buffer stays laid out (some browsers do not load hidden video). */
+      video.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      /* The chrome: number, state, name and buttons, as a live tile has them. */
+      .chrome {
+        transition: opacity 0.3s;
+      }
+      .quiet .chrome {
+        opacity: 0;
+      }
+      .num {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        z-index: 2;
+        pointer-events: none;
+      }
+      .state {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 2;
+        pointer-events: none;
+      }
+      .state.none {
+        display: none;
+      }
+      .label {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1;
+        padding-right: 96px;
+      }
+      .buttons {
+        position: absolute;
+        right: 6px;
+        bottom: 6px;
+        z-index: 2;
+        display: flex;
+        gap: 8px;
+      }
+      /* Idle: the chosen event's picture, what it is, and Play. */
+      .idle {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        pointer-events: none;
+      }
+      .big-play {
+        width: 56px;
+        height: 44px;
+        min-height: 0;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        border: none;
+        border-radius: 2px;
+        background: var(--rv-on-board);
+        color: var(--rv-board);
+        pointer-events: auto;
+      }
+      .big-play:hover:not(:disabled) {
+        background: var(--rv-on-board);
+        opacity: 0.88;
+      }
+      .big-play:focus-visible {
+        outline: 2px solid var(--rv-on-board);
+        outline-offset: 3px;
+      }
+      .big-play svg {
+        width: 26px;
+        height: 26px;
+      }
+      .caption {
+        margin: 0;
+        padding: 3px 8px;
+        background: var(--rv-board-veil);
+        font-family: var(--rv-font-cond);
+        font-size: 17px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      /* What the player waits for (the recorder's download): two lines, as a tile says it. */
       .note {
         position: absolute;
         left: 50%;
-        bottom: 48px;
-        transform: translateX(-50%);
-        max-width: calc(100% - 32px);
-        padding: 6px 12px;
-        background: rgba(17, 20, 24, 0.82);
-        color: var(--rv-on-board, #fff);
-        font-family: var(--rv-font, sans-serif);
-        font-size: 14px;
-        font-weight: 500;
+        top: 50%;
+        z-index: 2;
+        transform: translate(-50%, -50%);
+        max-width: calc(100% - 40px);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 8px 14px;
+        background: var(--rv-board-scrim);
         text-align: center;
         pointer-events: none;
+      }
+      /* What the board says in place of the picture: the same two lines, kept. */
+      .message {
+        display: none;
+      }
+      .message.on {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        z-index: 2;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: calc(100% - 40px);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 8px 14px;
+        background: var(--rv-board-scrim);
+        text-align: center;
+        pointer-events: none;
+      }
+      .note .what,
+      .message .what {
+        font-family: var(--rv-font-cond);
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .message .small,
+      .note .small {
+        color: var(--rv-on-board-muted);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
       }
       .empty {
         position: absolute;
@@ -691,11 +1117,11 @@ export class RvPlayer extends LitElement {
         margin: 0;
         display: grid;
         place-items: center;
-        padding: 16px;
-        color: var(--rv-on-board-muted, #a9b0c4);
-        font-family: var(--rv-font, sans-serif);
+        padding: 20px;
+        color: var(--rv-on-board-muted);
         font-size: 15px;
         text-align: center;
+        pointer-events: none;
       }
       /* What a scrub shows over the video (rv-scrub-picture): over the
          zoomed layer, not in it, its picture zoomed by ZOOM_VAR and its time not. */
@@ -703,13 +1129,31 @@ export class RvPlayer extends LitElement {
         position: absolute;
         inset: 0;
       }
-      /* The hidden buffer stays laid out (some browsers do not load hidden video). */
-      video.hidden {
-        opacity: 0;
-        pointer-events: none;
+      @container (max-width: 600px) {
+        .corner-button {
+          width: 44px;
+          height: 44px;
+          padding: 11px;
+        }
+        .label {
+          padding-right: 108px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        video.active,
+        .chrome {
+          transition: none;
+        }
       }
     `,
   ];
+}
+
+/** A note over the picture in two lines: what happens, then its detail ("…: 12 of 40 s"). */
+export function noteLines(note: string): TemplateResult {
+  const at = note.indexOf(": ");
+  if (at < 0) return html`<span class="what">${note}</span>`;
+  return html`<span class="what">${note.slice(0, at)}</span><span class="small">${note.slice(at + 2)}</span>`;
 }
 
 if (!customElements.get("rv-player")) {

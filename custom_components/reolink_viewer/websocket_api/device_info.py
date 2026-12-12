@@ -1,4 +1,4 @@
-"""Websocket commands: status, devices, a device, factory values, the catalog."""
+"""Websocket commands: devices, a device, factory values, the catalog."""
 
 from collections.abc import Callable
 import logging
@@ -16,29 +16,6 @@ from homeassistant.loader import async_get_loaded_integration
 from .common import ERR_NOT_LOADED, _loaded_entry
 
 _LOGGER = logging.getLogger(__name__)
-
-
-@callback
-@websocket_api.websocket_command({probatio.Required("type"): f"{DOMAIN}/status"})
-def ws_status(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Return the compatibility state and scheduler statistics."""
-    if (entry := _loaded_entry(hass)) is None:
-        connection.send_error(msg["id"], ERR_NOT_LOADED, "Reolink Viewer is not loaded")
-        return
-    compat = bridge.async_check_compat(hass)
-    connection.send_result(
-        msg["id"],
-        {
-            "compat": compat.as_dict(),
-            "degraded": not compat.ok,
-            "scheduler": entry.runtime_data.scheduler.stats(),
-            "is_admin": bool(connection.user and connection.user.is_admin),
-        },
-    )
 
 
 @callback

@@ -75,7 +75,7 @@ async function measure(browser, origin, run, attempt) {
   const page = await browser.newPage({ viewport: run.viewport });
   const errors = [];
   page.on("pageerror", (err) => errors.push(String(err)));
-  await page.goto(`${origin}/index.html?theme=light#device/cam-fyr/playback`);
+  await page.goto(`${origin}/index.html?theme=light#playback/cam-fyr`);
   await page.locator("rv-timeline canvas").waitFor({ timeout: 15_000 });
   await page.waitForTimeout(1000);
   const cdp = await page.context().newCDPSession(page);
@@ -144,7 +144,7 @@ async function main() {
     const page = await phone.newPage();
     const errors = [];
     page.on("pageerror", (err) => errors.push(String(err)));
-    await page.goto(`${origin}/index.html?theme=light#device/cam-fyr/playback`);
+    await page.goto(`${origin}/index.html?theme=light#playback/cam-fyr`);
     await page.locator("rv-timeline canvas").waitFor({ timeout: 15_000 });
     await page.waitForTimeout(1000);
     await page.evaluate(() => {

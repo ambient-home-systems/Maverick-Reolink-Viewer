@@ -60,6 +60,11 @@ import {
   type PlayedWhile,
   type RateSample,
   type ScrubPass,
+  RUNNING_KEY,
+  SETUPS,
+  hdByDefault,
+  storage,
+  type RunningMark,
 } from "./check-util";
 import type { StreamDecision } from "./codec";
 import { decodeKeyFrames, describeKeyFrames, keyFrames, videoCodec, videoTrack } from "./keyframes";
@@ -68,29 +73,8 @@ import { ScrubClient, isPicture, type ScrubPicture, type SocketLike } from "./sc
 import { SHAPES, mseApi, mseSupports, pickSample, probeShape, type MseApi } from "./mse-probe";
 import type { RvPlayer } from "./player";
 
+export { SETUPS, hdByDefault };
 export const CHECK_VERSION = "0.10.0";
-export const SETUPS = [
-  "Desktop Chrome, LAN",
-  "Desktop Chrome, Tailscale",
-  "Desktop Chrome, Nabu Casa",
-  // Safari has its own setups, so a run in Safari is not filed as "Desktop Chrome, LAN".
-  "Mac Safari, LAN",
-  "Mac Safari, Tailscale",
-  "Mac Safari, Nabu Casa",
-  "iPhone app, Wi-Fi (local)",
-  "iPhone app, Tailscale",
-  "iPhone app, Nabu Casa",
-  "Other",
-] as const;
-
-/**
- * Whether a setup runs the HD part by default. HD makes the server fetch a
- * main recording from the NVR (2.4–3.8 GB for an hour, over the LAN); the
- * device reads only seconds of it, but remote setups skip it unless asked.
- */
-export function hdByDefault(setup: string): boolean {
-  return !/Tailscale|Nabu Casa/.test(setup);
-}
 export const RATES = [0.5, 1, 2, 4, 8] as const;
 const RATE_MS = 6_000;
 /** After a rate change, measuring starts this much later. */
@@ -145,7 +129,6 @@ const PRESS_PLAY_MS = 5_000;
 const HD_TIMEOUT_MS = 300_000;
 const PEEK_LIMIT = 15;
 const PAST_DAYS = 7;
-const RUNNING_KEY = "reolink-viewer-check-running";
 
 /** The metrics the Playback tab keeps (see components/playback.ts). */
 export interface CheckMetrics {
@@ -2323,22 +2306,6 @@ function searchFailed(day: TimelineDay | undefined): string {
 
 // ---- A run cut short ----
 
-interface RunningMark {
-  id: string;
-  setup: string;
-  started: string;
-  updated: string;
-  minute?: number;
-}
-
-function storage(): Storage | undefined {
-  try {
-    return window.localStorage;
-  } catch {
-    return undefined;
-  }
-}
-
 function markRunning(id: string, setup: string, minute?: number): void {
   try {
     const previous = storage()?.getItem(RUNNING_KEY);
@@ -2359,53 +2326,3 @@ function clearRunning(id: string): void {
   }
 }
 
-interface SavedReport {
-  id: string;
-  setup: string;
-  text: string;
-  done: boolean;
-  updated: string;
-}
-
-/**
- * A check that was running when the page went away (on iOS, usually the app
- * reloading the page under memory pressure): note it in its saved report and
- * return a line for the Debug section. Undefined if there was none.
- */
-export async function noteInterruptedCheck(hass: HomeAssistant): Promise<string | undefined> {
-  let mark: RunningMark;
-  try {
-    const raw = storage()?.getItem(RUNNING_KEY);
-    if (!raw) return undefined;
-    mark = JSON.parse(raw) as RunningMark;
-    storage()?.removeItem(RUNNING_KEY);
-  } catch {
-    return undefined;
-  }
-  const where = mark.minute ? ` in minute ${mark.minute} of the one-hour session` : "";
-  const note =
-    `The playback check started ${new Date(mark.started).toLocaleString()} (${mark.setup}) stopped without finishing${where}:` +
-    ` the page was reloaded or closed after ${new Date(mark.updated).toLocaleTimeString()}.` +
-    " In the iOS app this usually means the app ran out of memory.";
-  try {
-    const { reports } = await hass.callWS<{ reports: SavedReport[] }>({ type: "reolink_viewer/playback/check_reports" });
-    const report = reports.find((r) => r.id === mark.id);
-    if (report && !report.done) {
-      await hass.callWS({
-        type: "reolink_viewer/playback/check_report",
-        report_id: report.id,
-        setup: report.setup,
-        text: `${report.text}\nINTERRUPTED: ${note}`,
-        done: true,
-      });
-    }
-  } catch {
-    // The note still shows in the panel.
-  }
-  return note;
-}
-
-export const fetchCheckReports = (hass: HomeAssistant): Promise<{ reports: SavedReport[] }> =>
-  hass.callWS<{ reports: SavedReport[] }>({ type: "reolink_viewer/playback/check_reports" });
-
-export type { SavedReport };

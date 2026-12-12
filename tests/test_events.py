@@ -94,6 +94,48 @@ async def test_new_until_opened_or_all_seen(
     assert msg["error"]["code"] == "invalid_format"
 
 
+async def test_a_cameras_day_says_which_events_are_new(
+    hass: HomeAssistant,
+    hass_ws_client: WebSocketGenerator,
+    reolink_host: MagicMock,
+    loaded_with_entities: MockConfigEntry,
+    viewer_entry: MockConfigEntry,
+    today: None,
+) -> None:
+    """Playback's list marks what this user has not opened, from the same marks."""
+    client = await hass_ws_client(hass)
+    camera = (await _ws(client, {"type": "reolink_viewer/devices"}))["result"][
+        "cameras"
+    ][0]["id"]
+    day = {
+        "type": "reolink_viewer/timeline/day",
+        "device_id": camera,
+        "date": TODAY.date().isoformat(),
+    }
+    # The first look, before the day's event: it is new.
+    with patch.object(events, "now_ms", return_value=0):
+        msg = await _ws(client, day)
+    [event] = msg["result"]["events"]
+    assert event["new"] is True
+    # Opened (from Playback's list, as from the Timetable): no longer new, here or there.
+    with patch.object(events, "now_ms", return_value=event["start"] + 60_000):
+        msg = await _ws(
+            client,
+            {
+                "type": "reolink_viewer/events/seen",
+                "camera_id": camera,
+                "start": event["start"],
+            },
+        )
+        assert msg["success"] is True
+        msg = await _ws(client, {**day, "max_age": 600})
+        assert [e["new"] for e in msg["result"]["events"]] == [False]
+        msg = await _ws(
+            client, {"type": "reolink_viewer/events/recent", "max_age": 600}
+        )
+        assert [e["new"] for e in msg["result"]["events"]] == [False]
+
+
 async def test_seen_marks_are_stored(
     hass: HomeAssistant, hass_storage: dict[str, Any]
 ) -> None:

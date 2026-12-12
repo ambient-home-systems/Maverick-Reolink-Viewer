@@ -50,22 +50,7 @@ async def test_devices(
     assert {"hosts", "cameras"} <= set(result)
 
 
-async def test_status(
-    hass: HomeAssistant,
-    hass_ws_client: WebSocketGenerator,
-    loaded_viewer: MockConfigEntry,
-) -> None:
-    """Status reports compatibility and admin state."""
-    client = await hass_ws_client(hass)
-    await client.send_json_auto_id({"type": "reolink_viewer/status"})
-    msg = await client.receive_json()
-    assert msg["result"]["compat"]["ok"] is True
-    assert msg["result"]["degraded"] is False
-    assert msg["result"]["is_admin"] is True
-    assert msg["result"]["scheduler"] == {}
-
-
-@pytest.mark.parametrize("command", ["status", "devices", "device"])
+@pytest.mark.parametrize("command", ["devices", "device"])
 async def test_not_loaded(
     hass: HomeAssistant,
     hass_ws_client: WebSocketGenerator,

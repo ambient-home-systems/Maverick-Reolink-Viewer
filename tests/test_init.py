@@ -153,6 +153,40 @@ async def test_incompatible_creates_issue(
     assert "get_vod_source" in issue.translation_placeholders["errors"]
 
 
+async def test_unloading_clears_every_repair_issue(
+    hass: HomeAssistant,
+    reolink_host: MagicMock,
+    loaded_reolink: MockConfigEntry,
+    viewer_entry: MockConfigEntry,
+) -> None:
+    """Unloaded (or removed), Reolink Viewer leaves no repair issue behind."""
+    del reolink_host.get_vod_source
+    assert await hass.config_entries.async_setup(viewer_entry.entry_id)
+    await hass.async_block_till_done()
+    issues = ir.async_get(hass)
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        ISSUE_LIVE_UNAVAILABLE,
+        is_fixable=False,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key=ISSUE_LIVE_UNAVAILABLE,
+        translation_placeholders={"error": "x"},
+    )
+    assert issues.async_get_issue(DOMAIN, ISSUE_INCOMPATIBLE) is not None
+    assert await hass.config_entries.async_unload(viewer_entry.entry_id)
+    await hass.async_block_till_done()
+    assert [i for (domain, _), i in issues.issues.items() if domain == DOMAIN] == []
+
+    # Removed after a setup that left one: none either.
+    assert await hass.config_entries.async_setup(viewer_entry.entry_id)
+    await hass.async_block_till_done()
+    assert issues.async_get_issue(DOMAIN, ISSUE_INCOMPATIBLE) is not None
+    assert await hass.config_entries.async_remove(viewer_entry.entry_id)
+    await hass.async_block_till_done()
+    assert [i for (domain, _), i in issues.issues.items() if domain == DOMAIN] == []
+
+
 async def test_setup_without_reolink_entries(
     hass: HomeAssistant, viewer_entry: MockConfigEntry
 ) -> None:

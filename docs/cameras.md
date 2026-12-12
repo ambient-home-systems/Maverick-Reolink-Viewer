@@ -141,14 +141,14 @@ On wired power, a battery doorbell plays like any other camera.
 A battery Video Doorbell added directly keeps its recordings on its own SD card and
 speaks only the Reolink app's protocol. On wired power, its events (people, vehicles,
 animals, motion, presses) show on the **Events** tab and under the board, found by
-the doorbell's own search. Its **Playback** tab shows each event as pictures (one
+the doorbell's own search. On the **Playback** tab it shows each event as pictures (one
 every 5 seconds); its recordings play only in the Reolink app for now.
 
 ### Cameras that keep no recordings
 
 With no SD card and no NVR, a camera's tile shows its latest picture with the time it
-was taken, and plays live when tapped. Its **Playback** tab says it has nothing to
-play, and how to start recording.
+was taken, and plays live when tapped. On the **Playback** tab it shows its latest
+snapshot, says it has nothing to play, and how to start recording.
 
 ## Video formats and browsers
 

@@ -19,15 +19,19 @@ const PATHS = {
   enterFull: svg`<path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15" />`,
   exitFull: svg`<path d="M9 4.5V9H4.5M15 4.5V9h4.5M19.5 15H15v4.5M4.5 15H9v4.5" />`,
   play: svg`<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />`,
-  pause: svg`<path d="M8.5 5.5v13M15.5 5.5v13" />`,
-  previous: svg`<path d="M6 5.5v13M18.5 5.5 9 12l9.5 6.5z" />`,
-  next: svg`<path d="M18 5.5v13M5.5 5.5 15 12l-9.5 6.5z" />`,
+  pause: svg`<rect x="7" y="5.5" width="3.5" height="13" rx="0.5" fill="currentColor" /><rect x="13.5" y="5.5" width="3.5" height="13" rx="0.5" fill="currentColor" />`,
+  previous: svg`<path d="M6 5.5v13" /><path d="M18.5 5.5 9 12l9.5 6.5z" fill="currentColor" />`,
+  next: svg`<path d="M18 5.5v13" /><path d="M5.5 5.5 15 12l-9.5 6.5z" fill="currentColor" />`,
+  more: svg`<circle cx="5.5" cy="12" r="1.3" fill="currentColor" /><circle cx="12" cy="12" r="1.3" fill="currentColor" /><circle cx="18.5" cy="12" r="1.3" fill="currentColor" />`,
   plus: svg`<path d="M12 5v14M5 12h14" />`,
   minus: svg`<path d="M5 12h14" />`,
   refresh: svg`<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" /><path d="M19.5 4.5v4h-4" />`,
   download: svg`<path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" />`,
+  recordings: svg`<rect x="3.5" y="5.5" width="17" height="13" rx="1.5" /><path d="m10 9.2 5 2.8-5 2.8z" />`,
   pip: svg`<rect x="3.5" y="5.5" width="17" height="13" rx="1.5" /><rect x="11.5" y="11.5" width="6" height="4.5" fill="currentColor" />`,
   external: svg`<path d="M13.5 4.5h6v6M19.5 4.5l-8 8" /><path d="M17.5 13.5v5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1h5" />`,
+  sound: svg`<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" />`,
+  soundOff: svg`<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="m15.5 9.5 5 5M20.5 9.5l-5 5" />`,
   mic: svg`<rect x="9" y="3.5" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5" />`,
 } as const;
 
@@ -36,4 +40,28 @@ export type IconName = keyof typeof PATHS;
 /** An icon; the CSS sizes it (a button's is 20 px). */
 export function icon(name: IconName): TemplateResult {
   return html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`;
+}
+
+const canvasPaths = new Map<IconName, Path2D>();
+
+/**
+ * An icon's shapes as one canvas path on its 24 × 24 grid, from the same
+ * markup `icon` draws (stroke it as `icon` does). Undefined without Path2D.
+ */
+export function iconPath(name: IconName): Path2D | undefined {
+  if (typeof Path2D === "undefined") return undefined;
+  const cached = canvasPaths.get(name);
+  if (cached) return cached;
+  const path = new Path2D();
+  for (const [, tag = "", attrs = ""] of PATHS[name].strings.join("").matchAll(/<(path|circle|rect)\b([^>]*)>/g)) {
+    const attr = (key: string): string => new RegExp(`\\b${key}="([^"]*)"`).exec(attrs)?.[1] ?? "";
+    const num = (key: string): number => Number(attr(key)) || 0;
+    if (tag === "path") path.addPath(new Path2D(attr("d")));
+    else if (tag === "circle") {
+      path.moveTo(num("cx") + num("r"), num("cy"));
+      path.arc(num("cx"), num("cy"), num("r"), 0, 2 * Math.PI);
+    } else path.rect(num("x"), num("y"), num("width"), num("height"));
+  }
+  canvasPaths.set(name, path);
+  return path;
 }

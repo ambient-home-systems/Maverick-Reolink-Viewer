@@ -10,8 +10,9 @@ import { LivePlayer, pageCuts, pageWebRtc, type PlayerState } from "../live/play
 import { currentLink, fullScreenHd, keepsFullScreenTaps, rememberFullScreenHd, type Link } from "../network";
 import { formatClock, formatStamp } from "../playback/time";
 import { ZOOM_STEP as ZOOM_KEY, ZoomController, zoomLabel, zoomStyles } from "../zoom";
+import { enterFullScreen, leaveWindow } from "../full-screen";
 import { enterPip, exitPip, inPip, pipSupported } from "../pip";
-import { sharedStyles } from "../styles";
+import { boardChromeStyles, boardNumberStyles, sharedStyles } from "../styles";
 import type { TileHd } from "../wall/hd";
 import type {
   HomeAssistant,
@@ -341,46 +342,27 @@ export class RvLiveTile extends LitElement {
     this._hdWanted = choice.hd;
     this._full = true;
     this._wanted = true; // a camera waiting for a tap: asking for it is watching it
-    if (document.fullscreenEnabled && typeof this.requestFullscreen === "function") {
-      this.requestFullscreen()
-        .then(() => {
-          this._native = true;
-          // Left again before the browser was done.
-          if (!this._full) void document.exitFullscreen().catch(() => undefined);
-        })
-        .catch(() => {
-          this._fillWindow();
-        });
-    } else this._fillWindow();
+    this._goFull();
     this._fullChanged();
   }
 
   /**
-   * The browser's full screen refused (asked without a tap: a doorbell's
-   * ring) or missing (the iPhone): fill the window from the top layer, where
-   * no ancestor's layout (a dashboard's grid) holds a fixed position in its
-   * place. A browser without popovers fills what its fixed position reaches.
+   * The browser's full screen where it can; refused (asked without a tap: a
+   * doorbell's ring) or missing (the iPhone), the window from the top layer.
    */
-  private _fillWindow(): void {
-    if (!this._full || this._topLayer || typeof this.showPopover !== "function") return;
-    try {
-      this.popover = "manual";
-      this.showPopover();
-      this._topLayer = true;
-    } catch {
-      this.removeAttribute("popover");
-    }
+  private _goFull(): void {
+    void enterFullScreen(this, () => this._full).then((how) => {
+      if (how === "native") this._native = true;
+      else if (how === "window" && this._full) this._topLayer = true;
+      // Left again before the window was filled.
+      else if (how === "window") leaveWindow(this);
+    });
   }
 
   private _leaveTopLayer(): void {
     if (!this._topLayer) return;
     this._topLayer = false;
-    try {
-      this.hidePopover();
-    } catch {
-      // Already hidden (the tile left the page).
-    }
-    this.removeAttribute("popover");
+    leaveWindow(this);
   }
 
   /** Back from full screen (to the sub stream). */
@@ -650,7 +632,7 @@ export class RvLiveTile extends LitElement {
             ></button>`
           : nothing}
         ${this.number !== undefined && !this._full
-          ? html`<span class="num" aria-hidden="true">${this.number}</span>`
+          ? html`<span class="num board-num" aria-hidden="true">${this.number}</span>`
           : nothing}
         <div class="label">
           ${this.detecting
@@ -854,6 +836,8 @@ export class RvLiveTile extends LitElement {
 
   static override styles = [
     sharedStyles,
+    boardNumberStyles,
+    boardChromeStyles,
     zoomStyles,
     css`
       :host {
@@ -992,32 +976,11 @@ export class RvLiveTile extends LitElement {
         position: absolute;
         top: 8px;
         left: 8px;
-        min-width: 26px;
-        height: 26px;
-        padding: 0 5px;
-        box-sizing: border-box;
-        display: grid;
-        place-items: center;
-        background: #f4f4f1;
-        color: #111418;
-        font-family: var(--rv-font-cond);
-        font-size: 16px;
-        font-weight: 600;
-        line-height: 1;
       }
       .state {
         position: absolute;
         top: 8px;
         right: 8px;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 3px 8px;
-        background: rgba(17, 20, 24, 0.74);
-        font-size: 13px;
-        font-weight: 500;
-        line-height: 18px;
-        white-space: nowrap;
       }
       /* A camera's own view has its controls top right, and no number. */
       :host(:not([fill])) .state {
@@ -1055,18 +1018,6 @@ export class RvLiveTile extends LitElement {
         left: 0;
         right: 0;
         bottom: 0;
-        display: flex;
-        flex-direction: column;
-        padding: 26px 48px 8px 10px;
-        background: linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
-        pointer-events: none;
-      }
-      .name {
-        font-size: 15px;
-        font-weight: 500;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
       }
       /* A detection now (a Wall tile): red, as now is. */
       :host([detecting]:not([full])) .tile::after {
@@ -1139,20 +1090,6 @@ export class RvLiveTile extends LitElement {
         position: absolute;
         right: 6px;
         bottom: 6px;
-        width: 34px;
-        height: 34px;
-        min-height: 0;
-        padding: 6px;
-        border: none;
-        border-radius: 2px;
-        background: rgba(17, 20, 24, 0.6);
-        color: #f4f4f1;
-      }
-      .corner-button:hover:not(:disabled) {
-        background: rgba(17, 20, 24, 0.85);
-      }
-      .corner-button:focus-visible {
-        outline-color: #f4f4f1;
       }
       .corner-button.info {
         bottom: 44px;
@@ -1169,10 +1106,6 @@ export class RvLiveTile extends LitElement {
       .corner-button.pip[aria-pressed="true"] {
         background: var(--rv-action);
         color: var(--rv-on-action);
-      }
-      .corner-button svg {
-        width: 22px;
-        height: 22px;
       }
       /* On the board, its buttons show on hover; a touch screen has full screen only. */
       @media (hover: hover) {

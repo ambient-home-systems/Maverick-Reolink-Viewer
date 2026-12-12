@@ -17,7 +17,6 @@ ERR_NO_PLAYBACK = "no_playback"
 ERR_SEARCH_FAILED = "search_failed"
 ERR_CACHE_FAILED = "cache_failed"
 ERR_CLIP_FAILED = "clip_failed"
-ERR_NOT_LEARNING = "not_learning"
 STREAM = probatio.In(["sub", "main"])
 
 

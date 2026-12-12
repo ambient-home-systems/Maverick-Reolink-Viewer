@@ -1,11 +1,11 @@
-import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { M as i, Y as a, st as o } from "./live-ePbjRVU3.js";
-import { I as s, s as c } from "./home-CkMLpJ2k.js";
+import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
+import { $ as i, I as a, ft as o } from "./live-CjMsL6uS.js";
+import { l as s, z as c } from "./home-BJUJqzNk.js";
 import { a as l, n as u, r as d, t as f } from "./format-PkS7ugEv.js";
-import "./device-list-isA2VT0W.js";
+import "./device-list-lCWOHNiB.js";
 var p = (e) => `${String(e % 24).padStart(2, "0")}:00`, m = (e) => e.toLocaleString("en-US");
 function h(e) {
-	let t = s(c(e));
+	let t = c(s(e));
 	return t.charAt(0).toUpperCase() + t.slice(1);
 }
 function g(e) {
@@ -14,7 +14,7 @@ function g(e) {
 	let n = e.reduce((e, t) => t.events > e.events ? t : e), r = e.filter((e) => e.events === 0).length;
 	return `Most often ${p(n.hour)} to ${p(n.hour + 1)} (${m(n.events)} of ${m(t)})${r ? `; never in ${String(r)} of the 24 hours` : ""}.`;
 }
-var _ = class extends r {
+var _ = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		camera: {},
@@ -34,47 +34,47 @@ var _ = class extends r {
 		} catch {}
 	}
 	render() {
-		let e = this._profile;
-		if (!e?.enabled) return t;
-		let r = e.kinds ?? [], i = e.known_after ?? 10, a = e.state;
-		return n`<section class="card">
+		let t = this._profile;
+		if (!t?.enabled) return r;
+		let n = t.kinds ?? [], i = t.known_after ?? 10, a = t.state;
+		return e`<section class="card">
       <h2>What it has learned</h2>
-      ${e.built ? r.length ? n`<p class="intro">
-                ${a?.marking ? "It marks what is unusual for this camera." : a ? `Still learning before it marks: ${y(a)}.` : t}
+      ${t.built ? n.length ? e`<p class="intro">
+                ${a?.marking ? "It marks what is unusual for this camera." : a ? `Still learning before it marks: ${y(a)}.` : r}
                 What it has seen ${i} times is normal here; whatever it has seen less often can
                 still make an event stand out.
               </p>
-              ${r.map((e, t) => this._renderKind(e, i, t === 0))}` : n`<p class="muted">Nothing yet: this camera has not detected anything since learning began.</p>` : n`<p class="muted">It is learning from the journal; this shows once it has.</p>`}
+              ${n.map((e, t) => this._renderKind(e, i, t === 0))}` : e`<p class="muted">Nothing yet: this camera has not detected anything since learning began.</p>` : e`<p class="muted">It is learning from the journal; this shows once it has.</p>`}
     </section>`;
 	}
-	_renderKind(e, r, i) {
-		let o = h(e.kind);
-		return n`<details class="kind" ?open=${i}>
+	_renderKind(t, n, a) {
+		let o = h(t.kind);
+		return e`<details class="kind" ?open=${a}>
       <summary>
         <span class="name">${o}</span>
-        <span class="muted">${m(e.events)} seen${e.days >= 1 ? ` in ${String(Math.round(e.days))} days` : ""}</span>
-        ${a("chevronDown")}
+        <span class="muted">${m(t.events)} seen${t.days >= 1 ? ` in ${String(Math.round(t.days))} days` : ""}</span>
+        ${i("chevronDown")}
       </summary>
       <div class="charts">
-        ${this._renderHours(e)} ${this._renderDays(e)}
+        ${this._renderHours(t)} ${this._renderDays(t)}
       </div>
       <div class="lists">
-        ${this._renderList("How long", e.duration, r)}
-        ${this._renderList("What fired first", e.predecessor, r)}
-        ${(e.signals ?? []).map((e) => this._renderList(e.label, e.values, r))}
+        ${this._renderList("How long", t.duration, n)}
+        ${this._renderList("What fired first", t.predecessor, n)}
+        ${(t.signals ?? []).map((e) => this._renderList(e.label, e.values, n))}
       </div>
-      ${e.kind === "motion" ? n`<p class="muted small">Motion is learned from, never marked.</p>` : t}
+      ${t.kind === "motion" ? e`<p class="muted small">Motion is learned from, never marked.</p>` : r}
     </details>`;
 	}
-	_renderHours(e) {
-		let t = Math.max(1, ...e.clock.map((e) => e.events));
-		return n`<figure class="hours">
+	_renderHours(t) {
+		let n = Math.max(1, ...t.clock.map((e) => e.events));
+		return e`<figure class="hours">
       <figcaption>Time of day</figcaption>
-      <div class="bars" role="img" aria-label=${g(e.clock)}>
-        ${e.clock.map((e) => n`<span
+      <div class="bars" role="img" aria-label=${g(t.clock)}>
+        ${t.clock.map((t) => e`<span
               class="bar"
-              title="${p(e.hour)}–${p(e.hour + 1)}: ${m(e.events)}"
-              ><span class="fill" style="height: ${(e.events / t * 100).toFixed(1)}%"></span
+              title="${p(t.hour)}–${p(t.hour + 1)}: ${m(t.events)}"
+              ><span class="fill" style="height: ${(t.events / n * 100).toFixed(1)}%"></span
             ></span>`)}
       </div>
       <div class="axis" aria-hidden="true">
@@ -82,39 +82,39 @@ var _ = class extends r {
       </div>
     </figure>`;
 	}
-	_renderDays(e) {
-		let t = Math.max(1, ...e.day_of_week.map((e) => e.events)), r = e.day_of_week.map((e) => `${e.label} ${m(e.events)}`).join(", ");
-		return n`<figure class="days">
+	_renderDays(t) {
+		let n = Math.max(1, ...t.day_of_week.map((e) => e.events)), r = t.day_of_week.map((e) => `${e.label} ${m(e.events)}`).join(", ");
+		return e`<figure class="days">
       <figcaption>Day of the week</figcaption>
       <div class="bars" role="img" aria-label=${r}>
-        ${e.day_of_week.map((e) => n`<span class="bar" title="${e.label}: ${m(e.events)}"
-              ><span class="fill" style="height: ${(e.events / t * 100).toFixed(1)}%"></span
+        ${t.day_of_week.map((t) => e`<span class="bar" title="${t.label}: ${m(t.events)}"
+              ><span class="fill" style="height: ${(t.events / n * 100).toFixed(1)}%"></span
             ></span>`)}
       </div>
-      <div class="axis" aria-hidden="true">${e.day_of_week.map((e) => n`<span>${e.label.charAt(0)}</span>`)}</div>
+      <div class="axis" aria-hidden="true">${t.day_of_week.map((t) => e`<span>${t.label.charAt(0)}</span>`)}</div>
     </figure>`;
 	}
-	_renderList(e, r, i) {
-		let a = r.slice(0, 5), o = r.slice(5), s = o.reduce((e, t) => e + t.share, 0);
-		return n`<div class="list">
-      <h3>${e}</h3>
-      ${a.length ? n`<ul>
-            ${a.map((e) => n`<li>
+	_renderList(t, n, i) {
+		let a = n.slice(0, 5), o = n.slice(5), s = o.reduce((e, t) => e + t.share, 0);
+		return e`<div class="list">
+      <h3>${t}</h3>
+      ${a.length ? e`<ul>
+            ${a.map((t) => e`<li>
                   <span class="label"
-                    >${e.label}${e.events < i ? n` <span class="badge">Can stand out</span>` : t}</span
+                    >${t.label}${t.events < i ? e` <span class="badge">Can stand out</span>` : r}</span
                   >
-                  <span class="share">${v(e.share)}</span>
+                  <span class="share">${v(t.share)}</span>
                   <span class="meter" aria-hidden="true"
-                    ><span class="fill" style="width: ${(e.share * 100).toFixed(1)}%"></span
+                    ><span class="fill" style="width: ${(t.share * 100).toFixed(1)}%"></span
                   ></span>
                 </li>`)}
-          </ul>` : n`<p class="muted">Nothing yet.</p>`}
-      ${o.length ? n`<p class="muted small">
+          </ul>` : e`<p class="muted">Nothing yet.</p>`}
+      ${o.length ? e`<p class="muted small">
             And ${o.length} more, ${v(s)} between them.
-          </p>` : t}
+          </p>` : r}
     </div>`;
 	}
-	static styles = [i, e`
+	static styles = [a, n`
       :host {
         display: block;
         container-type: inline-size;
@@ -276,7 +276,7 @@ var b = 3e4, x = {
 	people: "person",
 	dog_cat: "animal",
 	"non-motor_vehicle": "bicycle"
-}, S = class extends r {
+}, S = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		device: { attribute: !1 },
@@ -311,20 +311,20 @@ var b = 3e4, x = {
 		return typeof t != "string" || !t ? null : this._stamp ? `${t}${t.includes("?") ? "&" : "?"}_=${this._stamp}` : t;
 	}
 	render() {
-		let e = this.device;
-		if (!e) return n``;
-		let r = e.node;
-		return n`
-      ${r.kind === "camera" ? this._renderSnapshot(r) : this._renderCameras()}
-      ${r.kind === "camera" ? n`<rv-learned .hass=${this.hass} .camera=${r.id}></rv-learned>` : t}
-      <div class="connections">${e.connections.map((t) => this._renderConnection(t, e))}</div>
+		let t = this.device;
+		if (!t) return e``;
+		let n = t.node;
+		return e`
+      ${n.kind === "camera" ? this._renderSnapshot(n) : this._renderCameras()}
+      ${n.kind === "camera" ? e`<rv-learned .hass=${this.hass} .camera=${n.id}></rv-learned>` : r}
+      <div class="connections">${t.connections.map((e) => this._renderConnection(e, t))}</div>
     `;
 	}
-	_renderSnapshot(e) {
-		let r = this.snapshotUrl(), i = e.primary_view === "snapshot";
-		return n`<figure class="snapshot ${i ? "primary" : ""}">
+	_renderSnapshot(t) {
+		let n = this.snapshotUrl(), a = t.primary_view === "snapshot";
+		return e`<figure class="snapshot ${a ? "primary" : ""}">
       <div class="frame">
-        ${r ? n`<img src=${r} alt="Latest snapshot of ${e.name ?? "the camera"}" />` : n`<p class="none">
+        ${n ? e`<img src=${n} alt="Latest snapshot of ${t.name ?? "the camera"}" />` : e`<p class="none">
               No snapshot: enable one of this camera's stream entities (for example
               <em>Fluent</em>) in the Settings tab.
             </p>`}
@@ -333,52 +333,52 @@ var b = 3e4, x = {
         <span>Latest snapshot</span>
         <button
           class="text with-icon"
-          ?disabled=${!r}
+          ?disabled=${!n}
           @click=${() => {
 			this._stamp = Date.now();
 		}}
         >
-          ${a("refresh")}Refresh
+          ${i("refresh")}Refresh
         </button>
       </figcaption>
-      ${i ? n`<p class="muted small">
+      ${a ? e`<p class="muted small">
             This camera does not record, so snapshots are its main view. The picture refreshes
             every ${b / 1e3} seconds while this page is open.
-          </p>` : t}
+          </p>` : r}
     </figure>`;
 	}
 	_renderCameras() {
-		let e = this.device?.node;
-		if (e?.kind === "camera") return t;
-		let r = e?.camera_ids.length ?? 0;
-		return n`<section class="card">
+		let t = this.device?.node;
+		if (t?.kind === "camera") return r;
+		let n = t?.camera_ids.length ?? 0;
+		return e`<section class="card">
       <h2>Cameras</h2>
-      ${this.devices && e ? n`<rv-device-list .devices=${this.devices} .cameras=${this.cameras} .hostId=${e.id}></rv-device-list>` : n`<p class="muted">
-            ${r} ${r === 1 ? "camera" : "cameras"} on this ${u(e?.kind ?? "nvr")}.
+      ${this.devices && t ? e`<rv-device-list .devices=${this.devices} .cameras=${this.cameras} .hostId=${t.id}></rv-device-list>` : e`<p class="muted">
+            ${n} ${n === 1 ? "camera" : "cameras"} on this ${u(t?.kind ?? "nvr")}.
           </p>`}
     </section>`;
 	}
-	_renderConnection(e, r) {
-		let i = e.details, a = r.node.kind === "camera", o = [e.channel !== void 0 && e.channel !== null && e.via === "nvr" ? `channel ${String(e.channel + 1)}` : void 0, e.playback_source ? "playback source" : void 0].filter((e) => e !== void 0);
-		return n`<section class="card">
+	_renderConnection(t, n) {
+		let i = t.details, a = n.node.kind === "camera", o = [t.channel !== void 0 && t.channel !== null && t.via === "nvr" ? `channel ${String(t.channel + 1)}` : void 0, t.playback_source ? "playback source" : void 0].filter((e) => e !== void 0);
+		return e`<section class="card">
       <div class="header">
-        <h2>${a ? f(e) : "Device"}</h2>
-        ${o.length ? n`<span class="muted">${o.join(" · ")}</span>` : t}
+        <h2>${a ? f(t) : "Device"}</h2>
+        ${o.length ? e`<span class="muted">${o.join(" · ")}</span>` : r}
       </div>
-      ${i === null ? n`<p class="muted">
-            ${r.degraded ? "Details are unavailable while Reolink Viewer cannot reach the Reolink integration." : "Details are unavailable."}
-          </p>` : n`
-            ${e.via === "direct" || !a ? E(i.host) : t}
-            ${i.channel ? C(i.channel) : t}
-            ${e.via === "direct" || !a ? w(i.host) : t}
+      ${i === null ? e`<p class="muted">
+            ${n.degraded ? "Details are unavailable while Reolink Viewer cannot reach the Reolink integration." : "Details are unavailable."}
+          </p>` : e`
+            ${t.via === "direct" || !a ? E(i.host) : r}
+            ${i.channel ? C(i.channel) : r}
+            ${t.via === "direct" || !a ? w(i.host) : r}
           `}
       <p class="muted small">
-        ${e.entities.length} entities
-        (${e.entities.filter((e) => e.disabled_by !== null).length} disabled)
+        ${t.entities.length} entities
+        (${t.entities.filter((e) => e.disabled_by !== null).length} disabled)
       </p>
     </section>`;
 	}
-	static styles = [i, e`
+	static styles = [a, n`
       :host {
         display: flex;
         flex-direction: column;
@@ -452,83 +452,83 @@ var b = 3e4, x = {
       }
     `];
 };
-function C(e) {
-	let r = e.online ? e.sleeping ? "Asleep" : "Online" : "Offline";
-	return n`<dl class="facts">
+function C(t) {
+	let n = t.online ? t.sleeping ? "Asleep" : "Online" : "Offline";
+	return e`<dl class="facts">
     <dt>Model</dt>
-    <dd>${e.model}${e.model_id ? n` <span class="muted">(${e.model_id})</span>` : t}</dd>
+    <dd>${t.model}${t.model_id ? e` <span class="muted">(${t.model_id})</span>` : r}</dd>
     <dt>Hardware</dt>
-    <dd>${e.hardware_version}</dd>
+    <dd>${t.hardware_version}</dd>
     <dt>Firmware</dt>
-    <dd>${e.firmware_version}</dd>
+    <dd>${t.firmware_version}</dd>
     <dt>Status</dt>
-    <dd>${r}</dd>
+    <dd>${n}</dd>
     <dt>Clear stream</dt>
-    <dd>${d(e.encodings.main)}</dd>
+    <dd>${d(t.encodings.main)}</dd>
     <dt>Fluent stream</dt>
-    <dd>${d(e.encodings.sub)}</dd>
+    <dd>${d(t.encodings.sub)}</dd>
     <dt>Network</dt>
-    <dd>${D(e.network)}</dd>
-    ${e.battery ? n`<dt>Battery</dt>
+    <dd>${D(t.network)}</dd>
+    ${t.battery ? e`<dt>Battery</dt>
           <dd>
-            ${e.battery.percent ?? "?"}%${e.battery.status ? ` · ${e.battery.status}` : ""}${e.battery.temperature_c === null ? "" : ` · ${e.battery.temperature_c} °C`}${e.wired_power ? " · on wired power" : ""}
-          </dd>` : t}
+            ${t.battery.percent ?? "?"}%${t.battery.status ? ` · ${t.battery.status}` : ""}${t.battery.temperature_c === null ? "" : ` · ${t.battery.temperature_c} °C`}${t.wired_power ? " · on wired power" : ""}
+          </dd>` : r}
     <dt>Recordings</dt>
-    <dd>${e.supports_replay ? "Playback supported" : "No playback"}</dd>
-    ${e.ai_types.length ? n`<dt>AI detection</dt>
-          <dd>${e.ai_types.map((e) => x[e] ?? e).join(", ")}</dd>` : t}
-    ${e.capabilities.length ? n`<dt>Features</dt>
-          <dd class="chips">${e.capabilities.map((e) => n`<span class="badge">${e}</span>`)}</dd>` : t}
+    <dd>${t.supports_replay ? "Playback supported" : "No playback"}</dd>
+    ${t.ai_types.length ? e`<dt>AI detection</dt>
+          <dd>${t.ai_types.map((e) => x[e] ?? e).join(", ")}</dd>` : r}
+    ${t.capabilities.length ? e`<dt>Features</dt>
+          <dd class="chips">${t.capabilities.map((t) => e`<span class="badge">${t}</span>`)}</dd>` : r}
   </dl>`;
 }
-function w(e) {
-	let r = e.ports;
-	return n`<dl class="facts">
-    ${e.device_type === "camera" ? t : n`<dt>Model</dt>
-          <dd>${e.model ?? "?"}${e.model_id ? n` <span class="muted">(${e.model_id})</span>` : t}</dd>
+function w(t) {
+	let n = t.ports;
+	return e`<dl class="facts">
+    ${t.device_type === "camera" ? r : e`<dt>Model</dt>
+          <dd>${t.model ?? "?"}${t.model_id ? e` <span class="muted">(${t.model_id})</span>` : r}</dd>
           <dt>Hardware</dt>
-          <dd>${e.hardware_version ?? "?"}</dd>
+          <dd>${t.hardware_version ?? "?"}</dd>
           <dt>Firmware</dt>
-          <dd>${e.firmware_version ?? "?"}</dd>
+          <dd>${t.firmware_version ?? "?"}</dd>
           <dt>Channels</dt>
-          <dd>${e.channels}</dd>`}
+          <dd>${t.channels}</dd>`}
     <dt>Connection</dt>
     <dd>
-      ${D(e.network)} · ${r.http.https ? "HTTPS" : "HTTP"}${r.http.port ? ` port ${r.http.port}` : ""}${e.baichuan_only ? " · Baichuan only" : ""}
+      ${D(t.network)} · ${n.http.https ? "HTTPS" : "HTTP"}${n.http.port ? ` port ${n.http.port}` : ""}${t.baichuan_only ? " · Baichuan only" : ""}
     </dd>
     <dt>Protocols</dt>
     <dd>
-      RTSP ${l(r.rtsp.enabled)}${r.rtsp.port ? ` (${r.rtsp.port})` : ""} · RTMP
-      ${l(r.rtmp.enabled)}${r.rtmp.port ? ` (${r.rtmp.port})` : ""} · ONVIF
-      ${l(r.onvif.enabled)}${r.onvif.port ? ` (${r.onvif.port})` : ""}
+      RTSP ${l(n.rtsp.enabled)}${n.rtsp.port ? ` (${n.rtsp.port})` : ""} · RTMP
+      ${l(n.rtmp.enabled)}${n.rtmp.port ? ` (${n.rtmp.port})` : ""} · ONVIF
+      ${l(n.onvif.enabled)}${n.onvif.port ? ` (${n.onvif.port})` : ""}
     </dd>
     <dt>HA stream protocol</dt>
-    <dd>${e.stream_protocol ?? "?"}</dd>
+    <dd>${t.stream_protocol ?? "?"}</dd>
     <dt>Storage</dt>
     <dd>
-      ${e.storage.length ? e.storage.map((t) => n`<span class="storage ${t.available === !1 ? "fault" : ""}"
-              >${T(t, e.storage.length)}:
-              ${t.available === !1 ? "not ready (not formatted, or failed)" : t.used_percent === null ? "in use" : `${String(t.used_percent)}% used`}</span
-            >`) : e.device_type === "camera" ? "None: no SD card, so it keeps no recordings of its own" : "None: no hard disk, so it keeps no recordings"}
+      ${t.storage.length ? t.storage.map((n) => e`<span class="storage ${n.available === !1 ? "fault" : ""}"
+              >${T(n, t.storage.length)}:
+              ${n.available === !1 ? "not ready (not formatted, or failed)" : n.used_percent === null ? "in use" : `${String(n.used_percent)}% used`}</span
+            >`) : t.device_type === "camera" ? "None: no SD card, so it keeps no recordings of its own" : "None: no hard disk, so it keeps no recordings"}
     </dd>
-    ${e.cpu_usage === null ? t : n`<dt>CPU</dt>
-          <dd>${e.cpu_usage}%</dd>`}
-    ${e.capabilities.length ? n`<dt>Host features</dt>
-          <dd class="chips">${e.capabilities.map((e) => n`<span class="badge">${e}</span>`)}</dd>` : t}
+    ${t.cpu_usage === null ? r : e`<dt>CPU</dt>
+          <dd>${t.cpu_usage}%</dd>`}
+    ${t.capabilities.length ? e`<dt>Host features</dt>
+          <dd class="chips">${t.capabilities.map((t) => e`<span class="badge">${t}</span>`)}</dd>` : r}
   </dl>`;
 }
 function T(e, t) {
 	let n = e.type?.toUpperCase(), r = n === "SD" ? "SD card" : n === "HDD" ? "Hard disk" : "Disk";
 	return t > 1 ? `${r} ${String(e.index + 1)}` : r;
 }
-function E(e) {
-	let r = e.storage.filter((e) => e.available === !1);
-	if (!r.length) return t;
-	let i = r.map((t) => T(t, e.storage.length)).join(" and ");
-	return n`<div class="banner warning" role="status">
-    <strong>${i} ${r.length === 1 ? "is" : "are"} not ready</strong>: not formatted, or failed, so
-    recordings may not be kept. Format ${r.length === 1 ? "it" : "them"} in the Reolink app, or replace
-    ${r.length === 1 ? "it" : "them"}.
+function E(t) {
+	let n = t.storage.filter((e) => e.available === !1);
+	if (!n.length) return r;
+	let i = n.map((e) => T(e, t.storage.length)).join(" and ");
+	return e`<div class="banner warning" role="status">
+    <strong>${i} ${n.length === 1 ? "is" : "are"} not ready</strong>: not formatted, or failed, so
+    recordings may not be kept. Format ${n.length === 1 ? "it" : "them"} in the Reolink app, or replace
+    ${n.length === 1 ? "it" : "them"}.
   </div>`;
 }
 function D(e) {

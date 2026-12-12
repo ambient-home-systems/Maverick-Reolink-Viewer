@@ -62,10 +62,10 @@ export function centreOn(view: View, t: number, bounds: Bounds): View {
   return clampView({ start: t - view.span / 2, span: view.span }, bounds);
 }
 
+/** Tick steps: whole minutes at the closest zoom (5 minutes shows one a minute). */
 const TICK_STEPS = [
-  10_000,
-  30_000,
   MINUTE,
+  2 * MINUTE,
   5 * MINUTE,
   10 * MINUTE,
   15 * MINUTE,
@@ -76,8 +76,11 @@ const TICK_STEPS = [
   6 * HOUR,
 ];
 
+/** Room a tick's label needs: "00:00" in condensed 13 px and some air. */
+export const LABEL_SPACING_PX = 72;
+
 /** Tick spacing: the smallest step leaving at least `minPx` between ticks. */
-export function tickStep(view: View, width: number, minPx = 60): number {
+export function tickStep(view: View, width: number, minPx = LABEL_SPACING_PX): number {
   for (const step of TICK_STEPS) {
     if ((step / view.span) * width >= minPx) return step;
   }
@@ -88,8 +91,13 @@ export function tickStep(view: View, width: number, minPx = 60): number {
  * Tick times inside the view, aligned to the step in the display time zone
  * (`offsetAt` gives the zone's UTC offset in ms at a time).
  */
-export function ticks(view: View, width: number, offsetAt: (t: number) => number): number[] {
-  const step = tickStep(view, width);
+export function ticks(
+  view: View,
+  width: number,
+  offsetAt: (t: number) => number,
+  minPx = LABEL_SPACING_PX,
+): number[] {
+  const step = tickStep(view, width, minPx);
   const result: number[] = [];
   const end = view.start + view.span;
   const offset = offsetAt(view.start);
@@ -271,6 +279,22 @@ export function shownTypes(types: readonly string[]): string[] {
 /** The types the day's events show (`shownTypes`), in display order. */
 export function presentTypes(events: readonly { types: readonly string[] }[]): string[] {
   return sortTypes(new Set(events.flatMap((e) => shownTypes(e.types))));
+}
+
+/** "6 hours", "30 minutes", "1 hour". */
+export function spanWords(span: number): string {
+  if (span >= HOUR) {
+    const hours = Math.round(span / HOUR);
+    return `${String(hours)} ${hours === 1 ? "hour" : "hours"}`;
+  }
+  const minutes = Math.round(span / MINUTE);
+  return `${String(minutes)} ${minutes === 1 ? "minute" : "minutes"}`;
+}
+
+/** "6 h", "15 min": the span a zoom level shows, short. */
+export function spanLabel(span: number): string {
+  if (span >= HOUR) return `${String(Math.round(span / HOUR))} h`;
+  return `${String(Math.round(span / MINUTE))} min`;
 }
 
 /** Thumbnail bucket (seconds) for a zoom level: coarser when zoomed out. */

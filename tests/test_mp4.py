@@ -10,7 +10,6 @@ import pytest
 from custom_components.reolink_viewer.mp4 import (
     BoxScanner,
     Mp4ReadError,
-    PrefixReader,
     async_layout,
     codec_string,
     parse_box_header,
@@ -111,31 +110,47 @@ async def test_layout_moov_first() -> None:
     ]
 
 
+class LimitedReader(MemoryReader):
+    """Reads the first ``prefix`` bytes freely; past them, at most ``budget`` reads."""
+
+    def __init__(self, data: bytes, prefix: int, budget: int | None) -> None:
+        super().__init__(data)
+        self.prefix = prefix
+        self.budget = budget
+
+    async def read(self, offset: int, length: int) -> bytes:
+        if offset + length <= self.prefix:
+            return self.data[offset : offset + length]
+        if self.budget is None:
+            raise Mp4ReadError("byte range not available")
+        if self.calls >= self.budget:
+            raise Mp4ReadError("read budget spent")
+        return await super().read(offset, length)
+
+
 async def test_layout_moov_last_needs_ranges() -> None:
     """With moov at the end, a prefix alone is not enough; ranges are."""
     data = mp4_file(moov_first=False)
-    prefix = data[:65536]
-    no_range = PrefixReader(prefix, None, 32)
+    no_range = LimitedReader(data, 65536, None)
     layout = await async_layout(no_range.read, len(data))
     # The boxes found before the read failed are kept.
-    assert layout.error == "after 2 boxes: byte range not available (no Range support)"
+    assert layout.error == "after 2 boxes: byte range not available"
     assert layout.top_level == ["ftyp", "mdat"]
     assert layout.moov_before_mdat is False
 
-    memory = MemoryReader(data)
-    with_range = PrefixReader(prefix, memory.read, 32)
+    with_range = LimitedReader(data, 65536, 32)
     layout = await async_layout(with_range.read, len(data))
     assert layout.top_level == ["ftyp", "mdat", "moov"]
     assert layout.moov_before_mdat is False
     assert layout.mdat_offset == len(FTYP)
     assert layout.duration_s == 60
-    assert 0 < with_range.requests <= 32
+    assert 0 < with_range.calls <= 32
 
 
 async def test_layout_read_budget() -> None:
-    """The reader stops after its request budget."""
+    """A read that fails part way is reported with the box it was reading."""
     data = mp4_file(moov_first=False)
-    reader = PrefixReader(b"", MemoryReader(data).read, 3)
+    reader = LimitedReader(data, 0, 3)
     layout = await async_layout(reader.read, len(data))
     assert layout.error == "moov: read budget spent"
     assert layout.top_level == ["ftyp", "mdat", "moov"]
@@ -169,19 +184,6 @@ async def test_walk_stops_on_garbage_and_open_box() -> None:
     data = FTYP + struct.pack(">I4s", 0, b"mdat") + bytes(50)
     boxes, _ = await walk_boxes(MemoryReader(data).read, 0, None, 10)
     assert [b.type for b in boxes] == ["ftyp", "mdat"]
-
-
-async def test_prefix_reader_serves_prefix() -> None:
-    """Reads inside the prefix never hit the fetch callback."""
-
-    async def fetch(offset: int, length: int) -> bytes:
-        raise AssertionError("fetched")
-
-    reader = PrefixReader(b"abcdef", fetch, 1)
-    assert await reader.read(1, 3) == b"bcd"
-    assert reader.requests == 0
-    with pytest.raises(Mp4ReadError):
-        await PrefixReader(b"", None, 1).read(0, 1)
 
 
 def _ffmpeg_mp4(tmp_path: Path, name: str, *extra: str) -> bytes:

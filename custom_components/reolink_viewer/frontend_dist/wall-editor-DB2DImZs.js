@@ -1,9 +1,9 @@
-import { a as e, n as t, r as n, t as r } from "./lit-DdRjbP0M.js";
-import { jt as i, xt as a } from "./live-ePbjRVU3.js";
+import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
+import { Et as i, It as a } from "./live-CjMsL6uS.js";
 import { a as o, o as s, r as c } from "./wall-config-CRjQhRDF.js";
 import { t as l } from "./editor-event-DOL4ACcL.js";
 //#region src/card/wall-editor.ts
-var u = class extends r {
+var u = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		_raw: { state: !0 },
@@ -30,9 +30,9 @@ var u = class extends r {
 	async _load(e) {
 		this._loading = !0;
 		try {
-			this._layouts = (await a(e)).layouts;
+			this._layouts = (await i(e)).layouts;
 		} catch (e) {
-			this._error = i(e).message;
+			this._error = a(e).message;
 		} finally {
 			this._loading = !1;
 		}
@@ -45,22 +45,22 @@ var u = class extends r {
 		}));
 	}
 	render() {
-		let e = this._config;
-		if (!e) return n`<p class="note">These settings can only be changed in the card's YAML.</p>`;
-		let r = this._layouts, i = !e.layout || (r?.some((t) => t.id === e.layout) ?? !0);
-		return n`<div class="form">
+		let t = this._config;
+		if (!t) return e`<p class="note">These settings can only be changed in the card's YAML.</p>`;
+		let n = this._layouts, i = !t.layout || (n?.some((e) => e.id === t.layout) ?? !0);
+		return e`<div class="form">
       <label class="field">
         <span class="name">Layout</span>
-        ${r ? n`<select
+        ${n ? e`<select
               @change=${(e) => {
 			let t = e.target.value;
 			this._change(t ? { layout: t } : { layout: "" });
 		}}
             >
-              <option value="" ?selected=${!e.layout}>All cameras</option>
-              ${r.map((t) => n`<option value=${t.id} ?selected=${t.id === e.layout}>${t.name}</option>`)}
-              ${i ? t : n`<option value=${e.layout ?? ""} selected>“${e.layout}” (not one of yours)</option>`}
-            </select>` : n`<span class="note">${this._error ? `Could not load the layouts: ${this._error}` : "Loading the layouts…"}</span>`}
+              <option value="" ?selected=${!t.layout}>All cameras</option>
+              ${n.map((n) => e`<option value=${n.id} ?selected=${n.id === t.layout}>${n.name}</option>`)}
+              ${i ? r : e`<option value=${t.layout ?? ""} selected>“${t.layout}” (not one of yours)</option>`}
+            </select>` : e`<span class="note">${this._error ? `Could not load the layouts: ${this._error}` : "Loading the layouts…"}</span>`}
         <span class="note">
           Layouts are made on the Reolink panel's Wall (Layout ⌄), and are your own: shown to another Home
           Assistant user, the card shows every camera.
@@ -69,7 +69,7 @@ var u = class extends r {
       <label class="check">
         <input
           type="checkbox"
-          .checked=${e.show_bar}
+          .checked=${t.show_bar}
           @change=${(e) => {
 			this._change({ show_bar: e.target.checked });
 		}}
@@ -81,7 +81,7 @@ var u = class extends r {
       </label>
     </div>`;
 	}
-	static styles = e`
+	static styles = n`
     :host {
       display: block;
       color: var(--primary-text-color);

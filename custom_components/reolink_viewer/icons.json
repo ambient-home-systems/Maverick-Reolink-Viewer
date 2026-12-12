@@ -10,9 +10,9 @@
     },
     "switch": {
       "keep_warm": {
-        "default": "mdi:fire",
+        "default": "mdi:video",
         "state": {
-          "off": "mdi:fire-off"
+          "off": "mdi:video-off"
         }
       }
     },

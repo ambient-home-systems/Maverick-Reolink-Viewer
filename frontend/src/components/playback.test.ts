@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { fakePip, makeHass, okDevices, type FakeHass } from "../test-fixtures";
-import type { PlaybackUrl, TimelineDay } from "../types";
+import type { PlaybackUrl, TimelineDay, TimelineEvent } from "../types";
 import { playsProgressive } from "../playback/codec";
 import { PlaybackCheck, type CheckTarget } from "../playback/check";
 import { FILTERS_KEY, loadFilters } from "../playback/event-filters";
@@ -10,11 +10,14 @@ import type { KeyFramePainter } from "../playback/scrub-paint";
 import { ThumbLoader } from "../playback/thumb-loader";
 import "./playback";
 import { TOAST_EVENT } from "./navigation";
+import { dayLabel } from "./day-control";
 import {
   EVENTS_RETRIES,
   EVENTS_RETRY_MS,
   STALE_TODAY_S,
   SCRUB_HOLD_MS,
+  SHORTCUT_STEP_MS,
+  rateLabel,
   clipSize,
   deliveryOf,
   describeCache,
@@ -148,7 +151,15 @@ describe("rv-playback", () => {
     const hd = [...el.renderRoot.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent.trim() === "HD");
     expect(hd?.disabled).toBe(true);
     expect(hd?.title).toMatch(/cannot report/);
+    // The calendar is closed until the day is pressed; it marks the days with recordings.
+    expect(el.renderRoot.querySelector("rv-calendar")).toBeNull();
+    const pick = el.renderRoot.querySelector<HTMLButtonElement>(".day-nav .pick");
+    expect(pick?.textContent).toContain("Today");
+    pick?.click();
+    await el.updateComplete;
+    expect(pick?.getAttribute("aria-expanded")).toBe("true");
     expect(el.renderRoot.querySelector("rv-calendar")?.days.has(17)).toBe(true);
+    expect(el.renderRoot.querySelector(".events-head h2")?.textContent).toBe("Today");
     expect(el.renderRoot.textContent).toContain("Details and playback check");
   });
 
@@ -281,7 +292,7 @@ describe("rv-playback", () => {
       });
     }
     const chip = (el: RvPlayback, text: string) =>
-      [...el.renderRoot.querySelectorAll<HTMLButtonElement>(".chips button")].find((b) =>
+      [...el.renderRoot.querySelectorAll<HTMLButtonElement>(".filters button")].find((b) =>
         b.textContent.replace(/\s+/g, " ").includes(text),
       );
     const heading = (el: RvPlayback) =>
@@ -295,19 +306,21 @@ describe("rv-playback", () => {
       expect(heading(el)).toBe("1 of 6 events");
       // The play point starts on the latest event shown, not a hidden one.
       expect(el._cursor).toBe(T0 + 70 * MIN);
-      // Motion has no chip of its own while hidden: this one brings them back.
-      expect(chip(el, "Motion only 5")?.classList.contains("hidden-motion")).toBe(true);
-      expect(chip(el, "Motion only")?.getAttribute("aria-label")).toBe("Show motion-only events: 5 hidden");
-      expect([...el.renderRoot.querySelectorAll(".chips button.chip:not(.hidden-motion)")].map((b) => b.textContent.trim().split(/\s+/)[0])).toEqual(["Person"]);
+      // Motion has no chip of its own while hidden: "Hide motion only" is pressed, and brings them back.
+      expect(chip(el, "Hide motion only 5")?.getAttribute("aria-pressed")).toBe("true");
+      expect(el.renderRoot.querySelector(".filters .label")?.textContent).toBe("Detected");
+      expect([...el.renderRoot.querySelectorAll(".filters button.chip:not(.plain)")].map((b) => b.textContent.trim().split(/\s+/)[0])).toEqual(["Person"]);
+      expect(chip(el, "Show every event")).toBeDefined();
       // Kept: the next visit starts so too.
       expect(loadFilters("dev-cam")).toEqual({ only: [], hideMotion: true });
 
-      chip(el, "Motion only")?.click();
+      chip(el, "Hide motion only")?.click();
       await el.updateComplete;
       expect(el.renderRoot.querySelector("rv-event-list")?.events).toHaveLength(6);
       expect(heading(el)).toBe("6 events");
-      expect(chip(el, "Motion only")).toBeUndefined();
+      expect(chip(el, "Hide motion only")?.getAttribute("aria-pressed")).toBe("false");
       expect(chip(el, "Motion 5")).toBeDefined();
+      expect(chip(el, "Show every event")).toBeUndefined();
       expect(loadFilters("dev-cam")).toEqual({ only: [], hideMotion: false });
       // And hidden again.
       chip(el, "Hide motion only")?.click();
@@ -318,7 +331,7 @@ describe("rv-playback", () => {
 
     it("remembers each camera's filters, and leaves them as left", async () => {
       const first = await mount(playbackHass(continuousDay()));
-      chip(first, "Motion only")?.click();
+      chip(first, "Hide motion only")?.click();
       await first.updateComplete;
       chip(first, "Person")?.click();
       await first.updateComplete;
@@ -370,13 +383,15 @@ describe("rv-playback", () => {
     const event = el._day?.events[0];
     if (!event) throw new Error("no event");
     const save = () => el.renderRoot.querySelector<HTMLButtonElement>("button.save");
-    // Nothing playing: nothing to save.
-    expect(save()).toBeNull();
+    // Nothing playing: nothing to save, and nothing to download, but both in their places.
+    expect(save()?.disabled).toBe(true);
+    expect(el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="Download recording"]')?.disabled).toBe(true);
     await el.playAt(event.start + 5_000);
     await el.updateComplete;
     expect(save()?.textContent.trim()).toBe("Save event");
+    expect(save()?.disabled).toBe(false);
     // The whole recording is still there, named for what it is.
-    const recording = el.renderRoot.querySelector<HTMLAnchorElement>("a.download");
+    const recording = el.renderRoot.querySelector<HTMLAnchorElement>('a[aria-label="Download recording"]');
     expect(recording?.textContent.trim()).toBe("Download recording");
     expect(recording?.getAttribute("href")).toContain("/clip/s1");
 
@@ -417,8 +432,10 @@ describe("rv-playback", () => {
     const saved = el.renderRoot.querySelector<HTMLAnchorElement>("a.saved");
     expect(saved?.textContent.trim()).toBe("Event saved (2.4 MB)");
     expect(saved?.getAttribute("download")).toBe("front-yard-20261017-010010-person.mp4");
+    // The link says it (to a screen reader as well), not a toast over the button just pressed.
+    expect(saved?.parentElement?.getAttribute("role")).toBe("status");
+    expect(toasts.filter((t) => t.startsWith("Saved"))).toHaveLength(0);
     expect(save()).toBeNull();
-    expect(toasts).toContain("Saved front-yard-20261017-010010-person.mp4");
 
     // Another event: its own button, free to save.
     const other = el._day?.events[1];
@@ -460,13 +477,15 @@ describe("rv-playback", () => {
     try {
       const hass = playbackHass();
       const el = await mount(hass);
-      expect(el.renderRoot.querySelector("button.pip")).toBeNull(); // nothing playing yet
+      const pipButton = () => el.renderRoot.querySelector<HTMLButtonElement>('.secondary button[aria-pressed]');
+      expect(pipButton()?.disabled).toBe(true); // nothing playing yet, but in its place
       const event = el._day?.events[0];
       if (!event) throw new Error("no event");
       await el.playAt(event.start);
       await flush();
       await el.updateComplete;
-      const button = el.renderRoot.querySelector<HTMLButtonElement>("button.pip");
+      const button = pipButton();
+      expect(button?.disabled).toBe(false);
       expect(button?.textContent).toContain("Picture in picture");
       expect(button?.getAttribute("aria-pressed")).toBe("false");
       button?.click();
@@ -519,9 +538,9 @@ describe("rv-playback", () => {
     const hass = playbackHass(long);
     const el = await mount(hass);
     expect(sentOf(hass, "reolink_viewer/playback/prefetch")[0]).toMatchObject({ segment_id: "h" });
-    expect(el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="Next day"]')?.disabled).toBe(true);
+    expect(el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="The day after"]')?.disabled).toBe(true);
 
-    el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="Previous day"]')?.click();
+    el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="The day before"]')?.click();
     await flush();
     expect(sentOf(hass, "reolink_viewer/timeline/day").at(-1)).toMatchObject({ date: "2026-10-16" });
 
@@ -532,16 +551,21 @@ describe("rv-playback", () => {
     await flush();
     expect(sentOf(hass, "reolink_viewer/thumbnail/urls").at(-1)).toMatchObject({ bucket: 300 });
     expect(el._hover?.url).toBe(`/thumb/${T0 + 90 * MIN}`);
+    // On ink at the picture's bottom left (its time is in the timeline's label row).
+    await el.updateComplete;
+    const thumb = el.renderRoot.querySelector("rv-player > .hover-thumb");
+    expect(thumb?.getAttribute("slot")).toBe("over");
+    expect(thumb?.querySelector("img")?.getAttribute("src")).toBe(`/thumb/${T0 + 90 * MIN}`);
     timeline?.dispatchEvent(new CustomEvent("rv-hover-end", { bubbles: true, composed: true }));
     expect(el._hover).toBeUndefined();
-    // Over a gap: just the time, no thumbnail request.
+    // Over a gap: no picture, and no thumbnail request.
     const asked = sentOf(hass, "reolink_viewer/thumbnail/urls").length;
     timeline?.dispatchEvent(
       new CustomEvent("rv-hover", { detail: { time: T0 + 300 * MIN, x: 300 }, bubbles: true, composed: true }),
     );
     await el.updateComplete;
     expect(el._hover?.gap).toBe(true);
-    expect(el.renderRoot.querySelector(".hover")?.textContent).toContain("no recording");
+    expect(el.renderRoot.querySelector(".hover-thumb")).toBeNull();
     expect(sentOf(hass, "reolink_viewer/thumbnail/urls")).toHaveLength(asked);
 
     const list = el.renderRoot.querySelector("rv-event-list");
@@ -553,12 +577,112 @@ describe("rv-playback", () => {
     await flush();
     expect(el._thumbs.get(2)).toBe("/thumb/2");
 
+    expect(el.renderRoot.querySelector(".events-head h2")?.textContent).toBe("Yesterday");
+    el.renderRoot.querySelector<HTMLButtonElement>(".day-nav .pick")?.click();
+    await el.updateComplete;
     const calendar = el.renderRoot.querySelector("rv-calendar");
     calendar?.dispatchEvent(
       new CustomEvent("rv-day", { detail: { date: "2026-09-30" }, bubbles: true, composed: true }),
     );
     await flush();
     expect(sentOf(hass, "reolink_viewer/timeline/days").at(-1)).toMatchObject({ month: 9 });
+    // Picking a day closes the calendar.
+    expect(el.renderRoot.querySelector("rv-calendar")).toBeNull();
+  });
+
+  it("marks an event opened from the list as seen, once, as the Timetable does", async () => {
+    const base = makeDay();
+    const day = makeDay({ events: base.events.map((e, i) => ({ ...e, new: i === 1 })) });
+    const hass = playbackHass(day);
+    const el = await mount(hass);
+    const list = el.renderRoot.querySelector("rv-event-list");
+    const pick = (event: TimelineEvent) =>
+      list?.dispatchEvent(new CustomEvent("rv-pick", { detail: { event }, bubbles: true, composed: true }));
+    const [old, fresh] = day.events as [TimelineEvent, TimelineEvent];
+    pick(old);
+    expect(sentOf(hass, "reolink_viewer/events/seen")).toHaveLength(0);
+    pick(fresh);
+    expect(sentOf(hass, "reolink_viewer/events/seen")).toEqual([
+      expect.objectContaining({ camera_id: el.deviceId, start: fresh.start }),
+    ]);
+    expect(el._day?.events[1]?.new).toBe(false);
+    pick(el._day?.events[1] as TimelineEvent);
+    expect(sentOf(hass, "reolink_viewer/events/seen")).toHaveLength(1);
+  });
+
+  it("says a start is on its way from the pick to the first frame, over the event's picture", async () => {
+    const hass = playbackHass();
+    const el = await mount(hass);
+    const player = el.renderRoot.querySelector("rv-player");
+    const list = el.renderRoot.querySelector("rv-event-list");
+    // Idle: the chosen (newest) event's caption over the board, and its number and name.
+    expect(player?.poster?.caption).toMatch(/^\d\d:\d\d .+ · \d+:\d\d$/);
+    expect(player?.cameraName).toBe(el.cameraName);
+    const event = el._day?.events[0];
+    if (!event || !list) throw new Error("no event");
+    list.dispatchEvent(new CustomEvent("rv-pick", { detail: { event }, bubbles: true, composed: true }));
+    await el.updateComplete;
+    expect(player?.starting).toBe(true);
+    expect(list.starting).toBe(true);
+    expect(el.renderRoot.querySelector(".toolbar .play")?.getAttribute("aria-busy")).toBe("true");
+    player?.dispatchEvent(new CustomEvent("rv-first-frame", { detail: { segmentId: "x", ms: 5 }, bubbles: true, composed: true }));
+    await el.updateComplete;
+    expect(player?.starting).toBe(false);
+    expect(list.starting).toBe(false);
+    // The picture asks for a start (a press on it, or its Play).
+    const played = vi.spyOn(el, "playAt");
+    player?.dispatchEvent(new CustomEvent("rv-play-request", { bubbles: true, composed: true }));
+    expect(played).toHaveBeenCalledWith(el._cursor);
+  });
+
+  it("answers the page's keys, but not those of a field, the timeline or a focused button", async () => {
+    const hass = playbackHass();
+    const el = await mount(hass);
+    const player = el.renderRoot.querySelector("rv-player");
+    const frame = player?.shadowRoot?.querySelector<HTMLElement>(".frame");
+    const key = (target: Element | null | undefined, k: string) => {
+      const e = new KeyboardEvent("keydown", { key: k, bubbles: true, composed: true, cancelable: true });
+      target?.dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    const played = vi.spyOn(el, "playAt").mockImplementation(() => Promise.resolve());
+    const cursor = el._cursor ?? 0;
+    // Idle: the arrows move the play point 10 s.
+    expect(key(frame, "ArrowRight")).toBe(true);
+    expect(el._cursor).toBe(cursor + SHORTCUT_STEP_MS);
+    key(frame, "ArrowLeft");
+    expect(el._cursor).toBe(cursor);
+    // K, or Space on the picture: play from there.
+    key(frame, "k");
+    expect(played).toHaveBeenLastCalledWith(cursor);
+    played.mockClear();
+    key(frame, " ");
+    expect(played).toHaveBeenCalledTimes(1);
+    // Space on a button is the button's press.
+    played.mockClear();
+    expect(key(el.renderRoot.querySelector('button[aria-label="Next event"]'), " ")).toBe(false);
+    expect(played).not.toHaveBeenCalled();
+    // "," and "." the events either side.
+    const events = el._day?.events ?? [];
+    key(frame, ",");
+    expect(played).toHaveBeenLastCalledWith(events[0]?.start);
+    // F full screen, M sound.
+    key(frame, "f");
+    expect(player?.full).toBe(true);
+    key(frame, "F");
+    expect(player?.full).toBe(false);
+    expect(player?.muted).toBe(true);
+    key(frame, "m");
+    expect(player?.muted).toBe(false);
+    // The timeline has its own keys; a modifier is the browser's.
+    played.mockClear();
+    const before = el._cursor;
+    key(el.renderRoot.querySelector("rv-timeline"), "k");
+    expect(played).not.toHaveBeenCalled();
+    expect(key(frame, "ArrowRight") && el._cursor !== before).toBe(true);
+    const ctrl = new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, composed: true, cancelable: true });
+    frame?.dispatchEvent(ctrl);
+    expect(ctrl.defaultPrevented).toBe(false);
   });
 
   it("falls back from HD to SD when the main stream fails", async () => {
@@ -583,6 +707,8 @@ describe("rv-playback", () => {
   it("keeps a sub stream failure on screen until the next play", async () => {
     const hass = playbackHass();
     const el = await mount(hass);
+    const toasts: string[] = [];
+    el.addEventListener(TOAST_EVENT, (e) => toasts.push((e as CustomEvent<{ message: string }>).detail.message));
     el.renderRoot
       .querySelector("rv-player")
       ?.dispatchEvent(
@@ -594,9 +720,84 @@ describe("rv-playback", () => {
     expect(banner?.querySelector("strong")?.textContent).toBe("This browser cannot play this recording.");
     expect(banner?.textContent).toContain("Try Chrome or Safari, or play it in SD.");
     expect(banner?.querySelector("details")?.textContent).toContain("Playback failed: no supported streams");
+    // Said once at the top of the deck and on the board; no toast over the controls.
+    expect(el.renderRoot.querySelector(".deck > .problem")).toBe(banner);
+    expect(el.renderRoot.querySelector("rv-player")?.message?.text).toBe("This browser cannot play this recording.");
+    expect(toasts).toEqual([]);
     await el.playAt(T0 + 61 * MIN);
     await el.updateComplete;
     expect(el._playFailure).toBeUndefined();
+  });
+
+  it("says on the board that a day is being read: empty lanes, the transport at rest, ruled rows", async () => {
+    const hass = playbackHass();
+    const answer = hass.callWS.bind(hass);
+    let release: (day: TimelineDay) => void = () => undefined;
+    hass.callWS = <T,>(message: Record<string, unknown>): Promise<T> => {
+      if (message.type !== "reolink_viewer/timeline/day") return answer<T>(message);
+      hass.sent.push(message);
+      return new Promise<T>((resolve) => {
+        release = (day) => {
+          resolve(day as T);
+        };
+      });
+    };
+    const el = await mount(hass);
+    const player = el.renderRoot.querySelector("rv-player");
+    expect(player?.message).toEqual({ text: "Reading Saturday's recordings…" });
+    expect(player?.renderRoot.querySelector(".message.on")?.getAttribute("role")).toBe("status");
+    expect(el.renderRoot.querySelector("rv-timeline")?.day).toBeUndefined();
+    expect(el.renderRoot.querySelector(".transport")?.hasAttribute("inert")).toBe(true);
+    expect(el.renderRoot.querySelectorAll(".placeholder li")).toHaveLength(5);
+    release(makeDay());
+    for (let i = 0; i < 4; i += 1) await flush();
+    await el.updateComplete;
+    expect(player?.message).toBeUndefined();
+    expect(el.renderRoot.querySelector(".transport")?.hasAttribute("inert")).toBe(false);
+    expect(el.renderRoot.querySelector(".placeholder")).toBeNull();
+  });
+
+  it("puts a day it could not read at the top, with Try again, and no dead strip", async () => {
+    const hass = playbackHass();
+    const answer = hass.callWS.bind(hass);
+    let failing = true;
+    hass.callWS = <T,>(message: Record<string, unknown>): Promise<T> => {
+      if (failing && message.type === "reolink_viewer/timeline/day") {
+        hass.sent.push(message);
+        return Promise.reject(new Error("search failed"));
+      }
+      return answer<T>(message);
+    };
+    const el = await mount(hass);
+    const deck = el.renderRoot.querySelector(".deck");
+    expect(deck?.firstElementChild?.classList.contains("problem")).toBe(true);
+    expect(el.renderRoot.querySelector("rv-timeline")).toBeNull();
+    expect(el.renderRoot.querySelector(".toolbar")).toBeNull();
+    expect(el.renderRoot.querySelector("rv-player")?.message?.text).toBe(
+      "The recorder did not answer when asked for this day's recordings.",
+    );
+    failing = false;
+    const again = [...(deck?.querySelectorAll<HTMLButtonElement>(".problem button") ?? [])].find(
+      (b) => b.textContent.trim() === "Try again",
+    );
+    again?.click();
+    for (let i = 0; i < 4; i += 1) await flush();
+    await el.updateComplete;
+    expect(el.renderRoot.querySelector(".problem")).toBeNull();
+    expect(el.renderRoot.querySelector("rv-timeline")).not.toBeNull();
+  });
+
+  it("says a day with nothing recorded on the board, and in the list", async () => {
+    const el = await mount(playbackHass(makeDay({ segments: [], events: [] })));
+    expect(el.renderRoot.querySelector("rv-player")?.message?.text).toBe(
+      `Nothing was recorded on ${dayLabel("2026-10-17")}.`,
+    );
+    const list = el.renderRoot.querySelector("rv-event-list");
+    await list?.updateComplete;
+    expect(list?.renderRoot.textContent).toContain("No events on this day.");
+    // Nothing to centre on: the strip shows the whole day.
+    const day = makeDay({ segments: [], events: [] });
+    expect(el.renderRoot.querySelector("rv-timeline")?.view).toEqual({ start: day.start, span: day.end - day.start });
   });
 
   it("shows a recent copy of today at once, then refreshes it", async () => {
@@ -737,7 +938,7 @@ describe("rv-playback", () => {
     expect(resume).toHaveBeenCalledTimes(1);
     // A day change drops the thumbnails still queued.
     const clear = vi.spyOn(loader, "clear");
-    el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="Previous day"]')?.click();
+    el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="The day before"]')?.click();
     expect(clear).toHaveBeenCalled();
   });
 
@@ -847,25 +1048,37 @@ describe("rv-playback", () => {
     const el = await mount(hass);
     const buttons = () => [...el.renderRoot.querySelectorAll<HTMLButtonElement>(".check button")];
     const named = (name: string) => buttons().find((b) => b.textContent.trim() === name);
-    expect(named("Run playback check")).toBeDefined();
+    // The check itself is loaded the first time it is opened.
+    expect(named("Run playback check")).toBeUndefined();
+    expect(el.renderRoot.querySelector(".check [role=status]")?.textContent).toBe("Loading…");
+    const details = el.renderRoot.querySelector<HTMLDetailsElement>("details.debug");
+    if (!details) throw new Error("no details");
+    details.open = true;
+    details.dispatchEvent(new Event("toggle"));
+    await vi.waitFor(() => {
+      expect(named("Run playback check")).toBeDefined();
+    });
     // No report yet: nothing to copy.
     expect(named("Copy report")).toBeUndefined();
-    expect([...el.renderRoot.querySelectorAll(".check option")].map((o) => o.textContent)).toContain(
+    expect([...el.renderRoot.querySelectorAll(".check .setups label")].map((o) => o.textContent)).toContain(
       "iPhone app, Tailscale",
     );
+    expect(el.renderRoot.querySelector("select")).toBeNull();
     // HD is on for local setups, off for remote ones (it fetches a main recording).
     const hdBox = () =>
       [...el.renderRoot.querySelectorAll<HTMLLabelElement>(".check label")]
         .find((l) => l.textContent.includes("Switch to HD and back"))
         ?.querySelector("input");
-    const setup = el.renderRoot.querySelector<HTMLSelectElement>(".check select");
-    if (!setup) throw new Error("no setup select");
-    setup.value = "iPhone app, Nabu Casa";
-    setup.dispatchEvent(new Event("change"));
+    const setup = (value: string) => {
+      const input = el.renderRoot.querySelector<HTMLInputElement>(`.check .setups input[value="${value}"]`);
+      if (!input) throw new Error(`no setup ${value}`);
+      input.checked = true;
+      input.dispatchEvent(new Event("change"));
+    };
+    setup("iPhone app, Nabu Casa");
     await el.updateComplete;
     expect(hdBox()?.checked).toBe(false);
-    setup.value = "Desktop Chrome, LAN";
-    setup.dispatchEvent(new Event("change"));
+    setup("Desktop Chrome, LAN");
     await el.updateComplete;
     expect(hdBox()?.checked).toBe(true);
     named("Saved reports")?.click();
@@ -1051,9 +1264,9 @@ describe("rv-playback with MSE", () => {
     const el = await mount(hass);
     await el.playAt(T0 + 60 * MIN + 30_000);
     await flush();
-    const select = el.renderRoot.querySelector<HTMLSelectElement>('select[aria-label="Player"]');
-    if (!select) throw new Error("no player select");
-    select.value = "file";
+    const select = el.renderRoot.querySelector<HTMLInputElement>('[aria-label="Player"] input[value="file"]');
+    if (!select) throw new Error("no player choice");
+    select.checked = true;
     select.dispatchEvent(new Event("change"));
     await flush();
     await flush();
@@ -1065,14 +1278,34 @@ describe("rv-playback with MSE", () => {
   it("sets the speed, and shows the recorder's download while a start waits", async () => {
     const hass = mseHass();
     const el = await mount(hass);
-    const speed = el.renderRoot.querySelector<HTMLSelectElement>('select[aria-label="Playback speed"]');
-    if (!speed) throw new Error("no speed select");
-    expect([...speed.options].map((o) => o.textContent)).toEqual(["0.5×", "1×", "2×", "4×", "8×"]);
-    speed.value = "4";
-    speed.dispatchEvent(new Event("change"));
+    const speed = el.renderRoot.querySelector<HTMLElement>('[role="radiogroup"][aria-label="Playback speed"]');
+    if (!speed) throw new Error("no speeds");
+    const speeds = () => [...speed.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+    expect(speeds().map((o) => o.textContent.trim())).toEqual(["0.5×", "1×", "2×", "4×", "8×"]);
+    expect(speeds().map((o) => o.tabIndex)).toEqual([-1, 0, -1, -1, -1]);
+    speeds()[3]?.click();
     await el.updateComplete;
     const player = el.renderRoot.querySelector("rv-player");
     expect(player?.rate).toBe(4);
+    expect(speeds()[3]?.getAttribute("aria-checked")).toBe("true");
+    // One keyboard stop: the arrows move along the speeds.
+    speeds()[3]?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+    await el.updateComplete;
+    expect(player?.rate).toBe(8);
+    speeds()[4]?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true }));
+    await el.updateComplete;
+    expect(player?.rate).toBe(4);
+    // On a phone, one square that cycles through them.
+    const cycle = el.renderRoot.querySelector<HTMLButtonElement>(".speed-cycle");
+    expect(cycle?.getAttribute("aria-label")).toBe("Playback speed: 4×. Change to 8×");
+    cycle?.click();
+    await el.updateComplete;
+    expect(player?.rate).toBe(8);
+    cycle?.click();
+    await el.updateComplete;
+    expect(player?.rate).toBe(0.5);
+    speeds()[3]?.click();
+    await el.updateComplete;
     // The video waits for its first frame (happy-dom would report one at once).
     vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => new Promise<void>(() => undefined));
     await el.playAt(T0 + 60 * MIN + 30_000);
@@ -1203,12 +1436,12 @@ describe("rv-playback while dragging", () => {
     // The pointer is the time while dragging, whatever the playing video says.
     send(player, "rv-time", { time: T0 + 60 * MIN });
     expect(el._cursor).toBe(pointer);
-    // The hover shows the time alone: the picture is in the player.
+    // No hover picture: the scrub's picture is in the player.
     const thumbs = sentOf(hass, "reolink_viewer/thumbnail/urls").length;
     send(timeline, "rv-hover", { time: at, x: 200 });
     await settle(el);
     expect(el._hover?.bare).toBe(true);
-    expect(el.renderRoot.querySelector(".hover img, .hover .noimg")).toBeNull();
+    expect(el.renderRoot.querySelector(".hover-thumb")).toBeNull();
     expect(sentOf(hass, "reolink_viewer/thumbnail/urls")).toHaveLength(thumbs);
     // How long the picture took is measured on the real clock: "0 ms" here, a few on a busy
     // machine (2 ms on CI).
@@ -1230,7 +1463,7 @@ describe("rv-playback while dragging", () => {
     expect(el._scrubPicture).toBeUndefined();
 
     // Another day: the session closes.
-    el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="Previous day"]')?.click();
+    el.renderRoot.querySelector<HTMLButtonElement>('button[aria-label="The day before"]')?.click();
     await settle(el);
     expect(sockets[0]?.closed).toBe(true);
   });
@@ -1464,5 +1697,12 @@ describe("videoCodec", () => {
     expect(videoCodec('video/mp4; codecs="hvc1.1.6.L153.B0"')).toBe("hvc1.1.6.L153.B0");
     expect(videoCodec("")).toBeNull();
     expect(videoCodec(undefined)).toBeNull();
+  });
+});
+
+describe("labels", () => {
+  it("say speeds as a person reads them", () => {
+    expect(rateLabel(0.5)).toBe("0.5×");
+    expect(rateLabel(1)).toBe("1×");
   });
 });

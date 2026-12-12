@@ -131,11 +131,11 @@ export class RvCalendar extends LitElement {
     const [nextYear, nextMonth] = addMonths(this.year, this.month, 1);
     const future = this.today !== undefined && isoDate(nextYear, nextMonth, 1) > this.today;
     return html`<div class="head">
-        <button class="text" aria-label="Previous month" @click=${() => {
+        <button class="step" aria-label="Previous month" title="Previous month" @click=${() => {
           this._move(-1);
         }}>${icon("chevronBack")}</button>
         <span class="title">${title}${this.loading ? html` <span class="muted small">…</span>` : nothing}</span>
-        <button class="text" aria-label="Next month" ?disabled=${future} @click=${() => {
+        <button class="step" aria-label="Next month" title="Next month" ?disabled=${future} @click=${() => {
           this._move(1);
         }}>${icon("chevron")}</button>
       </div>
@@ -173,7 +173,7 @@ export class RvCalendar extends LitElement {
                   this._onKey(e, day);
                 }}
               >
-                ${day}${has ? html`<span class="dot"></span>` : nothing}
+                <span class="n">${day}</span>${has ? html`<span class="dot"></span>` : nothing}
               </button>`;
             })}
           </div>`,
@@ -184,6 +184,13 @@ export class RvCalendar extends LitElement {
   static override styles = [
     sharedStyles,
     css`
+      /* Small text in Playback is the label size (the shared .small is 14 px). */
+      .small {
+        font-size: 13px;
+        font-weight: 500;
+      }
+      /* The page sets --rv-calendar-target to 44px in a narrow container: every
+         day and arrow is then a finger's target. */
       :host {
         display: block;
         min-width: 240px;
@@ -192,35 +199,57 @@ export class RvCalendar extends LitElement {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+      .head .step {
+        display: grid;
+        place-items: center;
+        width: var(--rv-calendar-target, 36px);
+        min-height: var(--rv-calendar-target, 36px);
+        padding: 0;
+      }
+      .head .step svg {
+        width: 20px;
+        height: 20px;
       }
       .title {
-        font-weight: 500;
+        font-family: var(--rv-font-cond);
+        font-size: 17px;
+        font-weight: 600;
       }
       .grid {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 4px;
         text-align: center;
       }
       .week {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
-        gap: 2px;
+        gap: 4px;
       }
       .dow {
-        font-size: 12px;
-        color: var(--secondary-text-color);
         padding: 4px 0;
+        color: var(--rv-muted);
+        font-size: 13px;
+        font-weight: 500;
       }
       .day {
         position: relative;
-        padding: 6px 0 10px;
+        min-height: var(--rv-calendar-target, 36px);
+        padding: 4px 0 8px;
         border: none;
         border-radius: 0;
         background: transparent;
+        font-family: var(--rv-font-cond);
+        font-size: 17px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
       }
-      .day.today {
-        font-weight: 700;
+      /* Today: a rule under its numeral. */
+      .day.today .n {
+        box-shadow: inset 0 -2px 0 currentColor;
       }
       /* The chosen day in ink, as a pressed chip; a day with recordings marked in their rail blue. */
       .day.selected {

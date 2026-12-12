@@ -108,7 +108,7 @@ describe("rv-timetable", () => {
     el.addEventListener("rv-navigate", (e) => routes.push((e as CustomEvent<Route>).detail));
     rows().at(0)?.click();
     await el.updateComplete;
-    expect(routes).toEqual([{ view: "device", id: "door", tab: "playback", at: opened.start }]);
+    expect(routes).toEqual([{ view: "playback", id: "door", at: opened.start }]);
     expect(sentOf(hass, "reolink_viewer/events/seen")).toEqual([
       { type: "reolink_viewer/events/seen", camera_id: "door", start: opened.start },
     ]);

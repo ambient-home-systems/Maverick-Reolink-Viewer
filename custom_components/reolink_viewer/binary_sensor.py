@@ -64,6 +64,11 @@ async def async_setup_entry(
             new.append(sensor)
         if new:
             async_add_entities(new)
+        for camera_id, sensor in sensors.items():
+            # Gone from the Reolink integration (its entry reloading, or the
+            # camera removed): unavailable until it is back, or removed with
+            # its device (``discovery.py``).
+            sensor.set_present(camera_id in cameras)
 
     entry.async_on_unload(data.discovery.async_subscribe(discover))
 
@@ -84,16 +89,31 @@ class UnusualActivitySensor(BinarySensorEntity):
         self._attr_unique_id = unusual_unique_id(camera_id)
         # On the camera's own device, which stays the Reolink integration's.
         self.device_entry = device
+        self._present = True
+        self._added = False
 
     async def async_added_to_hass(self) -> None:
         """Follow the watch."""
         await super().async_added_to_hass()
+        self._added = True
         self.async_on_remove(self._watch.listen(self.async_write_ha_state))
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Stop writing the state."""
+        self._added = False
+
+    @callback
+    def set_present(self, present: bool) -> None:
+        """Mark the sensor unavailable while its camera is gone."""
+        if self._present != present:
+            self._present = present
+            if self._added:
+                self.async_write_ha_state()
 
     @property
     def available(self) -> bool:
-        """Return whether it watches ("Learn what is normal" is on)."""
-        return self._watch.enabled
+        """Return whether it watches ("Learn what is normal" is on) a camera there."""
+        return self._present and self._watch.enabled
 
     @property
     def is_on(self) -> bool:

@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeHass, okDevices, type FakeHass } from "../test-fixtures";
 import type { TimelineDay, TimelineEvent } from "../types";
 import "./event-pictures";
-import { MAX_PICTURES, PLAY_STEP_MS, eventAt, pictureDay, pictureTimes } from "./event-pictures";
+import { shortDay } from "./day-control";
+import { MAX_PICTURES, PLAY_STEP_MS, eventAt, pictureTimes } from "./event-pictures";
 
 // 23:00 on 1 November in New York (EST since that morning).
 const NIGHT = Date.UTC(2026, 10, 2, 4, 0);
@@ -43,6 +44,8 @@ function picturesHass(events: TimelineEvent[] = EVENTS): FakeHass {
   hass.callWS = <T,>(message: Record<string, unknown>) => {
     hass.sent.push(message);
     if (message.type === "reolink_viewer/timeline/day") return Promise.resolve(day(events) as T);
+    if (message.type === "reolink_viewer/timeline/days") return Promise.resolve({ days: [1, 2], timing: { cache: "fresh" } } as T);
+    if (message.type === "reolink_viewer/events/seen") return Promise.resolve({} as T);
     if (message.type === "reolink_viewer/thumbnail/urls") {
       const times = message.times as number[];
       return Promise.resolve({ urls: times.map((t) => ({ time: t, bucket: t, url: `/thumb/${String(t)}` })) } as T);
@@ -64,9 +67,10 @@ async function mount(hass: FakeHass, at?: number) {
   const root = () => el.shadowRoot;
   const byLabel = (label: string) =>
     [...(root()?.querySelectorAll<HTMLButtonElement>("button") ?? [])].find((b) => b.getAttribute("aria-label") === label);
-  const text = () => root()?.textContent.replace(/\s+/g, " ") ?? "";
+  const list = () => root()?.querySelector("rv-event-list")?.shadowRoot;
+  const text = () => `${root()?.textContent ?? ""} ${list()?.textContent ?? ""}`.replace(/\s+/g, " ");
   const image = () => root()?.querySelector<HTMLImageElement>(".frame img");
-  const rows = () => [...(root()?.querySelectorAll<HTMLButtonElement>(".events button") ?? [])];
+  const rows = () => [...(list()?.querySelectorAll<HTMLButtonElement>("button.row") ?? [])];
   return { el, byLabel, text, image, rows };
 }
 
@@ -94,15 +98,17 @@ describe("rv-event-pictures", () => {
   it("shows the day's events and the opened one's pictures", async () => {
     const hass = picturesHass();
     const opened = EVENTS[1];
-    const { byLabel, text, image, rows } = await mount(hass, opened.start + 1000);
+    const { el, byLabel, text, image, rows } = await mount(hass, opened.start + 1000);
+    const root = () => el.shadowRoot;
     // Said plainly: no video here, the Reolink app plays it.
     expect(text()).toContain("Pictures of its events");
     expect(text()).toContain("Doorbell keeps its recordings where Reolink Viewer cannot play them yet");
     expect(text()).toContain("play the recordings in the Reolink app");
     // The day of the time opened, in the camera's zone.
     expect(hass.sent[0]).toEqual({ type: "reolink_viewer/timeline/day", device_id: "door", date: "2026-11-01" });
-    // Newest first, the opened one marked.
-    expect(rows().map((r) => r.getAttribute("aria-pressed"))).toEqual(["false", "true", "false"]);
+    // In Playback's frame: the picker's slot on the board, the day's events as its rows, newest first, the opened one marked.
+    expect(root()?.querySelector(".board-head slot[name=picker]")).not.toBeNull();
+    expect(rows().map((r) => r.getAttribute("aria-current"))).toEqual(["false", "true", "false"]);
     expect(rows()[1]?.textContent).toContain("Person · Doorbell");
     // Its pictures: every 5 s through its 12 s, in 5 s buckets.
     expect(hass.sent[1]).toEqual({
@@ -117,6 +123,8 @@ describe("rv-event-pictures", () => {
     await flush();
     expect(text()).not.toContain("Asking the camera");
     expect(text()).toContain("Picture 1 of 3");
+    // The board's caption: what the event is; the deck's clock, the picture's time.
+    expect(root()?.querySelector(".label")?.textContent).toContain("Person · Doorbell · 0:12");
     expect(byLabel("The picture before")?.disabled).toBe(true);
 
     byLabel("The picture after")?.click();
@@ -131,7 +139,7 @@ describe("rv-event-pictures", () => {
     // Another event.
     rows()[0]?.click();
     await flush();
-    expect(rows()[0]?.getAttribute("aria-pressed")).toBe("true");
+    expect(rows()[0]?.getAttribute("aria-current")).toBe("true");
     expect((hass.sent.at(-1)?.times as number[] | undefined)?.length).toBe(1); // 4 s: one picture
     expect(byLabel("Play the pictures")?.disabled).toBe(true);
   });
@@ -153,14 +161,30 @@ describe("rv-event-pictures", () => {
   it("goes from day to day, never past today", async () => {
     vi.useFakeTimers({ now: NIGHT, shouldAdvanceTime: true });
     const hass = picturesHass([]);
-    const { byLabel, text } = await mount(hass);
+    const { el, byLabel, text } = await mount(hass);
+    const root = () => el.shadowRoot;
     expect(text()).toContain("Today");
     expect(text()).toContain("No events on this day.");
     expect(byLabel("The day after")?.disabled).toBe(true);
     byLabel("The day before")?.click();
     await flush();
     expect(hass.sent.at(-1)).toMatchObject({ type: "reolink_viewer/timeline/day", date: "2026-10-31" });
-    expect(text()).toContain(pictureDay("2026-10-31"));
+    expect(text()).toContain(shortDay("2026-10-31"));
+    // The calendar: the camera's days of the month.
+    root()?.querySelector<HTMLButtonElement>(".day-nav .pick")?.click();
+    await flush();
+    expect(hass.sent.at(-1)).toMatchObject({ type: "reolink_viewer/timeline/days", year: 2026, month: 10 });
+    expect(root()?.querySelector("rv-calendar")).not.toBeNull();
+  });
+
+  it("marks an event opened from the list as seen", async () => {
+    const hass = picturesHass([EVENTS[1], { ...EVENTS[2], new: true }]);
+    const { rows } = await mount(hass);
+    expect(rows()[0]?.classList.contains("new")).toBe(true);
+    rows()[0]?.click();
+    await flush();
+    expect(hass.sent.filter((m) => m.type === "reolink_viewer/events/seen")).toHaveLength(1);
+    expect(rows()[0]?.classList.contains("new")).toBe(false);
   });
 
   it("says when the day cannot be loaded, and tries again", async () => {

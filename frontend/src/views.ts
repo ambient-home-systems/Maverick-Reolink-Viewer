@@ -6,6 +6,7 @@ import type { Route } from "./components/navigation";
 
 const LOADERS: Partial<Record<Route["view"], () => Promise<unknown>>> = {
   events: () => import("./components/events-view"),
+  playback: () => import("./components/playback-view"),
   list: () => import("./components/device-list"),
   device: () => import("./components/device-page"),
   "live-check": () => import("./components/live-check"),

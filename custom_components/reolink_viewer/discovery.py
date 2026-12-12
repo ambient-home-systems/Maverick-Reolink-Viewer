@@ -9,10 +9,11 @@ with no registry change). Changes within COOLDOWN_S of each other make one run.
 
 Entities sit on their camera's own device, which stays the Reolink
 integration's (a device belongs to one config entry): each entity names it as
-its ``device_entry``, so it is listed on the camera's page. One of ours is removed only when its camera's device is gone from the device
-registry or no longer belongs to any Reolink entry: a camera missing from the
-device model for now (its Reolink entry reloading, or the camera offline)
-keeps its entity, unavailable, and its history.
+its ``device_entry``, so it is listed on the camera's page. One of ours is
+removed only when its camera's device is gone from the device registry or no
+longer belongs to any Reolink entry: a camera missing from the device model
+for now (its Reolink entry reloading, or the camera offline) keeps its
+entity, unavailable, and its history.
 """
 
 from collections.abc import Callable

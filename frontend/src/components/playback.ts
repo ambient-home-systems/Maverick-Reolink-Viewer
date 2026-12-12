@@ -8,6 +8,7 @@ import {
   fetchThumbnailUrls,
   fetchTimelineDay,
   fetchTimelineDays,
+  markEventSeen,
   openScrubSession,
   prefetchSegment,
   releasePlayback,
@@ -17,18 +18,15 @@ import {
   type SegmentRef,
 } from "../api";
 import { copyText } from "../clipboard";
+import type { CheckOptions, CheckTarget, PlaybackCheck, SecondViewer } from "../playback/check";
 import {
-  PlaybackCheck,
   SETUPS,
+  checkSetup,
   fetchCheckReports,
   hdByDefault,
   noteInterruptedCheck,
-  type CheckOptions,
-  type CheckTarget,
-  type SecondViewer,
   type SavedReport,
-} from "../playback/check";
-import { checkSetup } from "../playback/check-util";
+} from "../playback/check-util";
 import { canPlayMain, playsProgressive, type StreamDecision } from "../playback/codec";
 import "../playback/calendar";
 import "../playback/event-list";
@@ -41,6 +39,7 @@ import {
   type FirstFrameDetail,
   type PlayItem,
   type PlayerErrorDetail,
+  type PlayerPoster,
   type RvPlayer,
 } from "../playback/player";
 import { ScrubClient, isPicture, type ScrubAnswer, type ScrubPicture, type SocketLike } from "../playback/scrub-client";
@@ -68,15 +67,16 @@ import {
   previousEvent,
   segmentAt,
   shownTypes,
-  stepZoom,
   thumbBucket,
   typeLabel,
   type View,
 } from "../playback/timeline-math";
 import { icon } from "../icons";
-import { explainPlayback, explainRecordings } from "../playback/explain";
+import { explainPlayback, explainRecordings, nothingRecorded, readingDay } from "../playback/explain";
+import type { Explained } from "../live/explain";
 import { pipSupported } from "../pip";
 import { parseInShort } from "../plain";
+import { ownKeys } from "../keys";
 import { problem } from "../problem";
 import { sharedStyles } from "../styles";
 import type {
@@ -91,11 +91,14 @@ import type {
   Timing,
 } from "../types";
 import { LIVE_REPORT_PREFIX, wsUrl } from "../live/check-util";
-import { dayLabel, shortDay } from "./events-view";
+import { dayControl, dayControlStyles, dayLabel, dayTitle } from "./day-control";
+import { placeholderRows, playbackFrameStyles } from "../playback/frame";
 import "./findings";
-import { toast } from "./navigation";
-import { pictogram } from "./timetable";
+import { DAY_EVENT, toast } from "./navigation";
+import { eventLabel, formatLength, pictogram } from "./timetable";
 
+/** The arrow keys move the play point this far. */
+export const SHORTCUT_STEP_MS = 10_000;
 /** Re-read today's timeline this often while the tab is open. */
 export const TODAY_REFRESH_MS = 60_000;
 /**
@@ -143,6 +146,17 @@ export type PlayerMode = "auto" | "file";
  */
 /** Centred, a day opens at this span: a whole day would leave half the strip past its edges. */
 const CENTRED_SPAN = 6 * HOUR;
+/** The playback check itself: for administrators, loaded the first time one opens it. */
+type CheckModule = typeof import("../playback/check");
+let checkModule: Promise<CheckModule> | undefined;
+function loadCheckModule(): Promise<CheckModule> {
+  checkModule ??= import("../playback/check").catch((err: unknown) => {
+    checkModule = undefined; // a later try loads it again
+    throw err;
+  });
+  return checkModule;
+}
+
 /** A check cut short is looked for once per page load. */
 let interruptedLookedFor = false;
 
@@ -187,6 +201,7 @@ export class RvPlayback extends LitElement {
     deviceId: { attribute: false },
     cameraName: { attribute: false },
     at: { attribute: false },
+    date: { attribute: false },
     offline: { attribute: false },
     storage: { attribute: false },
     recorder: { attribute: false },
@@ -194,6 +209,7 @@ export class RvPlayback extends LitElement {
     _day: { state: true },
     _error: { state: true },
     _refreshError: { state: true },
+    _dayFor: { state: true },
     _playFailure: { state: true },
     _loading: { state: true },
     _view: { state: true },
@@ -216,12 +232,18 @@ export class RvPlayback extends LitElement {
     _checkSession: { state: true },
     _checkHdPart: { state: true },
     _checkNote: { state: true },
+    _checkModule: { state: true },
+    _checkLoadError: { state: true },
     _reports: { state: true },
     _rate: { state: true },
     _note: { state: true },
     _mode: { state: true },
     _timelineStyle: { state: true },
     _scrubPicture: { state: true },
+    _calendarOpen: { state: true },
+    _pending: { state: true },
+    _more: { state: true },
+    number: { attribute: false },
   };
 
   declare hass: HomeAssistant | undefined;
@@ -229,6 +251,11 @@ export class RvPlayback extends LitElement {
   declare cameraName: string;
   /** A time to play once its day is loaded (an event opened from the timetable). */
   declare at: number | undefined;
+  /**
+   * The day to open on, without a time to play (the day another camera was
+   * showing): today instead if this camera recorded nothing that day.
+   */
+  declare date: string | undefined;
   /** Its recordings are on its own SD card, and Home Assistant cannot reach it. */
   declare offline: boolean;
   /** The disk or SD card keeping its recordings: not ready is said above the timeline. */
@@ -240,6 +267,8 @@ export class RvPlayback extends LitElement {
   declare _error: string | undefined;
   /** Why the last background refresh of the day on screen failed (it stays shown). */
   declare _refreshError: string | undefined;
+  /** The date `_day` was read for (another is shown as being read until it comes). */
+  declare _dayFor: string | undefined;
   /** Why the last play attempt failed, until the next one starts. */
   declare _playFailure: string | undefined;
   declare _loading: boolean;
@@ -269,6 +298,9 @@ export class RvPlayback extends LitElement {
   /** The check switches to HD and back (the server fetches a main recording). */
   declare _checkHdPart: boolean;
   declare _checkNote: string | undefined;
+  /** The playback check's module, once loaded; why it could not be. */
+  declare _checkModule: CheckModule | undefined;
+  declare _checkLoadError: string | undefined;
   declare _reports: SavedReport[] | undefined;
   /** Playback speed. */
   declare _rate: number;
@@ -278,6 +310,14 @@ export class RvPlayback extends LitElement {
   declare _timelineStyle: TimelineStyle;
   /** The server's picture at the pointer while a drag passes what is not buffered. */
   declare _scrubPicture: ScrubPicture | undefined;
+  /** The calendar under the day line is open. */
+  declare _calendarOpen: boolean;
+  /** A start is on its way: from the press to the first frame ("Starting"). */
+  declare _pending: boolean;
+  /** The narrow transport's "More" is open. */
+  declare _more: boolean;
+  /** The camera's number on the board (over the picture). */
+  declare number: number | undefined;
 
   private _daySeq = 0;
   /** Days whose HD list was searched ahead (camera|date). */
@@ -309,6 +349,8 @@ export class RvPlayback extends LitElement {
   private _lastPreview = 0;
   /** Asks the server for pictures while dragging (one per camera and day). */
   private _scrubber: ScrubController | undefined;
+  /** Measures the picker's rows and the deck (the picture's cap). */
+  private _sizes: ResizeObserver | undefined;
   private _scrubKey = "";
   /** A drag (or the arrow keys) is moving the time. */
   private _scrubbing = false;
@@ -330,6 +372,9 @@ export class RvPlayback extends LitElement {
     this.recorder = "camera";
     this._only = new Set();
     this._hideMotion = false;
+    this._calendarOpen = false;
+    this._pending = false;
+    this._more = false;
     const now = new Date();
     this._month = { year: now.getFullYear(), month: now.getMonth() + 1 };
     this._monthDays = new Set();
@@ -374,6 +419,8 @@ export class RvPlayback extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    this.addEventListener("keydown", this._onShortcut);
+    if (this.hasUpdated) this._observeSizes();
     this._refreshTimer = setInterval(() => {
       if (this._date === this._today && document.visibilityState !== "hidden") {
         void this._loadDay(this._date, { keepView: true, quiet: true });
@@ -384,6 +431,9 @@ export class RvPlayback extends LitElement {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     clearInterval(this._refreshTimer);
+    this.removeEventListener("keydown", this._onShortcut);
+    this._sizes?.disconnect();
+    this._sizes = undefined;
     this._player?.stop();
     this.thumbLoader.clear();
     clearTimeout(this._thumbPause);
@@ -392,13 +442,42 @@ export class RvPlayback extends LitElement {
     this._closeScrub();
   }
 
+  protected override firstUpdated(): void {
+    this._observeSizes();
+  }
+
+  /**
+   * The picture's height is capped by what is under and over it (the
+   * picker's rows and the deck, without the calendar): those heights, measured.
+   */
+  private _observeSizes(): void {
+    if (typeof ResizeObserver === "undefined" || this._sizes) return;
+    const head = this.renderRoot.querySelector<HTMLElement>(".board-head");
+    const deck = this.renderRoot.querySelector<HTMLElement>(".deck");
+    if (!head || !deck) return;
+    this._sizes = new ResizeObserver(() => {
+      const calendar = deck.querySelector("rv-calendar")?.getBoundingClientRect().height ?? 0;
+      this.style.setProperty("--head", `${String(Math.round(head.offsetHeight))}px`);
+      this.style.setProperty("--deck", `${String(Math.round(deck.offsetHeight - calendar))}px`);
+    });
+    this._sizes.observe(head);
+    this._sizes.observe(deck);
+  }
+
   protected override willUpdate(changed: PropertyValues<this>): void {
     if ((changed.has("deviceId") || changed.has("hass")) && this.hass && this.deviceId && !this._date) {
       this._restoreFilters();
-      this._date = this.at !== undefined ? dateIn(this.at, this._zone) : this._today;
+      const carried = this.at === undefined && this.date !== undefined && this.date <= this._today ? this.date : undefined;
+      this._date = this.at !== undefined ? dateIn(this.at, this._zone) : (carried ?? this._today);
       const [year, month] = this._date.split("-").map(Number);
       if (year && month) this._month = { year, month };
       void this._loadDay(this._date).then(() => {
+        const day = this._day;
+        // The day carried over has nothing of this camera's: today instead.
+        if (carried && carried !== this._today && day?.date === carried && !day.segments.length && !day.events.length) {
+          void this._selectDate(this._today);
+          return;
+        }
         this._openAt();
       });
       void this._loadMonth(this._month.year, this._month.month);
@@ -416,6 +495,13 @@ export class RvPlayback extends LitElement {
         void this._selectDate(date).then(() => {
           this._openAt();
         });
+    }
+  }
+
+  protected override updated(changed: PropertyValues<this>): void {
+    // The page keeps the day on show for the next camera chosen.
+    if (changed.has("_date") && this._date) {
+      this.dispatchEvent(new CustomEvent(DAY_EVENT, { detail: { date: this._date }, bubbles: true, composed: true }));
     }
   }
 
@@ -444,6 +530,7 @@ export class RvPlayback extends LitElement {
       if (seq !== this._daySeq) return;
       const first = !this._day || this._day.date !== day.date;
       this._day = day;
+      this._dayFor = date;
       this._error = undefined;
       this._refreshError = undefined;
       this._firstFilters(day);
@@ -451,10 +538,11 @@ export class RvPlayback extends LitElement {
         // The latest event shown (motion-only ones may be hidden).
         const latest = this._events.at(-1)?.start ?? day.segments.at(-1)?.start;
         this._cursor = latest;
-        // Centred: a few hours either side of the play time; else the whole day.
+        // Centred: a few hours either side of the play time; else (or with
+        // nothing to centre on, an empty day) the whole day.
         this._view =
-          this._timelineStyle === "centred"
-            ? { start: (latest ?? day.start) - CENTRED_SPAN / 2, span: CENTRED_SPAN }
+          this._timelineStyle === "centred" && latest !== undefined
+            ? { start: latest - CENTRED_SPAN / 2, span: CENTRED_SPAN }
             : clampView({ start: day.start, span: day.end - day.start }, day);
       } else {
         this._view = clampView(this._view, day);
@@ -605,6 +693,7 @@ export class RvPlayback extends LitElement {
     }
     const seq = ++this._playSeq;
     this._playFailure = undefined;
+    this._pending = true;
     this._pauseThumbs();
     // The video still on screen keeps reporting its time until the new one
     // starts: the start point is this, not whatever the cursor shows then.
@@ -900,6 +989,7 @@ export class RvPlayback extends LitElement {
   }
 
   private _playError(message: string): void {
+    this._pending = false;
     this._resumeThumbs();
     this._clearScrubPicture();
     if (this._stream === "main") {
@@ -920,8 +1010,8 @@ export class RvPlayback extends LitElement {
       /hvc1|hev1/i.test(refused) && /media error [34]|not supported|decod/i.test(message)
         ? `${message} (H.265: ${refused})`
         : message;
+    // Said on the board and in the banner at the top of the deck (no toast over the controls).
     this._playFailure = said;
-    toast(this, explainPlayback(said).text, "error");
   }
 
   private _onTime(time: number): void {
@@ -1088,16 +1178,16 @@ export class RvPlayback extends LitElement {
     if (this._playing && at !== undefined) void this.playAt(at);
   }
 
-  private _changeDay(delta: number): void {
-    const [y, m, d] = this._date.split("-").map(Number);
-    if (!y || !m || !d) return;
-    const next = new Date(Date.UTC(y, m - 1, d + delta)).toISOString().slice(0, 10);
-    if (next > this._today) return;
-    void this._selectDate(next);
+  /** Show a day from the day control or the calendar (never after today); the calendar closes. */
+  private _goDay(date: string): void {
+    this._calendarOpen = false;
+    if (date > this._today || date === this._date) return;
+    void this._selectDate(date);
   }
 
   private _selectDate(date: string): Promise<void> {
     this._date = date;
+    this._pending = false;
     this._closeScrub();
     this._player?.stop();
     this._playing = undefined;
@@ -1168,6 +1258,8 @@ export class RvPlayback extends LitElement {
   /** Run the playback check (also called by scripts/playback_check.js). */
   async runCheck(options: CheckOptions): Promise<string> {
     if (this._check?.running) return this._check.text;
+    const { PlaybackCheck } = await this._loadCheck();
+    if (this._check?.running) return this._check.text;
     const check = new PlaybackCheck(this._checkTarget(), options, () => {
       this._checkText = check.text;
     });
@@ -1180,6 +1272,19 @@ export class RvPlayback extends LitElement {
       this._checkRunning = false;
       this._checkText = check.text;
       this._reports = undefined;
+    }
+  }
+
+  /** Load the playback check (the first time it is opened, or run). */
+  private async _loadCheck(): Promise<CheckModule> {
+    if (this._checkModule) return this._checkModule;
+    this._checkLoadError = undefined;
+    try {
+      this._checkModule = await loadCheckModule();
+      return this._checkModule;
+    } catch (err) {
+      this._checkLoadError = toError(err).message;
+      throw err;
     }
   }
 
@@ -1341,6 +1446,17 @@ export class RvPlayback extends LitElement {
   }
 
   private _renderCheck(): TemplateResult {
+    if (!this._checkModule) {
+      return html`<div class="check">
+        <h3>Playback check</h3>
+        ${this._checkLoadError
+          ? html`<div class="banner error" role="alert">
+              Could not load the playback check: ${this._checkLoadError}.
+              <button @click=${() => void this._loadCheck().catch(() => undefined)}>Try again</button>
+            </div>`
+          : html`<p class="small muted" role="status">Loading…</p>`}
+      </div>`;
+    }
     const running = this._checkRunning;
     // While it runs, what it found so far; after, the report's own summary (a saved one too).
     const summary = running ? this._check?.inShort() : parseInShort(this._checkText);
@@ -1354,18 +1470,23 @@ export class RvPlayback extends LitElement {
       ${this._checkNote ? html`<div class="banner error" role="alert">${this._checkNote}</div>` : nothing}
       <div class="form">
         <span class="label" id="check-setup">This device and network</span>
-        <div class="field">
-          <select
-            aria-labelledby="check-setup"
-            ?disabled=${running}
-            @change=${(e: Event) => {
-              this._checkSetup = (e.target as HTMLSelectElement).value;
-              this._checkHdPart = hdByDefault(this._checkSetup);
-              rememberSetup(this._checkSetup);
-            }}
-          >
-            ${SETUPS.map((setup) => html`<option .value=${setup} ?selected=${setup === this._checkSetup}>${setup}</option>`)}
-          </select>
+        <div class="field setups" role="radiogroup" aria-labelledby="check-setup">
+          ${SETUPS.map(
+            (setup) => html`<label class="option"
+              ><input
+                type="radio"
+                name="check-setup"
+                .value=${setup}
+                .checked=${setup === this._checkSetup}
+                ?disabled=${running}
+                @change=${() => {
+                  this._checkSetup = setup;
+                  this._checkHdPart = hdByDefault(setup);
+                  rememberSetup(setup);
+                }}
+              /><span>${setup}</span></label
+            >`,
+          )}
         </div>
         <span class="label">Also</span>
         <div class="field stack">
@@ -1467,90 +1588,241 @@ export class RvPlayback extends LitElement {
     </div>`;
   }
 
+  /** The timeline and the transport; while a day is read, its empty lanes and the transport at rest. */
+  private _renderStrip(day: TimelineDay | undefined, reading: boolean): TemplateResult {
+    const zone = this._zone;
+    return html`<div class="timeline-wrap">
+          <rv-timeline
+            .day=${day}
+            .events=${this._events}
+            .view=${this._view}
+            .cursor=${this._cursor}
+            .timeZone=${zone}
+            ?centred=${this._timelineStyle === "centred"}
+            @rv-view-change=${(e: CustomEvent<{ view: View }>) => {
+              this._view = e.detail.view;
+            }}
+            @rv-seek=${(e: CustomEvent<TimeDetail>) => {
+              const at = this._releaseAt(e.detail.time);
+              this._endScrub(true);
+              void this.playAt(at);
+            }}
+            @rv-scrub=${(e: CustomEvent<TimeDetail>) => {
+              this._onScrub(e.detail.time);
+            }}
+            @rv-hover=${(e: CustomEvent<HoverDetail>) => void this._onHover(e.detail)}
+            @rv-hover-end=${() => {
+              this._hoverSeq += 1;
+              this._hover = undefined;
+              // A drag the browser took (no release): its picture goes.
+              if (this._scrubbing) this._endScrub(false);
+            }}
+          ></rv-timeline>
+        </div>
+      <div class="transport ${reading ? "resting" : ""}" ?inert=${reading}>${this._renderToolbar()}</div>`;
+  }
+
   private _renderToolbar(): TemplateResult {
-    const span = this._view.span;
-    return html`<div class="toolbar">
+    const playing = this._player?.paused === false;
+    const rateAt = RATES.indexOf(this._rate as (typeof RATES)[number]);
+    const nextRate = RATES[(rateAt + 1) % RATES.length] ?? 1;
+    const pip = this._player?.pip === true;
+    const pipLabel = pip ? "Leave picture in picture" : "Picture in picture";
+    const canPip = this._playing !== undefined && pipSupported();
+    return html`<div
+      class="toolbar ${this._more ? "more-open" : ""}"
+      @keydown=${(e: KeyboardEvent) => {
+        if (e.key !== "Escape" || !this._more) return;
+        e.stopPropagation();
+        this._more = false;
+        this.renderRoot.querySelector<HTMLButtonElement>(".more")?.focus();
+      }}
+      @focusout=${(e: FocusEvent) => {
+        const toolbar = e.currentTarget as HTMLElement;
+        if (this._more && !toolbar.contains(e.relatedTarget as Node | null)) this._more = false;
+      }}
+    >
       <div class="group transport">
-        <button aria-label="Previous event" title="Previous event" @click=${() => {
+        <button class="square" aria-label="Previous event" title="Previous event" @click=${() => {
           this._jump(-1);
         }}>${icon("previous")}</button>
         <button
-          class="play"
-          aria-label=${this._player?.paused === false ? "Pause" : "Play"}
+          class="primary play"
+          aria-label=${playing ? "Pause" : "Play"}
+          title=${playing ? "Pause" : "Play"}
+          aria-busy=${this._pending ? "true" : "false"}
           @click=${() => {
-            const player = this._player;
-            if (!player?.current) {
-              if (this._cursor !== undefined) void this.playAt(this._cursor);
-            } else if (player.paused) player.resume();
-            else player.pause();
-            this.requestUpdate();
+            this._togglePlay();
           }}
-        >${icon(this._player?.paused === false ? "pause" : "play")}</button>
-        <button aria-label="Next event" title="Next event" @click=${() => {
+        >${icon(playing ? "pause" : "play")}</button>
+        <button class="square" aria-label="Next event" title="Next event" @click=${() => {
           this._jump(1);
         }}>${icon("next")}</button>
       </div>
-      <div class="group" role="group" aria-label="Zoom">
-        <button aria-label="Zoom out" ?disabled=${stepZoom(span, -1) === undefined} @click=${() => this._timeline?.zoom(-1)}>${icon("minus")}</button>
-        <span class="zoom">${zoomLabel(this._view.span)}</span>
-        <button
-          aria-label="Zoom in"
-          ?disabled=${stepZoom(span, 1) === undefined}
-          @click=${() => this._timeline?.zoom(1)}
-        >${icon("plus")}</button>
+      <div
+        class="seg speed"
+        role="radiogroup"
+        aria-label="Playback speed"
+        @keydown=${(e: KeyboardEvent) => {
+          this._onSpeedKey(e);
+        }}
+      >
+        ${RATES.map(
+          (rate) => html`<button
+            role="radio"
+            aria-checked=${rate === this._rate ? "true" : "false"}
+            tabindex=${rate === this._rate ? "0" : "-1"}
+            aria-label=${`${rateLabel(rate)} speed`}
+            title=${`${rateLabel(rate)} speed`}
+            @click=${() => {
+              this._setRate(rate);
+            }}
+          >${rateLabel(rate)}</button>`,
+        )}
       </div>
-      <div class="group quality" role="group" aria-label="Quality">
+      <button
+        class="square speed-cycle"
+        aria-label=${`Playback speed: ${rateLabel(this._rate)}. Change to ${rateLabel(nextRate)}`}
+        title=${`Playback speed: ${rateLabel(this._rate)}`}
+        @click=${() => {
+          this._setRate(nextRate);
+        }}
+      >${rateLabel(this._rate)}</button>
+      <div class="seg quality" role="group" aria-label="Quality">
         <button
-          class="seg"
           aria-pressed=${this._stream === "sub" ? "true" : "false"}
+          title="SD: the camera's smaller stream, quick to start"
           @click=${() => {
             this._setStream("sub");
           }}
         >SD</button>
         <button
-          class="seg"
           aria-pressed=${this._stream === "main" ? "true" : "false"}
           ?disabled=${!this._hd.main}
-          title=${this._hd.reason}
+          title=${this._hd.main ? "HD: the camera's full stream" : this._hd.reason}
           @click=${() => {
             this._setStream("main");
           }}
         >HD</button>
       </div>
-      <div class="group">
-        <label class="speed"
-          >Speed
-          <select
-            aria-label="Playback speed"
-            @change=${(e: Event) => {
-              this._setRate(Number((e.target as HTMLSelectElement).value));
-            }}
-          >
-            ${RATES.map((rate) => html`<option .value=${String(rate)} ?selected=${rate === this._rate}>${rate}×</option>`)}
-          </select></label
-        >
-        ${this._playing && pipSupported()
-          ? html`<button
-              class="pip"
-              aria-pressed=${this._player?.pip ? "true" : "false"}
-              title="Keep watching in a small window over other windows and apps"
-              @click=${() => void this._player?.togglePip()}
-            >
-              ${icon("pip")}Picture in picture
-            </button>`
-          : nothing}
+      <button
+        class="square more"
+        aria-label="More: picture in picture, save, download"
+        title="More"
+        aria-expanded=${this._more ? "true" : "false"}
+        aria-controls="secondary"
+        @click=${() => {
+          this._more = !this._more;
+        }}
+      >${icon("more")}</button>
+      <div class="secondary" id="secondary" role="group" aria-label="Recording">
+        <button
+          class="action"
+          aria-pressed=${pip ? "true" : "false"}
+          aria-label=${pipLabel}
+          title=${canPip ? "Keep watching in a small window over other windows and apps" : pipSupported() ? "Play a recording first" : "This browser has no picture in picture"}
+          ?disabled=${!canPip}
+          @click=${() => {
+            this._more = false;
+            void this._player?.togglePip();
+          }}
+        >${icon("pip")}<span class="text">${pipLabel}</span></button>
         ${this._renderSave()}
         ${this._playing
           ? html`<a
-              class="download"
+              class="action"
               href=${this._playing.clip_url}
               download
+              aria-label="Download recording"
               title="The whole recording this moment is in"
-              >${icon("download")}Download recording</a
+              @click=${() => {
+                this._more = false;
+              }}
+              >${icon("download")}<span class="text">Download recording</span></a
             >`
-          : nothing}
+          : html`<button class="action" disabled aria-label="Download recording" title="Play a recording first">
+              ${icon("download")}<span class="text">Download recording</span>
+            </button>`}
       </div>
     </div>`;
+  }
+
+  /**
+   * The page's keys, with the focus in it (not in a field, the timeline or
+   * the calendar, which have their own): Space or K play and pause, the
+   * arrows move 10 s, "," and "." the previous and next event, F full
+   * screen, M sound. (The cameras' numbers are the tab's: rv-playback-view.)
+   */
+  private readonly _onShortcut = (e: KeyboardEvent): void => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || ownKeys(e)) return;
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    switch (key) {
+      case " ":
+        // On a button or a link, Space is its press.
+        if (e.composedPath().some((n) => n instanceof HTMLElement && /^(BUTTON|A|SUMMARY)$/.test(n.tagName))) return;
+        this._togglePlay();
+        break;
+      case "k":
+        this._togglePlay();
+        break;
+      case "ArrowLeft":
+      case "ArrowRight":
+        this._step(key === "ArrowLeft" ? -SHORTCUT_STEP_MS : SHORTCUT_STEP_MS);
+        break;
+      case ",":
+        this._jump(-1);
+        break;
+      case ".":
+        this._jump(1);
+        break;
+      case "f":
+        this._player?.toggleFull();
+        break;
+      case "m":
+        this._player?.toggleSound();
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+  };
+
+  /** Move the play point by `ms` (playing: plays from there). */
+  private _step(ms: number): void {
+    const day = this._day;
+    const from = this._player?.time ?? this._cursor;
+    if (!day || from === undefined) return;
+    const to = Math.min(Math.max(from + ms, day.start), Math.min(day.end, day.now));
+    if (this._player?.current) {
+      void this.playAt(to);
+      return;
+    }
+    this._cursor = to;
+    this._view = centreOn(this._view, to, day);
+  }
+
+  /** Play or pause; nothing loaded yet, play from the play point. */
+  private _togglePlay(): void {
+    const player = this._player;
+    if (!player?.current) {
+      if (this._cursor !== undefined) void this.playAt(this._cursor);
+    } else if (player.paused) player.resume();
+    else player.pause();
+    this.requestUpdate();
+  }
+
+  /** The speeds are one keyboard stop: the arrows move along them. */
+  private _onSpeedKey(e: KeyboardEvent): void {
+    const at = RATES.indexOf(this._rate as (typeof RATES)[number]);
+    const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const rate = RATES[Math.min(RATES.length - 1, Math.max(0, at + step))] ?? 1;
+    this._setRate(rate);
+    void this.updateComplete.then(() => {
+      this.renderRoot.querySelector<HTMLButtonElement>('.speed [aria-checked="true"]')?.focus();
+    });
   }
 
   /** The event at the play position, while one plays: "Save event" saves it. */
@@ -1559,31 +1831,38 @@ export class RvPlayback extends LitElement {
     return eventToSave(this._day?.events ?? [], this._cursor);
   }
 
-  /** "Save event", "Saving event…", then the saved clip's link. */
-  private _renderSave(): TemplateResult | typeof nothing {
+  /** "Save event", "Saving event…", then the saved clip's link (said to a screen reader). */
+  private _renderSave(): TemplateResult {
     const event = this._eventToSave();
-    if (!event || !this._playing) return nothing;
-    const key = saveKey(this._playing, event);
-    const saving = this._saving?.key === key ? this._saving : undefined;
+    const playing = this._playing;
+    const key = event && playing ? saveKey(playing, event) : undefined;
+    const saving = key !== undefined && this._saving?.key === key ? this._saving : undefined;
     if (saving?.clip) {
-      return html`<a
-        class="download saved"
-        href=${saving.clip.url}
-        download=${saving.clip.name}
-        title=${saving.clip.name}
-        >${icon("download")}Event saved (${clipSize(saving.clip.size)})</a
+      return html`<span role="status" class="saved-status"
+        ><a
+          class="action saved"
+          href=${saving.clip.url}
+          download=${saving.clip.name}
+          aria-label=${`Event saved (${clipSize(saving.clip.size)})`}
+          title=${saving.clip.name}
+          >${icon("download")}<span class="text">Event saved (${clipSize(saving.clip.size)})</span></a
+        ></span
       >`;
     }
     const busy = saving !== undefined;
     // One at a time (the server makes them in turn).
     const another = this._saving !== undefined && !this._saving.clip;
     return html`<button
-      class="save"
-      ?disabled=${busy || another}
-      title="An MP4 of this event, with a few seconds before and after"
-      @click=${() => void this._saveEvent(event)}
+      class="action save"
+      ?disabled=${!event || busy || another}
+      aria-label=${busy ? "Saving event…" : "Save event"}
+      title=${event ? "An MP4 of this event, with a few seconds before and after" : "Play an event first"}
+      @click=${() => {
+        this._more = false;
+        if (event) void this._saveEvent(event);
+      }}
     >
-      ${icon("download")}${busy ? "Saving event…" : "Save event"}
+      ${icon("download")}<span class="text">${busy ? "Saving event…" : "Save event"}</span>
     </button>`;
   }
 
@@ -1608,8 +1887,8 @@ export class RvPlayback extends LitElement {
       // Downloaded even if another camera or day is on screen by now: it was asked for.
       const clip = await saveEventClip(hass, ref, event.start, event.end, typeLabel(type));
       this._saving = { key, clip };
+      // The link that takes its place says it (no toast over the control just pressed).
       download(this.renderRoot, clip.url, clip.name);
-      toast(this, `Saved ${clip.name}`);
     } catch (err) {
       this._saving = undefined;
       toast(this, `Could not save the event: ${toError(err).message}`, "error");
@@ -1628,9 +1907,12 @@ export class RvPlayback extends LitElement {
     const types = [...new Set([...presentTypes(events), ...this._only])].filter(
       (type) => !(hiding && type === "MOTION"),
     );
-    if (!types.length && !(hiding && motion)) return nothing;
     const continuous = day ? recordsContinuously(day.segments) : false;
-    return html`<div class="chips" role="group" aria-label="What was detected">
+    // Offered where motion alone is most of a day that records all day, and while it hides some.
+    const hideChip = motion > 0 && (hiding || (continuous && motion < events.length));
+    if (!types.length && !hideChip) return nothing;
+    return html`<div class="filters" role="group" aria-label="What was detected">
+      <span class="label">Detected</span>
       ${types.map((type) => {
         const on = this._only.has(type);
         return html`<button
@@ -1646,25 +1928,19 @@ export class RvPlayback extends LitElement {
           <span class="count">${events.filter((e) => shownTypes(e.types).includes(type)).length}</span>
         </button>`;
       })}
-      ${hiding && motion
+      ${hideChip
         ? html`<button
-            class="chip hidden-motion"
-            aria-label=${`Show motion-only events: ${String(motion)} hidden`}
-            title="Motion with nothing more seen: hidden on this camera. Show them"
+            class="chip plain"
+            aria-pressed=${hiding ? "true" : "false"}
+            title="Motion with nothing more seen"
             @click=${() => {
-              this._setFilters(this._only, false);
+              this._setFilters(this._only, !hiding);
             }}
           >
-            ${icon("plus")}Motion only
-            <span class="count">${motion}</span>
+            Hide motion only <span class="count">${motion}</span>
           </button>`
         : nothing}
-      ${!this._hideMotion && continuous && motion && motion < events.length
-        ? html`<button class="text" @click=${() => {
-            this._setFilters(this._only, true);
-          }}>Hide motion only</button>`
-        : nothing}
-      ${this._only.size
+      ${this._only.size || hiding
         ? html`<button class="text clear" @click=${() => {
             this._setFilters(new Set(), false);
           }}>Show every event</button>`
@@ -1672,20 +1948,26 @@ export class RvPlayback extends LitElement {
     </div>`;
   }
 
+  /**
+   * The picture at the time under the pointer on the timeline, on ink at the
+   * bottom left of the picture (the time itself is in the timeline's label row).
+   */
   private _renderHover(): TemplateResult | typeof nothing {
-    const hover = this._hover;
-    if (!hover) return nothing;
-    return html`<div class="hover" style="left: ${Math.max(0, hover.x - 80)}px">
-      ${hover.gap || hover.bare ? nothing : hover.url ? html`<img src=${hover.url} alt="" />` : html`<div class="noimg"></div>`}
-      <span>${formatClock(hover.time, this._zone, true)}${hover.gap ? " · no recording" : ""}</span>
-    </div>`;
+    const url = this._hover?.url;
+    if (!url) return nothing;
+    return html`<div class="hover-thumb" slot="over"><img src=${url} alt="" /></div>`;
   }
 
   private _renderDebug(): TemplateResult {
     const m = this._metrics;
     const ms = (v: number | undefined) => (v === undefined ? "–" : `${Math.round(v)} ms`);
     const server = m.timelineServer;
-    return html`<details class="debug">
+    return html`<details
+      class="debug"
+      @toggle=${(e: Event) => {
+        if ((e.currentTarget as HTMLDetailsElement).open) void this._loadCheck().catch(() => undefined);
+      }}
+    >
       <summary class="small">Details and playback check${icon("chevronDown")}</summary>
       ${this._renderCheck()}
       <details class="tech">
@@ -1723,15 +2005,24 @@ export class RvPlayback extends LitElement {
         <dt>Player</dt>
         <dd>
           ${describePlayer(this._player)}
-          <select
-            aria-label="Player"
-            @change=${(e: Event) => {
-              this._setMode((e.target as HTMLSelectElement).value as PlayerMode);
-            }}
-          >
-            <option value="auto" ?selected=${this._mode === "auto"}>MSE where possible</option>
-            <option value="file" ?selected=${this._mode === "file"}>File player only</option>
-          </select>
+          <span class="modes" role="radiogroup" aria-label="Player">
+            ${([
+              ["auto", "MSE where possible"],
+              ["file", "File player only"],
+            ] as const).map(
+              ([mode, label]) => html`<label class="option"
+                ><input
+                  type="radio"
+                  name="player-mode"
+                  .value=${mode}
+                  .checked=${this._mode === mode}
+                  @change=${() => {
+                    this._setMode(mode);
+                  }}
+                /><span>${label}</span></label
+              >`,
+            )}
+          </span>
         </dd>
         <dt>Pictures while dragging</dt>
         <dd>${describeScrub(m.scrub, this._scrubber?.unavailable === true, this._scrubView?.path)}</dd>
@@ -1749,147 +2040,95 @@ export class RvPlayback extends LitElement {
   }
 
   protected override render(): TemplateResult {
-    const day = this._day;
+    // The day on screen: the one chosen, once read (a day being read shows no older one's).
+    const day = this._dayFor === this._date ? this._day : undefined;
+    const reading = this._loading && !day;
     const zone = this._zone;
-    return html`
-      <div class="layout">
-        <div class="main">
-          <rv-player
-            .rate=${this._rate}
-            .note=${this._note}
-            @rv-first-frame=${(e: CustomEvent<FirstFrameDetail>) => {
-              // A recording not fetched yet has no media info: MSE read it from the first bytes.
-              const codec = this._metrics.codec ?? videoCodec(this._player?.mseStats?.mime);
-              this._metrics = { ...this._metrics, firstFrameMs: e.detail.ms, codec };
-              this._resumeThumbs();
-              this._clearScrubPicture();
-              this._preloadNow();
-            }}
-            @rv-advanced=${(e: CustomEvent<AdvanceDetail>) => {
-              this._onAdvanced(e.detail);
-            }}
-            @rv-ended=${(e: CustomEvent<{ segmentId?: string }>) => {
-              this._onEnded(e.detail.segmentId);
-            }}
-            @rv-time=${(e: CustomEvent<TimeDetail>) => {
-              this._onTime(e.detail.time);
-            }}
-            @rv-player-error=${(e: CustomEvent<PlayerErrorDetail>) => {
-              this._onPlayerError(e.detail);
-            }}
-            @rv-pip=${() => {
-              this.requestUpdate(); // the toolbar's button shows it
-            }}
-          >
-            <rv-scrub-picture
-              slot="over"
-              .picture=${this._scrubPicture}
-              .pointer=${this._cursor}
-              .timeZone=${zone}
-            ></rv-scrub-picture>
-          </rv-player>
-          <div class="dayline">
-            <div class="day-nav" role="group" aria-label="Day">
-              <button class="step" aria-label="Previous day" @click=${() => {
-                this._changeDay(-1);
-              }}>${icon("chevronBack")}</button>
-              <span class="day" title=${dayLabel(this._date)}>
-                ${this._date === this._today ? "Today" : shortDay(this._date)}
-              </span>
-              <button
-                class="step"
-                aria-label="Next day"
-                ?disabled=${this._date >= this._today}
-                @click=${() => {
-                  this._changeDay(1);
-                }}
-              >${icon("chevron")}</button>
-            </div>
-            ${this._loading ? html`<span class="muted small">Loading…</span>` : nothing}
-            <span class="clock">
-              ${this._cursor !== undefined ? formatClock(this._cursor, zone, true) : "--:--:--"}
-            </span>
-          </div>
-          ${this._renderStorage()}
-          ${this._error
-            ? problem(
-                explainRecordings(this._error, { name: this.cameraName || "This camera", offline: this.offline }),
-                `Could not load recordings: ${this._error}`,
-                { help: "recordings" },
-              )
-            : nothing}
-          ${this._playFailure
-            ? problem(explainPlayback(this._playFailure), `Playback failed: ${this._playFailure}`, { help: "recordings" })
-            : nothing}
-          <div class="timeline-wrap">
-            ${this._renderHover()}
-            <rv-timeline
-              .day=${day}
-              .events=${this._events}
-              .view=${this._view}
-              .cursor=${this._cursor}
-              .timeZone=${zone}
-              ?centred=${this._timelineStyle === "centred"}
-              @rv-view-change=${(e: CustomEvent<{ view: View }>) => {
-                this._view = e.detail.view;
-              }}
-              @rv-seek=${(e: CustomEvent<TimeDetail>) => {
-                const at = this._releaseAt(e.detail.time);
-                this._endScrub(true);
-                void this.playAt(at);
-              }}
-              @rv-scrub=${(e: CustomEvent<TimeDetail>) => {
-                this._onScrub(e.detail.time);
-              }}
-              @rv-hover=${(e: CustomEvent<HoverDetail>) => void this._onHover(e.detail)}
-              @rv-hover-end=${() => {
-                this._hoverSeq += 1;
-                this._hover = undefined;
-                // A drag the browser took (no release): its picture goes.
-                if (this._scrubbing) this._endScrub(false);
-              }}
-            ></rv-timeline>
-          </div>
-          ${this._renderToolbar()} ${this._renderFilters()}
-          ${day && !day.segments.length && !this._loading
-            ? html`<p class="muted">No recordings on this day.</p>`
-            : nothing}
-          ${this.hass?.user?.is_admin ? this._renderDebug() : nothing}
+    const admin = this.hass?.user?.is_admin === true;
+    return html`<div class="page">
+      <div class="board-head"><slot name="picker"></slot></div>
+      <div class="picture">${this._renderPlayer(day, reading)}</div>
+      <div class="deck">
+        ${this._error && !reading
+          ? problem(
+              explainRecordings(this._error, { name: this.cameraName || "This camera", offline: this.offline }),
+              `Could not load recordings: ${this._error}`,
+              {
+                help: "recordings",
+                action: html`<button class="text" @click=${() => void this._loadDay(this._date)}>Try again</button>`,
+              },
+            )
+          : nothing}
+        ${this._playFailure
+          ? problem(explainPlayback(this._playFailure), `Playback failed: ${this._playFailure}`, { help: "recordings" })
+          : nothing}
+        <div class="dayline">
+          ${dayControl({
+            date: this._date,
+            today: this._today,
+            open: this._calendarOpen,
+            go: (date) => {
+              this._goDay(date);
+            },
+            toggle: () => {
+              this._calendarOpen = !this._calendarOpen;
+            },
+          })}
+          <span class="clock">${this._cursor !== undefined ? formatClock(this._cursor, zone, true) : "--:--:--"}</span>
         </div>
-        <div class="side">
-          <rv-calendar
-            .year=${this._month.year}
-            .month=${this._month.month}
-            .days=${this._monthDays}
-            .selected=${this._date}
-            .today=${this._today}
-            .firstDay=${firstDayOfWeek(this.hass?.locale?.language)}
-            ?loading=${this._monthLoading}
-            @rv-month=${(e: CustomEvent<{ year: number; month: number }>) =>
-              void this._loadMonth(e.detail.year, e.detail.month)}
-            @rv-day=${(e: CustomEvent<{ date: string }>) => {
-              void this._selectDate(e.detail.date);
-            }}
-          ></rv-calendar>
-          <div class="events-head">
-            <h2>Events</h2>
-            ${day
-              ? html`<span class="muted">
-                  ${this._events.length < day.events.length ? `${String(this._events.length)} of ` : ""}${day.events.length}
-                  ${day.events.length === 1 ? "event" : "events"}
-                </span>`
-              : nothing}
-          </div>
+        ${this._calendarOpen
+          ? html`<rv-calendar
+              .year=${this._month.year}
+              .month=${this._month.month}
+              .days=${this._monthDays}
+              .selected=${this._date}
+              .today=${this._today}
+              .firstDay=${firstDayOfWeek(this.hass?.locale?.language)}
+              ?loading=${this._monthLoading}
+              @rv-month=${(e: CustomEvent<{ year: number; month: number }>) =>
+                void this._loadMonth(e.detail.year, e.detail.month)}
+              @rv-day=${(e: CustomEvent<{ date: string }>) => {
+                e.stopPropagation(); // the page hears of the day once it shows (DAY_EVENT)
+                this._goDay(e.detail.date);
+              }}
+            ></rv-calendar>`
+          : nothing}
+        ${this._renderStorage()}
+        ${day || reading ? this._renderStrip(day, reading) : nothing}
+      </div>
+      <section class="events" aria-labelledby="events-day">
+        <div class="events-head">
+          <h2 id="events-day">${dayTitle(this._date, this._today)}</h2>
+          ${day
+            ? html`<span class="muted">
+                ${this._events.length < day.events.length ? `${String(this._events.length)} of ` : ""}${day.events.length}
+                ${day.events.length === 1 ? "event" : "events"}
+              </span>`
+            : nothing}
+        </div>
+        ${day ? this._renderFilters() : nothing}
+        <div class="list">
           ${!day
             ? // Not "no events": none could be read yet.
-              html`<p class="muted">${this._error ? "This day's events could not be read." : "Reading this day's events…"}</p>`
+              reading
+              ? placeholderRows()
+              : this._error
+                ? html`<p class="muted">This day's events could not be read.</p>`
+                : nothing
             : html`<rv-event-list
                 .events=${this._events}
                 .thumbs=${this._thumbs}
                 .current=${this._cursor}
                 .playing=${this._playing !== undefined}
+                .starting=${this._pending}
                 .timeZone=${zone}
-                @rv-pick=${(e: CustomEvent<{ event: { start: number } }>) => {
+                .now=${this._date === this._today ? day.now : undefined}
+                .filtered=${this._events.length < day.events.length}
+                @rv-show-all=${() => {
+                  this._setFilters(new Set(), false);
+                }}
+                @rv-pick=${(e: CustomEvent<{ event: TimelineEvent }>) => {
+                  this._opened(e.detail.event);
                   this._cursor = e.detail.event.start;
                   if (this._day) this._view = centreOn(this._view, e.detail.event.start, this._day);
                   void this.playAt(e.detail.event.start);
@@ -1897,35 +2136,136 @@ export class RvPlayback extends LitElement {
                 @rv-thumbs-needed=${(e: CustomEvent<{ times: number[] }>) => void this._loadThumbs(e.detail.times)}
               ></rv-event-list>`}
         </div>
-      </div>
-    `;
+      </section>
+      ${admin ? html`<div class="foot">${this._renderDebug()}</div>` : nothing}
+    </div>`;
+  }
+
+  /** An event opened from the list is no longer new for this user (as from the Timetable). */
+  private _opened(event: TimelineEvent): void {
+    const day = this._day;
+    if (!event.new || !day || !this.hass) return;
+    this._day = { ...day, events: day.events.map((e) => (e.start === event.start ? { ...e, new: false } : e)) };
+    markEventSeen(this.hass, this.deviceId, event.start).catch(() => undefined);
+  }
+
+  /** The chosen event's picture and what it is ("20:58 Person · Doorbell · 1:25"), else the time chosen. */
+  private _poster(): PlayerPoster | undefined {
+    const at = this._cursor;
+    if (at === undefined || !this._day) return undefined;
+    const event = this._events.find((e) => at >= e.start && at < e.end);
+    if (event) {
+      const clock = formatClock(event.start, this._zone, true).slice(0, -3);
+      return {
+        url: this._thumbs.get(event.start),
+        caption: `${clock} ${eventLabel(event.types)} · ${formatLength(event.end - event.start)}`,
+      };
+    }
+    return this._day.segments.length ? { caption: formatClock(at, this._zone, true) } : undefined;
+  }
+
+  /** What the board says in place of the picture, if anything: a day being read, a start that failed, a day not read, nothing recorded. */
+  private _boardMessage(day: TimelineDay | undefined, reading: boolean): Explained | undefined {
+    if (reading) return readingDay(WEEKDAY.format(new Date(`${this._date}T00:00:00Z`)));
+    if (this._playFailure) return explainPlayback(this._playFailure);
+    if (!day) {
+      return this._error
+        ? explainRecordings(this._error, { name: this.cameraName || "This camera", offline: this.offline })
+        : undefined;
+    }
+    return day.segments.length ? undefined : nothingRecorded(dayLabel(this._date));
+  }
+
+  private _renderPlayer(day: TimelineDay | undefined, reading: boolean): TemplateResult {
+    return html`<rv-player
+      .rate=${this._rate}
+      .note=${this._note}
+      .message=${this._boardMessage(day, reading)}
+      .cameraName=${this.cameraName}
+      .number=${this.number}
+      .poster=${day ? this._poster() : undefined}
+      .starting=${this._pending}
+      @rv-play-request=${() => {
+        if (this._cursor !== undefined) void this.playAt(this._cursor);
+      }}
+      @rv-paused=${() => {
+        this.requestUpdate(); // the transport's Play says it
+      }}
+      @rv-first-frame=${(e: CustomEvent<FirstFrameDetail>) => {
+        this._pending = false;
+        // A recording not fetched yet has no media info: MSE read it from the first bytes.
+        const codec = this._metrics.codec ?? videoCodec(this._player?.mseStats?.mime);
+        this._metrics = { ...this._metrics, firstFrameMs: e.detail.ms, codec };
+        this._resumeThumbs();
+        this._clearScrubPicture();
+        this._preloadNow();
+      }}
+      @rv-advanced=${(e: CustomEvent<AdvanceDetail>) => {
+        this._onAdvanced(e.detail);
+      }}
+      @rv-ended=${(e: CustomEvent<{ segmentId?: string }>) => {
+        this._onEnded(e.detail.segmentId);
+      }}
+      @rv-time=${(e: CustomEvent<TimeDetail>) => {
+        this._onTime(e.detail.time);
+      }}
+      @rv-player-error=${(e: CustomEvent<PlayerErrorDetail>) => {
+        this._onPlayerError(e.detail);
+      }}
+      @rv-pip=${() => {
+        this.requestUpdate(); // the toolbar's button shows it
+      }}
+    >
+      <rv-scrub-picture
+        slot="over"
+        .picture=${this._scrubPicture}
+        .pointer=${this._cursor}
+        .timeZone=${this._zone}
+      ></rv-scrub-picture>
+      ${this._renderHover()}
+    </rv-player>`;
   }
 
   static override styles = [
     sharedStyles,
+    dayControlStyles,
+    playbackFrameStyles,
     css`
-      .layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 340px;
-        gap: 24px;
-      }
-      .main,
-      .side {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        min-width: 0;
-      }
-      .side {
-        gap: 14px;
-      }
-      @media (max-width: 900px) {
-        .layout {
-          grid-template-columns: minmax(0, 1fr);
+      @container (max-width: 600px) {
+        .clock {
+          font-size: 24px;
         }
-        /* On one column the day's events come before the calendar. */
-        .side rv-calendar {
-          order: 2;
+        .hover-thumb {
+          width: 112px;
+        }
+        .filters .chip {
+          min-height: 44px;
+        }
+        /* Every other control a finger's size: the admin's disclosures, options
+           and buttons, a banner's actions, the list's "Show every event". */
+        .foot summary,
+        .foot .option,
+        .foot button,
+        .problem button,
+        .problem summary,
+        .events .clear {
+          min-height: 44px;
+        }
+        .problem summary {
+          min-width: 44px;
+        }
+        /* A 44 px target that leaves the banner's lines as they are. */
+        .problem .help-link {
+          min-height: 44px;
+          margin-block: -12px;
+        }
+        .deck rv-calendar {
+          --rv-calendar-target: 44px;
+        }
+        /* The transport itself (its own container cannot ask its own width). */
+        .deck .toolbar {
+          gap: 8px;
+          height: 44px;
         }
       }
       .dayline {
@@ -1933,25 +2273,6 @@ export class RvPlayback extends LitElement {
         align-items: center;
         flex-wrap: wrap;
         gap: 8px 14px;
-        margin-top: 4px;
-      }
-      .day-nav {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-      .step {
-        width: 36px;
-        padding: 0;
-        display: grid;
-        place-items: center;
-      }
-      .day {
-        min-width: 7.5em;
-        text-align: center;
-        font-family: var(--rv-font-cond);
-        font-size: 19px;
-        font-weight: 600;
       }
       .clock {
         margin-left: auto;
@@ -1959,158 +2280,223 @@ export class RvPlayback extends LitElement {
         font-size: 30px;
         font-weight: 600;
         line-height: 1;
-        letter-spacing: 0.01em;
+        font-variant-numeric: tabular-nums;
       }
       .timeline-wrap {
         position: relative;
       }
-      .hover {
-        position: absolute;
-        bottom: calc(100% + 6px);
+      /* A day being read: the transport at rest. */
+      .transport.resting {
+        opacity: 0.45;
+      }
+      /* The picture under the timeline's pointer: on ink, at the picture's bottom left. */
+      .hover-thumb {
+        inset: auto auto 8px 8px;
         z-index: 2;
         width: 160px;
+        border: 2px solid var(--rv-board);
         background: var(--rv-board);
-        color: var(--rv-on-board);
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-        font-family: var(--rv-font-cond);
-        font-size: 15px;
-        font-weight: 600;
-        text-align: center;
         pointer-events: none;
       }
-      .hover span {
-        display: block;
-        padding: 4px 6px 5px;
-      }
-      .hover img,
-      .hover .noimg {
+      .hover-thumb img {
         display: block;
         width: 100%;
         aspect-ratio: 16 / 9;
         object-fit: cover;
-        background: var(--rv-board);
       }
+      /* The transport: one row that never wraps nor changes height. Its own
+         container: what fits decides how the speeds and the actions show. */
       .toolbar {
+        position: relative;
+        container: transport / inline-size;
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
-        gap: 10px 22px;
-        padding-top: 2px;
+        gap: 14px;
+        height: 40px;
       }
-      .group {
+      .toolbar button,
+      .toolbar .action {
+        min-height: 0;
+        height: 40px;
+        box-sizing: border-box;
+      }
+      .toolbar .group {
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
-        gap: 8px 6px;
+        gap: 8px;
       }
-      .group > button {
+      .square {
         width: 40px;
         padding: 0;
         display: grid;
         place-items: center;
       }
-      /* Buttons with words keep them on one line (Picture in picture, Save event). */
-      .group > button.pip,
-      .group > button.save {
-        width: auto;
-        padding: 0 12px;
-        white-space: nowrap;
+      .toolbar button.play {
+        width: 56px;
+        padding: 0;
+        display: grid;
+        place-items: center;
       }
-      .group > .download {
-        white-space: nowrap;
+      .toolbar button.play[aria-busy="true"] svg {
+        opacity: 0.6;
       }
-      .group > button.play {
-        width: 48px;
-        background: var(--rv-text);
-        border-color: var(--rv-text);
-        color: var(--rv-ground);
+      /* Segments: one outline, the chosen one ink-filled. */
+      .seg {
+        display: flex;
+        flex: none;
       }
-      .group > button.play:hover {
-        background: var(--rv-text);
-        opacity: 0.88;
-      }
-      .zoom {
-        min-width: 48px;
-        text-align: center;
-        font-family: var(--rv-font-cond);
-        font-size: 17px;
-        font-weight: 600;
-      }
-      .quality {
-        gap: 0;
-      }
-      .group > button.seg {
-        width: 46px;
+      .seg button {
+        min-width: 44px;
+        padding: 0 8px;
+        border-radius: 0;
         font-family: var(--rv-font-cond);
         font-size: 16px;
         font-weight: 600;
+        font-variant-numeric: tabular-nums;
       }
-      .group > button.seg + button.seg {
+      .seg button + button {
         margin-left: -1px;
       }
-      .group > button.seg[aria-pressed="true"] {
+      .seg button[aria-checked="true"],
+      .seg button[aria-pressed="true"] {
+        position: relative;
         background: var(--rv-text);
         border-color: var(--rv-text);
         color: var(--rv-ground);
       }
       .speed {
+        margin-left: auto;
+      }
+      .speed-cycle {
+        display: none;
+        margin-left: auto;
+        font-family: var(--rv-font-cond);
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .more {
+        display: none;
+      }
+      /* What a recording playing allows: quiet, always there, dimmed until then. */
+      .secondary {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .action {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        color: var(--rv-muted);
+        padding: 0 8px;
+        border-color: transparent;
+        background: transparent;
+        color: var(--rv-text);
         font-size: 15px;
-      }
-      .speed select {
-        min-height: 36px;
-      }
-      button.pip,
-      button.save {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        margin-left: 6px;
-      }
-      button.pip svg,
-      button.save svg {
-        width: 18px;
-        height: 18px;
-      }
-      button.pip[aria-pressed="true"] {
-        background: var(--rv-text);
-        border-color: var(--rv-text);
-        color: var(--rv-ground);
-      }
-      .download {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        margin-left: 6px;
         font-weight: 500;
+        white-space: nowrap;
         text-decoration: none;
       }
-      .download:hover {
+      a.action:hover {
         text-decoration: underline;
       }
-      .download svg {
-        width: 18px;
-        height: 18px;
+      .action:disabled {
+        opacity: 0.45;
       }
-      .chips {
+      .action svg {
+        flex: none;
+        width: 20px;
+        height: 20px;
+      }
+      .action[aria-pressed="true"] {
+        background: var(--rv-text);
+        color: var(--rv-ground);
+      }
+      .saved-status {
+        display: contents;
+      }
+      /* Not room for the actions' words: their icons, titled. */
+      @container transport (max-width: 1000px) {
+        .action {
+          width: 40px;
+          padding: 0;
+          justify-content: center;
+        }
+        .action .text {
+          display: none;
+        }
+      }
+      /* A phone: the speeds one square that cycles, the actions behind "More". */
+      @container transport (max-width: 576px) {
+        .toolbar button,
+        .toolbar .action {
+          height: 44px;
+        }
+        .square {
+          width: 44px;
+        }
+        .speed {
+          display: none;
+        }
+        .speed-cycle,
+        .more {
+          display: grid;
+        }
+        .secondary {
+          display: none;
+          position: absolute;
+          right: 0;
+          top: calc(100% + 4px);
+          z-index: 4;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 0;
+          padding: 4px;
+          background: var(--rv-ground);
+          border: 1px solid var(--rv-rule-strong);
+        }
+        .more-open .secondary {
+          display: flex;
+        }
+        .secondary .action {
+          width: auto;
+          padding: 0 14px 0 8px;
+          justify-content: flex-start;
+        }
+        .secondary .action .text {
+          display: inline;
+        }
+      }
+      .filters {
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .filters .label {
+        flex: none;
+        color: var(--rv-muted);
+        font-size: 13px;
+        font-weight: 500;
       }
       .chip {
+        flex: none;
         display: inline-flex;
         align-items: center;
-        gap: 7px;
+        gap: 8px;
         min-height: 34px;
-        padding: 0 10px 0 9px;
+        padding: 0 14px 0 8px;
         border: 1px solid var(--rv-rule);
         font-size: 15px;
         font-weight: 500;
         white-space: nowrap;
+        transition: background-color 0.15s;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .chip {
+          transition: none;
+        }
       }
       .chip svg {
         width: 18px;
@@ -2132,58 +2518,49 @@ export class RvPlayback extends LitElement {
       .chip[aria-pressed="true"]:hover {
         background: var(--rv-text);
       }
-      /* Hidden motion-only events: a dashed chip that brings them back. */
-      .chip.hidden-motion {
-        border-style: dashed;
-        color: var(--rv-muted);
+      .chip.plain {
+        padding: 0 14px;
       }
       .clear {
-        padding-left: 4px;
-      }
-      .events-head {
-        display: flex;
-        align-items: baseline;
-        gap: 12px;
-      }
-      .events-head h2 {
-        margin: 0;
-      }
-      .events-head span {
-        font-size: 15px;
-      }
-
-      @media (max-width: 600px) {
-        .clock {
-          font-size: 24px;
-        }
-        .toolbar {
-          gap: 10px 14px;
-        }
+        flex: none;
+        white-space: nowrap;
       }
       .debug dl {
         font-size: 13px;
       }
+      .setups {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 4px 14px;
+      }
+      .modes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        margin-top: 4px;
+      }
       .tech {
-        margin-top: 12px;
+        margin-top: 14px;
       }
       .check {
         display: flex;
         flex-direction: column;
-        gap: 12px;
-        margin-top: 10px;
-        padding-top: 12px;
+        gap: 14px;
+        margin-top: 8px;
+        padding-top: 14px;
         border-top: 2px solid var(--rv-rule-strong);
       }
       .check h3 {
         margin: 0;
         font-family: var(--rv-font-cond);
-        font-size: 21px;
+        font-size: 22px;
+        font-weight: 600;
       }
       .check p {
         margin: 0;
       }
       .check .support > .actions {
-        margin: 6px 0 10px;
+        margin: 4px 0 8px;
       }
       .reports {
         list-style: none;
@@ -2195,8 +2572,8 @@ export class RvPlayback extends LitElement {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 4px 12px;
-        padding: 6px 0;
+        gap: 4px 14px;
+        padding: 8px 0;
         border-bottom: 1px solid var(--rv-rule);
       }
       .reports .when {
@@ -2365,9 +2742,11 @@ function rememberSetup(setup: string): void {
   }
 }
 
-function zoomLabel(span: number): string {
-  if (span >= 3_600_000) return `${Math.round(span / 3_600_000)} h`;
-  return `${Math.round(span / MINUTE)} min`;
+const WEEKDAY = new Intl.DateTimeFormat(undefined, { weekday: "long", timeZone: "UTC" });
+
+/** "0.5×", "1×". */
+export function rateLabel(rate: number): string {
+  return `${String(rate)}×`;
 }
 
 if (!customElements.get("rv-playback")) {

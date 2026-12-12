@@ -77,3 +77,13 @@ export function explainPlayback(error: string): Explained {
   }
   return { text: "This recording could not play.", advice: "Try it again, or pick another event." };
 }
+
+/** The board while a day's recordings are read ("Reading Tuesday's recordings…"). */
+export function readingDay(weekday: string): Explained {
+  return { text: `Reading ${weekday}'s recordings…` };
+}
+
+/** The board on a day with no recordings ("Nothing was recorded on Tuesday 27 October."). */
+export function nothingRecorded(day: string): Explained {
+  return { text: `Nothing was recorded on ${day}.` };
+}

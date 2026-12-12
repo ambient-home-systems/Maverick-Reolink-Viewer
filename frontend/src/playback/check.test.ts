@@ -4,7 +4,8 @@ import { parseInShort } from "../plain";
 import { makeHass, okDevices, type FakeHass } from "../test-fixtures";
 import { VERSION } from "../version";
 import type { TimelineDay } from "../types";
-import { PlaybackCheck, hdByDefault, noteInterruptedCheck, requestReport, type CheckTarget } from "./check";
+import { PlaybackCheck, requestReport, type CheckTarget } from "./check";
+import { hdByDefault, noteInterruptedCheck } from "./check-util";
 import { MSE_SAMPLES } from "./mse-sample";
 import type { RvPlayer } from "./player";
 

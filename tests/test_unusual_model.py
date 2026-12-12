@@ -555,56 +555,9 @@ async def test_built_once_started_and_shown_in_the_status(
     assert status["cameras"][camera["id"]]["needs_days"] == 7
 
 
-async def test_events_are_scored_on_request(
-    hass: HomeAssistant,
-    learning: MockConfigEntry,
-    hass_ws_client: WebSocketGenerator,
-) -> None:
-    """unusual/events: the journal's events in a window, each with its sentence."""
-    hass.states.async_set("binary_sensor.test_reolink_cam_person", "off")
-    await hass.async_block_till_done()
-    hass.states.async_set("binary_sensor.test_reolink_cam_person", "on")
-    await hass.async_block_till_done()
-    hass.states.async_set("binary_sensor.test_reolink_cam_person", "off")
-    await hass.async_block_till_done()
-    now = int(time.time() * 1000)
-    client = await hass_ws_client(hass)
-    await client.send_json_auto_id(
-        {
-            "type": "reolink_viewer/unusual/events",
-            "since": now - 60_000,
-            "until": now + 1,
-        }
-    )
-    events = (await client.receive_json())["result"]["events"]
-    person = next(e for e in events if e["kind"] == "person")
-    assert isinstance(person["incident"], int)
-    assert person["unusual"] is False  # still learning
-    assert person["line"] is None
-    assert "test_reolink_cam" in person["reason"]
-    assert {t["name"] for t in person["terms"]} >= {"clock", "duration", "predecessor"}
-
-    await client.send_json_auto_id(
-        {
-            "type": "reolink_viewer/unusual/events",
-            "since": now - 60_000,
-            "until": now + 1,
-            "unusual_only": True,
-        }
-    )
-    assert (await client.receive_json())["result"]["events"] == []
-
-    # At most a week at a time.
-    await client.send_json_auto_id(
-        {"type": "reolink_viewer/unusual/events", "since": 0, "until": now}
-    )
-    assert (await client.receive_json())["error"]["code"] == "invalid_format"
-
-
 async def test_a_new_sensitivity_rebuilds_and_off_forgets(
     hass: HomeAssistant,
     learning: MockConfigEntry,
-    hass_ws_client: WebSocketGenerator,
 ) -> None:
     """Options apply at once: a rebuild at the new floor; off drops the model."""
     unusual = learning.runtime_data.unusual
@@ -619,11 +572,6 @@ async def test_a_new_sensitivity_rebuilds_and_off_forgets(
     hass.config_entries.async_update_entry(learning, options={CONF_LEARN_NORMAL: False})
     await hass.async_block_till_done(wait_background_tasks=True)
     assert unusual.model.built_at == 0
-    client = await hass_ws_client(hass)
-    await client.send_json_auto_id(
-        {"type": "reolink_viewer/unusual/events", "since": 0, "until": 1000}
-    )
-    assert (await client.receive_json())["error"]["code"] == "not_learning"
 
 
 # ------------------------------------------- the model kept between restarts (ours)

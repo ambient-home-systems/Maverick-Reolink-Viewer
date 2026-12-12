@@ -54,6 +54,8 @@ interface Cam {
   battery?: boolean;
   doorbell?: boolean;
   snapshot?: boolean;
+  /** Records around the clock (an NVR's usual set-up), not only its events. */
+  continuous?: boolean;
 }
 
 const h264 = (
@@ -105,6 +107,7 @@ const CAMS: Cam[] = [
     main: h265(2560, 1920, 30, 6144),
     warm: true,
     records: true,
+    continuous: true,
   },
   {
     id: "cam-fyl",
@@ -209,8 +212,8 @@ let badDisks: readonly string[] = [];
 let offlineCams: readonly string[] = [];
 /**
  * Cameras whose recordings are kept where they cannot be played (?elsewhere=),
- * as the owner's battery Doorbell's SD card (Phase 6): their Playback tab
- * shows their events with pictures.
+ * as the owner's battery Doorbell's SD card: on the Playback tab, they
+ * show their events with pictures.
  */
 let elsewhereCams: readonly string[] = [];
 /**
@@ -975,7 +978,33 @@ function marks(since: number): UnusualMarks {
   };
 }
 
-function day(date: string): TimelineDay {
+/**
+ * A camera recording around the clock: hour-long files from midnight to now,
+ * with a gap where it restarted (03:10 to 03:40).
+ */
+function continuousSegments(start: number, end: number, events: TimelineEvent[]): Segment[] {
+  const segments: Segment[] = [];
+  const gap = [start + (3 * 60 + 10) * 60_000, start + (3 * 60 + 40) * 60_000];
+  for (let t = start, i = 0; t < end; t = Math.min(end, t + 3_600_000), i += 1) {
+    const to = Math.min(end, t + 3_600_000);
+    const pieces = t < gap[1] && to > gap[0] ? [[t, gap[0]], [gap[1], to]] : [[t, to]];
+    for (const [a = t, b = to] of pieces) {
+      if (b <= a) continue;
+      const id = `seg-c-${String(i)}-${String(a)}`;
+      segments.push({
+        id,
+        start: a,
+        end: b,
+        triggers: [...new Set(events.filter((e) => e.start >= a && e.start < b).flatMap((e) => e.types))],
+        ambiguous: false,
+      });
+      for (const e of events) if (e.start >= a && e.start < b) e.segment = id;
+    }
+  }
+  return segments;
+}
+
+function day(date: string, deviceId = ""): TimelineDay {
   const offset =
     date === "2026-10-27" ? 0 : Date.parse("2026-10-27") - Date.parse(date);
   const events: TimelineEvent[] = EVENTS.map(([h, m, len, types], i) => ({
@@ -984,14 +1013,20 @@ function day(date: string): TimelineDay {
     types,
     segment: `seg-${i}`,
     ambiguous: false,
+    // As the Timetable's: today's after 19:00 not opened yet.
+    new: !offset && at(h, m) > at(19, 0),
   }));
-  const segments: Segment[] = events.map((e, i) => ({
-    id: `seg-${i}`,
-    start: e.start - 8000,
-    end: e.end + 12000,
-    triggers: e.types,
-    ambiguous: false,
-  }));
+  const continuous = CAMS.find((c) => deviceId.startsWith(c.id))?.continuous ?? false;
+  const start = DAY_START - offset;
+  const segments: Segment[] = continuous
+    ? continuousSegments(start, Math.min(NOW, start + 86_400_000), events)
+    : events.map((e, i) => ({
+        id: `seg-${i}`,
+        start: e.start - 8000,
+        end: e.end + 12000,
+        triggers: e.types,
+        ambiguous: false,
+      }));
   return {
     date,
     start: DAY_START - offset,
@@ -1055,6 +1090,8 @@ const FAILURES: Record<string, { code: string; message: string }> = {
   board: { code: "not_loaded", message: "Reolink Viewer is not loaded" },
   events: { code: "not_loaded", message: "Reolink Viewer is not loaded" },
   day: { code: "search_failed", message: "day search failed: Timeout error" },
+  // A recording that will not start (Playback's "failed start").
+  play: { code: "search_failed", message: "playback search failed: Timeout error" },
   tiles: {
     code: "stream_failed",
     message: "streams: dial tcp 192.168.1.31:554: i/o timeout",
@@ -1066,6 +1103,8 @@ const REQUESTS: Record<string, string> = {
   "reolink_viewer/live/cameras": "board",
   "reolink_viewer/events/recent": "events",
   "reolink_viewer/timeline/day": "day",
+  "reolink_viewer/playback/url": "play",
+  "reolink_viewer/playback/mse": "play",
   "reolink_viewer/live/mse": "tiles",
   "reolink_viewer/live/webrtc": "tiles",
   "reolink_viewer/devices": "devices",
@@ -1079,6 +1118,10 @@ export function fakeHass(options: {
   elsewhere?: readonly string[];
   degraded?: string | null;
   fail?: readonly string[];
+  /** Requests that never answer (?slow=day: a day being read). */
+  slow?: readonly string[];
+  /** Answers with nothing in them (?empty=day: a day with no recordings or events). */
+  empty?: readonly string[];
 }): HomeAssistant {
   badDisks = options.disks ?? [];
   offlineCams = options.offline ?? [];
@@ -1090,6 +1133,8 @@ export function fakeHass(options: {
       ? options.degraded
       : undefined;
   const fails = options.fail ?? [];
+  const slow = options.slow ?? [];
+  const empty = options.empty ?? [];
   /** The error a request fails with, when the preview is told to fail it. */
   const failure = (type: unknown) => {
     const what = REQUESTS[String(type)];
@@ -1143,8 +1188,30 @@ export function fakeHass(options: {
       days: [21, 22, 23, 24, 25, 26, 27],
       timing: { cache: "memory", total_ms: 0 },
     }),
-    "reolink_viewer/timeline/day": (m) => day(String(m.date)),
+    "reolink_viewer/timeline/day": (m) => {
+      const found = day(String(m.date), typeof m.device_id === "string" ? m.device_id : "");
+      return empty.includes("day") ? { ...found, segments: [], events: [] } : found;
+    },
     "reolink_viewer/timeline/warm": () => ({ cameras: 6 }),
+    // Every recording plays the same 30 s synthetic clip (make-media.sh), from
+    // the time asked: enough to show Playback playing.
+    "reolink_viewer/playback/url": (m) => {
+      const found = day(String(m.date), typeof m.device_id === "string" ? m.device_id : "");
+      const segment = found.segments.find((x) => x.id === m.segment_id);
+      const start = typeof m.at === "number" ? m.at : (segment?.start ?? NOW);
+      return {
+        url: "media/recording.mp4",
+        clip_url: "media/recording.mp4",
+        stream: m.stream === "main" ? "main" : "sub",
+        segment_id: String(m.segment_id),
+        start,
+        end: Math.min(segment?.end ?? start + 30_000, start + 30_000),
+        media: null,
+        cache: { complete: true, bytes: 0, error: null },
+        file: "plain",
+        expires_in: 300,
+      };
+    },
     "reolink_viewer/playback/media_info": () => ({
       sub: {
         codec: "avc1.640016",
@@ -1217,7 +1284,8 @@ export function fakeHass(options: {
       // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- HA rejects with {code, message}
       if (failed) return Promise.reject(failed);
       // Live and playback streams never start here: tiles stay on their picture.
-      if (!handler) return pending<T>();
+      const what = REQUESTS[String(message.type)];
+      if (!handler || (what && slow.includes(what))) return pending<T>();
       return Promise.resolve(handler(message) as T);
     },
     callService: () => Promise.resolve(undefined),

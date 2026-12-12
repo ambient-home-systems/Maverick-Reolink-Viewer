@@ -1,10 +1,10 @@
-import { a as e, r as t, t as n } from "./lit-DdRjbP0M.js";
-import { j as r, t as i } from "./live-ePbjRVU3.js";
-import { q as a } from "./home-CkMLpJ2k.js";
+import { i as e, n as t, o as n } from "./lit-Bq4i85ev.js";
+import { F as r, t as i } from "./live-CjMsL6uS.js";
+import { et as a } from "./home-BJUJqzNk.js";
 import { n as o } from "./panel-C_Oja-Tm.js";
-import "./wall-K9JCzw1b.js";
+import "./wall-DptOZ8_L.js";
 //#region src/card/wall-card.ts
-var s = class extends n {
+var s = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		config: { attribute: !1 }
@@ -13,7 +13,7 @@ var s = class extends n {
 		super.connectedCallback(), i(import.meta.url);
 	}
 	render() {
-		return t`<ha-card>
+		return e`<ha-card>
       <div class="frame">
         <rv-wall
         card
@@ -27,7 +27,7 @@ var s = class extends n {
       </div>
     </ha-card>`;
 	}
-	static styles = [r, e`
+	static styles = [r, n`
       :host {
         display: block;
         height: 100%;

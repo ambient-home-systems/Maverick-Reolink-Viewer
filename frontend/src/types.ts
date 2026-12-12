@@ -325,6 +325,8 @@ export interface TimelineEvent {
   types: string[];
   segment: string | null;
   ambiguous: boolean;
+  /** This Home Assistant user has not opened it (as RecentEvent.new; absent from older servers). */
+  new?: boolean;
 }
 
 /** One event of one camera, in today's events across cameras (events/recent). */
@@ -548,8 +550,6 @@ export interface UnusualEvent {
   unusual: boolean;
   reason: string;
   terms: UnusualTerm[];
-  /** unusual/events: its incident (the same kind on several cameras within a minute). */
-  incident?: number;
   /** A mark in the status: every camera that saw its incident. */
   cameras?: string[];
   /** A mark: the cameras' ids, as `cameras` names them. */

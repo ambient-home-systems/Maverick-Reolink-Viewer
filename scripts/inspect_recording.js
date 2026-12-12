@@ -1,6 +1,6 @@
 // Describe the MP4 structure of a cached recording, to see why a browser can
 // or cannot seek in it quickly. Paste into Chrome DevTools (Console) on a
-// camera's Playback tab after playing a recording (the one playing is used).
+// Playback tab after playing a camera's recording (the one playing is used).
 // Read-only: it downloads that recording from Home Assistant once and prints
 // box types, sizes, track settings and the segment index; no video leaves
 // the browser. The summary is copied to the clipboard.
@@ -16,7 +16,7 @@
   };
   const el = deep(document, "rv-playback");
   const url = window.__inspectUrl ?? el?._playing?.url;
-  if (!url) return console.error("Play a recording on a camera's Playback tab first.");
+  if (!url) return console.error("Play a recording on the Playback tab first.");
   const lines = [];
   const log = (s) => {
     lines.push(s);

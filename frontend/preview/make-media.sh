@@ -34,4 +34,14 @@ scene "Hallway Camera" 640x360 0xe8dcc4 0x9b7f5e 250 ",drawbox=x=250:y=60:w=140:
 scene "Laundry Room" 640x360 0xdfe3e6 0xb7bcc0 280 ",drawbox=x=120:y=90:w=170:h=190:color=0xf4f5f6@1:t=fill,drawbox=x=330:y=90:w=170:h=190:color=0xf0f1f3@1:t=fill,drawbox=x=160:y=120:w=90:h=12:color=0x2b6cb0@1:t=fill,drawbox=x=370:y=120:w=90:h=12:color=0x2f855a@1:t=fill"
 # The doorbell's square picture: a porch.
 scene "Doorbell" 720x720 0xb9cfe0 0x8a7a66 470 ",drawbox=x=0:y=470:w=720:h=250:color=0x9a8b78@1:t=fill,drawbox=x=40:y=120:w=160:h=350:color=0x5b4636@1:t=fill,drawbox=x=520:y=520:w=140:h=100:color=0xa0773f@1:t=fill"
+# A recording for Playback to play (30 s, H.264 and silent AAC, as a camera's
+# MP4): the Front Yard Right scene, someone walking across, the clock running.
+ffmpeg -hide_banner -loglevel error -y -f lavfi \
+  -i "gradients=s=1280x720:c0=0x9cc3df:c1=0x4f6b3c:x0=0:y0=0:x1=0:y1=720:nb_colors=2:speed=0.00001:r=15,format=yuv420p" \
+  -f lavfi -i "color=c=0x3a2f2a:s=40x150:r=15" \
+  -f lavfi -i "anullsrc=channel_layout=mono:sample_rate=16000" -t 30 \
+  -filter_complex "[0]drawbox=x=0:y=430:w=1280:h=290:color=0x4f6b3c@0.55:t=fill,drawbox=x=120:y=250:w=420:h=200:color=0xc9c2b5@1:t=fill,drawbox=x=170:y=310:w=90:h=140:color=0x6d5a46@1:t=fill,drawbox=x=780:y=470:w=330:h=110:color=0x2f3a48@1:t=fill,drawbox=x=820:y=430:w=220:h=60:color=0x3c4a5c@1:t=fill[scene];[scene][1]overlay=x='1180-t*36':y=400:shortest=1,noise=alls=10:allf=t,vignette=PI/4.5,drawtext=fontfile=${font}:text='10/27/2026 20\\:58\\:%{eif\\:t\\:d\\:2}':x=32:y=24:fontsize=32:fontcolor=white@0.9:borderw=2:bordercolor=black@0.6,drawtext=fontfile=${font}:text='Front Yard Right':x=w-tw-32:y=h-th-24:fontsize=32:fontcolor=white@0.9:borderw=2:bordercolor=black@0.6[v]" \
+  -map "[v]" -map 2:a -t 30 \
+  -c:v libx264 -profile:v main -preset veryfast -crf 30 -g 30 -pix_fmt yuv420p \
+  -c:a aac -b:a 24k -movflags +faststart "$out/recording.mp4"
 ls -la "$out"

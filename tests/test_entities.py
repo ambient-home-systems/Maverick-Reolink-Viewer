@@ -313,3 +313,79 @@ def test_icons_and_names_match() -> None:
     for domain, keys in names.items():
         for key, value in keys.items():
             assert "{" not in value["name"], (domain, key)
+
+
+async def test_degraded_mode_leaves_them_unavailable_until_it_ends(
+    hass: HomeAssistant,
+    reolink_host: MagicMock,
+    reolink_entry: MockConfigEntry,
+    viewer_entry: MockConfigEntry,
+) -> None:
+    """Keep-warm switches and camera entities: unavailable while degraded, kept."""
+    hass.config_entries.async_update_entry(
+        viewer_entry, options={CONF_CAMERA_ENTITIES: True}
+    )
+    await _setup(hass, reolink_entry)
+    await _setup(hass, viewer_entry)
+    ours = {e.domain: e.entity_id for e in _ours(hass, viewer_entry) if e.device_id}
+    switch, camera = ours["switch"], ours["camera"]
+    entities = er.async_get(hass)
+
+    async def reload_reolink() -> None:
+        assert await hass.config_entries.async_reload(reolink_entry.entry_id)
+        await hass.async_block_till_done()
+        async_fire_time_changed(
+            hass, dt_util.utcnow() + timedelta(seconds=discovery.COOLDOWN_S * 4)
+        )
+        await hass.async_block_till_done()
+
+    def state_of(entity_id: str) -> str:
+        state = hass.states.get(entity_id)
+        assert state is not None
+        return state.state
+
+    vod_source = reolink_host.get_vod_source
+    del reolink_host.get_vod_source
+    await reload_reolink()
+    assert not viewer_entry.runtime_data.compat_ok
+    assert state_of(switch) == "unavailable"
+    assert state_of(camera) == "unavailable"
+    # Kept in the registry, with their ids.
+    assert entities.async_get(switch) is not None
+    assert entities.async_get(camera) is not None
+
+    reolink_host.get_vod_source = vod_source
+    await reload_reolink()
+    assert viewer_entry.runtime_data.compat_ok
+    assert state_of(switch) == "on"
+    assert state_of(camera) == "idle"
+
+
+async def test_an_unusual_sensor_whose_camera_is_gone_is_unavailable(
+    hass: HomeAssistant,
+    reolink_host: MagicMock,
+    reolink_entry: MockConfigEntry,
+    viewer_entry: MockConfigEntry,
+) -> None:
+    """A camera gone from the Reolink integration: its sensor unavailable, then back."""
+    hass.config_entries.async_update_entry(
+        viewer_entry, options={CONF_LEARN_NORMAL: True}
+    )
+    await _setup(hass, reolink_entry)
+    await _setup(hass, viewer_entry)
+    (sensor,) = [e for e in _ours(hass, viewer_entry) if e.domain == "binary_sensor"]
+
+    def state_of() -> str:
+        state = hass.states.get(sensor.entity_id)
+        assert state is not None
+        return state.state
+
+    assert state_of() == "off"
+    with patch.object(devices, "async_detection_sensors", return_value={}):
+        viewer_entry.runtime_data.discovery.async_run()
+        await hass.async_block_till_done()
+    assert state_of() == "unavailable"
+    assert er.async_get(hass).async_get(sensor.entity_id) is not None
+    viewer_entry.runtime_data.discovery.async_run()
+    await hass.async_block_till_done()
+    assert state_of() == "off"

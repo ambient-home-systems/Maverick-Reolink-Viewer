@@ -226,7 +226,7 @@ export class RvScrubPicture extends LitElement {
       position: absolute;
       inset: 0;
       visibility: hidden;
-      background: var(--rv-board, #000);
+      background: var(--rv-board);
     }
     .frame.on {
       visibility: visible;
@@ -265,16 +265,18 @@ export class RvScrubPicture extends LitElement {
     .frame.late img {
       opacity: 0.6;
     }
+    /* Beside the camera's number, as the player's state label is drawn. */
     .time {
       position: absolute;
-      left: 12px;
-      top: 12px;
-      padding: 4px 8px;
-      background: rgba(17, 20, 24, 0.82);
-      color: var(--rv-on-board, #fff);
-      font-family: var(--rv-font, sans-serif);
-      font-size: 14px;
-      font-weight: 500;
+      left: 42px;
+      top: 8px;
+      padding: 3px 8px;
+      background: var(--rv-board-veil);
+      color: var(--rv-on-board);
+      font-family: var(--rv-font-cond);
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 20px;
       font-variant-numeric: tabular-nums;
     }
   `;

@@ -32,6 +32,7 @@ put on it:
 | 13 | Optional: live picture integrity and outside live sources | High | 1–1.5 wk, gated | **Done** (2026-12-09): step 2 not needed, the owner's choice. **Step 1 done** (v0.73.0–v0.74.0): the picture integrity check, at the bottom of the live check (admins): minutes of one stream through our go2rtc against the recorder's same minutes cut over the Reolink protocol, or (v0.74.0) against the same stream over HTTP-FLV at the same time; decoder errors per 10 s and six frame strips. The Duo 3 over RTSP: 1 window with errors in 136 (one key frame cut short, in run 5), against reostream's 147 of 178 segments; its sub (10 min) and main (3 min) clean over RTSP and HTTP-FLV alike, and the frames clean in every run. See "Phase 13" |
 | 14 | Copies of detection clips on a NAS or cloud | High | — | **TBD** (the owner, 2026-11-02): may be built here later; sketched, not scheduled. See "Phase 14" |
 | 15 | Production cleanup: remove the build phases' instruments, entities on each camera, options in sections, setup hardening | Standard | 1–2 wk | **Done** (2026-12-11, v0.77.0): all seven steps. See "Phase 15" |
+| 16 | Playback as a top-level tab, a sleek Playback, and the cleanup follow-ups | Standard / High | 1–2 wk | Done (2026-12-11, v0.78.0). See "Phase 16" |
 
 Phases 1 and 2 can overlap once Phase 0 is done. Phase 5 can start any time after
 Phase 0 as a separate track. Phases 6–13 are the second round, planned in
@@ -9903,6 +9904,208 @@ types in step 3; their option goes in a section of its own, "Dashboards", in ste
    named a phase. The README lists the Wall, unusual activity and Download
    diagnostics; `DEVELOPMENT.md` lists every module; the docs' pictures were
    retaken from the design preview.
+
+## Phase 16 — Playback as a top-level tab (difficulty: Standard / High, 1–2 wk)
+
+**Status: done (2026-12-11, v0.78.0).**
+
+Watching recordings was the original core feature, and it sat three steps deep
+(Devices → a camera → Playback). It moves to the band, beside Live, Events and
+Devices, with a camera picker; a design review against DESIGN.md found the parts
+well made but the page composed like a stock NVR web client, and steps 3 to 7
+refine it inside the existing design system. Step 1 is the review of the Phase 15
+cleanup. Decided with the owner (2026-12-11): the band reads Live · Playback ·
+Events · Devices; a camera's page loses its Playback tab and gains a "Recordings"
+link; the camera entities are renamed "Fast live view"; one branch, one pull
+request and one release, v0.78.0.
+
+1. **Follow-ups from the cleanup review.** The unused `status` and
+   `unusual/events` commands, `PrefixReader` and four unread `StreamStats`
+   counters go with their tests; keep-warm switches and camera entities are
+   unavailable while degraded, the unusual-activity sensor while its camera is
+   gone; keep-warm icons are a video camera; unloading clears both repair issues;
+   the admin Playback check loads on demand; the camera entity is "Fast live view".
+   *Exit:* every check passes; the new tests exist; a grep for the removed names
+   finds nothing. **Done.** As built: the playback check's pieces the panel needs
+   before it is opened (the setups, the saved reports, a run cut short) moved to
+   `playback/check-util.ts`; the Playback tab's download went from 61.8 KB to
+   42.3 KB gzipped and the Live check's from 38.7 KB to 15.5 KB (the check is
+   21.8 KB on its own). The removed entry also clears the repair issues, for an
+   entry removed without loading. A camera entity added from now on gets an
+   entity ID ending in `_fast_live_view`; existing ones keep theirs.
+2. **Playback as a top-level tab.** Addresses `#playback`, `#playback/<id>` and
+   `#playback/<id>/<ms>`; old `#device/<id>/playback[/<ms>]` addresses open it and
+   are rewritten without a history entry; `rv-playback-view` owns the camera
+   picker and shows what the device page's Playback tab showed, in every state,
+   with the same words; links from the timetable and the Wall strip open it.
+   *Exit:* every check passes; old addresses redirect; Back and Forward work
+   across cameras; the device page has no Playback tab, and a "Recordings" link. **Done.**
+   As built: the shared parts of the camera page's former tab are in
+   `playback/source.ts`; a camera chosen keeps the day on show (the player
+   reports it with `rv-day`), falling back to today when the new camera
+   recorded nothing that day; a view completing its own address uses a
+   `rv-replace-route` event (no history entry). A camera with nothing to play
+   dims its number chip to 0.45 and sets its name in the muted colour, rather
+   than the whole chip at 0.45: the accessibility check needs its name at
+   4.5:1. The tab's own file is 3.7 KB gzipped; it loads the player as before.
+3. **The page's composition.** An ink board (picker and picture) under the band;
+   the deck (day line, timeline, transport) under it; the day's events in a
+   sticky 380px column from 1040px, one column below; on a phone the picture
+   sticks while the events scroll; the calendar disclosed from the day control
+   shared with the Events tab; the admin check at the foot.
+   *Exit:* at 1440×900 the picker, picture, day line, timeline and transport are
+   in the first screen beside the events; at 390×844 the picture starts within
+   about 160px and stays on screen while rows are chosen. **Done.**
+   As built: the day control is `components/day-control.ts` (a template and its
+   styles, used by Events and Playback; its arrows are "The day before" and
+   "The day after" in both). The picker is slotted into the player's board
+   (`slot="picker"`), and keeps the keyboard when it moves while a camera
+   loads. The picture's cap is measured: a ResizeObserver sets `--head` (the
+   picker's rows, two when eight cameras wrap) and `--deck` (without the
+   calendar); measured in the preview at 1440×900 the transport ends at 896px;
+   at 390×844 the picture starts at 160px and sticks at 0 while the list
+   scrolls; at 768px (1024 with the sidebar) one column, the transport inside
+   the first 768px. On a phone the picture is full width (no board padding
+   beside it). "Hide motion only" is one chip, pressed while motion-only
+   events are hidden, with their count.
+4. **The player.** No browser controls: house chrome in the Live tile's vocabulary
+   (number, name, state, Sound and Full screen); a poster when idle; "Starting"
+   at once on a pick; the zoom badge and the note over the picture redrawn.
+   *Exit:* no browser-drawn control while playing in Chromium; sound and full
+   screen from the house buttons and the keyboard. **Done.**
+   As built: the Live tile's state label, name shade and corner buttons are
+   `boardChromeStyles` (styles.ts), and its full screen is `full-screen.ts`
+   (the browser's, else the window from the top layer, as on an iPhone); the
+   player uses both. New ink alphas `--rv-board-button-hover` (0.85) and
+   `--rv-board-shade` (the name's black at 0.72), as the tile had them. The
+   picture is a focusable group (the zoom keys work on it, as they did on the
+   video). A tap waits 300 ms for a second (a double tap zooms on a touch
+   screen); a mouse's double click goes full screen. An unmuted start the
+   browser refuses (no recent press) starts muted instead. Without an event
+   at the play point the idle board shows the time and Play. The scrub
+   picture's time moved beside the number chip, in the label's style. In the
+   preview nothing plays yet (step 8 adds a clip), so the playing chrome is
+   covered by tests; zoom_check and scrub_check pass.
+5. **The transport row and keyboard shortcuts.** One row that never changes
+   height; Play the one primary button; speed and SD/HD as segments; the secondary
+   actions always rendered; zoom moves to the timeline; shortcuts.
+   *Exit:* one row of one height at 1440, 820 and 390, idle and playing; no
+   native select; the shortcuts tested. **Done.**
+   As built: measured in the preview, the row is 40px at 1440 and 820 and 44px at
+   390, with nothing overflowing; the secondary actions are always there, so idle
+   and playing are the same height. The row is its own container: at 1000px and
+   under the actions keep their icons (titled) and drop their words, at 576px and
+   under the speeds become one cycling square and the actions go behind "More"
+   (Esc or leaving it closes it). The admin details' two selects (the check's
+   setup, the player) became radio buttons, so no select is left on the page.
+   The zoom stepper sits for now in a head row above the timeline (step 6 makes
+   it the timeline's label row). The shortcuts are on rv-playback (1 to 9 on
+   rv-playback-view), skipped in fields, the timeline and the calendar, and Space
+   on a focused button stays the button's; `keys.ts` holds that test.
+6. **The timeline.** 96px with lanes; nothing after now; a labelled now line; a
+   keylined playhead; larger event marks with pictograms; condensed labels;
+   animated zoom; the wheel scrolls the page unless Ctrl or ⌘ is held; the readout
+   in the label row, clamped.
+   *Exit:* no long task over 50 ms while scrubbing; both styles at all five zooms
+   readable; dragging at 390 does not widen the page. **Done.**
+   As built: the strip is 96px (88px at 576px and narrower): a 22px label row, a
+   36px recording lane on a ground-2 track that stops at now, a 24px event lane,
+   then the base rule. Recordings are at least 3px, events at least 8px, the one
+   under the playhead fills its lane, and a mark 28px or wider carries its
+   pictogram (drawn from icons.ts's paths, `iconPath`). In the dark a wide mark
+   is an outline with its pictogram, not a white slab. Ticks and labels only
+   within the day so far, condensed 600 13px, 72px apart; the steps start at 1
+   and 2 minutes (no seconds). The now line is labelled "21:24 now" in red; the
+   playhead is ink on a ground keyline under a 14 × 8 flag, and no label sits
+   under the flag. The zoom is the timeline's own: at the right end of the label
+   row, and at 576px and narrower a column of two 44px buttons at the strip's
+   right (a 22px row has no room for 44px targets). A zoom step eases over
+   120ms (none with reduced motion). Ctrl or ⌘ with the wheel, and a pinch, zoom;
+   a plain wheel scrolls the page; shift or a sideways wheel still pans. The
+   readout is an ink box in the label row, kept inside the strip and clear of the
+   zoom, with a muted guide line; the hover picture is on ink at the picture's
+   bottom left. After now and before the day loads: no readout, no seek, the
+   default pointer, no labels or playhead. The preview's Garage Camera records
+   around the clock (`continuous-playback` in preview_capture and a11y_check).
+   Measured: scrub_check 0 long tasks; at 390 a drag to the right edge leaves the
+   page 390px wide. The timeline's tests moved to `playback/timeline.test.ts`.
+7. **The event list, the states and the details.** Timetable rows; the calendar
+   on the type scale; every state designed and said on the board; 44px targets on
+   a phone; the type and spacing sweep; focus order.
+   *Exit:* the accessibility check passes on every Playback state; no off-scale
+   size, weight 700, pill or literal colour outside the documented exceptions.
+   **Done.**
+   As built: the list's rows are the Timetable's: hh:mm times (24px, 32px when the
+   list is 640px or wider), the active row an inset 3px ink bar, thumbnails on ink
+   (104 × 58 when wide), 13px 500 labels, condensed numbers, and on today the
+   Timetable's red "21:24 now" rule above them (`nowRule`, now shared from
+   timetable.ts). New events have a red time and "New": `timeline/day` gained one
+   field, `new` on each event, from the same per-user seen store as
+   `events/recent` (tested), and opening one from the list marks it seen as the
+   Timetable does. The calendar's arrows are the day control's outlined squares,
+   its title and days condensed 600 17px, today a 2px rule under the numeral; in a
+   narrow container its days and arrows are 44px. States, each said on the board
+   in the overlay style: a day being read ("Reading Tuesday's recordings…", empty
+   lanes, the transport at rest at 0.45 and inert, five ruled placeholder rows);
+   a day not read (the banner first in the deck with Try again, no strip or
+   transport); a failed start (the banner and the board, no toast); an empty day
+   ("Nothing was recorded on …", the whole day on the strip and no playhead, "No
+   events on this day."; "No events for the chosen kinds." only with a filter on,
+   with "Show every event"); a camera with no recordings (its snapshot from Home
+   Assistant's entity picture on the board, the advice under it). The pictures
+   of events kept where they cannot be played (rv-event-pictures) are now in
+   Playback's frame, shared as `playback/frame.ts` (`playbackFrameStyles`,
+   `placeholderRows`): the picker slotted on the board, the event's picture on
+   ink with the camera's number, "Picture 2 of 3" and the event as its caption,
+   the shared day control and calendar, the steps as a transport, and
+   rv-event-list rows. At 390 every control on every Playback state measures
+   44 × 44 or more (the admin section's disclosures, options and buttons, the
+   banners' actions, the strip's zoom column now exactly 44px each); chips ease
+   their background over 0.15s (none with reduced motion). rv-player's buttons
+   have an ink focus ring. Tab order follows the order on screen at 390, 820 and
+   1440; the narrow zoom column renders "Zoom in" before "Zoom out", as drawn.
+   Sweep: the check's 21px heading is 22px; spacing moved onto the scale (12, 16
+   to 14; 10, 6 to 8; the calendar's 2px gaps to 4px; the readout's padding to
+   8px). Documented exceptions: the list's 24px time (asked for by this step) and
+   the phone's 24px clock; the board tags' 3px 8px padding and the board label's
+   10px inset (shared with Live, styles.ts); the 44px corner buttons' 11px padding
+   (centring a 22px icon); the segments' −1px overlap; inset bars drawn with
+   box-shadow (no shadow in flow); the canvas's token fallbacks. The shared
+   `.small` (14px) is used across the panel, so Playback sets its own 13px 500
+   rather than changing it everywhere (a question for the owner). The preview
+   gained `slow=day`, `empty=day` and `fail=play`.
+8. **The preview, the documentation and the design record.** The preview plays a
+   clip; its clock is fixed; the docs, DESIGN.md and the surface brief describe
+   the new Playback; v0.78.0.
+   *Exit:* every check passes in CI; the docs' pictures show the new Playback.
+   **Done** (locally; CI runs on the pull request). As built: `make-media.sh` makes a
+   30-second synthetic recording (H.264 and silent AAC, the Front Yard Right scene
+   with someone walking across and its clock running), and the fake answers
+   `playback/url` with it from the time asked, so the preview plays. It gained
+   `?slow=day|play` (a request that never answers), `?empty=day` and `?fail=play`.
+   preview_capture.cjs and a11y_check.cjs fix the page's clock at the preview's
+   own now (21:24:13 on 27 October 2026) in Chicago time for every capture, and
+   serve byte ranges for the video; preview_capture gained playback-loading,
+   playback-empty-day, playback-starting and playback-playing (and failed-start
+   with the errors), a11y_check the same five. The accessibility job in CI does
+   not run make-media.sh (it would need ffmpeg there), so it checks the playing
+   state only where the recording was made, and says so when it was not. The user
+   guide has Playback as its own section after Live; the README, cameras.md and
+   the troubleshooting guide follow; the docs' pictures were taken again (all at
+   the preview's now). DESIGN.md: the band's four tabs, the Playback Timeline as
+   built, Camera Picker and Player Chrome, the Playback layout and breakpoints,
+   and the readout's shadow gone from the vocabulary; `.impeccable/design.json`
+   edited by hand to match (the band's tabs, three new components, three
+   breakpoints, the shadow); the surface brief has Playback's first viewport.
+
+Phase 16 deviations from the brief, all told to the owner: the zoom became a
+44px column on a narrow strip (a 22px label row cannot hold 44px targets); the
+timeline's tests moved to their own file; `timeline/day` gained one field, `new`,
+from the existing per-user seen store; an empty day shows the whole day with no
+playhead (it centred on midnight); the shared `.small` (14px, used across the
+panel) was left as it is and Playback sets its own 13px, pending the owner's
+choice; the preview's fake gained slow, empty and play-failure modes in step 7,
+where its pictures needed them.
 
 ---
 
