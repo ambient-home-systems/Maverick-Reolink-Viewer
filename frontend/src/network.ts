@@ -88,7 +88,7 @@ const KEEP_TAPS_KEY = "reolink-viewer.full-screen-keep-taps";
 
 /**
  * Whether HD or SD tapped in full screen becomes this device's choice there
- * (Devices → This device). On unless turned off: off, a tap lasts until full
+ * (Devices > This device). On unless turned off: off, a tap lasts until full
  * screen closes, and it starts as chosen on the Devices page every time.
  */
 export function keepsFullScreenTaps(): boolean {

@@ -1,4 +1,5 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
+import { glyph } from "../icons";
 
 import { fetchJournalStatus, fetchUnusualCheck, toError } from "../api";
 import { copyText } from "../clipboard";
@@ -114,8 +115,8 @@ export class RvLearning extends LitElement {
             ${check.lines.map(
               (line) =>
                 html`<li class=${line.ok === undefined ? "said" : line.ok ? "pass" : "fail"}>
-                  <span class="mark" aria-label=${line.ok === undefined ? "noted" : line.ok ? "passed" : "failed"}
-                    >${line.ok === undefined ? "·" : line.ok ? "✓" : "✗"}</span
+                  <span class="mark"
+                    >${line.ok === undefined ? html`<span aria-label="noted" role="img">·</span>` : glyph(line.ok ? "check" : "close", line.ok ? "yes" : "no")}</span
                   >
                   <span>${line.text}</span>
                   ${line.details?.length
@@ -140,7 +141,7 @@ export class RvLearning extends LitElement {
     if (!state.enabled) {
       return html`<p class="muted">
         Off. Turn on <strong>Learn what is normal</strong> in Reolink Viewer's
-        options (Settings → Devices &amp; services → Reolink Viewer →
+        options (Settings &gt; Devices &amp; services &gt; Reolink Viewer &gt;
         Configure), and Reolink Viewer keeps a journal of what each camera
         detects and when, so it can learn what is normal for each and, later,
         mark what is unusual. The journal stays on this Home Assistant.

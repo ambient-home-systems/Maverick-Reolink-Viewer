@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { deepText, makeCamera, makeDevice, makeHass, okDevices, type FakeHass } from "../test-fixtures";
+import { makeCamera, makeDevice, makeHass, okDevices, type FakeHass } from "../test-fixtures";
 import { defaultCamera, pickerCameras, rememberCamera, rememberedCamera, shownPlayback } from "../playback/source";
 import type { CameraNode, DeviceResponse } from "../types";
 import type { BoardCamera } from "./live-grid";
@@ -212,14 +212,15 @@ describe("rv-playback-view", () => {
     expect(replaced.at(-1)).toEqual({ view: "playback", id: "yard" });
   });
 
-  it("says when the camera in the address is no longer in Home Assistant, above the picker", async () => {
+  it("says on the board when the camera in the address is no longer in Home Assistant", async () => {
     const hass = makeHass(okDevices());
     hass.responses["reolink_viewer/device"] = undefined;
     const el = await mount(hass, "gone");
-    expect(deepText(el)).toContain("This camera is no longer in Home Assistant.");
-    // Said first, then the picker (nothing else: no error banner, no empty page).
-    const first = el.shadowRoot?.firstElementChild;
-    expect(first?.classList.contains("gone")).toBe(true);
+    // The board as Playback's, the picker over it, saying so where the picture would be.
+    const say = el.shadowRoot?.querySelector(".page.full .picture .say");
+    expect(say?.querySelector("h2")?.textContent).toBe("This camera is no longer in Home Assistant.");
+    expect(say?.querySelector(".small")?.textContent).toBe("Pick a camera above.");
+    expect(el.shadowRoot?.querySelector(".board-head .picker")).not.toBeNull();
     expect(el.shadowRoot?.querySelector(".banner")).toBeNull();
     expect(chips(el).some((c) => c.getAttribute("aria-checked") === "true")).toBe(false);
     expect(chips(el)[0]?.tabIndex).toBe(0);

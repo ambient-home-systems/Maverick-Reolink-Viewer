@@ -46,8 +46,9 @@ export const rvTokens = css`
     --rv-fault: #f2b100;
     --rv-on-fault: #111418;
     --rv-fault-ink: #8a5a00;
-    --rv-font: Barlow, system-ui, sans-serif;
-    --rv-font-cond: "Barlow Semi Condensed", Barlow, system-ui, sans-serif;
+    /* Until Barlow has come: local faces sized to its width and line (fonts.ts). */
+    --rv-font: Barlow, "Barlow Fallback", "Barlow Fallback Roboto", system-ui, sans-serif;
+    --rv-font-cond: "Barlow Semi Condensed", "Barlow Semi Condensed Fallback", "Barlow Semi Condensed Fallback Roboto", Barlow, system-ui, sans-serif;
     --rv-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     color-scheme: light;
   }
@@ -103,6 +104,11 @@ export const sharedStyles = css`
   ::selection {
     background: var(--rv-action);
     color: var(--rv-on-action);
+  }
+  /* Bold is the scale's 600, not the browser's 700 (a face Barlow does not load). */
+  strong,
+  b {
+    font-weight: 600;
   }
   /* A section of a page: ruled at the top, no box. */
   .card {
@@ -254,6 +260,13 @@ export const sharedStyles = css`
   .banner {
     padding: 12px 16px;
   }
+  /* Notes, advice and banners: lines that end evenly, no word left alone. */
+  .note,
+  .advice,
+  .banner,
+  .problem {
+    text-wrap: pretty;
+  }
   .banner.warning,
   .banner.error {
     background: var(--rv-fault);
@@ -284,6 +297,17 @@ export const sharedStyles = css`
   }
   .problem .help-link {
     margin-left: 10px;
+  }
+  /* An action (Try again) and More help: a row of their own under the words. */
+  .problem .acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 8px;
+  }
+  .problem .acts .help-link {
+    margin-left: 0;
   }
   /* A problem's technical text, for support, under its plain words. */
   .problem details {

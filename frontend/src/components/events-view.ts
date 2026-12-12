@@ -21,7 +21,7 @@ import "./timetable";
 import { dayControl, dayControlStyles, dayLabel } from "./day-control";
 
 /**
- * Reolink → Events: any day's events across cameras, every one, as a
+ * Reolink > Events: any day's events across cameras, every one, as a
  * timetable. A day picker (the day before and after, and a calendar with the
  * days that have recordings), and filters by camera and by what was seen.
  */

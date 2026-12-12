@@ -83,7 +83,7 @@ const h265 = (
   bit_rate,
 });
 
-const CAMS: Cam[] = [
+const ALL_CAMS: Cam[] = [
   {
     id: "cam-fyr",
     name: "Front Yard Right",
@@ -157,6 +157,19 @@ const CAMS: Cam[] = [
     warm: true,
     records: true,
   },
+  // A name in Latin Extended letters: Barlow's latin-ext files, fetched for it alone.
+  {
+    id: "cam-entry",
+    name: "Wejście główne",
+    model: "RLC-510A",
+    channel: 6,
+    direct: false,
+    media: "front-yard-left",
+    sub: h264(640, 360, 15, 256),
+    main: h264(2560, 1440, 25, 4096),
+    warm: true,
+    records: true,
+  },
   {
     id: "cam-laundry",
     name: "Laundry Room",
@@ -185,6 +198,10 @@ const CAMS: Cam[] = [
     doorbell: true,
   },
 ];
+
+/** ?names=basic: the cameras with basic-Latin names only (no "Wejście główne"), for the font check. */
+const BASIC_NAMES = new URLSearchParams(location.search).get("names") === "basic";
+const CAMS: Cam[] = BASIC_NAMES ? ALL_CAMS.filter((c) => /^[\x20-\x7e]*$/.test(c.name)) : ALL_CAMS;
 
 const NVR: HostNode = {
   id: "dev-nvr",

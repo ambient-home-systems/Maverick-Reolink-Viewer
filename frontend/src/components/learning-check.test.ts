@@ -164,14 +164,14 @@ describe("the learning check's lines", () => {
     const quiet = learningCheckLines(check({ signals: [], marks: [], automations: [] }), ZONE, NAMES);
     expect(marks(quiet)).toEqual([
       [true, "Learning is on, and it has learned from the journal."],
-      [undefined, "No context from your home is chosen (optional: Reolink Viewer's options → Unusual activity → Context from your home)."],
+      [undefined, "No context from your home is chosen (optional: Reolink Viewer's options > Unusual activity > Context from your home)."],
       [
         undefined,
         "No mark since Oct 31, 2026, 10:00: nothing to compare yet. Each mark from now on is compared with the event fired for it; open this again in a few days.",
       ],
       [
         false,
-        "No automation listens for unusual activity, so nothing is notified: make the user guide's example (Settings → Automations & scenes, triggered by Reolink Viewer's Unusual activity).",
+        "No automation listens for unusual activity, so nothing is notified: make the user guide's example (Settings > Automations & scenes, triggered by Reolink Viewer's Unusual activity).",
       ],
     ]);
     expect(marks(learningCheckLines({ enabled: false }, ZONE, NAMES))).toEqual([
@@ -217,7 +217,8 @@ describe("the Learning card's check", () => {
     const items = [...(el.shadowRoot?.querySelectorAll("ul.check > li") ?? [])];
     expect(items).toHaveLength(6);
     expect(items.every((li) => li.classList.contains("pass"))).toBe(true);
-    expect(items[0]?.querySelector(".mark")?.getAttribute("aria-label")).toBe("passed");
+    // Each mark an icon said in words: a tick, "yes".
+    expect(items[0]?.querySelector(".mark svg")?.getAttribute("aria-label")).toBe("yes");
     expect([...(el.shadowRoot?.querySelectorAll("button") ?? [])].some((b) => b.textContent.includes("Copy the report"))).toBe(
       true,
     );

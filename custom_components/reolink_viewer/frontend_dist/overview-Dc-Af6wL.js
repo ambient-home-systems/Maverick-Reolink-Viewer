@@ -1,8 +1,8 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { $ as i, I as a, ft as o } from "./live-CR8R1uqx.js";
-import { H as s, f as c } from "./home-DeeS5dOd.js";
+import { L as i, mt as a, tt as o } from "./live-CB-hkgoH.js";
+import { H as s, f as c } from "./home-dBMECtGn.js";
 import { a as l, n as u, r as d, t as f } from "./format-PkS7ugEv.js";
-import "./device-list-DIJX6RA3.js";
+import "./device-list-CYNTKGFf.js";
 var p = (e) => `${String(e % 24).padStart(2, "0")}:00`, m = (e) => e.toLocaleString("en-US");
 function h(e) {
 	let t = s(c(e));
@@ -29,7 +29,7 @@ var _ = class extends t {
 	}
 	async _load(e, t) {
 		try {
-			let n = await o(e, t);
+			let n = await a(e, t);
 			t === this.camera && (this._profile = n);
 		} catch {}
 	}
@@ -47,13 +47,13 @@ var _ = class extends t {
               ${n.map((e, t) => this._renderKind(e, i, t === 0))}` : e`<p class="muted">Nothing yet: this camera has not detected anything since learning began.</p>` : e`<p class="muted">It is learning from the journal; this shows once it has.</p>`}
     </section>`;
 	}
-	_renderKind(t, n, a) {
-		let o = h(t.kind);
-		return e`<details class="kind" ?open=${a}>
+	_renderKind(t, n, i) {
+		let a = h(t.kind);
+		return e`<details class="kind" ?open=${i}>
       <summary>
-        <span class="name">${o}</span>
+        <span class="name">${a}</span>
         <span class="muted">${m(t.events)} seen${t.days >= 1 ? ` in ${String(Math.round(t.days))} days` : ""}</span>
-        ${i("chevronDown")}
+        ${o("chevronDown")}
       </summary>
       <div class="charts">
         ${this._renderHours(t)} ${this._renderDays(t)}
@@ -114,7 +114,7 @@ var _ = class extends t {
           </p>` : r}
     </div>`;
 	}
-	static styles = [a, n`
+	static styles = [i, n`
       :host {
         display: block;
         container-type: inline-size;
@@ -321,8 +321,8 @@ var b = 3e4, x = {
     `;
 	}
 	_renderSnapshot(t) {
-		let n = this.snapshotUrl(), a = t.primary_view === "snapshot";
-		return e`<figure class="snapshot ${a ? "primary" : ""}">
+		let n = this.snapshotUrl(), i = t.primary_view === "snapshot";
+		return e`<figure class="snapshot ${i ? "primary" : ""}">
       <div class="frame">
         ${n ? e`<img src=${n} alt="Latest snapshot of ${t.name ?? "the camera"}" />` : e`<p class="none">
               No snapshot: enable one of this camera's stream entities (for example
@@ -338,10 +338,10 @@ var b = 3e4, x = {
 			this._stamp = Date.now();
 		}}
         >
-          ${i("refresh")}Refresh
+          ${o("refresh")}Refresh
         </button>
       </figcaption>
-      ${a ? e`<p class="muted small">
+      ${i ? e`<p class="muted small">
             This camera does not record, so snapshots are its main view. The picture refreshes
             every ${b / 1e3} seconds while this page is open.
           </p>` : r}
@@ -378,7 +378,7 @@ var b = 3e4, x = {
       </p>
     </section>`;
 	}
-	static styles = [a, n`
+	static styles = [i, n`
       :host {
         display: flex;
         flex-direction: column;

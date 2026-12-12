@@ -1,7 +1,7 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { $ as i, I as a, h as o, p as s, st as c } from "./live-CR8R1uqx.js";
-import { F as l, H as u, P as d, d as f, et as p } from "./home-DeeS5dOd.js";
-import { i as m, n as h, r as g } from "./day-control-CRui9CkZ.js";
+import { L as i, g as a, lt as o, m as s, tt as c } from "./live-CB-hkgoH.js";
+import { F as l, H as u, P as d, d as f, et as p } from "./home-dBMECtGn.js";
+import { i as m, n as h, r as g } from "./day-control-Bw_-G7ho.js";
 //#region src/components/events-view.ts
 var _ = class extends t {
 	static properties = {
@@ -46,7 +46,7 @@ var _ = class extends t {
 			month: t
 		}, this._daysLoading = !0;
 		try {
-			let { days: i } = await c(n, e, t);
+			let { days: i } = await o(n, e, t);
 			r === this._monthSeq && (this._days = new Set(i));
 		} catch {
 			r === this._monthSeq && (this._days = /* @__PURE__ */ new Set());
@@ -111,7 +111,7 @@ var _ = class extends t {
         .days=${this._days}
         .selected=${t}
         .today=${this._today}
-        .firstDay=${o(this.hass?.locale?.language)}
+        .firstDay=${a(this.hass?.locale?.language)}
         ?loading=${this._daysLoading}
         @rv-month=${(e) => void this._loadMonth(e.detail.year, e.detail.month)}
         @rv-day=${(e) => {
@@ -121,13 +121,13 @@ var _ = class extends t {
     </div>`;
 	}
 	_renderFilters() {
-		let t = this._feed?.events ?? [], n = new Set(t.map((e) => e.camera_id)), a = this.cameras.filter((e) => n.has(e.id) || this._cameraFilter.has(e.id)), o = [.../* @__PURE__ */ new Set([...t.flatMap((e) => d(e.types)), ...this._typeFilter])], s = this._marks?.enabled ? this._marks : void 0;
-		if (!a.length && !o.length && !s) return r;
-		let c = this._cameraFilter.size > 0 || this._typeFilter.size > 0 || this._unusualOnly;
+		let t = this._feed?.events ?? [], n = new Set(t.map((e) => e.camera_id)), i = this.cameras.filter((e) => n.has(e.id) || this._cameraFilter.has(e.id)), a = [.../* @__PURE__ */ new Set([...t.flatMap((e) => d(e.types)), ...this._typeFilter])], o = this._marks?.enabled ? this._marks : void 0;
+		if (!i.length && !a.length && !o) return r;
+		let s = this._cameraFilter.size > 0 || this._typeFilter.size > 0 || this._unusualOnly;
 		return e`<div class="filters">
-      ${a.length ? e`<div class="group" role="group" aria-label="Cameras">
+      ${i.length ? e`<div class="group" role="group" aria-label="Cameras">
             <span class="label">Cameras</span>
-            ${a.map((t) => e`<button
+            ${i.map((t) => e`<button
                   class="chip"
                   aria-pressed=${this._cameraFilter.has(t.id) ? "true" : "false"}
                   @click=${() => {
@@ -138,20 +138,20 @@ var _ = class extends t {
                   >${t.name}
                 </button>`)}
           </div>` : r}
-      ${o.length ? e`<div class="group" role="group" aria-label="What was detected">
+      ${a.length ? e`<div class="group" role="group" aria-label="What was detected">
             <span class="label">Detected</span>
-            ${l(o).map((t) => e`<button
+            ${l(a).map((t) => e`<button
                   class="chip"
                   aria-pressed=${this._typeFilter.has(t) ? "true" : "false"}
                   @click=${() => {
 			this._typeFilter = this._toggle(this._typeFilter, t);
 		}}
                 >
-                  ${i(f([t]))}${u(t)}
+                  ${c(f([t]))}${u(t)}
                 </button>`)}
           </div>` : r}
-      ${s ? this._renderUnusual(s) : r}
-      ${c ? e`<button
+      ${o ? this._renderUnusual(o) : r}
+      ${s ? e`<button
             class="text clear"
             @click=${() => {
 			this._cameraFilter = /* @__PURE__ */ new Set(), this._typeFilter = /* @__PURE__ */ new Set(), this._unusualOnly = !1;
@@ -177,7 +177,7 @@ var _ = class extends t {
     </div>`;
 	}
 	static styles = [
-		a,
+		i,
 		g,
 		n`
       :host {

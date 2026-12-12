@@ -211,7 +211,7 @@ describe("reolink-viewer-panel", () => {
     const admin = diagnostics(await mount(makeHass(okDevices())));
     expect(admin?.querySelector(".name")?.textContent).toBe("Live check");
     expect(admin?.textContent).toContain("“Details and playback check”");
-    expect(admin?.textContent).toContain("Reolink Viewer → ⋮ → Download diagnostics");
+    expect(admin?.textContent).toContain("Reolink Viewer > the three-dot menu > Download diagnostics");
     expect(diagnostics(await mount(makeHass(okDevices(), false)))).toBeUndefined();
   });
 
@@ -267,7 +267,7 @@ describe("reolink-viewer-panel", () => {
     expect(banner(older)?.textContent).toContain(
       `This page is Reolink Viewer ${VERSION}, but Home Assistant is still running 0.0.1: it has not restarted since the update.`,
     );
-    expect(banner(older)?.textContent).toContain("Restart Home Assistant (Settings → System → Restart), then reload this page.");
+    expect(banner(older)?.textContent).toContain("Restart Home Assistant (Settings > System > Restart), then reload this page.");
     expect(banner(older)?.querySelector("a.help-link")?.getAttribute("href")).toMatch(/troubleshooting\.md#after-an-update$/);
     document.body.innerHTML = "";
     // A Home Assistant from before 0.61.1 does not say its version.

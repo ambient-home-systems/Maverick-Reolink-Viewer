@@ -117,6 +117,13 @@ const frameCss = css`
           inset -1px 0 var(--rv-board-edge),
           inset 0 -1px var(--rv-board-edge);
       }
+      /* A board the page's full width: nothing beside it, so no hairline at its right. */
+      .page.full .board-head {
+        box-shadow: none;
+      }
+      .page.full .picture {
+        box-shadow: inset 0 -1px var(--rv-board-edge);
+      }
       /* The frame in the camera's shape, as high as the cap allows, centred. */
       .picture > * {
         max-width: calc(var(--cap) * var(--ratio, 16 / 9));
@@ -261,6 +268,15 @@ const frameCss = css`
             "deck events"
             "foot events";
         }
+        /* Nothing beside the board (no recordings, an unknown address): the board the page's width. */
+        .page.full {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-areas:
+            "head"
+            "picture"
+            "deck"
+            "foot";
+        }
         .board-head {
           grid-area: head;
         }
@@ -337,6 +353,15 @@ const frameCss = css`
           top: 0;
           z-index: 3;
         }
+        /* Nothing beside the board: no hairline at its right (it would be a
+           stub beside the picker, the picture covering the rest); the one
+           under it stays. */
+        .board-head {
+          box-shadow: none;
+        }
+        .picture {
+          box-shadow: inset 0 -1px var(--rv-board-edge);
+        }
       }
       @container (min-width: 600px) and ${ONE_COLUMN} {
         .page {
@@ -398,14 +423,10 @@ const frameCss = css`
         .deck rv-calendar {
           --rv-calendar-target: 44px;
         }
-        /* A banner's "Try again": a full-width button a finger's size. */
+        /* A banner's "Try again": a full-width button a finger's size (its row's first). */
         .problem .retry {
-          display: block;
-          width: 100%;
+          flex: 1 0 100%;
           min-height: 44px;
-          margin-top: 8px;
-          border: 1px solid var(--rv-rule-strong);
-          text-decoration: none;
         }
       }
       /* A phone held sideways (480 px high or less, 640 px wide or more): two
@@ -431,6 +452,8 @@ const frameCss = css`
             top: 0;
             z-index: 3;
             padding: 8px;
+            /* The column beside it: its hairline back. */
+            box-shadow: inset -1px 0 var(--rv-board-edge);
           }
           .picture {
             grid-area: picture;
@@ -445,9 +468,19 @@ const frameCss = css`
             display: grid;
             align-content: center;
             padding: 0 8px 8px;
+            box-shadow:
+              inset -1px 0 var(--rv-board-edge),
+              inset 0 -1px var(--rv-board-edge);
           }
           .picture > * {
             width: 100%;
+          }
+          /* Nothing beside the board (no recordings, an unknown address): one column. */
+          .page.full {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-areas:
+              "head"
+              "picture";
           }
           .side {
             grid-area: side;

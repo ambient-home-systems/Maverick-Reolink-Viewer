@@ -85,7 +85,13 @@ async function mount(hass: FakeHass): Promise<RvCopySettings> {
   return el;
 }
 
-const text = (node: Element | null | undefined) => node?.textContent.replace(/\s+/g, " ").trim() ?? "";
+/** What a person reads (or hears): the text, with an icon said as its words ("to"). */
+const text = (node: Element | null | undefined): string => {
+  if (!node) return "";
+  const copy = node.cloneNode(true) as Element;
+  for (const said of copy.querySelectorAll('svg[role="img"]')) said.replaceWith(` ${said.getAttribute("aria-label") ?? ""} `);
+  return copy.textContent.replace(/\s+/g, " ").trim();
+};
 const button = (el: RvCopySettings, label: string) =>
   [...el.renderRoot.querySelectorAll("button")].find((b) => text(b).startsWith(label));
 const choice = (el: RvCopySettings, label: string) =>
@@ -133,8 +139,8 @@ describe("copy settings to other cameras", () => {
     expect([...back.querySelectorAll(".changes li")].map(text)).toEqual([
       // The entity's own name where the catalog has none; the catalog's, with
       // its warning for that very change, where it has one.
-      "Brightness 100 → 140",
-      "Day night mode Auto → Blackwhite Forced black and white.",
+      "Brightness 100 to 140",
+      "Day night mode Auto to Blackwhite Forced black and white.",
     ]);
     expect(text(back.querySelector("p.muted"))).toBe("1 already the same.");
     expect([...door.querySelectorAll(".cannot li")].map(text)).toEqual([

@@ -357,7 +357,9 @@ export class RvEventPictures extends LitElement {
                 ></rv-calendar>`
               : undefined,
           })}
-          <span class="clock">${open ? formatClock(open.start + this._index * PICTURE_STEP_MS, this._zone, true) : "--:--:--"}</span>
+          <span class="clock ${open ? "" : "blank"}"
+            >${open ? formatClock(open.start + this._index * PICTURE_STEP_MS, this._zone, true) : "--:--:--"}</span
+          >
         </div>
         ${this._renderSteps(open)}
         <div class="note">
@@ -539,6 +541,10 @@ export class RvEventPictures extends LitElement {
         font-size: 17px;
         font-weight: 600;
       }
+      /* A short message centred on the board: lines of even length. */
+      .message {
+        text-wrap: balance;
+      }
       .num {
         position: absolute;
         top: 8px;
@@ -550,6 +556,9 @@ export class RvEventPictures extends LitElement {
         top: 8px;
         right: 8px;
         z-index: 2;
+        /* "Picture 2 of 5": a count, set as the clock is. */
+        font-family: var(--rv-font-cond);
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
       .state.none {
@@ -584,6 +593,9 @@ export class RvEventPictures extends LitElement {
         align-items: center;
         gap: 14px;
         height: 40px;
+      }
+      .clock.blank {
+        color: var(--rv-muted);
       }
       .clock {
         margin-left: auto;

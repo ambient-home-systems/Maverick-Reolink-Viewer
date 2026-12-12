@@ -16,7 +16,7 @@ export function catalogEntry(
   return catalog.entities[domain]?.[key];
 }
 
-/** "domain.key" reference → entry, for the related settings list. */
+/** "domain.key" reference to its entry, for the related settings list. */
 export function relatedEntry(catalog: Catalog | undefined, ref: string): CatalogEntry | undefined {
   const dot = ref.indexOf(".");
   if (dot < 0) return undefined;

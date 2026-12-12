@@ -14,7 +14,7 @@ export function explainRecordings(error: string, context: { name: string; offlin
   if (/not loaded/i.test(error)) {
     return {
       text: "Reolink Viewer is not running.",
-      advice: "Check it under Settings → Devices & services, then open the day again.",
+      advice: "Check it under Settings > Devices & services, then open the day again.",
     };
   }
   if (/search failed|timeout|timed? ?out|connection|unreachable/i.test(error)) {
@@ -91,12 +91,24 @@ export function startFailed(): Explained {
   return { text: "Could not start this recording" };
 }
 
-/** The board while a day's recordings are read ("Reading Tuesday's recordings…"). */
-export function readingDay(weekday: string): Explained {
-  return { text: `Reading ${weekday}'s recordings…` };
+/**
+ * A day as the day control names it, inside a sentence: "today",
+ * "yesterday", else its date ("Tuesday 27 October"). `title` is the control's
+ * own word (dayTitle: "Today", "Yesterday" or the date).
+ */
+function dayWords(title: string): { today: boolean; word: string } {
+  const near = title === "Today" || title === "Yesterday";
+  return { today: near, word: near ? title.toLowerCase() : title };
 }
 
-/** The board on a day with no recordings ("Nothing was recorded on Tuesday 27 October."). */
-export function nothingRecorded(day: string): Explained {
-  return { text: `Nothing was recorded on ${day}.` };
+/** The board while a day's recordings are read: "Reading today's recordings…", "Reading the recordings of Tuesday 27 October…". */
+export function readingDay(title: string): Explained {
+  const { today, word } = dayWords(title);
+  return { text: today ? `Reading ${word}'s recordings…` : `Reading the recordings of ${word}…` };
+}
+
+/** The board on a day with no recordings: "Nothing was recorded today.", "Nothing was recorded on Tuesday 27 October.". */
+export function nothingRecorded(title: string): Explained {
+  const { today, word } = dayWords(title);
+  return { text: today ? `Nothing was recorded ${word}.` : `Nothing was recorded on ${word}.` };
 }

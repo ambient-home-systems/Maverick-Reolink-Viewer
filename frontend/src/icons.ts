@@ -33,10 +33,20 @@ const PATHS = {
   external: svg`<path d="M13.5 4.5h6v6M19.5 4.5l-8 8" /><path d="M17.5 13.5v5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1h5" />`,
   sound: svg`<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" />`,
   soundOff: svg`<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="m15.5 9.5 5 5M20.5 9.5l-5 5" />`,
+  check: svg`<path d="m5 12.5 4.5 4.5L19 7.5" />`,
+  arrow: svg`<path d="M5 12h13.5M13 5.5l6.5 6.5-6.5 6.5" />`,
   mic: svg`<rect x="9" y="3.5" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5" />`,
 } as const;
 
 export type IconName = keyof typeof PATHS;
+
+/**
+ * An icon in a line of text, the text's size, said as `label` ("to", "yes"):
+ * a mark the type itself does not draw (Barlow is basic Latin and accents).
+ */
+export function glyph(name: IconName, label: string): TemplateResult {
+  return html`<svg class="glyph" role="img" aria-label=${label} viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align: -0.125em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`;
+}
 
 /** An icon; the CSS sizes it (a button's is 20 px). */
 export function icon(name: IconName): TemplateResult {

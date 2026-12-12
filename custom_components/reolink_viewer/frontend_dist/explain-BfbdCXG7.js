@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { $ as i, I as a, g as o } from "./live-CR8R1uqx.js";
-import { c as s, d as c, l, s as u, u as d } from "./home-DeeS5dOd.js";
+import { L as i, _ as a, tt as o } from "./live-CB-hkgoH.js";
+import { c as s, d as c, l, s as u, u as d } from "./home-dBMECtGn.js";
 var f = class extends t {
 	static properties = {
 		events: { attribute: !1 },
@@ -37,11 +37,11 @@ var f = class extends t {
 		}));
 	}
 	_row(t) {
-		let n = this.thumbs.get(t.start), a = this.current !== void 0 && this.current >= t.start && this.current < t.end, l = u(t.types);
+		let n = this.thumbs.get(t.start), i = this.current !== void 0 && this.current >= t.start && this.current < t.end, l = u(t.types);
 		return e`<li>
       <button
-        class="row ${a ? "active" : ""} ${t.new ? "new" : ""}"
-        aria-current=${a ? "true" : "false"}
+        class="row ${i ? "active" : ""} ${t.new ? "new" : ""}"
+        aria-current=${i ? "true" : "false"}
         @click=${() => {
 			this.dispatchEvent(new CustomEvent("rv-pick", {
 				detail: { event: t },
@@ -50,12 +50,12 @@ var f = class extends t {
 			}));
 		}}
       >
-        <span class="t">${o(t.start, this.timeZone)}</span>
+        <span class="t">${a(t.start, this.timeZone)}</span>
         <span class="ev">
-          ${i(c(t.types))}<span class="label">${l}</span>
+          ${o(c(t.types))}<span class="label">${l}</span>
         </span>
         <span class="meta">
-          ${a ? e`<span class="tag">${p(this.starting, this.playing, this.paused)}</span>` : r}
+          ${i ? e`<span class="tag">${p(this.starting, this.playing, this.paused)}</span>` : r}
           <span class="len">${s(t.end - t.start)}</span>
           ${t.new ? e`<span class="new-tag">New</span>` : r}
           ${t.ambiguous ? e`<span title="Recorded in the hour repeated when clocks went back">time ±1 h</span>` : r}
@@ -84,7 +84,7 @@ var f = class extends t {
 		}}>Show ${Math.min(n, 60)} more (${n} left)</button>` : r}`;
 	}
 	static styles = [
-		a,
+		i,
 		d,
 		n`
       :host {
@@ -178,8 +178,10 @@ var f = class extends t {
         font-size: 13px;
         font-weight: 500;
       }
+      /* A length, as the clock and the picture's count: Barlow Semi Condensed 600. */
       .len {
         font-family: var(--rv-font-cond);
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
       .tag {
@@ -254,7 +256,7 @@ function m(e, t) {
 		advice: "They come back when it does."
 	} : /not loaded/i.test(e) ? {
 		text: "Reolink Viewer is not running.",
-		advice: "Check it under Settings → Devices & services, then open the day again."
+		advice: "Check it under Settings > Devices & services, then open the day again."
 	} : /search failed|timeout|timed? ?out|connection|unreachable/i.test(e) ? {
 		text: "The recorder did not answer when asked for this day's recordings.",
 		advice: "Try again in a moment. If it stays, check that the NVR or camera is online."
@@ -303,10 +305,19 @@ function _() {
 	return { text: "Could not start this recording" };
 }
 function v(e) {
-	return { text: `Reading ${e}'s recordings…` };
+	let t = e === "Today" || e === "Yesterday";
+	return {
+		today: t,
+		word: t ? e.toLowerCase() : e
+	};
 }
 function y(e) {
-	return { text: `Nothing was recorded on ${e}.` };
+	let { today: t, word: n } = v(e);
+	return { text: t ? `Reading ${n}'s recordings…` : `Reading the recordings of ${n}…` };
+}
+function b(e) {
+	let { today: t, word: n } = v(e);
+	return { text: t ? `Nothing was recorded ${n}.` : `Nothing was recorded on ${n}.` };
 }
 //#endregion
-export { v as a, y as i, h as n, _ as o, m as r, g as t };
+export { y as a, b as i, h as n, _ as o, m as r, g as t };

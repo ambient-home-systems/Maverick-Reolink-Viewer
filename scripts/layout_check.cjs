@@ -51,7 +51,7 @@ const SIZES = {
 // Sizes whose page must not scroll down for a non-admin.
 const NO_SCROLL = ["short-1366x650", "short-1280x720", "short-1440x600", "sidebar-1280x720", "desktop-1440x900", "desktop-1920x1080", "desktop-1536x864", "desktop-1366x768"];
 // Every camera of the preview, and the states the deck must not move for.
-const CAMERAS = ["cam-fyr", "cam-fyl", "cam-door", "cam-dogs", "cam-garage", "cam-back", "cam-laundry", "cam-hall"];
+const CAMERAS = ["cam-fyr", "cam-fyl", "cam-door", "cam-dogs", "cam-garage", "cam-back", "cam-laundry", "cam-hall", "cam-entry"];
 const STATES = {
   idle: "#playback/cam-fyr",
   storage: "&disk=cam-door#playback/cam-door",

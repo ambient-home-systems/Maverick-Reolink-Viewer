@@ -70,7 +70,20 @@ const VIEWS = {
   "wall-arrange": { hash: "#wall/tour", press: "rv-wall .bar button[aria-pressed]" },
   // Playback in a short laptop window and on a phone held sideways.
   "playback-short": { hash: "#playback/cam-fyr", sizes: { short: { width: 1366, height: 650 } } },
-  "playback-landscape": { hash: "#playback/cam-fyr", sizes: { landscape: { width: 844, height: 390 } } },
+  "playback-landscape": {
+    hash: "#playback/cam-fyr",
+    sizes: { landscape: { width: 844, height: 390 }, "landscape-667": { width: 667, height: 375 }, "landscape-932": { width: 932, height: 430 } },
+  },
+  // Home Assistant's sidebar open beside the panel (256 px of the window).
+  "playback-sidebar": { hash: "#playback/cam-fyr", sizes: { sidebar: { width: 1280, height: 720, sidebar: true } } },
+  // The transport's "More" open in a short window.
+  "playback-more": { hash: "#playback/cam-fyr", press: "button.more", sizes: { short: { width: 1366, height: 650 } } },
+  // A camera whose name needs the Latin Extended files.
+  "playback-extended": "#playback/cam-entry",
+  // What the deck's notices say: a card not ready, an NVR's disk, a camera offline.
+  "storage-playback": "&disk=cam-door#playback/cam-door",
+  "nvr-disk-playback": "&disk=dev-nvr#playback/cam-garage",
+  "offline-playback": "&offline=cam-door&fail=day#playback/cam-door",
   // Full screen, with its rail: a recording playing, then F.
   ...(HAS_RECORDING
     ? { "playback-full": { hash: "#playback/cam-fyr", press: "button.row", key: "f", wait: 2000, sizes: { desktop: { width: 1440, height: 900 } } } }
@@ -91,6 +104,13 @@ const VIEWPORTS = {
   phone: { width: 390, height: 844 },
 };
 const MAX_TABS = 160;
+// Home Assistant's sidebar, open: the panel starts this far in.
+const sidebar = () =>
+  document.addEventListener("DOMContentLoaded", () => {
+    const style = document.createElement("style");
+    style.textContent = "body { padding-left: 256px; box-sizing: border-box }";
+    document.head.append(style);
+  });
 
 // In the page: the focused element, down through the shadow roots, as a path
 // of tag[aria-label]; and an element found through every shadow root.
@@ -296,7 +316,8 @@ async function main() {
       const { hash, press, key, wait = 500, sizes = VIEWPORTS } = typeof view === "string" ? { hash: view, press: undefined } : view;
       for (const theme of ["light", "dark"]) {
         for (const [size, viewport] of Object.entries(sizes)) {
-          const page = await browser.newPage({ viewport, timezoneId: ZONE });
+          const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, timezoneId: ZONE });
+          if (viewport.sidebar) await page.addInitScript(sidebar);
           const errors = [];
           page.on("pageerror", (err) => errors.push(String(err)));
           await page.clock.setFixedTime(new Date(NOW));

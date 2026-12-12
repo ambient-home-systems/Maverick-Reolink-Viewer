@@ -3,6 +3,44 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.80.0
+
+**Playback, finished.** The last of Playback's rough edges: states that broke on a
+phone held sideways or in a short window, a steadier layout, type that holds still
+while it loads and handles accented names, and a round of small things.
+
+- **A phone held sideways** shows two columns: the picture beside the controls and
+  the events. Narrower, one column, and picking an event brings the picture into view.
+- **The layout holds still.** The controls under the picture stay in the same place
+  whatever the camera or what the picture says. Two columns start at 900 px wide; the
+  events column is wider on a large screen. **Show every event** moved to the events'
+  heading, and the filters in the column are a tidy grid. The phone's compact controls
+  are calmer, and "More" opens upward or downward so the page never grows.
+- **Keyboard and focus.** The keyboard stays on the camera you chose. Full screen takes
+  the focus and gives it back. The calendar keeps Tab inside it and stays inside the
+  window. The timeline's keys stop at now.
+- **Type.** Names with Polish, Czech, Turkish and other accented letters
+  (**Wejście główne**) show in Barlow; the extra font files load only when a name needs
+  them. Until Barlow arrives, a matched stand-in holds every line where it will be, so
+  nothing jumps. Arrows, ticks and other signs are drawn, not typed; paths read
+  **Settings > Devices & services**.
+- **Small things**:
+  - the picture says the day as the day button does: **Reading today's recordings…**,
+    **Nothing was recorded yesterday.**;
+  - **Try again** is an outlined button next to **More help**, and a recording that
+    would not start has one too;
+  - an address whose camera is gone keeps the board, saying **This camera is no longer
+    in Home Assistant.** with **Pick a camera above.**; a camera with no recordings
+    uses the page's full width;
+  - buttons name their keyboard shortcuts when you hover over them (**Play (Space)**,
+    **Next event (.)**);
+  - zoomed in on today, the timeline stops just past now; its pictograms keep clear of
+    the playhead, and its tick lines clear of the labels;
+  - a panorama's caption sits at the bottom left, clear of the buttons;
+  - the clock reads **--:--:--** in grey until a time is chosen;
+  - a camera's page has **Recordings** at the end of its heading row;
+  - on a phone the filters fade at both ends as they scroll.
+
 ## 0.79.0
 
 **Playback, polished.** The Playback tab from 0.78.0 gets its fixes and its finish:

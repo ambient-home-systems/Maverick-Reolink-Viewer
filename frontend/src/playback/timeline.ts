@@ -18,6 +18,7 @@ import {
   timeToX,
   xToTime,
   zoomAt,
+  type Bounds,
   type View,
 } from "./timeline-math";
 
@@ -29,7 +30,7 @@ const CLICK_SLOP_PX = 4;
 const PINCH_MIN_PX = 24;
 /** A trackpad pinch (ctrl+wheel): how much one unit of wheel zooms. */
 const PINCH_WHEEL = 0.01;
-/** A mouse wheel's notch with Ctrl or ⌘ zooms no more than this much wheel at once. */
+/** A mouse wheel's notch with Ctrl or Cmd zooms no more than this much wheel at once. */
 const WHEEL_ZOOM_MAX = 50;
 /** Centred: a time left under the playhead stays this long at most for the cursor to follow (ms). */
 const HELD_MS = 3_000;
@@ -57,6 +58,8 @@ const MIN_EVENT_PX = 8;
 /** A mark this wide or more carries its type's pictogram (16 px). */
 const PICTOGRAM_MIN_PX = 28;
 const PICTOGRAM_PX = 16;
+/** The playhead: its 2 px ink line and a ground keyline beside it, 2 px out from its centre. */
+const KEYLINE_PX = 2;
 /** How long a zoom step takes to show its new span (none with reduced motion). */
 export const ZOOM_ANIMATION_MS = 120;
 /** Centred: the strip eases this long to an event picked (none with reduced motion). */
@@ -99,7 +102,7 @@ export interface HoverDetail {
  * column of two buttons at its right. Over an event's mark, the pointer names
  * the event and the mark fills its lane.
  *
- * Ctrl or ⌘ with the wheel zooms around the pointer, as does a trackpad pinch
+ * Ctrl or Cmd with the wheel zooms around the pointer, as does a trackpad pinch
  * (shift+wheel or a sideways wheel pans; a plain wheel scrolls the page);
  * press and drag scrubs; a click seeks. On a
  * touch screen one finger scrubs and a tap seeks, as with a mouse, and two
@@ -216,9 +219,10 @@ export class RvTimeline extends LitElement {
     return this.renderRoot.querySelector("canvas");
   }
 
-  private get _bounds(): { start: number; end: number } {
+  private get _bounds(): Bounds {
     const day = this.day;
-    return day ? { start: day.start, end: day.end } : { start: this.view.start, end: this.view.start + this.view.span };
+    // Today, zoomed: the view ends a little past now (not centred: there the play point keeps the middle).
+    return day ? { start: day.start, end: day.end, now: this.centred ? undefined : day.now } : { start: this.view.start, end: this.view.start + this.view.span };
   }
 
   /** Time under an x position (pixels from the canvas's left edge). */
@@ -236,9 +240,10 @@ export class RvTimeline extends LitElement {
       span = anim.from.span + (span - anim.from.span) * k;
     }
     if (!this.centred) return { start, span };
-    // Centred: the middle's time in the middle, the view kept within the day.
+    // Centred: the middle's time in the middle, the view kept within the day
+    // (up to its end even on today: the play point stays in the middle).
     const view = { start: this._glideCentre - span / 2, span };
-    return this.day ? clampView(view, this.day) : view;
+    return this.day ? clampView(view, { start: this.day.start, end: this.day.end }) : view;
   }
 
   /** The middle's time drawn: easing to an event picked, else the middle's. */
@@ -420,7 +425,7 @@ export class RvTimeline extends LitElement {
 
   private _onWheel(event: WheelEvent): void {
     if (event.ctrlKey || event.metaKey) {
-      // A trackpad pinch (ctrl+wheel to the page), or Ctrl or ⌘ with a wheel:
+      // A trackpad pinch (ctrl+wheel to the page), or Ctrl or Cmd with a wheel:
       // zoom by how far it went, around the pointer (centred: the middle).
       event.preventDefault();
       const delta = Math.min(Math.max(event.deltaY, -WHEEL_ZOOM_MAX), WHEEL_ZOOM_MAX);
@@ -833,8 +838,11 @@ export class RvTimeline extends LitElement {
     for (const t of ticks(view, width, (ms) => offsetAt(ms, zone))) {
       if (t < day.start || t > last) continue;
       const px = Math.round(x(t)) + 0.5;
+      // Beside the now label or the hover readout, the line starts under the
+      // label row: it does not cross their words.
+      const near = (span: readonly [number, number] | undefined): boolean => span !== undefined && px > span[0] - 4 && px < span[1] + 4;
       ctx.beginPath();
-      ctx.moveTo(px, 4);
+      ctx.moveTo(px, near(nowLabel) || near(readout) ? LABEL_ROW : 4);
       ctx.lineTo(px, laneEnd);
       ctx.stroke();
       const label = formatClock(t, zone);
@@ -937,8 +945,10 @@ export class RvTimeline extends LitElement {
       if (!wide) return;
       const path = iconPath(pictogram(event.types));
       if (!path) return;
+      const at = pictogramX(shownLeft, shownLeft + shown, playhead === undefined ? undefined : Math.round(x(playhead)));
+      if (at === undefined) return;
       ctx.save();
-      ctx.translate(shownLeft + 6, y + (h - PICTOGRAM_PX) / 2);
+      ctx.translate(at, y + (h - PICTOGRAM_PX) / 2);
       ctx.scale(PICTOGRAM_PX / 24, PICTOGRAM_PX / 24);
       ctx.strokeStyle = dark ? ink : ground;
       ctx.lineWidth = 2.2;
@@ -1147,7 +1157,7 @@ export class RvTimeline extends LitElement {
     }
     .zoom button:disabled {
       color: var(--rv-muted);
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: default;
     }
     .zoom button:focus-visible {
@@ -1210,6 +1220,22 @@ function flag(ctx: CanvasRenderingContext2D, px: number, top: number, half: numb
   ctx.lineTo(px, top + height);
   ctx.closePath();
   ctx.fill();
+}
+
+/**
+ * Where an event mark's pictogram goes: 6 px in from its left; where the
+ * playhead's line (and its 2 px keyline each side) would cross it, beside the
+ * line instead, after it or else before it; undefined where neither has room.
+ */
+export function pictogramX(left: number, right: number, playhead: number | undefined): number | undefined {
+  const fits = (at: number): boolean => at >= left + 2 && at + PICTOGRAM_PX <= right - 2;
+  const at = left + 6;
+  const clear = (x: number): boolean => playhead === undefined || playhead + KEYLINE_PX <= x - 2 || playhead - KEYLINE_PX >= x + PICTOGRAM_PX + 2;
+  if (clear(at)) return fits(at) ? at : undefined;
+  const after = (playhead ?? 0) + KEYLINE_PX + 4;
+  if (fits(after)) return after;
+  const before = (playhead ?? 0) - KEYLINE_PX - 4 - PICTOGRAM_PX;
+  return fits(before) ? before : undefined;
 }
 
 /** Whether a colour ("#rrggbb" or "rgb(…)") is dark: the panel's dark theme. */

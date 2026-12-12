@@ -34,6 +34,7 @@ put on it:
 | 15 | Production cleanup: remove the build phases' instruments, entities on each camera, options in sections, setup hardening | Standard | 1–2 wk | **Done** (2026-12-11, v0.77.0): all seven steps. See "Phase 15" |
 | 16 | Playback as a top-level tab, a sleek Playback, and the cleanup follow-ups | Standard / High | 1–2 wk | Done (2026-12-11, v0.78.0). See "Phase 16" |
 | 17 | Playback polish: the bugs, the picture frame, the timeline, the deck, the events column | Standard | 1 wk | Done (2026-12-12, v0.79.0). See "Phase 17" |
+| 18 | Playback finish and type: broken states, layout, fonts, small things | Standard | 1 wk | Done (2026-12-12, v0.80.0). See "Phase 18" |
 
 Phases 1 and 2 can overlap once Phase 0 is done. Phase 5 can start any time after
 Phase 0 as a separate track. Phases 6–13 are the second round, planned in
@@ -10216,6 +10217,92 @@ breakpoint is 640px, with two more tiers; the zoom moved in step 2; the now labe
 moves or is left out rather than merging with the flag; a centred drag at the
 day's ends moves the playhead; a new `--rv-elevation` token; the no-recordings
 camera's events column is left empty.
+
+## Phase 18 — Playback finish and type (difficulty: Standard, 1 wk)
+
+**Status: done (2026-12-12, v0.80.0).**
+
+A last pass over Playback in the preview, at landscape, sidebar and short window
+sizes, and over the panel's type. Steps 1 and 2 merged first (#186); steps 3 to 5
+in the release. Unchanged by decision: Barlow (no family change, no third face, no
+letter-spacing); the page structure; both timeline styles; only Play filled; an
+error said once. Out of scope: the dark recording lane's colour, a multi-camera
+timeline, splitting playback.ts, tabular figures in the canvas, Greek and Cyrillic.
+
+1. **Broken states.** A phone held sideways shows two columns from 640px, the board
+   sticky beside a 340px column (narrower: one column, the picture capped at
+   60dvh, a picked event scrolled into view); "More" opens up in two columns and
+   down in one, never growing the page; the event pictures' messages laid out as
+   the player's; the timeline's keys stop at now; the keyboard stays on the chosen
+   camera; full screen takes and gives back the focus, the page behind it inert;
+   the calendar keeps Tab inside and stays in the window; 44 × 44 picker chips on a
+   phone, a focused chip scrolled whole into view. *Exit:* `layout_check.cjs` and
+   the a11y check's keyboard checks. **Done.**
+2. **Layout.** Two columns from 900px (the events column clamp(320–380px) below
+   1040px, up to 640px above); one column from 600px caps the picture at 50svh; the
+   deck's top and height are the same for every camera and state; the admin's check
+   from a quiet link after the last event; a calmer compact transport; a short
+   window's row fits 640px; the column's filters a grid, "Show every event" in the
+   events head. *Exit:* `layout_check.cjs` at every size. **Done.**
+3. **Type.** The eight signs outside the allow-list (arrows, ticks, crosses, the
+   three-dot and Layout menus' marks, ≤, the circled i) gone from the interface:
+   paths read " > ", the menus are named, the version arrows and the learning
+   check's marks are drawn (`glyph()` in `icons.ts`, named "to", "yes", "no"); a
+   Vitest test (`glyphs.test.ts`) holds the rest of the source to basic Latin plus
+   · … × – — “ ” ° ± and accented Latin letters, the four report files exempt;
+   troubleshooting.md and the user guide follow word for word. Latin Extended
+   subsets of the five faces from @fontsource 5.3.1 (Barlow 1.408, the same as the
+   Latin files; recorded in `public/fonts/SOURCE.md`) behind `unicode-range`; the
+   preview's "Wejście główne" camera, and `&names=basic` to leave it out. Barlow
+   400, 500 and Semi Condensed 600 preloaded when the module runs. Metric-matched
+   fallback faces (Arial or its clones, else Roboto; `size-adjust` with Barlow's
+   ascent, descent and line gap, a scale of their own for figures and the colon) in
+   `--rv-font` and `--rv-font-cond` before `system-ui`. `strong, b` at 600; an
+   event's length and "Picture N of M" in the condensed face at 600; the device
+   page's chip number 18 → 17px and the phone's band title 20 → 22px (on the
+   scale); `text-wrap: pretty` on notes, advice and banners, `balance` on the
+   board's messages. *Exit:* `scripts/font_check.cjs`: the extended name 103px
+   with its file, 100.4px without (the file fetched); no extended file for basic
+   names; the preloads present; with every font file blocked against allowed, at
+   four page sizes, no rewrap, nothing moves down (0.0px), widths within 0.3%.
+   Font files: 78,848 bytes (five Latin files) before, 151,872 after (ten). **Done.**
+4. **Small things.** Tick hairlines start under the label row beside the now label
+   or the readout; zoomed on today the view ends a twentieth of its span past now;
+   a mark's pictogram moves off the playhead and its keyline. The board says the
+   day as the day control does ("Reading today's recordings…", "Nothing was
+   recorded yesterday."). "--:--:--" muted. Try again an outlined 40px button, in a
+   row with More help under a problem's words, and on the failed start too; on a
+   phone More help flush left, 8px under the words. An unknown address keeps the
+   board and says so there, "Pick a camera above." under it; a camera with no
+   recordings has the full width and keeps its chip. Tooltips and
+   `aria-keyshortcuts` name the keys; a "Keyboard" paragraph in the user guide.
+   The device page's Recordings at the end of the head row, after the kind line.
+   The phone's filter row fades at its start once scrolled. A panorama's idle
+   caption at the foot-left (max-width 100% − 120px), its Play 44 × 36 in a frame
+   under 160px tall. In the dark, no board hairline where nothing is beside the
+   board. Housekeeping: the zoom's disabled opacity 0.45; a duplicate `.loading`
+   and `--rv-calendar-target` gone; DESIGN.md on the hover readout and the user
+   guide on where the calendar opens corrected. *Exit:* `scrub_check.cjs`, no long
+   task (desktop, 4× slower CPU, phone). **Done.**
+5. **The record.** `preview_capture.cjs` and `a11y_check.cjs` cover two more
+   landscape sizes (667 × 375, 932 × 430), the sidebar open (1280 × 720), "More"
+   open in a short window and the extended-Latin camera; the a11y check also
+   `storage-playback`, `nvr-disk-playback` and `offline-playback` (it had the four
+   event-pictures messages from step 2), and a named error view can be captured on
+   its own. The docs' pictures retaken (`preview_capture.cjs docs/images guide`);
+   DESIGN.md (Typography, the Playback Deck and Timeline, Layout),
+   `.impeccable/design.json` by hand, the surface brief; CHANGELOG.md; v0.80.0.
+   *Exit:* every check passes in CI. **Done** (locally; CI runs on the pull request).
+
+Phase 18 deviations from the brief, all told to the owner: the shortcut tooltips
+for the picture's buttons use their own names, "Sound off (M)" and "Full screen
+(F)" (the button is named for what it does, not "Mute"); with the fonts blocked,
+words can shift along a line by up to 7.5px (nothing moves down, and no line
+rewraps); the board's right hairline is dropped wherever nothing is beside the
+board (one column, and the full-width boards), which is how the stubs went; a
+panorama is a frame twice as wide as tall or wider; the problem row (an action
+and More help under the words) applies to every banner with an action, not only
+Playback's.
 
 ---
 

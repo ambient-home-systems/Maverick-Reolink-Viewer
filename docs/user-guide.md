@@ -36,8 +36,8 @@ Reolink model.
 You need:
 
 - **Home Assistant 2026.10.1 or newer.**
-- **Your Reolink devices set up in Home Assistant's Reolink integration** (Settings →
-  Devices & services → Add integration → Reolink). Add an NVR or Home Hub and its
+- **Your Reolink devices set up in Home Assistant's Reolink integration** (Settings >
+  Devices & services > Add integration > Reolink). Add an NVR or Home Hub and its
   cameras come with it; add cameras that are not on one each on their own.
 - **[HACS](https://hacs.xyz)**, to install Reolink Viewer and be told about updates.
   You can also install it by hand, without HACS.
@@ -46,12 +46,12 @@ You need:
 
 With HACS:
 
-1. In HACS, open the **⋮** menu → **Custom repositories**. Add
+1. In HACS, open the three-dot menu > **Custom repositories**. Add
    `https://github.com/ambient-home-systems/Maverick-Reolink-Viewer`, type
    **Integration**.
 2. Find **Reolink Viewer** in HACS, choose **Download**, then restart Home Assistant
-   (Settings → System → Restart).
-3. Go to Settings → Devices & services → **Add integration**, and choose **Reolink
+   (Settings > System > Restart).
+3. Go to Settings > Devices & services > **Add integration**, and choose **Reolink
    Viewer**. There is nothing to fill in. If your cameras are not in the Reolink
    integration yet, it says "Set up your cameras in the Reolink integration first,
    then add Reolink Viewer."
@@ -102,9 +102,9 @@ time, **Full screen** and **Board** (back to the board).
   as many columns as show each picture largest. A saved layout can be **1**, **2 × 2**,
   **3 × 3**, **4 × 4**, or one large camera with five or seven around it (**1 + 5**,
   **1 + 7**). A camera's picture is never cropped at its sides.
-- **Layout ⌄** names a layout and picks its grid; the screen shows it as you choose.
+- The **Layout** menu names a layout and picks its grid; the screen shows it as you choose.
   **Save** keeps it; **Save as new** keeps a copy; **Delete** removes it.
-- **Show**, in **Layout ⌄**: untick **Floodlight buttons** or **Siren buttons** to
+- **Show**, in the **Layout** menu: untick **Floodlight buttons** or **Siren buttons** to
   leave those buttons off every feed of the layout (a wall tablet nobody should set
   the siren off from), and **Latest detections** to leave out the strip. The camera's
   other controls stay. **All cameras** shows them all.
@@ -127,7 +127,7 @@ Arranging:
   large slot; in any other grid it fills the screen alone, until another double tap,
   **Esc** or **Back to the layout**.
 - **Pages:** a layout with more cameras than cells has pages: **‹ 1 / 2 ›** in the bar.
-- **A tour:** **Tour** in **Layout ⌄** turns the pages by itself, every 10 seconds to
+- **A tour:** **Tour** in the **Layout** menu turns the pages by itself, every 10 seconds to
   every 2 minutes. It pauses while you arrange or edit, or watch one camera alone.
 
 From the keyboard: **Tab** reaches the cells, the **arrow keys** move between them,
@@ -142,7 +142,7 @@ HD in large tiles:
   HD video has its first picture, so nothing goes blank.
 - **Two at a time per NVR:** an NVR plays two HD tiles at once (a camera added
   directly, one of its own), the large slot first. The other tiles stay in SD; their
-  **ⓘ** says why.
+  **debug info** says why.
 - **It gives way:** HD in a tile takes a stream from the NVR only when one is free,
   and gives it back as soon as anything else needs it (another screen, full screen, a
   recording): the tile goes back to SD for a minute, then tries again.
@@ -184,7 +184,7 @@ Each tile has small buttons, bottom right:
   starts, see [This device](#this-device).
 - **Picture in picture** keeps the camera playing in a small window over your other
   windows and apps, where your browser offers it.
-- **ⓘ** (for administrators) shows what the tile plays and how, for when you ask for
+- **Debug info** (the **i** button, for administrators) shows what the tile plays and how, for when you ask for
   help. Its **Copy** button copies it all.
 
 Press **Esc**, or the full-screen button again, to leave full screen.
@@ -215,7 +215,7 @@ you select **Start talking** (and **Stop talking** when done). It is shown for c
 Home Assistant can talk through:
 
 - Home Assistant 2026.11 or later, with the **Two-way audio** preview turned on in
-  **Settings** → **System** → **Labs**.
+  **Settings** > **System** > **Labs**.
 - A camera that has two-way audio, whose Reolink integration entry uses the **RTSP**
   protocol (its default; under the integration's **Configure**).
 - Home Assistant opened over https (Nabu Casa, or your own certificate), or in the
@@ -236,7 +236,7 @@ its NVR's or its own video slots all the time, so turn it off for cameras you ra
 watch. Battery cameras running on their battery are never kept warm.
 
 Keep warm is also a switch in Home Assistant, "Front Door Keep live view warm", on the
-camera's own device page (Settings → Devices & services → Reolink → the camera), so
+camera's own device page (Settings > Devices & services > Reolink > the camera), so
 you can change it from automations and dashboards.
 
 ### Today's events
@@ -267,7 +267,8 @@ own SD card. It opens on the camera you watched last.
   wide, and it does not change while it plays. The camera's number is in its
   corner; its name is on the picture in full screen only.
 - **Pick a day** with **‹** and **›**, or tap the day (**Today ▾**, on a phone
-  **Tue 27**) to open a calendar under it: a dot marks each day with recordings.
+  **Tue 27**) to open its calendar next to the day: above it or below it, whichever
+  keeps it in the window. A dot marks each day with recordings.
   It closes when you pick a day, press **Esc**, or tap anywhere else.
 - **Pick an event** in the day's list, or **click the timeline** at any time, to play
   from there. The large clock shows the time playing. The newest event is chosen
@@ -290,7 +291,7 @@ own SD card. It opens on the camera you watched last.
   time too. Pinch on a trackpad, or hold **Ctrl** (**⌘** on a Mac) and turn the
   wheel, to zoom; the wheel alone scrolls the page. A red line marks the time now:
   the time after it is hatched, as nothing is recorded there yet.
-- Prefer the play point moving along a still timeline? Under **Devices → This
+- Prefer the play point moving along a still timeline? Under **Devices > This
   device**, set **Playback timeline** to "Moving play point: drag it along".
   Zoomed in, the timeline then moves on whenever the play point nears an edge.
 - **⏮ ▶ ⏭**: the previous event, play or pause, the next event. At the end of a
@@ -325,8 +326,12 @@ own SD card. It opens on the camera you watched last.
 
 What the picture says when there is nothing to play:
 
-- **Reading Tuesday's recordings…** while the day is fetched.
-- **Nothing was recorded on …** for a day with no recordings.
+- **Reading today's recordings…** while the day is fetched (in the day button's
+  words: today, yesterday, or the date).
+- **Nothing was recorded today.** (or yesterday, or on the date) for a day with no
+  recordings.
+- An address whose camera is gone says **This camera is no longer in Home
+  Assistant.** in the picture's place, with **Pick a camera above.** under it.
 - A camera with **no recordings to play** (no SD card, no NVR) shows its latest
   snapshot, and says what to do.
 - A camera whose recordings are kept where Reolink Viewer cannot play them (a battery
@@ -370,8 +375,8 @@ and what was seen: `front-door-20261113-081603-person.mp4`.
   download it again within the next 15 minutes.
 - A clip stays within its recording: an event at the very start or end of one gets
   what that recording holds.
-- How much it keeps before and after: **Settings → Devices & services → Reolink
-  Viewer → Configure → Saved clips → Clip lead-in / Clip lead-out** (0 to 120
+- How much it keeps before and after: **Settings > Devices & services > Reolink
+  Viewer > Configure > Saved clips > Clip lead-in / Clip lead-out** (0 to 120
   seconds).
 
 ### Starting deep in a recording
@@ -383,7 +388,7 @@ is asked for that moment directly, over the Reolink app's own protocol, so the f
 picture shows in about a second. It is on by default, and can be turned off (no
 restart is needed):
 
-**Settings → Devices & services → Reolink Viewer → Configure → Advanced → Faster
+**Settings > Devices & services > Reolink Viewer > Configure > Advanced > Faster
 seeking in recordings.**
 
 - A recorder or camera that does not take the protocol is found out at its first
@@ -464,8 +469,8 @@ learns what is normal for each camera and marks what is not. To learn, it keeps 
 journal of what each camera detects (people, vehicles, animals, motion, doorbell
 presses and the rest of the Reolink integration's detection sensors) and when.
 
-- **Off unless you turn it on:** **Settings → Devices & services → Reolink Viewer →
-  Configure → Learn what is normal.**
+- **Off unless you turn it on:** **Settings > Devices & services > Reolink Viewer >
+  Configure > Learn what is normal.**
 - **It stays on this Home Assistant:** the journal is a file in the config folder,
   `reolink_viewer_journal.db`, included in Home Assistant's backups and never sent
   anywhere. It shows when your cameras see people, and so when the house is empty:
@@ -514,7 +519,7 @@ follows a household that changes.
   **Unusual** tag. **Why it is unusual**, under the row, opens its sentence and each
   signal: what it was, and whether it made the event rarer than chance or more usual,
   with a bar for how much. The row itself still opens the recording.
-- **Events → Marked: Unusual** shows only the marked events of the day. It reads
+- **Events > Marked: Unusual** shows only the marked events of the day. It reads
   **Learning…** until a camera has learned enough to mark.
 - **What it has learned**, on each camera's Overview: per kind of thing it sees, when
   (each hour of the day), on which days, for how long and what fired first. A value it
@@ -567,12 +572,12 @@ against what the camera has learned. When it is unusual:
   notification, not thirty; a visitor walking from the front to the back yard is one.
   A press of the doorbell is its own. The timetable still marks each that stands out.
 - **"<Camera> Unusual activity"**, a sensor on each camera's own device page (Settings
-  → Devices & services → Reolink → the camera), turns on until 30 s after the
+  > Devices & services > Reolink > the camera), turns on until 30 s after the
   detection ends. Its attributes hold the last mark's kind, reason, score, threshold
   and start. The sensors exist only while **Learn what is normal** is on: turning it
   off removes them, and turning it on again brings them back with the same names.
 - **In the automation editor**, the camera's device offers its sensor's "turned on",
-  and the **Reolink Viewer** device (Settings → Devices & services → Reolink Viewer)
+  and the **Reolink Viewer** device (Settings > Devices & services > Reolink Viewer)
   offers "Something unusual seen on <camera>" for each camera.
 
 A notification only for what is unusual, with the reason:
@@ -769,7 +774,7 @@ ring_full_screen: 30 # a doorbell: seconds full screen when it rings (0: not)
 - **On a wall tablet,** keep the screen on with the tablet app's own settings (in
   Fully Kiosk Browser, **Keep Screen On**).
 - **In Fully Kiosk Browser,** turn on its JavaScript interface (Fully's
-  **Settings → Advanced Web Settings → Enable JavaScript Interface**, a Fully PLUS
+  **Settings > Advanced Web Settings > Enable JavaScript Interface**, a Fully PLUS
   feature). The cards then stop their video while Fully's screen is off or its
   screensaver shows, so the tablet stays cool, and start again when it is back; and
   a doorbell's card that goes full screen when it rings wakes the screen first.
@@ -794,7 +799,7 @@ page, for those cards to use instead of the Reolink integration's own:
 
 They are an option, off to start with. To turn them on:
 
-1. Go to **Settings → Devices & services → Reolink Viewer** and choose
+1. Go to **Settings > Devices & services > Reolink Viewer** and choose
    **Configure**.
 2. Under **Dashboards**, turn on **Camera entities for other cards** and choose
    **Submit**. They are added at once.
@@ -817,7 +822,7 @@ large tile, the tiles lighting up and the strip of latest detections, as the lay
 says. Its settings:
 
 - **Layout:** one of your saved layouts, or **All cameras**. Layouts are made on the
-  panel's Wall (**Layout ⌄**) and are your own: a dashboard shown to another Home
+  panel's Wall (the **Layout** menu) and are your own: a dashboard shown to another Home
   Assistant user (a tablet signed in as someone else) shows every camera instead,
   and says so.
 - **Show the bar:** the layout's name, its pages, the time and **Full screen**, above
@@ -838,7 +843,7 @@ for help. None of them changes a camera setting.
 
 ### The live check
 
-**Devices → Diagnostics → Live check.** How quickly each camera's live video starts on this device,
+**Devices > Diagnostics > Live check.** How quickly each camera's live video starts on this device,
 on this network.
 
 1. Choose **This device and network** (say, "iPhone app, Nabu Casa"), and the cameras.
@@ -850,14 +855,14 @@ Run it on each device you use, at home and away, and compare. Each run is saved
 
 ### The playback check
 
-On the **Playback** tab, at the foot of the page: **Details and playback check → Run
+On the **Playback** tab, at the foot of the page: **Details and playback check > Run
 playback check.** How
 well recordings play on this device: how fast they start, seek and change speed, and,
 if you tick them, switching to HD and back, and playing on for a few minutes.
 
 ### Diagnostics
 
-For administrators: **Settings → Devices & services → Reolink Viewer → ⋮ → Download diagnostics**. Home Assistant saves a file that says how Reolink Viewer
+For administrators: **Settings > Devices & services > Reolink Viewer > the three-dot menu > Download diagnostics**. Home Assistant saves a file that says how Reolink Viewer
 and your cameras are set up and how it is doing: versions, each camera's model,
 firmware and streams, and the state of live view and the recordings it keeps. Attach
 it when you report a problem. It reads only what Reolink Viewer already knows, so it
@@ -916,6 +921,10 @@ calendar, which have their own keys):
 | **M** | Sound on or off |
 | **1** to **9** | The camera with that number on the Live board |
 
+**Keyboard.** Hold the pointer over a button to see its key: **Play (Space)**,
+**Previous event (,)**, **Next event (.)**, **Sound off (M)**, **Full screen (F)**.
+A screen reader announces the same keys.
+
 When your device asks for less motion, the panel stops its fades and movement.
 
 ## Your privacy
@@ -941,6 +950,6 @@ Home Assistant. What each release brings is in the
 [changelog](../CHANGELOG.md). Before updating Home Assistant itself, check that
 Reolink Viewer's newest release notes name that Home Assistant release as tested.
 
-To remove it: Settings → Devices & services → **Reolink Viewer** → **⋮ → Delete**,
+To remove it: Settings > Devices & services > **Reolink Viewer** > the three-dot menu > **Delete**,
 then remove it in HACS and restart Home Assistant. Your cameras, the Reolink
 integration and its settings are not touched.

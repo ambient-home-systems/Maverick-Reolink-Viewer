@@ -1,5 +1,5 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { A as i, B as a, F as o, I as s, R as c, V as l, t as u, z as d } from "./live-CR8R1uqx.js";
+import { B as i, H as a, I as o, L as s, V as c, j as l, t as u, z as d } from "./live-CB-hkgoH.js";
 import { s as f } from "./config-D80frQMF.js";
 import { n as p, t as m } from "./panel-C_Oja-Tm.js";
 import { t as h } from "./tablet-dVcWiyCf.js";
@@ -27,7 +27,7 @@ var x = class extends t {
 		config: { attribute: !1 },
 		_hd: { state: !0 }
 	};
-	_data = new c(this);
+	_data = new d(this);
 	_choosing;
 	_ringSeen;
 	_ringTimer;
@@ -42,7 +42,7 @@ var x = class extends t {
 		return this.renderRoot.querySelector("rv-live-tile");
 	}
 	updated() {
-		let e = this._data.cameras && this.config?.camera ? d(this._data.cameras, this.config.camera) : void 0;
+		let e = this._data.cameras && this.config?.camera ? i(this._data.cameras, this.config.camera) : void 0;
 		e && this._ring(e);
 	}
 	_ring(e) {
@@ -69,7 +69,7 @@ var x = class extends t {
 		if (this.config?.quality !== "hd") return "sub";
 		let t = e.connection_id;
 		if (this._hd?.connectionId === t) return this._hd.stream ?? "sub";
-		this._choosing !== t && (this._choosing = t, i(e).then((e) => {
+		this._choosing !== t && (this._choosing = t, l(e).then((e) => {
 			this._choosing === t && (this._hd = {
 				connectionId: t,
 				stream: e.stream
@@ -90,13 +90,13 @@ var x = class extends t {
           </button>
         </div>`);
 		if (!n.cameras) return this._card(e`<p class="note on-board">Loading…</p>`, !0);
-		let r = d(n.cameras, t.camera);
+		let r = i(n.cameras, t.camera);
 		if (!r) return this._card(e`<p class="note">This camera cannot be watched live. Choose another in this card's settings.</p>`);
-		let i = l(r), a = i ? this._stream(i) : "sub", o = b(i, a ?? "sub");
-		return o && f(r.id, o), this._card(a === void 0 ? e`<p class="note on-board">Loading…</p>` : this._tile(r, i, a), !0, o);
+		let o = a(r), s = o ? this._stream(o) : "sub", c = b(o, s ?? "sub");
+		return c && f(r.id, c), this._card(s === void 0 ? e`<p class="note on-board">Loading…</p>` : this._tile(r, o, s), !0, c);
 	}
 	_tile(t, n, r) {
-		let i = this.config, o = i?.tap_action ?? "full_screen", s = t.name;
+		let i = this.config, a = i?.tap_action ?? "full_screen", o = t.name;
 		return e`<rv-live-tile
       fill
       compact
@@ -107,15 +107,15 @@ var x = class extends t {
       .stream=${r}
       .image=${this._data.images[t.id]}
       .iceServers=${this._data.iceServers}
-      .warm=${r === "sub" ? a(this.hass, t) : void 0}
+      .warm=${r === "sub" ? c(this.hass, t) : void 0}
       .controls=${t.controls}
       .suspended=${h.asleep || _ !== void 0 && _ !== this}
       .hideName=${i?.show_name === !1}
       .hideState=${i?.show_state === !1}
-      .tapLabel=${o === "open_panel" ? `Open ${s} in Reolink` : `${s} full screen`}
-      ?openable=${o !== "none"}
+      .tapLabel=${a === "open_panel" ? `Open ${o} in Reolink` : `${o} full screen`}
+      ?openable=${a !== "none"}
       @rv-live-open=${(e) => {
-			e.stopPropagation(), o === "open_panel" ? y(t.id) : e.target.enterFull();
+			e.stopPropagation(), a === "open_panel" ? y(t.id) : e.target.enterFull();
 		}}
       @rv-live-full=${(e) => {
 			e.stopPropagation(), e.detail.full ? v(this) : (this._ringFull = !1, _ === this && v(void 0));

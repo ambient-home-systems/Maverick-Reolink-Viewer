@@ -7,6 +7,7 @@
 // &fail=board,events,day,tiles,devices,pictures to fail the board's, the events', a
 // day's recordings', the tiles', the device list's or the pictures' requests
 // (&slow= the same names: a request that never answers);
+// &names=basic leaves out the camera with a Latin Extended name;
 // the view is the URL hash, as in Home Assistant (none for Live, #devices,
 // #playback/cam-fyr). &dashboard=1 shows a dashboard instead, with the
 // Reolink camera card (Phase 7) and its editor.

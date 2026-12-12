@@ -80,16 +80,19 @@ Playback's first viewport:
     camera's shape (16:9, 4:3, a square doorbell, a wide panorama), no
     taller than the height that leaves the deck on screen, with its number
     chip, state, and sound and full-screen buttons; idle, the newest event's
-    picture, a play button and its caption. The camera's name is on the
+    picture, a play button and its caption (a panorama's caption at the
+    foot-left, its play button 44 × 36 when the frame is under 160px). The camera's name is on the
     picture in full screen only, with an ink rail (previous event, play,
     next event, clock).
   - Under the board, on paper: the day control (‹, "Tue 27 Oct ▾", ›), the
-    bare zoom and the 30px position clock; the 96px timeline, the whole day,
+    bare zoom and the 30px position clock ("--:--:--" muted before a time); the 96px timeline, the whole day,
     with the red labelled now line, the hatch after it and the keylined
     playhead; one 40px transport row (bare previous and next around the one
     filled Play; speeds and SD/HD as tabs; picture in picture, the bookmark
     for save event, download), hairlines between the groups. The calendar
-    opens as a panel from the day button.
+    opens as a panel from the day button. Buttons name their keys in
+    their tooltips ("Play (Space)"). A problem's Try again is an outlined
+    40px button in a row with More help under its words.
   - Beside board and deck, a column of clamp(380px, …, 520px) as tall as the
     window: "Today", the count, the kind filters wrapping, the red
     "21:24 now" rule and the event rows ("New" on the second line), the
@@ -103,11 +106,18 @@ Playback's first viewport:
     stays at the top while the page scrolls.
   - The deck: the day control ("Tue 27") and 24px clock, the 88px timeline
     with a 44px zoom column, the transport with the rest under "…"; a
-    problem's Try again a full-width 44px button.
+    problem's Try again a full-width 44px button, More help flush left
+    under it.
   - The events under a strong rule, the filters one scrolling row faded at
-    the cut edge.
+    the cut edge, and at the start once scrolled.
 - iPhone held sideways, 844 × 390: the picture fills the window's height and
   stays while the deck and events scroll under it.
+- A camera with no recordings, and an address whose camera is gone: the
+  board the page's full width, saying so where the picture would be ("This
+  camera is no longer in Home Assistant." over "Pick a camera above.").
+- Type: Barlow with metric-matched fallback faces, so nothing moves when it
+  arrives; Latin Extended files only for names that need them ("Wejście
+  główne").
 
 The primary actions are tapping an event row and tapping a tile.
 

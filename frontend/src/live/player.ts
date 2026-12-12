@@ -5,7 +5,7 @@
 // starts again at once; after a failed start it waits 1, 2, 5, 10, then 30 s.
 //
 // Some networks cut long-lived websockets (a filtered work network can close
-// every MSE tile's every 5½ minutes), and MSE's video
+// every MSE tile's every 5.5 minutes), and MSE's video
 // crosses one; WebRTC's does not. When this page's MSE sessions are cut twice
 // within CUT_WINDOW_MS, every player on it starts over WebRTC first for
 // PREFER_WEBRTC_MS (CutWatch), then tries MSE first again; at once if WebRTC

@@ -19,11 +19,13 @@
 // dashboard (the Reolink camera card on a dashboard, and its editor),
 // playback-short (a short laptop window, 1366×650), playback-landscape (a phone
 // held sideways, 844×390), playback-full (full screen, with its rail),
-// playback-calendar (the day button's calendar open), playback-doorbell,
+// playback-calendar (the day button's calendar open), playback-sidebar
+// (Home Assistant's sidebar open), playback-more ("More" open in a short
+// window), playback-extended (a camera with a Latin Extended name), playback-doorbell,
 // playback-four-three and playback-panorama (the frame in each camera's shape),
 // pictures-looking, pictures-no-events, pictures-asking and pictures-missing
 // (what the board of a camera's event pictures says).
-// `errors` takes every error state instead (ERRORS below). `guide` takes the
+// `errors` takes every error state instead (ERRORS below; one may be named too). `guide` takes the
 // user docs' pictures (GUIDE below): light, as JPEGs, each at its own size.
 // The pictures and the recording are synthetic (frontend/preview/make-media.sh).
 // Every capture's clock is the preview's own now (NOW), in its time zone.
@@ -59,7 +61,20 @@ const VIEWS = {
   "playback-playing": { hash: "#playback/cam-fyr", then: "pick" },
   dashboard: "&dashboard=1",
   "playback-short": { hash: "#playback/cam-fyr", sizes: { short: { width: 1366, height: 650, deviceScaleFactor: 1 } } },
-  "playback-landscape": { hash: "#playback/cam-fyr", sizes: { landscape: { width: 844, height: 390, deviceScaleFactor: 2 } } },
+  "playback-landscape": {
+    hash: "#playback/cam-fyr",
+    sizes: {
+      landscape: { width: 844, height: 390, deviceScaleFactor: 2 },
+      "landscape-667": { width: 667, height: 375, deviceScaleFactor: 2 },
+      "landscape-932": { width: 932, height: 430, deviceScaleFactor: 2 },
+    },
+  },
+  // Home Assistant's sidebar open beside the panel (256 px of the window).
+  "playback-sidebar": { hash: "#playback/cam-fyr", sizes: { sidebar: { width: 1280, height: 720, deviceScaleFactor: 1, sidebar: true } } },
+  // The transport's "More" open in a short window.
+  "playback-more": { hash: "#playback/cam-fyr", then: "more", sizes: { short: { width: 1366, height: 650, deviceScaleFactor: 1 } } },
+  // A camera whose name needs the Latin Extended files.
+  "playback-extended": "#playback/cam-entry",
   "playback-full": { hash: "#playback/cam-fyr", then: "full", sizes: { desktop: { width: 1440, height: 900, deviceScaleFactor: 1 } } },
   "playback-calendar": { hash: "#playback/cam-fyr", then: "calendar" },
   "playback-doorbell": { hash: "#playback/cam-door", then: "pick" },
@@ -104,6 +119,13 @@ const GUIDE = {
   "needs-an-update": { hash: "&degraded=changed", width: 1200, height: 420 },
   "sd-card-not-ready": { hash: "&disk=cam-door#playback/cam-door", width: 1200, height: 860 },
 };
+// Home Assistant's sidebar, open: the panel starts 256 px in.
+const sidebar = () =>
+  document.addEventListener("DOMContentLoaded", () => {
+    const style = document.createElement("style");
+    style.textContent = "body { padding-left: 256px; box-sizing: border-box }";
+    document.head.append(style);
+  });
 const VIEWPORTS = {
   desktop: { width: 1440, height: 900, deviceScaleFactor: 1 },
   mobile: { width: 390, height: 844, deviceScaleFactor: 2 },
@@ -150,9 +172,10 @@ async function act(page, then) {
     };
     if (what === "pick" || what === "full") find(document, "rv-event-list")?.shadowRoot?.querySelector("button.row")?.click();
     if (what === "calendar") find(document, "button.pick")?.click();
+    if (what === "more") find(document, "button.more")?.click();
   }, then);
   // A start, and a second of the recording.
-  await page.waitForTimeout(then === "calendar" ? 400 : 2000);
+  await page.waitForTimeout(then === "calendar" || then === "more" ? 400 : 2000);
   if (then === "full") {
     await page.keyboard.press("f");
     await page.waitForTimeout(800);
@@ -190,13 +213,14 @@ async function main() {
         : wanted.length === 1 && wanted[0] === "errors"
         ? Object.entries(ERRORS)
         : wanted.length
-          ? wanted.map((view) => [view.replace(/^#/, "").replace(/[/&=,]/g, "-"), VIEWS[view] ?? view])
+          ? wanted.map((view) => [view.replace(/^#/, "").replace(/[/&=,]/g, "-"), VIEWS[view] ?? ERRORS[view] ?? view])
           : Object.entries(VIEWS);
     for (const [name, view] of views) {
       const { hash, then, sizes = VIEWPORTS } = typeof view === "string" ? { hash: view } : view;
       for (const theme of ["light", "dark"]) {
         for (const [size, viewport] of Object.entries(sizes)) {
           const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: viewport.deviceScaleFactor, timezoneId: ZONE });
+          if (viewport.sidebar) await page.addInitScript(sidebar);
           page.on("pageerror", (err) => errors.push(`${name}/${theme}/${size}: ${err}`));
           // The preview's day, not today's date: the calendar, the strip and the now line as designed.
           await page.clock.setFixedTime(new Date(NOW));

@@ -34,7 +34,7 @@ export function learningCheckLines(check: UnusualCheck, zone: string | undefined
   // The house-wide signals chosen: each there, and learned with.
   if (!check.signals.length) {
     lines.push({
-      text: "No context from your home is chosen (optional: Reolink Viewer's options → Unusual activity → Context from your home).",
+      text: "No context from your home is chosen (optional: Reolink Viewer's options > Unusual activity > Context from your home).",
     });
   } else {
     for (const signal of check.signals) {
@@ -117,7 +117,7 @@ export function learningCheckLines(check: UnusualCheck, zone: string | undefined
   if (!check.automations.length) {
     lines.push({
       ok: false,
-      text: "No automation listens for unusual activity, so nothing is notified: make the user guide's example (Settings → Automations & scenes, triggered by Reolink Viewer's Unusual activity).",
+      text: "No automation listens for unusual activity, so nothing is notified: make the user guide's example (Settings > Automations & scenes, triggered by Reolink Viewer's Unusual activity).",
     });
   } else {
     const events = marks.filter((m) => m.fired > 0);

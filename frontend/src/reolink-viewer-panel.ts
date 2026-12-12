@@ -20,7 +20,7 @@ import {
   type Route,
   type ToastDetail,
 } from "./components/navigation";
-import { loadFonts } from "./fonts";
+import { loadFonts, preloadFonts } from "./fonts";
 import { helpUrl, type HelpTopic } from "./help";
 import { icon } from "./icons";
 import { explainLoad, integrationProblem, versionProblem, type IntegrationProblem } from "./integration";
@@ -434,12 +434,12 @@ export class ReolinkViewerPanel extends LitElement {
         )}
       </ul>
       <p class="muted small">
-        To check recordings, open Playback, choose a camera, then “Details and playback check” at the foot
-        of the page.
+        To check recordings, open Playback, choose a camera, then “Details and playback check” after the
+        day's events.
       </p>
       <p class="muted small">
-        To send what Reolink Viewer knows about your cameras with a problem report: Settings → Devices &amp;
-        services → Reolink Viewer → ⋮ → Download diagnostics. It leaves out passwords and addresses.
+        To send what Reolink Viewer knows about your cameras with a problem report: Settings &gt; Devices &amp;
+        services &gt; Reolink Viewer &gt; the three-dot menu &gt; Download diagnostics. It leaves out passwords and addresses.
       </p>
     </section>`;
   }
@@ -605,9 +605,9 @@ export class ReolinkViewerPanel extends LitElement {
         gap: 0;
         padding: 0 16px 0 4px;
       }
+      /* A phone: the band's 56 px; the title keeps its 22 px. */
       :host([narrow]) .title {
         height: 56px;
-        font-size: 20px;
         padding-left: 8px;
       }
       :host([narrow]) nav {
@@ -849,6 +849,10 @@ export class ReolinkViewerPanel extends LitElement {
     `,
   ];
 }
+
+// The first faces as the module runs, before the panel renders its first words.
+preloadFonts(import.meta.url);
+loadFonts(import.meta.url);
 
 if (!customElements.get("reolink-viewer-panel")) {
   customElements.define("reolink-viewer-panel", ReolinkViewerPanel);

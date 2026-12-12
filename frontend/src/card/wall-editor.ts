@@ -91,7 +91,7 @@ export class ReolinkViewerWallEditor extends LitElement {
             </select>`
           : html`<span class="note">${this._error ? `Could not load the layouts: ${this._error}` : "Loading the layouts…"}</span>`}
         <span class="note">
-          Layouts are made on the Reolink panel's Wall (Layout ⌄), and are your own: shown to another Home
+          Layouts are made on the Reolink panel's Wall (in the Layout menu), and are your own: shown to another Home
           Assistant user, the card shows every camera.
         </span>
       </label>
