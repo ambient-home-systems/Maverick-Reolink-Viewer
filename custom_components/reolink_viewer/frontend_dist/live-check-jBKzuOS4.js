@@ -1,7 +1,7 @@
-import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
-import { $ as i, A as a, E as o, Ft as s, G as c, I as l, It as u, J as d, K as f, Pt as p, T as m, U as h, V as g, W as _, X as v, Y as y, Z as ee, _ as te, gt as b, ht as x, k as S, lt as C, mt as ne, n as re, pt as w, q as ie, w as T, y as E } from "./live-CjMsL6uS.js";
-import { lt as D, tt as O } from "./home-BJUJqzNk.js";
-import { B as k, D as A, H as j, L as M, R as ae, V as N, i as P, m as F, p as I, z as L } from "./findings-BkqjY6Vl.js";
+import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
+import { $ as i, A as a, E as o, Ft as s, G as c, I as l, It as u, J as d, K as f, Pt as p, T as m, U as h, V as g, W as _, X as v, Y as y, Z as ee, _ as te, gt as b, ht as x, k as S, lt as C, mt as ne, n as re, pt as w, q as ie, w as T, y as E } from "./live-CR8R1uqx.js";
+import { nt as D, ut as O } from "./home-BhVWRlcy.js";
+import { B as k, D as A, H as j, L as M, R as ae, V as N, i as P, m as F, p as I, z as L } from "./findings-D2T5kyVU.js";
 //#region src/live/check.ts
 var R = [
 	"Desktop Chrome, LAN",
@@ -84,7 +84,7 @@ var R = [
 	}
 	async _header() {
 		let e = this._hass.user?.is_admin === !0;
-		this._log(`Reolink Viewer live check v${D} · ${this.options.setup} · ${(/* @__PURE__ */ new Date()).toLocaleString()}`), this._log(`Browser: ${P(navigator.userAgent)} · page ${E(location.hostname)} over ${location.protocol.replace(":", "")} · screen ${screen.width}×${screen.height} @${window.devicePixelRatio}x`), this._log(`User agent: ${navigator.userAgent}`);
+		this._log(`Reolink Viewer live check v${O} · ${this.options.setup} · ${(/* @__PURE__ */ new Date()).toLocaleString()}`), this._log(`Browser: ${P(navigator.userAgent)} · page ${E(location.hostname)} over ${location.protocol.replace(":", "")} · screen ${screen.width}×${screen.height} @${window.devicePixelRatio}x`), this._log(`User agent: ${navigator.userAgent}`);
 		let t = S(), n = t ? window[t] : void 0;
 		this._log(`MSE: ${t ?? "none"}${n ? `, takes ${ie((e) => n.isTypeSupported(e)) || "none of go2rtc's codecs"}` : ""}`), this._log(`WebRTC receives: ${le()}`);
 		let r = await C(this._hass).catch(() => []);
@@ -494,7 +494,7 @@ var Z = [
 		this.hass && (this._status = await b(this.hass).catch(() => this._status));
 	}
 	async _copy(e, t) {
-		await re(e) ? this._copied = t : (this._copied = void 0, this._shown = t, O(this, "Copying is blocked here: select the text instead, or copy it from Saved reports on a computer", "error"));
+		await re(e) ? this._copied = t : (this._copied = void 0, this._shown = t, D(this, "Copying is blocked here: select the text instead, or copy it from Saved reports on a computer", "error"));
 	}
 	render() {
 		let t = this._check?.running === !0;

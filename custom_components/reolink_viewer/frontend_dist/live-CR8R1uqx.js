@@ -1,4 +1,4 @@
-import { a as e, i as t, n, o as r, r as i } from "./lit-Bq4i85ev.js";
+import { a as e, i as t, n, o as r, r as i } from "./lit-xoJTt6H1.js";
 //#region src/api.ts
 var a = (e) => e.callWS({ type: "reolink_viewer/devices" }), o = (e, t) => e.callWS({
 	type: "reolink_viewer/device",
@@ -182,6 +182,7 @@ var de = (e, t) => e.callWS({
 	pause: e`<rect x="7" y="5.5" width="3.5" height="13" rx="0.5" fill="currentColor" /><rect x="13.5" y="5.5" width="3.5" height="13" rx="0.5" fill="currentColor" />`,
 	previous: e`<path d="M6 5.5v13" /><path d="M18.5 5.5 9 12l9.5 6.5z" fill="currentColor" />`,
 	next: e`<path d="M18 5.5v13" /><path d="M5.5 5.5 15 12l-9.5 6.5z" fill="currentColor" />`,
+	bookmark: e`<path d="M7 4.5h10v15l-5-3.7-5 3.7z" />`,
 	more: e`<circle cx="5.5" cy="12" r="1.3" fill="currentColor" /><circle cx="12" cy="12" r="1.3" fill="currentColor" /><circle cx="18.5" cy="12" r="1.3" fill="currentColor" />`,
 	plus: e`<path d="M12 5v14M5 12h14" />`,
 	minus: e`<path d="M5 12h14" />`,
@@ -393,6 +394,11 @@ var Qe = r`
     --rv-board-button-hover: rgba(17, 20, 24, 0.85);
     /* Under a name at the foot of a picture. */
     --rv-board-shade: rgba(0, 0, 0, 0.72);
+    /* The board's edge against the page: nothing on the light ground; in the
+       dark, the on-ink hairline, so ink and navy read as two surfaces. */
+    --rv-board-edge: transparent;
+    /* What floats over the page (a dialog, the calendar's panel): its shadow. */
+    --rv-elevation: 0 12px 40px rgba(0, 0, 0, 0.35);
     --rv-ground: #f4f4f1;
     --rv-ground-2: #e9e9e4;
     --rv-text: #111418;
@@ -423,6 +429,7 @@ var Qe = r`
     --rv-fault-ink: #f2b100;
     --rv-platform: #3349a8;
     --rv-recording: #5a6cb4;
+    --rv-board-edge: rgba(244, 244, 241, 0.16);
     color-scheme: dark;
   }
 `, $e = r`
@@ -514,17 +521,22 @@ var Qe = r`
     color: var(--rv-text);
     cursor: var(--rv-pointer, pointer);
   }
-  button:hover:not(:disabled) {
-    background: var(--rv-ground-2);
+  /* Hover fills only where there is hover: a tap leaves none behind. */
+  @media (hover: hover) {
+    button:hover:not(:disabled) {
+      background: var(--rv-ground-2);
+    }
   }
   button.primary {
     background: var(--rv-action);
     border-color: var(--rv-action);
     color: var(--rv-on-action);
   }
-  button.primary:hover:not(:disabled) {
-    background: var(--rv-action);
-    filter: brightness(1.1);
+  @media (hover: hover) {
+    button.primary:hover:not(:disabled) {
+      background: var(--rv-action);
+      filter: brightness(1.1);
+    }
   }
   button.danger {
     background: var(--rv-fault);
@@ -545,11 +557,13 @@ var Qe = r`
     padding: 0;
     text-align: left;
   }
-  button.text:hover:not(:disabled),
-  button.link:hover:not(:disabled) {
-    background: transparent;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  @media (hover: hover) {
+    button.text:hover:not(:disabled),
+    button.link:hover:not(:disabled) {
+      background: transparent;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
   button:disabled {
     opacity: 0.45;
@@ -801,8 +815,10 @@ var Qe = r`
     background: var(--rv-board-button);
     color: var(--rv-on-board);
   }
-  .corner-button:hover:not(:disabled) {
-    background: var(--rv-board-button-hover);
+  @media (hover: hover) {
+    .corner-button:hover:not(:disabled) {
+      background: var(--rv-board-button-hover);
+    }
   }
   .corner-button:focus-visible {
     outline: 2px solid var(--rv-on-board);
@@ -2213,8 +2229,10 @@ var rn = class {
     font-weight: 500;
     cursor: pointer;
   }
-  .zoom-pill button:hover:not(:disabled) {
-    background: var(--rv-board-button-hover);
+  @media (hover: hover) {
+    .zoom-pill button:hover:not(:disabled) {
+      background: var(--rv-board-button-hover);
+    }
   }
   .zoom-pill button:focus-visible {
     outline: 2px solid var(--rv-on-board);

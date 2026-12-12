@@ -18,6 +18,8 @@ export interface BoardCamera {
   id: string;
   name: string;
   number: number;
+  /** The picture's width over its height, when the camera reported its size (Playback's frame takes it). */
+  ratio?: number;
 }
 
 /** Fired when the board's cameras are known or change: `{ cameras: BoardCamera[] }`. */
@@ -289,7 +291,10 @@ export function playingCount(cameras: readonly LiveCamera[], live: ReadonlySet<s
 }
 
 export function boardCameras(cameras: LiveCamera[]): BoardCamera[] {
-  return boardOrder(cameras).map((c, i) => ({ id: c.id, name: c.name, number: i + 1 }));
+  return boardOrder(cameras).map((c, i) => {
+    const ratio = pictureRatio(liveConnection(c));
+    return { id: c.id, name: c.name, number: i + 1, ...(ratio ? { ratio } : {}) };
+  });
 }
 
 /**

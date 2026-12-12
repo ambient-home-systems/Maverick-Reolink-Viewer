@@ -5,11 +5,12 @@ import { icon } from "../icons";
 import type { Explained } from "../live/explain";
 import "../playback/calendar";
 import "../playback/event-list";
-import { placeholderRows, playbackFrameStyles } from "../playback/frame";
+import { dayNotRead } from "../playback/explain";
+import { followWindow, placeholderRows, playbackFrame, scrolledUnder } from "../playback/frame";
 import { dateIn, firstDayOfWeek, formatClock } from "../playback/time";
 import { boardChromeStyles, boardNumberStyles, sharedStyles } from "../styles";
 import type { HomeAssistant, TimelineDay, TimelineEvent } from "../types";
-import { dayControl, dayControlStyles, dayTitle } from "./day-control";
+import { CalendarPanel, dayControl, dayControlStyles, dayTitle } from "./day-control";
 import { eventLabel, formatLength } from "./timetable";
 
 /** One picture every this long through an event. */
@@ -22,6 +23,13 @@ const PICTURE_BUCKET_S = 5;
 export const PLAY_STEP_MS = 1_000;
 /** The thumbnail bucket of the list's pictures (s), as Playback's. */
 const ROW_BUCKET_S = 10;
+/**
+ * Its deck's height: 14 + the day line 40 + 8 + the steps 40 + 8 + the note
+ * (its heading and two lines, 56) + 20; in a short window the day, the steps
+ * and the clock one row: 8 + 40 + 8 + 56 + 14.
+ */
+const PICTURES_DECK_PX = 186;
+const PICTURES_SHORT_DECK_PX = 126;
 
 /** The times to show an event at: its start, then every step to its end, at most MAX_PICTURES. */
 export function pictureTimes(event: Pick<TimelineEvent, "start" | "end">): number[] {
@@ -59,7 +67,9 @@ export class RvEventPictures extends LitElement {
     deviceId: { attribute: false },
     cameraName: { attribute: false },
     number: { attribute: false },
+    ratio: { attribute: false },
     at: { attribute: false },
+    _natural: { state: true },
     _date: { state: true },
     _day: { state: true },
     _error: { state: true },
@@ -80,6 +90,10 @@ export class RvEventPictures extends LitElement {
   declare cameraName: string;
   /** The camera's number on the board, as Live's. */
   declare number: number | undefined;
+  /** The camera's picture shape, as the Live board knows it (the frame takes it). */
+  declare ratio: number | undefined;
+  /** The first picture's shape, when the board does not know the camera's. */
+  declare _natural: number | undefined;
   /** A time to open (an event opened from the timetable). */
   declare at: number | undefined;
   /** The day shown (camera-local, as the timeline's). */
@@ -105,6 +119,10 @@ export class RvEventPictures extends LitElement {
   private _monthSeq = 0;
   private _thumbsAsked = new Set<number>();
   private _timer: ReturnType<typeof setInterval> | undefined;
+  /** Stops the events column following the window. */
+  private _unfollow: (() => void) | undefined;
+  /** The calendar's panel: closed by a press outside or Escape; the keyboard in and out. */
+  private readonly _panel = new CalendarPanel();
 
   constructor() {
     super();
@@ -120,9 +138,25 @@ export class RvEventPictures extends LitElement {
     this._monthLoading = false;
   }
 
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this._unfollow = followWindow(this);
+  }
+
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this._unfollow?.();
+    this._unfollow = undefined;
+    this._panel.stop();
     this._stop();
+  }
+
+  protected override updated(changed: PropertyValues<this>): void {
+    if (changed.has("_calendarOpen")) {
+      this._panel.follow(this.renderRoot.querySelector(".day-nav"), this._calendarOpen, () => {
+        this._calendarOpen = false;
+      });
+    }
   }
 
   private get _zone(): string | undefined {
@@ -297,7 +331,7 @@ export class RvEventPictures extends LitElement {
         ${this._error
           ? html`<div class="banner error problem" role="alert">
               Could not load this day's events: ${this._error}.
-              <button class="text" @click=${() => {
+              <button class="text retry" @click=${() => {
                 if (this._date) void this._load(this._date, this.at);
               }}>Try again</button>
             </div>`
@@ -313,25 +347,26 @@ export class RvEventPictures extends LitElement {
             toggle: () => {
               this._toggleCalendar();
             },
+            panel: this._month
+              ? html`<rv-calendar
+                  .year=${this._month.year}
+                  .month=${this._month.month}
+                  .days=${this._monthDays}
+                  .selected=${date}
+                  .today=${this._today}
+                  .firstDay=${firstDayOfWeek(this.hass?.locale?.language)}
+                  ?loading=${this._monthLoading}
+                  @rv-month=${(e: CustomEvent<{ year: number; month: number }>) =>
+                    void this._loadMonth(e.detail.year, e.detail.month)}
+                  @rv-day=${(e: CustomEvent<{ date: string }>) => {
+                    this._panel.focusDay = true;
+                    this._goDay(e.detail.date);
+                  }}
+                ></rv-calendar>`
+              : undefined,
           })}
           <span class="clock">${open ? formatClock(open.start + this._index * PICTURE_STEP_MS, this._zone, true) : "--:--:--"}</span>
         </div>
-        ${this._calendarOpen && this._month
-          ? html`<rv-calendar
-              .year=${this._month.year}
-              .month=${this._month.month}
-              .days=${this._monthDays}
-              .selected=${date}
-              .today=${this._today}
-              .firstDay=${firstDayOfWeek(this.hass?.locale?.language)}
-              ?loading=${this._monthLoading}
-              @rv-month=${(e: CustomEvent<{ year: number; month: number }>) =>
-                void this._loadMonth(e.detail.year, e.detail.month)}
-              @rv-day=${(e: CustomEvent<{ date: string }>) => {
-                this._goDay(e.detail.date);
-              }}
-            ></rv-calendar>`
-          : nothing}
         ${this._renderSteps(open)}
         <div class="note">
           <h2>Pictures of its events</h2>
@@ -348,11 +383,11 @@ export class RvEventPictures extends LitElement {
             ? html`<span class="muted">${day.events.length} ${day.events.length === 1 ? "event" : "events"}</span>`
             : nothing}
         </div>
-        <div class="list">
+        <div class="list" @scroll=${scrolledUnder}>
           ${!day
             ? reading
               ? placeholderRows()
-              : html`<p class="muted">This day's events could not be read.</p>`
+              : nothing
             : html`<rv-event-list
                 .events=${day.events}
                 .thumbs=${this._thumbs}
@@ -372,7 +407,8 @@ export class RvEventPictures extends LitElement {
   /** What the board says in place of a picture, if anything. */
   private _boardMessage(open: TimelineEvent | undefined, reading: boolean): Explained | undefined {
     if (reading) return { text: "Looking for events…" };
-    if (!this._day) return { text: "This day's events could not be read." };
+    // Why is the banner's (said once): the board's short title.
+    if (!this._day) return dayNotRead();
     if (!this._day.events.length) return { text: "No events on this day." };
     if (!open) return undefined;
     if (this._picture === "loading") return { text: "Asking the camera for the picture…" };
@@ -387,14 +423,25 @@ export class RvEventPictures extends LitElement {
     const what = open ? eventLabel(open.types) : "";
     const at = open ? open.start + this._index * PICTURE_STEP_MS : 0;
     const message = this._boardMessage(open, reading);
-    return html`<figure class="frame" aria-label=${`${this.cameraName || "Camera"}: pictures of its events`}>
+    // No picture: no shade at the foot, the number alone.
+    const bare = !url || this._picture !== "shown";
+    const shape = this.ratio ?? this._natural ?? 16 / 9;
+    return html`<figure
+      class="frame ${bare ? "bare" : ""}"
+      style=${`--ratio: ${String(shape)}`}
+      aria-label=${`${this.cameraName || "Camera"}: pictures of its events`}
+    >
       ${url
         ? html`<img
             src=${url}
             alt=${`${what} at ${formatClock(at, this._zone, true)}`}
             class=${this._picture === "shown" ? "" : "hidden"}
-            @load=${() => {
+            @load=${(e: Event) => {
               this._picture = "shown";
+              const img = e.target as HTMLImageElement;
+              if (this._natural === undefined && img.naturalWidth > 0 && img.naturalHeight > 0) {
+                this._natural = img.naturalWidth / img.naturalHeight;
+              }
             }}
             @error=${() => {
               this._picture = "missing";
@@ -409,7 +456,6 @@ export class RvEventPictures extends LitElement {
         ? `Picture ${String(this._index + 1)} of ${String(count)}`
         : ""}</span>
       <figcaption class="label">
-        <span class="name">${this.cameraName || "Camera"}</span>
         ${open
           ? html`<span class="what">${formatClock(open.start, this._zone)} ${what} · ${formatLength(open.end - open.start)}</span>`
           : nothing}
@@ -421,14 +467,14 @@ export class RvEventPictures extends LitElement {
   private _renderSteps(open: TimelineEvent | undefined): TemplateResult {
     const count = open ? this._urls.length : 0;
     return html`<div class="toolbar" role="group" aria-label="Pictures" ?inert=${!open}>
-      <button class="square" aria-label="The picture before" title="The picture before" ?disabled=${this._index <= 0} @click=${() => {
+      <button class="square bare" aria-label="The picture before" title="The picture before" ?disabled=${this._index <= 0} @click=${() => {
         this._stop();
         this._show(this._index - 1);
       }}>${icon("previous")}</button>
-      <button class="play" aria-label=${this._playing ? "Pause" : "Play the pictures"} title=${this._playing ? "Pause" : "Play the pictures"} ?disabled=${count < 2} @click=${() => {
+      <button class="primary play" aria-label=${this._playing ? "Pause" : "Play the pictures"} title=${this._playing ? "Pause" : "Play the pictures"} ?disabled=${count < 2} @click=${() => {
         this._togglePlay();
       }}>${icon(this._playing ? "pause" : "play")}</button>
-      <button class="square" aria-label="The picture after" title="The picture after" ?disabled=${this._index >= count - 1} @click=${() => {
+      <button class="square bare" aria-label="The picture after" title="The picture after" ?disabled=${this._index >= count - 1} @click=${() => {
         this._stop();
         this._show(this._index + 1);
       }}>${icon("next")}</button>
@@ -440,13 +486,14 @@ export class RvEventPictures extends LitElement {
     dayControlStyles,
     boardChromeStyles,
     boardNumberStyles,
-    playbackFrameStyles,
+    // Its deck: the day line, the steps and the note (layout.ts).
+    playbackFrame(PICTURES_DECK_PX, PICTURES_SHORT_DECK_PX),
     css`
-      /* The board: as the player's, a picture in place of the video. */
+      /* The board: as the player's, a picture in place of the video, in the camera's shape. */
       .frame {
         position: relative;
         width: 100%;
-        aspect-ratio: 16 / 9;
+        aspect-ratio: var(--ratio, 16 / 9);
         margin: 0;
         background: var(--rv-board);
         color: var(--rv-on-board);
@@ -474,7 +521,7 @@ export class RvEventPictures extends LitElement {
         width: max-content;
         max-width: calc(100% - 40px);
         padding: 8px 14px;
-        background: var(--rv-board-scrim);
+        background: var(--rv-board);
         text-align: center;
       }
       .message .what {
@@ -498,6 +545,13 @@ export class RvEventPictures extends LitElement {
       .state.none {
         display: none;
       }
+      /* Inside the ink, however narrow the picture. */
+      .state {
+        max-width: calc(100% - 60px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        box-sizing: border-box;
+      }
       .label {
         position: absolute;
         left: 0;
@@ -505,6 +559,9 @@ export class RvEventPictures extends LitElement {
         bottom: 0;
         z-index: 1;
         padding-right: 10px;
+      }
+      .bare .label {
+        display: none;
       }
       .label .what {
         font-family: var(--rv-font-cond);
@@ -515,8 +572,8 @@ export class RvEventPictures extends LitElement {
       .dayline {
         display: flex;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 8px 14px;
+        gap: 14px;
+        height: 40px;
       }
       .clock {
         margin-left: auto;
@@ -543,12 +600,52 @@ export class RvEventPictures extends LitElement {
       .toolbar .square {
         width: 40px;
       }
+      /* The picture before and after: bare icons, a fill when pointed at or pressed. */
+      .toolbar .bare {
+        border-color: transparent;
+        background: transparent;
+      }
+      .toolbar .bare:active:not(:disabled) {
+        background: var(--rv-ground-2);
+      }
       .toolbar .play {
         width: 56px;
       }
       .note {
         max-width: 64ch;
-        padding-top: 8px;
+      }
+      /* A short window, two columns: the day, the steps and the clock one row (layout.ts). */
+      @media (max-height: 760px) {
+        @container (min-width: 1040px) {
+          .deck {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            gap: 8px 14px;
+            padding: 8px 24px 14px;
+          }
+          .deck > * {
+            grid-column: 1 / -1;
+          }
+          .dayline {
+            display: contents;
+          }
+          .day-nav {
+            grid-column: 1;
+            order: 1;
+          }
+          .deck > .toolbar {
+            grid-column: 2;
+            order: 1;
+          }
+          .dayline .clock {
+            grid-column: 3;
+            order: 2;
+            align-self: center;
+          }
+          .note {
+            order: 3;
+          }
+        }
       }
       .note h2 {
         margin: 0 0 4px;
@@ -560,6 +657,10 @@ export class RvEventPictures extends LitElement {
         margin: 0;
       }
       @container (max-width: 600px) {
+        .dayline {
+          height: 44px;
+          gap: 8px;
+        }
         .clock {
           font-size: 24px;
         }

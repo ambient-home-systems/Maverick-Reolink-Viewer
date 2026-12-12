@@ -455,8 +455,10 @@ export const zoomStyles = css`
     font-weight: 500;
     cursor: pointer;
   }
-  .zoom-pill button:hover:not(:disabled) {
-    background: var(--rv-board-button-hover);
+  @media (hover: hover) {
+    .zoom-pill button:hover:not(:disabled) {
+      background: var(--rv-board-button-hover);
+    }
   }
   .zoom-pill button:focus-visible {
     outline: 2px solid var(--rv-on-board);

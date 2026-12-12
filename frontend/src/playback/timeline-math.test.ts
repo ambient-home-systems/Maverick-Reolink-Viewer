@@ -15,6 +15,7 @@ import {
   clampView,
   eventToSave,
   filterEvents,
+  follow,
   isoDate,
   monthGrid,
   motionOnly,
@@ -281,5 +282,27 @@ describe("codec decisions", () => {
     expect(playsProgressive(safari)).toBe(false);
     expect(playsProgressive(chrome)).toBe(true);
     expect(playsProgressive(firefox)).toBe(true);
+  });
+});
+
+describe("follow", () => {
+  const day = { start: 0, end: DAY };
+  const view = { start: 10 * HOUR, span: HOUR };
+
+  it("keeps a playing time within the middle 60% of a zoomed view", () => {
+    // Within 20 to 80%: as it is.
+    expect(follow(view, 10 * HOUR + 30 * MINUTE, day)).toBe(view);
+    // Past 80%: a page on, the time at 20%.
+    expect(follow(view, 10 * HOUR + 49 * MINUTE, day)).toEqual({ start: 10 * HOUR + 37 * MINUTE, span: HOUR });
+    // Before 20%: just enough.
+    expect(follow(view, 10 * HOUR + 6 * MINUTE, day)).toEqual({ start: 9 * HOUR + 54 * MINUTE, span: HOUR });
+    // Far off: to the middle.
+    expect(follow(view, 15 * HOUR, day)).toEqual({ start: 14 * HOUR + 30 * MINUTE, span: HOUR });
+  });
+
+  it("stays within the day, and leaves the whole day as it is", () => {
+    expect(follow({ start: 23 * HOUR, span: HOUR }, 23 * HOUR + 55 * MINUTE, day)).toEqual({ start: 23 * HOUR, span: HOUR });
+    const whole = { start: 0, span: DAY };
+    expect(follow(whole, 23 * HOUR + 55 * MINUTE, day)).toBe(whole);
   });
 });

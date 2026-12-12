@@ -33,6 +33,7 @@ put on it:
 | 14 | Copies of detection clips on a NAS or cloud | High | — | **TBD** (the owner, 2026-11-02): may be built here later; sketched, not scheduled. See "Phase 14" |
 | 15 | Production cleanup: remove the build phases' instruments, entities on each camera, options in sections, setup hardening | Standard | 1–2 wk | **Done** (2026-12-11, v0.77.0): all seven steps. See "Phase 15" |
 | 16 | Playback as a top-level tab, a sleek Playback, and the cleanup follow-ups | Standard / High | 1–2 wk | Done (2026-12-11, v0.78.0). See "Phase 16" |
+| 17 | Playback polish: the bugs, the picture frame, the timeline, the deck, the events column | Standard | 1 wk | Done (2026-12-12, v0.79.0). See "Phase 17" |
 
 Phases 1 and 2 can overlap once Phase 0 is done. Phase 5 can start any time after
 Phase 0 as a separate track. Phases 6–13 are the second round, planned in
@@ -10106,6 +10107,115 @@ playhead (it centred on midnight); the shared `.small` (14px, used across the
 panel) was left as it is and Playback sets its own 13px, pending the owner's
 choice; the preview's fake gained slow, empty and play-failure modes in step 7,
 where its pictures needed them.
+
+## Phase 17 — Playback polish (difficulty: Standard, 1 wk)
+
+**Status: done (2026-12-12, v0.79.0).**
+
+A review of the Phase 16 tab in the preview, at more window sizes and with every
+camera shape, found sixteen bugs and a page that did not hold its proportions: a
+16:9 frame for every camera, a page that scrolled at common laptop sizes, a
+timeline that showed time outside the day, a deck of boxed buttons, and errors
+said twice. Step 1 fixes the bugs; steps 2 to 5 refine the page inside DESIGN.md;
+step 6 is the record. Decided with the owner (2026-12-12): both timeline styles
+stay, with the preference under Devices → This device; one branch, one pull
+request and one release, v0.79.0.
+
+1. **Bugs.** The events column beside the foot, not over it, as tall as the window
+   once scrolled; shortcuts on the window while the tab shows, the focus on the
+   chosen chip after a camera change, a widget withholding only its own keys;
+   "Paused" on a paused row; "New" cleared however an event starts; the chrome
+   fades after a pointer focus; the phone's clock (24px) and hover picture (112px);
+   no sideways scroll from 320 to 1100; 44px squares on small phones and the clock
+   dropping its seconds first; Next and Previous disabled at the ends (their toasts
+   gone), Play on an empty day; the toast at the foot of the events column in two
+   columns; focus rings on an overlay over the video, inner padding for the
+   filter and picker rows, a focused chip scrolled into view; small text over
+   pictures on solid ink (4.5:1), the quiet chip's number raised; Download and its
+   disabled button one box; a sticky picture in every one column layout; an
+   unknown address said above the picker, and the preview's fake answering "not
+   found"; hover styles under `(hover: hover)`, the zoom's Reset 44px narrow.
+   *Exit:* every check passes; each item has a test or a measured before and
+   after; no width from 320 to 1100 scrolls sideways. **Done.** As built: the
+   hover rules were wrapped in `styles.ts` too, where the shared buttons' hover
+   lives (a tap left them filled on every tab). The transport's compact
+   breakpoint is 640px (the full row needs about 630), with tiers at 360 (4px
+   gaps, a square Play) and 330 (quality as one stepping square, like the speed).
+   a11y_check.cjs learned to see a focus ring drawn on an `::after` overlay.
+2. **The picture frame and proportions.** The frame takes the camera's shape (the
+   board's `pictureRatio`, else the poster's or video's natural size, else 16:9;
+   never changed while playing); fixed heights in `playback/layout.ts` instead of
+   a measured `--deck`; the picker on one row; the events column
+   `clamp(380px, 100cqw − cap × 16/9 − 48px, 520px)`; a short window
+   (`max-height: 760px`) and a phone sideways (`max-height: 480px`); the dark
+   board's hairline edge; a bare picture keeps only its number chip; no camera
+   name on the picture except in full screen, where an ink rail holds Previous,
+   Play, Next and the clock. Event pictures follow.
+   *Exit:* no scroll for a non-admin at 1280×720, 1366×650, 1440×900 and
+   1920×1080; the picture at least 640px wide at 1366×650 and 760px at 1280×720;
+   each preview camera in its shape. **Done.** Measured: no scroll at those four
+   and at 1366×768 and 1536×864; the frame 647px wide at 1366×650 and 772px at
+   1280×720; 960×540 at 1440×900 in every state (idle, playing, paused,
+   starting, failed, reading, empty); the shapes 16:9, 4:3, the panorama and the
+   square doorbell. As built: the event pictures' deck is 186px (126px short),
+   given to `playbackFrame(deck, shortDeck)` so the one-column caps (40% of the
+   window, the full height sideways) hold for them too.
+   The zoom moved to the day line here rather than in step 3, as the fixed deck
+   height needed it.
+3. **The timeline.** The centred view clamped to the day; `CENTRED_SPAN` gone,
+   both styles open on the whole day, 24 h always the whole day; the hatch after
+   now; the now label and the flag never overlap; the zoom on the day line as bare
+   buttons (a 44px column when narrow), `ZOOM_RESERVE_PX` gone; the moving style
+   keeps the playhead at 20–80% when zoomed, the flag inside the strip; the hover
+   readout drawn like the flag, no tick label under it; an event's mark named on
+   hover and drawn full height; the slider's value text names the event; a
+   200ms glide to a picked event (not under reduced motion, not while dragging).
+   *Exit:* tests for each; scrub_check shows no long task over 50ms. **Done.**
+   scrub_check: no long task on the desktop, the desktop at 4× CPU, the phone at
+   4× CPU, or a phone pinch from 24 h to 4 h. As built: the now label is not
+   merged with the flag; it moves to the other side of the now line, or is left
+   out where neither side is clear (tested at every zoom in both styles). With the
+   view clamped, a centred drag at the day's ends, and on the whole day, moves
+   the playhead directly; in the middle it moves the strip as before.
+4. **The deck.** One control height (40px, 44px narrow); bare Previous and Next
+   with a paper-2 hover and press; speeds and quality as tabs; Play the only filled
+   button; 1px hairline dividers; the bookmark icon for Save event; 0.15s
+   background ease; the calendar a panel anchored to the day button on Playback
+   (closing on a pick, Escape or a press outside, the focus in and back out); the
+   Events tab's calendar stays inline; the phone's short day label "Mon 26".
+   *Exit:* every check passes; the panel's focus measured. **Done.** As built: a
+   new token, `--rv-elevation`, carries the dialog shadow for the panel; on a wide
+   page the panel opens upward, where the deck sits low.
+5. **The events column and states.** Filters wrap in the column and scroll with a
+   fade in one column; "New" on the second line; a strong rule under the pinned
+   head once the list scrolls; counts condensed 600; an error said once (the deck's
+   banner, a short title on the board, nothing in the list); notices first in the
+   deck; the phone's Try again a full-width outlined 44px button; the
+   no-recordings camera in the same frame and grid; the event pictures' Play
+   filled; the state and caption inside the ink; the device page's Recordings
+   link under the title on a phone.
+   *Exit:* every check passes; the accessibility check is clean. **Done.** As
+   built: two short board titles, "Could not read this day" and "Could not start
+   this recording" (both in troubleshooting.md). The no-recordings camera leaves
+   the events column empty. The board's message is centred by its margins: a
+   transform put it on half pixels and left a seam at odd widths.
+6. **The record.** preview_capture.cjs and a11y_check.cjs gain playback-short
+   (1366×650), playback-landscape (844×390), playback-full (a recording, then F),
+   playback-calendar and a view per shape (doorbell, 4:3, panorama), with
+   per-view windows and the actions "full" and "calendar"; the user guide and the
+   troubleshooting guide follow, and their pictures were taken again; DESIGN.md
+   (Layout, breakpoints, the shadow vocabulary, a Playback Deck section, the
+   timeline, the picker and the player chrome) and `.impeccable/design.json`
+   edited by hand to match; the surface brief; CHANGELOG.md; v0.79.0.
+   *Exit:* every check passes in CI as well as locally. **Done** (locally; CI runs
+   on the pull request).
+
+Phase 17 deviations from the brief, all told to the owner: the hover rules were
+wrapped panel-wide, not only in the Playback files; the transport's compact
+breakpoint is 640px, with two more tiers; the zoom moved in step 2; the now label
+moves or is left out rather than merging with the flag; a centred drag at the
+day's ends moves the playhead; a new `--rv-elevation` token; the no-recordings
+camera's events column is left empty.
 
 ---
 

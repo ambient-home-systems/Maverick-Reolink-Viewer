@@ -29,7 +29,8 @@ const ZONE = "America/Chicago";
 const HAS_RECORDING = fs.existsSync(path.join(ROOT, "media", "recording.mp4"));
 
 // Every view, and the states that change what is on it: a query and hash,
-// or that and what to press first (a selector, through the shadow roots).
+// or that and what to press first (a selector, through the shadow roots), a
+// key to press after it, and the windows to check it at (VIEWPORTS by default).
 const VIEWS = {
   live: "",
   events: "#events",
@@ -50,6 +51,8 @@ const VIEWS = {
   "day-error": "&fail=day#playback/cam-fyr",
   "playback-loading": "&slow=day#playback/cam-fyr",
   "playback-empty-day": "&empty=day#playback/cam-fyr",
+  // An address whose camera Home Assistant no longer has.
+  "playback-unknown": "#playback/cam-gone",
   "playback-starting": { hash: "&slow=play#playback/cam-fyr", press: "button.row" },
   "failed-start": { hash: "&fail=play#playback/cam-fyr", press: "button.row" },
   ...(HAS_RECORDING ? { "playback-playing": { hash: "#playback/cam-fyr", press: "button.row", wait: 2000 } } : {}),
@@ -65,6 +68,18 @@ const VIEWS = {
   wall: "#wall",
   "wall-layout": { hash: "#wall/front", press: "rv-wall .bar button[aria-expanded]" },
   "wall-arrange": { hash: "#wall/tour", press: "rv-wall .bar button[aria-pressed]" },
+  // Playback in a short laptop window and on a phone held sideways.
+  "playback-short": { hash: "#playback/cam-fyr", sizes: { short: { width: 1366, height: 650 } } },
+  "playback-landscape": { hash: "#playback/cam-fyr", sizes: { landscape: { width: 844, height: 390 } } },
+  // Full screen, with its rail: a recording playing, then F.
+  ...(HAS_RECORDING
+    ? { "playback-full": { hash: "#playback/cam-fyr", press: "button.row", key: "f", wait: 2000, sizes: { desktop: { width: 1440, height: 900 } } } }
+    : {}),
+  "playback-calendar": { hash: "#playback/cam-fyr", press: "button.pick" },
+  // The frame in each camera's shape: square, 4:3 and panorama.
+  "playback-doorbell": "#playback/cam-door",
+  "playback-four-three": "#playback/cam-garage",
+  "playback-panorama": "#playback/cam-back",
 };
 const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
@@ -130,6 +145,10 @@ async function tabWalk(page) {
       const style = getComputedStyle(el);
       const outline = style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0;
       const ring = style.boxShadow !== "none";
+      // A ring drawn on an overlay over the element's children (the Playback picture's, over its video).
+      const after = getComputedStyle(el, "::after");
+      const overlay =
+        after.content !== "none" && after.visibility === "visible" && after.borderTopStyle !== "none" && parseFloat(after.borderTopWidth) > 0;
       // A path to tell the elements apart, through their shadow hosts.
       const parts = [];
       for (let node = el; node; ) {
@@ -141,7 +160,7 @@ async function tabWalk(page) {
       return {
         key: parts.join(" > "),
         tag: el.tagName.toLowerCase(),
-        visible: outline || ring,
+        visible: outline || ring || overlay,
         rect: el.getBoundingClientRect().toJSON(),
       };
     });
@@ -164,9 +183,9 @@ async function main() {
   try {
     for (const [name, view] of Object.entries(VIEWS)) {
       if (ONLY && !ONLY.includes(name)) continue;
-      const { hash, press, wait = 500 } = typeof view === "string" ? { hash: view, press: undefined } : view;
+      const { hash, press, key, wait = 500, sizes = VIEWPORTS } = typeof view === "string" ? { hash: view, press: undefined } : view;
       for (const theme of ["light", "dark"]) {
-        for (const [size, viewport] of Object.entries(VIEWPORTS)) {
+        for (const [size, viewport] of Object.entries(sizes)) {
           const page = await browser.newPage({ viewport, timezoneId: ZONE });
           const errors = [];
           page.on("pageerror", (err) => errors.push(String(err)));
@@ -178,6 +197,10 @@ async function main() {
             await page.locator(press).first().focus();
             await page.keyboard.press("Enter");
             await page.waitForTimeout(wait);
+          }
+          if (key) {
+            await page.keyboard.press(key);
+            await page.waitForTimeout(800);
           }
           const where = `${name} · ${theme} · ${size}`;
           const violations = await axe(page);

@@ -3,6 +3,66 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.79.0
+
+**Playback, polished.** The Playback tab from 0.78.0 gets its fixes and its finish:
+the picture takes your camera's shape, the page fits a laptop's window without
+scrolling, and the timeline and the controls under it are clearer.
+
+- **The picture is your camera's shape.** A doorbell's picture is square, a panorama's
+  wide, a 4:3 camera's 4:3; it no longer squeezes everything into 16:9, and it does
+  not jump when a recording starts. The camera's name is no longer printed over the
+  picture (the row of cameras above says it), except in full screen.
+- **It fits the window.** The picture, the timeline and the controls fit a 1280 × 720,
+  1366 × 768, 1440 × 900 or 1920 × 1080 window without scrolling. In a short window
+  the day and the clock move into the row of buttons. On a phone held sideways the
+  picture fills the screen. The events column beside them widens on wide screens.
+- **Full screen has its own controls**: a bar along the bottom with the previous
+  event, play or pause, the next event and the time, fading with the rest. The
+  keyboard shortcuts work in full screen too.
+- **The timeline shows the day, and only the day.** Both timeline styles open on the
+  whole day, **24 h** is always the whole day, and zooming in never shows time before
+  midnight or after the end of the day. The time after now is hatched. The zoom
+  buttons moved beside the clock. Hover over an event's mark and it says what it was
+  (**19:40 · Person · 0:30**). Picking an event glides the timeline to it.
+- **Calmer controls.** Every control is the same height. Play is the one filled
+  button; the speeds and SD/HD read like tabs, the chosen one underlined. Save event
+  is a bookmark. The day button opens its calendar right under it; it closes when you
+  pick a day, press Esc or tap elsewhere.
+- **Problems said once.** When a day cannot be read or a recording will not start,
+  the yellow banner over the timeline says why, with **Try again** (a full-width
+  button on a phone); the picture shows only a short title, **Could not read this
+  day** or **Could not start this recording**. The SD card warning comes first.
+- **The events column**: its filters wrap instead of scrolling; on a phone they
+  scroll with a fade at the edge. **New** sits under the event's type, the counts are
+  easier to read, and a rule appears under the heading once the list has scrolled.
+- **Fixes**:
+  - the events column no longer runs over the details at the foot of the page, and
+    reaches the bottom of the window once the page has scrolled;
+  - the keyboard shortcuts work as soon as the tab opens and after choosing a
+    camera, and K, M, F, comma, full stop and the numbers work with the timeline or
+    calendar focused;
+  - a paused event's row says **Paused**, not Playing;
+  - **New** clears however an event starts (the big Play, the Play button, the
+    previous and next buttons, a shortcut or the timeline);
+  - the picture's controls fade again after a click on the picture;
+  - the phone's clock and hover picture are the intended size;
+  - no sideways scrolling at any width from 320 to 1100, and full-size buttons on
+    small phones;
+  - Next and Previous are greyed out at the newest and oldest event (no more "No
+    later event" message), and Play on a day with nothing recorded;
+  - on a wide screen, messages appear at the foot of the events column, not over
+    the controls;
+  - focus rings show on the picture, the filters and the camera row, and a focused
+    camera or filter scrolls into view;
+  - small text over pictures is readable (4.5 : 1 or better);
+  - the buttons no longer shift 2 pixels when a recording starts;
+  - on tablets the picture stays at the top while you pick from the list;
+  - an address for a camera Home Assistant no longer has says so above the row of
+    cameras;
+  - hover colours no longer stick after a tap, and the zoom's Reset is a full-size
+    target on a phone.
+
 ## 0.78.0
 
 **Playback gets a tab of its own.** Watching recordings was three taps deep
