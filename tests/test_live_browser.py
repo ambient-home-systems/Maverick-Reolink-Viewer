@@ -341,7 +341,7 @@ async def test_chromium_plays_the_camera_entity(
     assert "error" not in result, result
     assert result["steps"] == ["auth", "picture", "webrtc"], result
     assert result["state"] == "idle", result
-    assert result["name"].endswith(" Reolink Viewer"), result
+    assert result["name"].endswith(" Fast live view"), result
     assert result["picture"]["status"] == 200, result
     assert result["picture"]["type"] == "image/jpeg", result
     assert result["picture"]["jpeg"] is True, result

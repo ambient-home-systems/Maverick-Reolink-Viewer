@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r, t as i } from "./lit-Bq4i85ev.js";
 import { I as a, It as o, P as s, at as c } from "./live-CjMsL6uS.js";
-import { K as l, Q as u, Z as d } from "./home-veYwDCvf.js";
+import { K as l, Q as u, Z as d } from "./home-BJUJqzNk.js";
 import { a as f, c as p, d as m, i as h, l as g, n as _, o as v, r as y, s as b, t as x, u as S } from "./source-GUAXsds6.js";
 //#region \0rolldown/runtime.js
 var C = Object.defineProperty, w = (e, t) => {
@@ -19,8 +19,8 @@ function T(e) {
 //#endregion
 //#region src/components/playback-view.ts
 var E = /* @__PURE__ */ w({ RvPlaybackView: () => k }), D = {
-	playback: () => import("./playback-BTxSXgmB.js").then((e) => e.t),
-	pictures: () => import("./event-pictures-BvL4zyl9.js")
+	playback: () => import("./playback-DaJ43TwC.js").then((e) => e.t),
+	pictures: () => import("./event-pictures-CEVb3xOd.js")
 }, O = 1e3, k = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
@@ -80,8 +80,10 @@ var E = /* @__PURE__ */ w({ RvPlaybackView: () => k }), D = {
 		}
 	}
 	update(e) {
-		let t = this.renderRoot?.activeElement;
-		this._pickerFocused = t?.getAttribute("role") === "radio", super.update(e);
+		let t = this.ownerDocument.activeElement;
+		for (; t && t !== this;) t = t.shadowRoot?.activeElement ?? null;
+		let n = t ? this.shadowRoot?.activeElement : null;
+		this._pickerFocused = n?.getAttribute("role") === "radio", super.update(e);
 	}
 	updated() {
 		this._renderedStates = this.hass?.states;

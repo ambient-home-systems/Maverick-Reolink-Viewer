@@ -158,7 +158,11 @@ export class RvPlaybackView extends LitElement {
   protected override update(changed: PropertyValues<this>): void {
     // The picker moves (into the player's board, or out while loading): the
     // keyboard's place in it stays.
-    const active = (this.renderRoot as ShadowRoot | undefined)?.activeElement;
+    // Down from the document's focus, shadow root by shadow root: only a root
+    // the focus is in is asked for its active element.
+    let host: Element | null = this.ownerDocument.activeElement;
+    while (host && host !== this) host = host.shadowRoot?.activeElement ?? null;
+    const active = host ? this.shadowRoot?.activeElement : null;
     this._pickerFocused = active?.getAttribute("role") === "radio";
     super.update(changed);
   }
