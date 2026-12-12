@@ -62,6 +62,20 @@ export function centreOn(view: View, t: number, bounds: Bounds): View {
   return clampView({ start: t - view.span / 2, span: view.span }, bounds);
 }
 
+/**
+ * Keep a moving time within the middle 60% of a zoomed view: past 80% the
+ * view turns a page (the time at 20%); before 20%, it moves just enough;
+ * well out of view, the time comes to the middle. Within the day (at its
+ * start or end the time can be nearer the edge); the whole day, as it is.
+ */
+export function follow(view: View, t: number, bounds: Bounds): View {
+  if (view.span >= bounds.end - bounds.start) return view;
+  const at = (t - view.start) / view.span;
+  if (at < 0 || at > 1.2) return centreOn(view, t, bounds);
+  if (at > 0.8 || at < 0.2) return clampView({ start: t - 0.2 * view.span, span: view.span }, bounds);
+  return view;
+}
+
 /** Tick steps: whole minutes at the closest zoom (5 minutes shows one a minute). */
 const TICK_STEPS = [
   MINUTE,

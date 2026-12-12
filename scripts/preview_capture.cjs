@@ -13,9 +13,14 @@
 // event-pictures (a camera whose recordings are kept where they cannot be played),
 // continuous-playback (a camera recording around the clock),
 // playback-loading (a day being read), playback-empty-day (nothing recorded),
+// playback-unknown (an address whose camera Home Assistant no longer has),
 // playback-starting (a recording asked for, not yet playing), playback-playing
 // (the synthetic recording playing, from the newest event),
-// dashboard (the Reolink camera card on a dashboard, and its editor).
+// dashboard (the Reolink camera card on a dashboard, and its editor),
+// playback-short (a short laptop window, 1366×650), playback-landscape (a phone
+// held sideways, 844×390), playback-full (full screen, with its rail),
+// playback-calendar (the day button's calendar open), playback-doorbell,
+// playback-four-three and playback-panorama (the frame in each camera's shape).
 // `errors` takes every error state instead (ERRORS below). `guide` takes the
 // user docs' pictures (GUIDE below): light, as JPEGs, each at its own size.
 // The pictures and the recording are synthetic (frontend/preview/make-media.sh).
@@ -30,7 +35,9 @@ const ROOT = path.join(__dirname, "..", "frontend", ".preview");
 const NOW = "2026-10-27T21:24:13-05:00";
 const ZONE = "America/Chicago";
 // A view is a hash, or a hash and what to do before the picture: "pick" chooses
-// the newest event in Playback's list (it starts playing).
+// the newest event in Playback's list (it starts playing), "full" does that and
+// then presses F (full screen), "calendar" opens the day button's calendar. A
+// view with `sizes` is taken at those windows instead of VIEWPORTS'.
 const VIEWS = {
   live: "",
   events: "#events",
@@ -44,9 +51,18 @@ const VIEWS = {
   "event-pictures": "&elsewhere=cam-door#playback/cam-door",
   "playback-loading": "&slow=day#playback/cam-fyr",
   "playback-empty-day": "&empty=day#playback/cam-fyr",
+  // An address whose camera Home Assistant no longer has.
+  "playback-unknown": "#playback/cam-gone",
   "playback-starting": { hash: "&slow=play#playback/cam-fyr", then: "pick" },
   "playback-playing": { hash: "#playback/cam-fyr", then: "pick" },
   dashboard: "&dashboard=1",
+  "playback-short": { hash: "#playback/cam-fyr", sizes: { short: { width: 1366, height: 650, deviceScaleFactor: 1 } } },
+  "playback-landscape": { hash: "#playback/cam-fyr", sizes: { landscape: { width: 844, height: 390, deviceScaleFactor: 2 } } },
+  "playback-full": { hash: "#playback/cam-fyr", then: "full", sizes: { desktop: { width: 1440, height: 900, deviceScaleFactor: 1 } } },
+  "playback-calendar": { hash: "#playback/cam-fyr", then: "calendar" },
+  "playback-doorbell": { hash: "#playback/cam-door", then: "pick" },
+  "playback-four-three": "#playback/cam-garage",
+  "playback-panorama": "#playback/cam-back",
 };
 // Every error state the panel has (Phase 4 step 4), as the preview shows them.
 const ERRORS = {
@@ -125,10 +141,18 @@ async function act(page, then) {
       }
       return null;
     };
-    if (what === "pick") find(document, "rv-event-list")?.shadowRoot?.querySelector("button.row")?.click();
+    if (what === "pick" || what === "full") find(document, "rv-event-list")?.shadowRoot?.querySelector("button.row")?.click();
+    if (what === "calendar") find(document, "button.pick")?.click();
   }, then);
   // A start, and a second of the recording.
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(then === "calendar" ? 400 : 2000);
+  if (then === "full") {
+    await page.keyboard.press("f");
+    await page.waitForTimeout(800);
+    // The pointer over the picture: its chrome and the rail show.
+    await page.mouse.move(700, 400);
+    await page.waitForTimeout(300);
+  }
 }
 
 async function main() {
@@ -162,9 +186,9 @@ async function main() {
           ? wanted.map((view) => [view.replace(/^#/, "").replace(/[/&=,]/g, "-"), VIEWS[view] ?? view])
           : Object.entries(VIEWS);
     for (const [name, view] of views) {
-      const { hash, then } = typeof view === "string" ? { hash: view } : view;
+      const { hash, then, sizes = VIEWPORTS } = typeof view === "string" ? { hash: view } : view;
       for (const theme of ["light", "dark"]) {
-        for (const [size, viewport] of Object.entries(VIEWPORTS)) {
+        for (const [size, viewport] of Object.entries(sizes)) {
           const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: viewport.deviceScaleFactor, timezoneId: ZONE });
           page.on("pageerror", (err) => errors.push(`${name}/${theme}/${size}: ${err}`));
           // The preview's day, not today's date: the calendar, the strip and the now line as designed.

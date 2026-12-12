@@ -488,6 +488,9 @@ function states(offline: readonly string[] = []): HassEntities {
 
 function device(id: string): DeviceResponse {
   const cam = CAMS.find((c) => c.id === id);
+  // Neither a camera nor the NVR: the backend's answer.
+  // eslint-disable-next-line @typescript-eslint/only-throw-error -- HA rejects with {code, message}
+  if (!cam && id !== NVR.id) throw { code: "not_found", message: "Reolink device not found" };
   if (trouble) {
     const node = devices().cameras.find((c) => c.id === id) ?? NVR;
     const connections = node.kind === "camera" ? node.connections : [];
@@ -1286,7 +1289,12 @@ export function fakeHass(options: {
       // Live and playback streams never start here: tiles stay on their picture.
       const what = REQUESTS[String(message.type)];
       if (!handler || (what && slow.includes(what))) return pending<T>();
-      return Promise.resolve(handler(message) as T);
+      try {
+        return Promise.resolve(handler(message) as T);
+      } catch (err) {
+        // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- HA rejects with {code, message}
+        return Promise.reject(err);
+      }
     },
     callService: () => Promise.resolve(undefined),
     connection: {

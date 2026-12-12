@@ -94,6 +94,8 @@ export class RvPlayer extends LitElement {
     number: { attribute: false },
     poster: { attribute: false },
     starting: { attribute: false },
+    ratio: { attribute: false },
+    _natural: { state: true },
     _shown: { state: true },
     _chrome: { state: true },
     _full: { state: true },
@@ -127,6 +129,12 @@ export class RvPlayer extends LitElement {
   declare number: number | undefined;
   /** The chosen event's picture, until a recording shows its first frame. */
   declare poster: PlayerPoster | undefined;
+  /** The camera's picture shape (width over height), as the Live board knows it. */
+  declare ratio: number | undefined;
+  /** The shape of the first picture or video seen, when the board does not know the camera's. */
+  declare _natural: number | undefined;
+  /** The frame's shape once a recording showed: kept until the player goes (never mid-playback). */
+  private _kept: number | undefined;
   /** A start is on its way (the page asks for the recording): "Starting". */
   declare starting: boolean;
   /** The video on screen has shown a frame since its start (it fades in then). */
@@ -252,9 +260,17 @@ export class RvPlayer extends LitElement {
     clearTimeout(this._chromeTimer);
     if (!this._started || this._paused) return;
     this._chromeTimer = setTimeout(() => {
-      const within = this.shadowRoot?.activeElement;
-      if (!this._paused && !within) this._chrome = false;
+      if (!this._paused && !this._keyboardOnChrome()) this._chrome = false;
     }, CHROME_IDLE_MS);
+  }
+
+  /**
+   * Whether one of the chrome's buttons has the keyboard's focus (it stays
+   * shown then). The frame focused by a press on the picture does not count.
+   */
+  private _keyboardOnChrome(): boolean {
+    const within = this.shadowRoot?.activeElement;
+    return within instanceof HTMLElement && within.tagName === "BUTTON" && within.matches(":focus-visible");
   }
 
   /** A press on the picture: plays or pauses (or asks for a start); a gesture of the zoom is not one. */
@@ -337,6 +353,25 @@ export class RvPlayer extends LitElement {
       for (const slot of [0, 1] as const) this._applyRate(this._video(slot));
     }
     this._zoom.bind(this.renderRoot.querySelector<HTMLElement>(".frame"), this.renderRoot.querySelector<HTMLElement>(".zoom"));
+    // The frame's shape, on the host: the page caps the frame's width by it (frame.ts).
+    const shape = this.shape;
+    if (this._shown && this._kept === undefined) this._kept = shape;
+    const value = String(shape);
+    if (this.style.getPropertyValue("--ratio") !== value) this.style.setProperty("--ratio", value);
+  }
+
+  /**
+   * The frame's shape (width over height): the camera's as the board knows
+   * it, else the first picture's or video's, else 16:9; once a recording has
+   * shown, kept.
+   */
+  get shape(): number {
+    return this._kept ?? this.ratio ?? this._natural ?? 16 / 9;
+  }
+
+  /** The first picture or video of known size gives the frame its shape, if the board did not. */
+  private _learnShape(width: number, height: number): void {
+    if (this._natural === undefined && width > 0 && height > 0) this._natural = width / height;
   }
 
   /** Whether the picture is zoomed in. */
@@ -665,6 +700,7 @@ export class RvPlayer extends LitElement {
 
   private _onMetadata(slot: 0 | 1, event: Event): void {
     const video = event.target as HTMLVideoElement;
+    if (slot === this._active) this._learnShape(video.videoWidth, video.videoHeight);
     const offset = this._pendingOffset[slot];
     if (offset > 0) video.currentTime = offset / 1000;
     this._pendingOffset[slot] = 0;
@@ -800,8 +836,13 @@ export class RvPlayer extends LitElement {
     const idle = !this._started && !this.starting;
     const state = this._stateLabel;
     const name = this.cameraName || "Camera";
+    // No picture (a day being read, nothing recorded, a day or start that
+    // failed, nothing chosen): no shade and no buttons, the number only.
+    const bare = !this._shown && !posterShown && !this._full;
     return html`<div
-      class="frame ${zoomed ? "zoomed" : ""} ${this._chrome ? "" : "quiet"}"
+      class="frame ${zoomed ? "zoomed" : ""} ${this._chrome ? "" : "quiet"} ${bare ? "bare" : ""} ${this._full
+        ? "full"
+        : ""}"
       tabindex="0"
       role="group"
       aria-label=${`${name}: the recording`}
@@ -823,7 +864,17 @@ export class RvPlayer extends LitElement {
       }}
     >
       <div class="zoom">
-        ${posterShown ? html`<img class="poster" src=${poster.url ?? ""} alt="" />` : nothing}
+        ${posterShown
+          ? html`<img
+              class="poster"
+              src=${poster.url ?? ""}
+              alt=""
+              @load=${(e: Event) => {
+                const img = e.target as HTMLImageElement;
+                this._learnShape(img.naturalWidth, img.naturalHeight);
+              }}
+            />`
+          : nothing}
         ${this._renderVideo(0)}${this._renderVideo(1)}
       </div>
       <slot name="over"></slot>
@@ -852,7 +903,13 @@ export class RvPlayer extends LitElement {
       <div class="chrome">
         ${this.number !== undefined ? html`<span class="num board-num" aria-hidden="true">${this.number}</span>` : nothing}
         <span class="state ${state ? "" : "none"}" role="status">${state ?? ""}</span>
-        <div class="label"><span class="name">${name}</span></div>
+        <div class="label"></div>
+        ${this._full
+          ? html`<div class="rail">
+              <slot name="rail"></slot>
+              <span class="name">${name}</span>
+            </div>`
+          : nothing}
         <div class="buttons">
           <button
             class="corner-button"
@@ -921,10 +978,11 @@ export class RvPlayer extends LitElement {
         height: 100%;
         aspect-ratio: auto;
       }
+      /* The camera's shape (--ratio, set on the host), 16:9 until known. */
       .frame {
         position: relative;
         width: 100%;
-        aspect-ratio: 16 / 9;
+        aspect-ratio: var(--ratio, 16 / 9);
         background: var(--rv-board);
         color: var(--rv-on-board);
         overflow: hidden;
@@ -937,9 +995,22 @@ export class RvPlayer extends LitElement {
         outline: 2px solid var(--rv-on-board);
         outline-offset: 2px;
       }
-      .frame:focus-visible {
-        outline: 2px solid var(--rv-on-board);
-        outline-offset: -4px;
+      /* The picture's focus ring: drawn over the video (an outline inside
+         the frame is painted under its children), inset by 4 px. */
+      .frame {
+        outline: none;
+      }
+      .frame::after {
+        content: "";
+        position: absolute;
+        inset: 4px;
+        z-index: 5;
+        border: 2px solid var(--rv-on-board);
+        pointer-events: none;
+        visibility: hidden;
+      }
+      .frame:focus-visible::after {
+        visibility: visible;
       }
       /* Zoomed: a finger or the pointer moves the picture. */
       .frame.zoomed {
@@ -1001,13 +1072,60 @@ export class RvPlayer extends LitElement {
       .state.none {
         display: none;
       }
+      /* Inside the ink, however narrow the picture. */
+      .state,
+      .caption {
+        max-width: calc(100% - 60px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        box-sizing: border-box;
+      }
+      /* The shade at the foot, under the buttons (the name is said in full screen only). */
       .label {
         position: absolute;
         left: 0;
         right: 0;
         bottom: 0;
         z-index: 1;
-        padding-right: 96px;
+        box-sizing: border-box;
+        height: 56px;
+        padding: 0;
+      }
+      /* No picture: the number alone. */
+      .bare .label,
+      .bare .buttons {
+        display: none;
+      }
+      /* Full screen: an ink rail at the foot (the page's previous event,
+         Play, next event and the time; the camera's name; the buttons at its
+         right end), fading with the rest. */
+      .full .label {
+        display: none;
+      }
+      .rail {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 2;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        height: 56px;
+        padding: 0 104px 0 14px;
+        background: var(--rv-board);
+        color: var(--rv-on-board);
+      }
+      .rail .name {
+        min-width: 0;
+        margin-left: auto;
+        color: var(--rv-on-board-muted);
+      }
+      .full .buttons {
+        right: 14px;
+        bottom: 11px;
       }
       .buttons {
         position: absolute;
@@ -1042,9 +1160,11 @@ export class RvPlayer extends LitElement {
         color: var(--rv-board);
         pointer-events: auto;
       }
-      .big-play:hover:not(:disabled) {
-        background: var(--rv-on-board);
-        opacity: 0.88;
+      @media (hover: hover) {
+        .big-play:hover:not(:disabled) {
+          background: var(--rv-on-board);
+          opacity: 0.88;
+        }
       }
       .big-play:focus-visible {
         outline: 2px solid var(--rv-on-board);
@@ -1075,7 +1195,8 @@ export class RvPlayer extends LitElement {
         flex-direction: column;
         gap: 4px;
         padding: 8px 14px;
-        background: var(--rv-board-scrim);
+        /* Solid ink: its small line reads at 4.5:1 over any picture. */
+        background: var(--rv-board);
         text-align: center;
         pointer-events: none;
       }
@@ -1083,19 +1204,20 @@ export class RvPlayer extends LitElement {
       .message {
         display: none;
       }
+      /* Centred by its margins, not a transform: on whole pixels, no seam at an odd width. */
       .message.on {
         position: absolute;
-        left: 50%;
-        top: 50%;
+        inset: 0;
+        margin: auto;
         z-index: 2;
-        transform: translate(-50%, -50%);
         width: max-content;
+        height: max-content;
         max-width: calc(100% - 40px);
         display: flex;
         flex-direction: column;
         gap: 4px;
         padding: 8px 14px;
-        background: var(--rv-board-scrim);
+        background: var(--rv-board);
         text-align: center;
         pointer-events: none;
       }
@@ -1135,8 +1257,14 @@ export class RvPlayer extends LitElement {
           height: 44px;
           padding: 11px;
         }
-        .label {
-          padding-right: 108px;
+        .rail {
+          padding-right: 124px;
+        }
+        .full .buttons {
+          bottom: 6px;
+        }
+        .zoom-pill button {
+          min-height: 44px;
         }
       }
       @media (prefers-reduced-motion: reduce) {

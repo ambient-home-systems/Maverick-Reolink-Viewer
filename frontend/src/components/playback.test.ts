@@ -23,6 +23,7 @@ import {
   describeCache,
   describeScrub,
   doorbellNote,
+  fadeCut,
   videoCodec,
   type RvPlayback,
 } from "./playback";
@@ -498,21 +499,27 @@ describe("rv-playback", () => {
     }
   });
 
-  it("steps between events, filters types and toasts when nothing is left", async () => {
+  it("steps between events, disabled at either end, and filters types", async () => {
     const hass = playbackHass();
     const el = await mount(hass);
     const toasts: string[] = [];
     el.addEventListener(TOAST_EVENT, (e) => toasts.push((e as CustomEvent<{ message: string }>).detail.message));
     const button = (label: string) =>
       el.renderRoot.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
+    // On the newest event: nothing later.
+    expect(button("Next event")?.disabled).toBe(true);
+    expect(button("Previous event")?.disabled).toBe(false);
     button("Previous event")?.click();
     await flush();
+    await el.updateComplete;
     expect(el._cursor).toBe(T0 + 60 * MIN + 10_000);
-    button("Previous event")?.click();
-    expect(toasts).toContain("No earlier event");
+    // On the oldest: nothing earlier, and no toast over the transport.
+    expect(button("Previous event")?.disabled).toBe(true);
+    expect(button("Next event")?.disabled).toBe(false);
     button("Next event")?.click();
     await flush();
     expect(el._cursor).toBe(T0 + 63 * MIN);
+    expect(toasts).toEqual([]);
 
     const chips = [...el.renderRoot.querySelectorAll<HTMLButtonElement>("button.chip")];
     // What was seen, motion only when nothing more is known; none chosen shows all.
@@ -610,6 +617,28 @@ describe("rv-playback", () => {
     expect(sentOf(hass, "reolink_viewer/events/seen")).toHaveLength(1);
   });
 
+  it("marks an event seen however its playback starts: Play, the timeline, a key", async () => {
+    const day = makeDay({ events: makeDay().events.map((e) => ({ ...e, new: true })) });
+    const hass = playbackHass(day);
+    const el = await mount(hass);
+    const [first, last] = day.events as [TimelineEvent, TimelineEvent];
+    // The transport's Play, on the newest event (where the day opens).
+    el.renderRoot.querySelector<HTMLButtonElement>(".toolbar .play")?.click();
+    expect(el._day?.events.find((e) => e.start === last.start)?.new).toBe(false);
+    // The timeline's seek into the other.
+    el.renderRoot
+      .querySelector("rv-timeline")
+      ?.dispatchEvent(new CustomEvent("rv-seek", { detail: { time: first.start + 1000 }, bubbles: true, composed: true }));
+    expect(el._day?.events.every((e) => !e.new)).toBe(true);
+    expect(sentOf(hass, "reolink_viewer/events/seen")).toHaveLength(2);
+  });
+
+  it("disables Play on a day with nothing recorded", async () => {
+    const hass = playbackHass(makeDay({ segments: [], events: [] }));
+    const el = await mount(hass);
+    expect(el.renderRoot.querySelector<HTMLButtonElement>(".toolbar .play")?.disabled).toBe(true);
+  });
+
   it("says a start is on its way from the pick to the first frame, over the event's picture", async () => {
     const hass = playbackHass();
     const el = await mount(hass);
@@ -674,12 +703,25 @@ describe("rv-playback", () => {
     expect(player?.muted).toBe(true);
     key(frame, "m");
     expect(player?.muted).toBe(false);
-    // The timeline has its own keys; a modifier is the browser's.
+    // The timeline keeps the keys it uses (the arrows); K and the rest still work there.
     played.mockClear();
+    const timeline = el.renderRoot.querySelector("rv-timeline");
+    const canvas = timeline?.shadowRoot?.querySelector("canvas");
     const before = el._cursor;
-    key(el.renderRoot.querySelector("rv-timeline"), "k");
+    key(canvas, "k");
+    expect(played).toHaveBeenCalledTimes(1);
+    played.mockClear();
+    key(canvas, "ArrowRight");
     expect(played).not.toHaveBeenCalled();
     expect(key(frame, "ArrowRight") && el._cursor !== before).toBe(true);
+    // A field keeps every key.
+    const field = document.createElement("input");
+    document.body.appendChild(field);
+    expect(key(field, "k")).toBe(false);
+    // With the focus on the page's body (first load, a camera chosen), the keys still work.
+    played.mockClear();
+    expect(key(document.body, "k")).toBe(true);
+    expect(played).toHaveBeenCalledTimes(1);
     const ctrl = new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, composed: true, cancelable: true });
     frame?.dispatchEvent(ctrl);
     expect(ctrl.defaultPrevented).toBe(false);
@@ -720,9 +762,9 @@ describe("rv-playback", () => {
     expect(banner?.querySelector("strong")?.textContent).toBe("This browser cannot play this recording.");
     expect(banner?.textContent).toContain("Try Chrome or Safari, or play it in SD.");
     expect(banner?.querySelector("details")?.textContent).toContain("Playback failed: no supported streams");
-    // Said once at the top of the deck and on the board; no toast over the controls.
+    // Said once at the top of the deck; the board's short title; no toast over the controls.
     expect(el.renderRoot.querySelector(".deck > .problem")).toBe(banner);
-    expect(el.renderRoot.querySelector("rv-player")?.message?.text).toBe("This browser cannot play this recording.");
+    expect(el.renderRoot.querySelector("rv-player")?.message?.text).toBe("Could not start this recording");
     expect(toasts).toEqual([]);
     await el.playAt(T0 + 61 * MIN);
     await el.updateComplete;
@@ -773,9 +815,8 @@ describe("rv-playback", () => {
     expect(deck?.firstElementChild?.classList.contains("problem")).toBe(true);
     expect(el.renderRoot.querySelector("rv-timeline")).toBeNull();
     expect(el.renderRoot.querySelector(".toolbar")).toBeNull();
-    expect(el.renderRoot.querySelector("rv-player")?.message?.text).toBe(
-      "The recorder did not answer when asked for this day's recordings.",
-    );
+    // Why is the banner's; the board's short title.
+    expect(el.renderRoot.querySelector("rv-player")?.message).toEqual({ text: "Could not read this day" });
     failing = false;
     const again = [...(deck?.querySelectorAll<HTMLButtonElement>(".problem button") ?? [])].find(
       (b) => b.textContent.trim() === "Try again",
@@ -1110,9 +1151,10 @@ describe("rv-playback", () => {
     );
     expect(banner?.querySelector("details")?.textContent).toContain("Could not load recordings: day search failed");
     expect(banner?.querySelector("a.help-link")?.getAttribute("href")).toMatch(/troubleshooting\.md#recordings-and-events$/);
-    // Not "no events": none could be read.
+    // Not "no events": none could be read; the banner says so, once (the list nothing).
     expect(el.renderRoot.querySelector("rv-event-list")).toBeNull();
-    expect(el.renderRoot.textContent).toContain("This day's events could not be read.");
+    expect(el.renderRoot.querySelector(".events .list")?.textContent.trim()).toBe("");
+    expect(el.renderRoot.querySelectorAll(".problem")).toHaveLength(1);
   });
 
   it("says a camera that is offline is why its SD card cannot be read", async () => {
@@ -1704,5 +1746,21 @@ describe("labels", () => {
   it("say speeds as a person reads them", () => {
     expect(rateLabel(0.5)).toBe("0.5×");
     expect(rateLabel(1)).toBe("1×");
+  });
+});
+
+describe("fadeCut", () => {
+  it("fades a sideways row while some of it is past its end", () => {
+    const row = document.createElement("div");
+    let left = 0;
+    Object.defineProperty(row, "scrollLeft", { get: () => left });
+    Object.defineProperty(row, "clientWidth", { get: () => 300 });
+    Object.defineProperty(row, "scrollWidth", { get: () => 500 });
+    fadeCut(row);
+    expect(row.classList.contains("cut")).toBe(true);
+    // Scrolled to its end: nothing past it.
+    left = 200;
+    fadeCut(row);
+    expect(row.classList.contains("cut")).toBe(false);
   });
 });

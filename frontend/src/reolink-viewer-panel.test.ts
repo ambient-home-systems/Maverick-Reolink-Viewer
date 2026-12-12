@@ -118,8 +118,9 @@ describe("reolink-viewer-panel", () => {
     await el.updateComplete;
     // The board's order: the square doorbell first.
     expect(el.shadowRoot?.querySelector("rv-events")?.cameras).toEqual([
-      { id: "door", name: "Doorbell", number: 1 },
-      { id: "yard", name: "Front Yard", number: 2 },
+      // With their pictures' shapes (Playback's frame takes them).
+      { id: "door", name: "Doorbell", number: 1, ratio: 1 },
+      { id: "yard", name: "Front Yard", number: 2, ratio: 16 / 9 },
     ]);
   });
 

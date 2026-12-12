@@ -325,6 +325,22 @@ export class RvDevicePage extends LitElement {
       .recordings {
         margin-left: auto;
       }
+      /* A phone: "Recordings" on a line of its own under the name, at the left. */
+      @container panel (max-width: 600px) {
+        .title::after {
+          content: "";
+          flex-basis: 100%;
+          order: 1;
+        }
+        .recordings {
+          order: 2;
+          margin-left: 0;
+          padding-left: 0;
+        }
+        .kind {
+          order: 3;
+        }
+      }
       .tabs {
         display: flex;
         gap: 4px;

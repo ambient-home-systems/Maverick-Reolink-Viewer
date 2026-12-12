@@ -22,6 +22,7 @@ const PATHS = {
   pause: svg`<rect x="7" y="5.5" width="3.5" height="13" rx="0.5" fill="currentColor" /><rect x="13.5" y="5.5" width="3.5" height="13" rx="0.5" fill="currentColor" />`,
   previous: svg`<path d="M6 5.5v13" /><path d="M18.5 5.5 9 12l9.5 6.5z" fill="currentColor" />`,
   next: svg`<path d="M18 5.5v13" /><path d="M5.5 5.5 15 12l-9.5 6.5z" fill="currentColor" />`,
+  bookmark: svg`<path d="M7 4.5h10v15l-5-3.7-5 3.7z" />`,
   more: svg`<circle cx="5.5" cy="12" r="1.3" fill="currentColor" /><circle cx="12" cy="12" r="1.3" fill="currentColor" /><circle cx="18.5" cy="12" r="1.3" fill="currentColor" />`,
   plus: svg`<path d="M12 5v14M5 12h14" />`,
   minus: svg`<path d="M5 12h14" />`,

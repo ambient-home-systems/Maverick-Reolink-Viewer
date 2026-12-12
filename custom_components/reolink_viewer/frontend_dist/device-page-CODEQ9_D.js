@@ -1,12 +1,12 @@
-import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
-import { $ as i, I as a, It as o, at as s, it as c } from "./live-CjMsL6uS.js";
-import { Z as l } from "./home-BJUJqzNk.js";
+import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
+import { $ as i, I as a, It as o, at as s, it as c } from "./live-CR8R1uqx.js";
+import { Q as l } from "./home-BhVWRlcy.js";
 import { n as u } from "./format-PkS7ugEv.js";
-import { d, u as f } from "./source-GUAXsds6.js";
+import { d, u as f } from "./source-CT6v4wre.js";
 //#region src/components/device-page.ts
 var p = {
-	overview: () => import("./overview-BhCJl1Au.js"),
-	settings: () => import("./settings-C_lLPdfl.js")
+	overview: () => import("./overview-Dmr6Lw1G.js"),
+	settings: () => import("./settings-C3j1tvLK.js")
 }, m = 1e3, h = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
@@ -206,6 +206,22 @@ var p = {
       }
       .recordings {
         margin-left: auto;
+      }
+      /* A phone: "Recordings" on a line of its own under the name, at the left. */
+      @container panel (max-width: 600px) {
+        .title::after {
+          content: "";
+          flex-basis: 100%;
+          order: 1;
+        }
+        .recordings {
+          order: 2;
+          margin-left: 0;
+          padding-left: 0;
+        }
+        .kind {
+          order: 3;
+        }
       }
       .tabs {
         display: flex;

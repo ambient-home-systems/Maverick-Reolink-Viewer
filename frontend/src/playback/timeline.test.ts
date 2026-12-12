@@ -2,8 +2,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { TimelineDay } from "../types";
 import "./timeline";
-import { HOVER_DEBOUNCE_MS, KEY_SEEK_MS, ZOOM_ANIMATION_MS, isDark, keyStep, type RvTimeline } from "./timeline";
-import { DAY, HOUR, MINUTE } from "./timeline-math";
+import {
+  GLIDE_MS,
+  HOVER_DEBOUNCE_MS,
+  KEY_SEEK_MS,
+  ZOOM_ANIMATION_MS,
+  eventReadout,
+  flagX,
+  isDark,
+  keyStep,
+  nowLabelAt,
+  type RvTimeline,
+} from "./timeline";
+import { DAY, HOUR, MINUTE, ZOOM_LEVELS, centreOn, clampView, follow, timeToX } from "./timeline-math";
 
 const T0 = Date.UTC(2026, 9, 17, 4, 0);
 
@@ -118,7 +129,7 @@ describe("rv-timeline", () => {
     expect(readout?.hidden).toBe(true);
   });
 
-  it("keeps the readout inside the strip and clear of the zoom", async () => {
+  it("keeps the readout inside the strip", async () => {
     const el = await timeline();
     el.timeZone = "UTC";
     el.view = { start: T0, span: HOUR };
@@ -129,9 +140,9 @@ describe("rv-timeline", () => {
     canvas?.dispatchEvent(pointer("pointermove", 1));
     expect(left()).toBe(0);
     canvas?.dispatchEvent(pointer("pointermove", 999));
-    // Its width is measured on the canvas (here a guess: 7 px a character), and it ends before the zoom.
+    // Its width is measured on the canvas (here a guess: 7 px a character); the zoom is the page's.
     const width = (readout?.textContent.length ?? 0) * 7 + 16;
-    expect(left()).toBe(Math.round(1000 - 104 - width));
+    expect(left()).toBe(Math.round(1000 - width));
   });
 
   it("draws nothing to read before the day has loaded", async () => {
@@ -316,13 +327,23 @@ describe("rv-timeline", () => {
       canvas?.dispatchEvent(pointer("pointerdown", 600));
       canvas?.dispatchEvent(pointer("pointerup", 601));
       expect(seeks).toEqual([{ time: T0 + 96 * MINUTE + 3_600 }]);
-      // Dragged far past the day's start: it stops at the start.
+      // Near the day's start the view stays within the day (00:00 to 01:00),
+      // the playhead off the middle: a drag moves the playhead itself.
       el.cursor = T0 + 10 * MINUTE;
+      await el.updateComplete;
+      expect(el.timeAt(0)).toBe(T0);
+      canvas?.dispatchEvent(pointer("pointerdown", 100));
+      canvas?.dispatchEvent(pointer("pointermove", 900, { buttons: 1 }));
+      expect(scrubs.at(-1)?.time).toBe(T0 + 54 * MINUTE);
+      canvas?.dispatchEvent(pointer("pointerup", 900));
+      // In the middle, the strip: dragged far right, it stops at the day's start.
+      el.cursor = T0 + 3 * HOUR;
       await el.updateComplete;
       canvas?.dispatchEvent(pointer("pointerdown", 100));
       canvas?.dispatchEvent(pointer("pointermove", 900, { buttons: 1 }));
-      expect(scrubs.at(-1)?.time).toBe(T0);
-      canvas?.dispatchEvent(pointer("pointerup", 900));
+      canvas?.dispatchEvent(pointer("pointermove", 1000, { buttons: 1 }));
+      expect(scrubs.at(-1)?.time).toBe(T0 + 3 * HOUR - 54 * MINUTE);
+      canvas?.dispatchEvent(pointer("pointerup", 1000));
       // And past now (12:00 on this day): it stops at now.
       el.cursor = T0 + 12 * HOUR - MINUTE;
       await el.updateComplete;
@@ -488,5 +509,130 @@ describe("rv-timeline", () => {
     canvas?.dispatchEvent(pointer("pointerleave", 120));
     expect(ends).toHaveLength(1);
     expect(el.timeAt(0)).toBe(T0);
+  });
+
+  it("names the event under the pointer, and says the event the time is in", async () => {
+    const el = await timeline();
+    // T0 is this day's midnight there.
+    el.timeZone = "America/New_York";
+    el.events = [{ start: T0 + 2 * HOUR, end: T0 + 2 * HOUR + 30_000, types: ["PERSON"], new: false, segment: null, ambiguous: false }];
+    await el.updateComplete;
+    const canvas = el.renderRoot.querySelector("canvas");
+    const readout = el.renderRoot.querySelector<HTMLElement>(".readout");
+    // Over its mark in the event lane (x 83 is 02:00 on a 1000 px day).
+    canvas?.dispatchEvent(pointer("pointermove", 84, { clientY: 80 }));
+    expect(readout?.textContent).toBe("02:00 · Person · 0:30");
+    // Above it, in the recording lane: the time.
+    canvas?.dispatchEvent(pointer("pointermove", 84, { clientY: 40 }));
+    expect(readout?.textContent).toContain("02:00:57");
+    // The slider says the kind of event the time is in.
+    el.cursor = T0 + 2 * HOUR + 10_000;
+    await el.updateComplete;
+    expect(canvas?.getAttribute("aria-valuetext")).toBe("02:00, nothing recorded, Person");
+    el.cursor = T0 + 90 * MINUTE;
+    await el.updateComplete;
+    expect(canvas?.getAttribute("aria-valuetext")).toBe("01:30, recorded");
+  });
+
+  it("zooms in with the playhead within the middle 60%", async () => {
+    const el = await timeline();
+    const views = collect(el, "rv-view-change") as { view: { start: number; span: number } }[];
+    el.cursor = T0 + 9 * HOUR + 50 * MINUTE;
+    await el.updateComplete;
+    // At 41% of the day: kept where it is on the strip.
+    el.zoom(1);
+    expect(views.at(-1)?.view.start).toBeCloseTo(T0 + 9 * HOUR + 50 * MINUTE - 0.4097 * 6 * HOUR, -4);
+    // At 83% of the view: turned to 20%.
+    el.view = { start: T0 + 6 * HOUR, span: 6 * HOUR };
+    el.cursor = T0 + 11 * HOUR;
+    await el.updateComplete;
+    el.zoom(1);
+    expect(views.at(-1)?.view).toEqual({ start: T0 + 11 * HOUR - 12 * MINUTE, span: HOUR });
+  });
+
+  it("opens centred on the whole day, and stays within the day zoomed in", async () => {
+    const el = await timeline();
+    el.centred = true;
+    el.cursor = T0 + 22 * HOUR;
+    await el.updateComplete;
+    // 24 hours: always the whole day, the playhead where its time is.
+    expect(el.timeAt(0)).toBe(T0);
+    expect(el.timeAt(1000)).toBe(T0 + DAY);
+    // Zoomed in near the day's end: the view ends with the day.
+    el.view = { start: T0, span: 6 * HOUR };
+    await el.updateComplete;
+    expect(el.timeAt(1000)).toBe(T0 + DAY);
+    expect(el.timeAt(0)).toBe(T0 + 18 * HOUR);
+  });
+
+  it("eases to an event picked when centred, at once with reduced motion", async () => {
+    vi.useFakeTimers();
+    const el = await timeline();
+    el.centred = true;
+    el.view = { start: T0, span: HOUR };
+    el.cursor = T0 + 3 * HOUR;
+    await el.updateComplete;
+    el.glide();
+    el.cursor = T0 + 6 * HOUR;
+    await el.updateComplete;
+    // On its way: the middle not there yet.
+    expect(el.timeAt(500)).toBeLessThan(T0 + 6 * HOUR);
+    vi.advanceTimersByTime(GLIDE_MS + 50);
+    expect(el.timeAt(500)).toBe(T0 + 6 * HOUR);
+    // Reduced motion: no ease.
+    const media = vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
+    el.glide();
+    el.cursor = T0 + 8 * HOUR;
+    await el.updateComplete;
+    expect(el.timeAt(500)).toBe(T0 + 8 * HOUR);
+    media.mockRestore();
+  });
+});
+
+describe("the label row", () => {
+  const WIDTH = 1000;
+  const LABEL_END = WIDTH - 4;
+  const W = 62; // "21:24 now" in condensed 13 px
+  const DAY_BOUNDS = { start: 0, end: DAY };
+  const NOW = 21 * HOUR + 24 * MINUTE;
+
+  it("never puts the now label under the playhead's flag, at every zoom, in either style", () => {
+    for (const span of ZOOM_LEVELS) {
+      for (const play of [NOW, NOW - 5_000, NOW - span / 20, NOW - span / 4, NOW - 3 * HOUR]) {
+        // Moving: the play time kept in view; centred: in the middle, within the day.
+        const moving = follow(clampView({ start: NOW - span / 2, span }, DAY_BOUNDS), play, DAY_BOUNDS);
+        const centred = centreOn({ start: 0, span }, play, DAY_BOUNDS);
+        for (const view of [moving, centred]) {
+          const nowX = timeToX(NOW, view, WIDTH);
+          if (nowX < 0 || nowX > WIDTH) continue;
+          const flag = flagX(Math.round(timeToX(play, view, WIDTH)), WIDTH);
+          const left = nowLabelAt(Math.round(nowX), W, flag, LABEL_END);
+          if (left === undefined) continue;
+          expect(left >= flag + 9 || left + W <= flag - 9, `${String(span)} ${String(NOW - play)}`).toBe(true);
+          expect(left).toBeGreaterThanOrEqual(0);
+          expect(left + W).toBeLessThanOrEqual(LABEL_END);
+        }
+      }
+    }
+  });
+
+  it("says the time now beside its line when the flag is clear of it, and beside the flag when not", () => {
+    // Well before now: left of the now line.
+    expect(nowLabelAt(900, W, 300, LABEL_END)).toBe(900 - 5 - W);
+    // The play point at now: right of the flag.
+    expect(nowLabelAt(900, W, 900, LABEL_END)).toBe(900 + 13);
+    // At now at the strip's right end: left of the flag.
+    expect(nowLabelAt(990, W, flagX(990, WIDTH), LABEL_END)).toBe(flagX(990, WIDTH) - 13 - W);
+  });
+
+  it("keeps the playhead's flag inside the strip at both ends", () => {
+    expect(flagX(0, WIDTH)).toBe(9);
+    expect(flagX(500, WIDTH)).toBe(500);
+    expect(flagX(WIDTH, WIDTH)).toBe(WIDTH - 9);
+  });
+
+  it("names an event: its time, its kind and its length", () => {
+    const event = { start: Date.UTC(2026, 9, 17, 19, 40), end: Date.UTC(2026, 9, 17, 19, 40, 30), types: ["PERSON"], new: false, segment: null, ambiguous: false };
+    expect(eventReadout(event, "UTC")).toBe("19:40 · Person · 0:30");
   });
 });

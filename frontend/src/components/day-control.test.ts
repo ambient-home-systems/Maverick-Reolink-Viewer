@@ -1,7 +1,7 @@
 import { html, render } from "lit";
 import { describe, expect, it, vi } from "vitest";
 
-import { dayControl, dayLabel, dayTitle, shiftDay, shortDay } from "./day-control";
+import { CalendarPanel, dayControl, dayLabel, dayTitle, dismissPanel, shiftDay, shortDay, tinyDay } from "./day-control";
 
 function mount(date: string, today: string, open = false) {
   const go = vi.fn<(date: string) => void>();
@@ -34,6 +34,67 @@ describe("dayControl", () => {
     expect(byLabel("The day after")?.disabled).toBe(true);
     expect(byLabel(`Today, ${dayLabel("2026-10-27")}: pick a day`)?.getAttribute("aria-expanded")).toBe("false");
     expect(host.querySelector("button.text")).toBeNull();
+  });
+});
+
+describe("the calendar's panel", () => {
+  function panel(open: boolean) {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const calendar = html`<button class="in" tabindex="0">27</button>`;
+    render(
+      html`${dayControl({ date: "2026-10-26", today: "2026-10-27", open, go: () => undefined, toggle: () => undefined, panel: calendar })}`,
+      host,
+    );
+    return host;
+  }
+
+  it("shows the calendar under the day while open, as a dialog", () => {
+    expect(panel(false).querySelector(".day-panel")).toBeNull();
+    const host = panel(true);
+    expect(host.querySelector(".day-panel")?.getAttribute("role")).toBe("dialog");
+    expect(host.querySelector(".day-panel button.in")).not.toBeNull();
+    host.remove();
+  });
+
+  it("closes on a press outside the day control or Escape, not on a press inside", () => {
+    const host = panel(true);
+    const control = host.querySelector<HTMLElement>(".day-nav");
+    if (!control) throw new Error("no control");
+    const close = vi.fn<(focusDay: boolean) => void>();
+    const stop = dismissPanel(control, close);
+    control.querySelector(".in")?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
+    expect(close).not.toHaveBeenCalled();
+    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
+    expect(close).toHaveBeenLastCalledWith(false);
+    control.querySelector(".in")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(close).toHaveBeenLastCalledWith(true);
+    stop();
+    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
+    expect(close).toHaveBeenCalledTimes(2);
+    host.remove();
+  });
+
+  it("puts the keyboard back on the day when Escape closes it", () => {
+    const host = panel(true);
+    const control = host.querySelector<HTMLElement>(".day-nav");
+    const panelState = new CalendarPanel();
+    let open = true;
+    panelState.follow(control, true, () => {
+      open = false;
+    });
+    control?.querySelector(".in")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(open).toBe(false);
+    panelState.follow(control, false, () => undefined);
+    expect(document.activeElement).toBe(control?.querySelector(".pick"));
+    host.remove();
+  });
+
+  it("names another day shortly for a phone", () => {
+    const { host } = mount("2026-10-26", "2026-10-27");
+    expect(host.querySelector(".pick .long")?.textContent).toBe(shortDay("2026-10-26"));
+    expect(host.querySelector(".pick .short")?.textContent).toBe(tinyDay("2026-10-26"));
+    expect(tinyDay("2026-10-26")).toBe("Mon 26");
   });
 });
 

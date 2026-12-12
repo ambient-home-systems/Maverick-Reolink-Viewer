@@ -78,6 +78,19 @@ export function explainPlayback(error: string): Explained {
   return { text: "This recording could not play.", advice: "Try it again, or pick another event." };
 }
 
+/**
+ * The board's short title when the day could not be read: the banner at the
+ * top of the deck says why, and what to do (said once).
+ */
+export function dayNotRead(): Explained {
+  return { text: "Could not read this day" };
+}
+
+/** The board's short title when a recording could not start: the banner says why. */
+export function startFailed(): Explained {
+  return { text: "Could not start this recording" };
+}
+
 /** The board while a day's recordings are read ("Reading Tuesday's recordings…"). */
 export function readingDay(weekday: string): Explained {
   return { text: `Reading ${weekday}'s recordings…` };

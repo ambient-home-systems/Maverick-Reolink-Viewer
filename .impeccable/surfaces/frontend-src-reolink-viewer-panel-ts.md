@@ -72,26 +72,42 @@ FIRST VIEWPORT:
 
 Playback's first viewport:
 
-- Desktop, 1440:
-  - The band, then the ink board flush under it: the camera picker (number
-    chips and names, the chosen one inverted), then the player at up to the
-    height that leaves the deck on screen, its number chip, state, name, and
-    sound and full-screen buttons; idle, the newest event's picture, a play
-    button and its caption.
-  - Under the board, on paper: the day control (‹, "Today ▾", ›) and the
-    30px position clock; the 96px timeline with the red labelled now line and
-    the keylined playhead; one transport row (previous, play, next; speeds;
-    SD/HD; picture in picture, save event, download).
-  - Beside board and deck, a 380px column as tall as the window: "Today",
-    the count, the kind filters, the red "21:24 now" rule and the event rows,
-    the playing one marked by an ink bar.
+- Desktop, 1440 × 900 (and 1280 × 720, 1920 × 1080: no scroll without the
+  admin's details):
+  - The band, then the ink board flush under it: the camera picker on one
+    row (number chips and names, the chosen one inverted; the others as
+    number squares when the names do not fit), then the player in the
+    camera's shape (16:9, 4:3, a square doorbell, a wide panorama), no
+    taller than the height that leaves the deck on screen, with its number
+    chip, state, and sound and full-screen buttons; idle, the newest event's
+    picture, a play button and its caption. The camera's name is on the
+    picture in full screen only, with an ink rail (previous event, play,
+    next event, clock).
+  - Under the board, on paper: the day control (‹, "Tue 27 Oct ▾", ›), the
+    bare zoom and the 30px position clock; the 96px timeline, the whole day,
+    with the red labelled now line, the hatch after it and the keylined
+    playhead; one 40px transport row (bare previous and next around the one
+    filled Play; speeds and SD/HD as tabs; picture in picture, the bookmark
+    for save event, download), hairlines between the groups. The calendar
+    opens as a panel from the day button.
+  - Beside board and deck, a column of clamp(380px, …, 520px) as tall as the
+    window: "Today", the count, the kind filters wrapping, the red
+    "21:24 now" rule and the event rows ("New" on the second line), the
+    playing one marked by an ink bar.
+- A short laptop window, 1366 × 650: the same two columns; the day control
+  and the clock join the transport row, the timeline is 88px, and the
+  picture is at least 640px wide.
 - iPhone, 390:
   - The band and its tab row; the picker as one sideways row (the chosen
     camera named, the others as 44px numbers); the player full width, which
     stays at the top while the page scrolls.
-  - The deck: the day control and 24px clock, the 88px timeline with a
-    44px zoom column, the transport with the rest under "…".
-  - The events under a strong rule.
+  - The deck: the day control ("Tue 27") and 24px clock, the 88px timeline
+    with a 44px zoom column, the transport with the rest under "…"; a
+    problem's Try again a full-width 44px button.
+  - The events under a strong rule, the filters one scrolling row faded at
+    the cut edge.
+- iPhone held sideways, 844 × 390: the picture fills the window's height and
+  stays while the deck and events scroll under it.
 
 The primary actions are tapping an event row and tapping a tile.
 
