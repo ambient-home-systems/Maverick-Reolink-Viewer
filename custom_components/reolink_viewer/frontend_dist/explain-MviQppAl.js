@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
 import { $ as i, I as a, g as o } from "./live-CR8R1uqx.js";
-import { a as s, c, l, o as u, s as d } from "./home-BhVWRlcy.js";
+import { c as s, d as c, l, s as u, u as d } from "./home-DeeS5dOd.js";
 var f = class extends t {
 	static properties = {
 		events: { attribute: !1 },
@@ -37,7 +37,7 @@ var f = class extends t {
 		}));
 	}
 	_row(t) {
-		let n = this.thumbs.get(t.start), a = this.current !== void 0 && this.current >= t.start && this.current < t.end, c = s(t.types);
+		let n = this.thumbs.get(t.start), a = this.current !== void 0 && this.current >= t.start && this.current < t.end, l = u(t.types);
 		return e`<li>
       <button
         class="row ${a ? "active" : ""} ${t.new ? "new" : ""}"
@@ -52,11 +52,11 @@ var f = class extends t {
       >
         <span class="t">${o(t.start, this.timeZone)}</span>
         <span class="ev">
-          ${i(l(t.types))}<span class="label">${c}</span>
+          ${i(c(t.types))}<span class="label">${l}</span>
         </span>
         <span class="meta">
           ${a ? e`<span class="tag">${p(this.starting, this.playing, this.paused)}</span>` : r}
-          <span class="len">${u(t.end - t.start)}</span>
+          <span class="len">${s(t.end - t.start)}</span>
           ${t.new ? e`<span class="new-tag">New</span>` : r}
           ${t.ambiguous ? e`<span title="Recorded in the hour repeated when clocks went back">time ±1 h</span>` : r}
         </span>
@@ -65,7 +65,7 @@ var f = class extends t {
     </li>`;
 	}
 	render() {
-		let t = this.now === void 0 ? r : d(this.now, this.timeZone);
+		let t = this.now === void 0 ? r : l(this.now, this.timeZone);
 		if (!this.events.length) return e`${t}${this.filtered ? e`<p class="muted empty">
             No events for the chosen kinds.
             <button class="text" @click=${() => {
@@ -85,7 +85,7 @@ var f = class extends t {
 	}
 	static styles = [
 		a,
-		c,
+		d,
 		n`
       :host {
         display: block;

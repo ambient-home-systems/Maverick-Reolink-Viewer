@@ -5,16 +5,17 @@ import { css, unsafeCSS, type CSSResult } from "lit";
  * picture's height cap and the events column's width depend only on the
  * layout, never on a banner, the calendar or a failed start.
  *
- * Two columns (a container of 1040 px or more): the band, the picker's one
- * row (`HEAD`), the picture and its 14 px foot, and the deck (`DECK`) fill
- * the window exactly. The events column takes what a 16:9 picture at the cap
- * leaves (380 to 520 px), so the picture is flush with the picker and the
- * deck. A short window (760 px high or less) moves the day line into the
- * transport row and uses the compact strip: a smaller deck, and a floor
- * under the picture so that it leads.
+ * Two columns (a container of `TWO_COLUMNS_PX` or more): the band, the
+ * picker's one row (`HEAD`), the picture and its 14 px foot, and the deck
+ * (`DECK`) fill the window exactly. The events column takes what a 16:9
+ * picture at the cap leaves (320 to 380 px under `WIDE_PX`, 380 to 640 px
+ * from it), so the picture is flush with the picker and the deck. A short
+ * window (760 px high or less) moves the day line into the transport row and
+ * uses the compact strip: a smaller deck, and a floor under the picture so
+ * that it leads.
  *
- * One column: the picture is sticky, at most 40% of the window high; on a
- * phone held sideways (480 px high or less) the window's height.
+ * One column: the picture is sticky, at most 40% of the window high (50%
+ * from 600 px wide). A phone held sideways: see `LANDSCAPE_MAX_HEIGHT`.
  */
 export const BAND_PX = 64;
 /** The picker's row: 14 above, 34 chips, 8 below; in a short window 8, 34, 8. */
@@ -30,13 +31,31 @@ export const SHORT_DECK_PX = 158;
 export const PICTURE_FOOT_PX = 14;
 /** At this height or less (two columns), the short layout. */
 export const SHORT_MAX_HEIGHT = 760;
-/** At this height or less (one column: a phone held sideways), the picture fills the window's height. */
+/**
+ * At this height or less, a phone held sideways: two columns from
+ * `LANDSCAPE_MIN_WIDTH` (the board, held at the top; the deck and the events
+ * in a `LANDSCAPE_SIDE_PX` column beside it), else one with the picture in
+ * the flow. The panel's band is one `LANDSCAPE_BAND_PX` row there.
+ */
 export const LANDSCAPE_MAX_HEIGHT = 480;
-/** The events column's narrowest and widest. */
+export const LANDSCAPE_MIN_WIDTH = 640;
+export const LANDSCAPE_SIDE_PX = 340;
+export const LANDSCAPE_BAND_PX = 56;
+/** Two columns from this container width (a 1280 px laptop with Home Assistant's sidebar open: 1024). */
+export const TWO_COLUMNS_PX = 900;
+/** From this width the events column is its full width (`EVENTS_MIN_PX` to `EVENTS_MAX_PX`). */
+export const WIDE_PX = 1040;
+/** The events column's narrowest and widest: under `WIDE_PX`, then from it. */
+export const EVENTS_NARROW_MIN_PX = 320;
+export const EVENTS_NARROW_MAX_PX = 380;
 export const EVENTS_MIN_PX = 380;
-export const EVENTS_MAX_PX = 520;
+export const EVENTS_MAX_PX = 640;
 
 const px = (n: number) => unsafeCSS(`${String(n)}px`);
+
+/** The container conditions of the two layouts, for `@container` rules. */
+export const TWO_COLUMNS = unsafeCSS(`(min-width: ${String(TWO_COLUMNS_PX)}px)`);
+export const ONE_COLUMN = unsafeCSS(`(max-width: ${String(TWO_COLUMNS_PX - 1)}px)`);
 
 /**
  * The variables of the two-column layout on `selector`: `--head`, `--deck`,
@@ -52,6 +71,12 @@ export function layoutVars(selector: string, deck = DECK_PX, shortDeck = SHORT_D
       --deck: ${px(deck)};
       --cap: max(200px, calc(100vh - ${fixed} - var(--head) - var(--deck)));
       --col: clamp(${px(EVENTS_MIN_PX)}, calc(100cqw - var(--cap) * 16 / 9 - 48px), ${px(EVENTS_MAX_PX)});
+    }
+    /* Two columns, not yet wide (900 to 1039): a narrower events column, so the picture leads. */
+    @container (max-width: ${px(WIDE_PX - 1)}) {
+      ${at} {
+        --col: clamp(${px(EVENTS_NARROW_MIN_PX)}, calc(100cqw - var(--cap) * 16 / 9 - 48px), ${px(EVENTS_NARROW_MAX_PX)});
+      }
     }
     @supports (height: 100dvh) {
       ${at} {

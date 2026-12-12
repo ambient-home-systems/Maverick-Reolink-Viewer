@@ -1,14 +1,14 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
 import { $ as i, Ct as a, I as o, It as s, N as c, Ot as l, P as u, St as d, g as f, h as p, p as m, xt as h } from "./live-CR8R1uqx.js";
-import { a as g, o as _ } from "./home-BhVWRlcy.js";
-import { a as v, n as y, r as b, t as x } from "./day-control-DciHqALC.js";
-import { t as S } from "./explain-i4w8p-Cy.js";
-import { a as C, i as w, r as T, s as E } from "./playback-view-CzSqFStz.js";
+import { a as g, c as _, s as v } from "./home-DeeS5dOd.js";
+import { a as y, n as b, r as x, t as S } from "./day-control-CRui9CkZ.js";
+import { t as C } from "./explain-MviQppAl.js";
+import { a as w, c as T, i as E, l as D, r as O } from "./playback-view-DuchPI8K.js";
 //#region src/components/event-pictures.ts
-var D = 5e3, O = 15, k = 5, A = 1e3, j = 10, M = 186, N = 126;
+var k = 5e3, A = 15, j = 5, M = 1e3, N = 10;
 function P(e) {
-	let t = Math.floor(Math.max(0, e.end - e.start) / D) + 1;
-	return Array.from({ length: Math.min(15, t) }, (t, n) => e.start + n * D);
+	let t = Math.floor(Math.max(0, e.end - e.start) / k) + 1;
+	return Array.from({ length: Math.min(15, t) }, (t, n) => e.start + n * k);
 }
 function F(e, t) {
 	if (!e.length) return;
@@ -47,12 +47,12 @@ var I = class extends t {
 	_thumbsAsked = /* @__PURE__ */ new Set();
 	_timer;
 	_unfollow;
-	_panel = new x();
+	_panel = new S();
 	constructor() {
 		super(), this.deviceId = "", this.cameraName = "", this._urls = [], this._index = 0, this._picture = "loading", this._playing = !1, this._thumbs = /* @__PURE__ */ new Map(), this._calendarOpen = !1, this._monthDays = /* @__PURE__ */ new Set(), this._monthLoading = !1;
 	}
 	connectedCallback() {
-		super.connectedCallback(), this._unfollow = T(this);
+		super.connectedCallback(), this._unfollow = O(this);
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), this._unfollow?.(), this._unfollow = void 0, this._panel.stop(), this._stop();
@@ -112,7 +112,7 @@ var I = class extends t {
 		let r = this._thumbsAsked;
 		n.forEach((e) => r.add(e));
 		try {
-			let { urls: e } = await h(t, this.deviceId, n, j);
+			let { urls: e } = await h(t, this.deviceId, n, N);
 			if (r !== this._thumbsAsked) return;
 			let i = new Map(this._thumbs);
 			e.forEach((e, t) => i.set(n[t] ?? e.time, e.url)), this._thumbs = i;
@@ -126,7 +126,7 @@ var I = class extends t {
 		let n = ++this._picturesSeq;
 		this._stop(), this._selected = e.start, this._urls = [], this._index = 0, this._picture = "loading";
 		try {
-			let { urls: r } = await h(t, this.deviceId, P(e), k);
+			let { urls: r } = await h(t, this.deviceId, P(e), j);
 			if (n !== this._picturesSeq) return;
 			this._urls = r.map((e) => e.url), this._preload(1);
 		} catch {
@@ -153,7 +153,7 @@ var I = class extends t {
 	_togglePlay() {
 		this._playing ? this._stop() : (this._index >= this._urls.length - 1 && this._show(0), this._playing = !0, this._timer = setInterval(() => {
 			this._index >= this._urls.length - 1 ? this._stop() : this._show(this._index + 1);
-		}, A));
+		}, M));
 	}
 	_stop() {
 		clearInterval(this._timer), this._timer = void 0, this._playing = !1;
@@ -177,15 +177,10 @@ var I = class extends t {
 		return e`<div class="page">
       <div class="board-head"><slot name="picker"></slot></div>
       <div class="picture">${this._renderBoard(a, i)}</div>
+      <div class="side">
       <div class="deck">
-        ${this._error ? e`<div class="banner error problem" role="alert">
-              Could not load this day's events: ${this._error}.
-              <button class="text retry" @click=${() => {
-			this._date && this._load(this._date, this.at);
-		}}>Try again</button>
-            </div>` : r}
         <div class="dayline">
-          ${y({
+          ${b({
 			date: t,
 			today: this._today,
 			open: this._calendarOpen,
@@ -209,7 +204,7 @@ var I = class extends t {
 			}}
                 ></rv-calendar>` : void 0
 		})}
-          <span class="clock">${a ? f(a.start + this._index * D, this._zone, !0) : "--:--:--"}</span>
+          <span class="clock">${a ? f(a.start + this._index * k, this._zone, !0) : "--:--:--"}</span>
         </div>
         ${this._renderSteps(a)}
         <div class="note">
@@ -220,12 +215,19 @@ var I = class extends t {
           </p>
         </div>
       </div>
+      <div class="column">
+      <div class="notices">${this._error ? e`<div class="banner error problem" role="alert">
+            Could not load this day's events: ${this._error}.
+            <button class="text retry" @click=${() => {
+			this._date && this._load(this._date, this.at);
+		}}>Try again</button>
+          </div>` : r}</div>
       <section class="events" aria-labelledby="events-day">
         <div class="events-head">
-          <h2 id="events-day">${v(t, this._today)}</h2>
+          <h2 id="events-day">${y(t, this._today)}</h2>
           ${n ? e`<span class="muted">${n.events.length} ${n.events.length === 1 ? "event" : "events"}</span>` : r}
         </div>
-        <div class="list" @scroll=${E}>
+        <div class="list" @scroll=${T}>
           ${n ? e`<rv-event-list
                 .events=${n.events}
                 .thumbs=${this._thumbs}
@@ -233,17 +235,19 @@ var I = class extends t {
                 .timeZone=${this._zone}
                 .now=${t === this._today ? n.now : void 0}
                 @rv-pick=${(e) => {
-			this._picked(e.detail.event);
+			this._picked(e.detail.event), D(this.renderRoot);
 		}}
                 @rv-thumbs-needed=${(e) => void this._loadThumbs(e.detail.times)}
-              ></rv-event-list>` : i ? w() : r}
+              ></rv-event-list>` : i ? E() : r}
         </div>
       </section>
+      </div>
+      </div>
     </div>`;
 	}
 	_boardMessage(e, t) {
 		if (t) return { text: "Looking for events…" };
-		if (!this._day) return S();
+		if (!this._day) return C();
 		if (!this._day.events.length) return { text: "No events on this day." };
 		if (e) {
 			if (this._picture === "loading") return { text: "Asking the camera for the picture…" };
@@ -251,7 +255,7 @@ var I = class extends t {
 		}
 	}
 	_renderBoard(t, n) {
-		let i = t ? this._urls[this._index] : void 0, a = t ? this._urls.length : 0, o = t ? g(t.types) : "", s = t ? t.start + this._index * D : 0, c = this._boardMessage(t, n), l = !i || this._picture !== "shown", u = this.ratio ?? this._natural ?? 16 / 9;
+		let i = t ? this._urls[this._index] : void 0, a = t ? this._urls.length : 0, o = t ? v(t.types) : "", s = t ? t.start + this._index * k : 0, c = this._boardMessage(t, n), l = !i || this._picture !== "shown", u = this.ratio ?? this._natural ?? 16 / 9;
 		return e`<figure
       class="frame ${l ? "bare" : ""}"
       style=${`--ratio: ${String(u)}`}
@@ -294,17 +298,17 @@ var I = class extends t {
 	}
 	static styles = [
 		o,
-		b,
+		x,
 		c,
 		u,
-		C(M, N),
+		w(),
 		n`
       /* The board: as the player's, a picture in place of the video, in the camera's shape. */
       .frame {
         position: relative;
         width: 100%;
         aspect-ratio: var(--ratio, 16 / 9);
-        margin: 0;
+        margin: 0 auto;
         background: var(--rv-board);
         color: var(--rv-on-board);
         overflow: hidden;
@@ -322,17 +326,22 @@ var I = class extends t {
       .message {
         display: none;
       }
+      /* As the player's: centred by its margins, on whole pixels. */
       .message.on {
         position: absolute;
-        left: 50%;
-        top: 50%;
+        inset: 0;
+        margin: auto;
         z-index: 2;
-        transform: translate(-50%, -50%);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
         width: max-content;
+        height: max-content;
         max-width: calc(100% - 40px);
         padding: 8px 14px;
         background: var(--rv-board);
         text-align: center;
+        pointer-events: none;
       }
       .message .what {
         font-family: var(--rv-font-cond);
@@ -424,9 +433,20 @@ var I = class extends t {
       .note {
         max-width: 64ch;
       }
+      /* No picture: the frame's edge, a hairline on the ink (its number is not adrift). */
+      .frame.bare {
+        box-shadow: inset 0 0 0 1px var(--rv-board-rule);
+      }
+      /* Two columns: the deck as tall as the recordings' (layout.ts), so the page is the same. */
+      @container ${g} {
+        .deck {
+          box-sizing: border-box;
+          min-height: var(--deck);
+        }
+      }
       /* A short window, two columns: the day, the steps and the clock one row (layout.ts). */
       @media (max-height: 760px) {
-        @container (min-width: 1040px) {
+        @container ${g} {
           .deck {
             display: grid;
             grid-template-columns: auto minmax(0, 1fr) auto;
@@ -492,4 +512,4 @@ var I = class extends t {
 };
 customElements.get("rv-event-pictures") || customElements.define("rv-event-pictures", I);
 //#endregion
-export { O as MAX_PICTURES, D as PICTURE_STEP_MS, A as PLAY_STEP_MS, I as RvEventPictures, F as eventAt, P as pictureTimes };
+export { A as MAX_PICTURES, k as PICTURE_STEP_MS, M as PLAY_STEP_MS, I as RvEventPictures, F as eventAt, P as pictureTimes };

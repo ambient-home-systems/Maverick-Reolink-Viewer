@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
+import { LitElement, css, html, nothing, unsafeCSS, type PropertyValues, type TemplateResult } from "lit";
 
 import {
   fetchCacheStatus,
@@ -102,10 +102,15 @@ import type {
 } from "../types";
 import { LIVE_REPORT_PREFIX, wsUrl } from "../live/check-util";
 import { CalendarPanel, dayControl, dayControlStyles, dayLabel, dayTitle } from "./day-control";
-import { followWindow, placeholderRows, playbackFrameStyles, scrolledUnder } from "../playback/frame";
+import { followWindow, placeholderRows, playbackFrameStyles, scrolledUnder, scrollIntoRow, showPicture } from "../playback/frame";
+import { TWO_COLUMNS } from "../playback/layout";
 import "./findings";
 import { DAY_EVENT, toast } from "./navigation";
 import { eventLabel, formatLength, pictogram } from "./timetable";
+
+/** The short window's transport at its narrowest: Previous 40, Play 56, Next
+ * 40, the speed, the quality and More 40 each, 8 px between. */
+const SHORT_TRANSPORT_PX = 40 + 56 + 40 + 3 * 40 + 5 * 8;
 
 /** The arrow keys move the play point this far. */
 export const SHORTCUT_STEP_MS = 10_000;
@@ -252,6 +257,7 @@ export class RvPlayback extends LitElement {
     _calendarOpen: { state: true },
     _pending: { state: true },
     _more: { state: true },
+    _debugOpen: { state: true },
     number: { attribute: false },
   };
 
@@ -325,6 +331,8 @@ export class RvPlayback extends LitElement {
   declare _pending: boolean;
   /** The narrow transport's "More" is open. */
   declare _more: boolean;
+  /** The administrator's details and playback check are open. */
+  declare _debugOpen: boolean;
   /** The camera's number on the board (over the picture). */
   declare number: number | undefined;
   /** The camera's picture shape, as the Live board knows it (the frame takes it). */
@@ -391,6 +399,7 @@ export class RvPlayback extends LitElement {
     this._calendarOpen = false;
     this._pending = false;
     this._more = false;
+    this._debugOpen = false;
     const now = new Date();
     this._month = { year: now.getFullYear(), month: now.getMonth() + 1 };
     this._monthDays = new Set();
@@ -419,6 +428,21 @@ export class RvPlayback extends LitElement {
 
   private get _player(): RvPlayer | null {
     return this.renderRoot.querySelector("rv-player");
+  }
+
+  /**
+   * While the picture fills the screen, the page behind it is inert: Tab stays
+   * in the picture (a browser's full screen does not keep it there), and what
+   * is hidden is not read out. Set here, not rendered, so it is lifted at once,
+   * before the keyboard goes back to where it was.
+   */
+  private _behindFull(full: boolean): void {
+    for (const el of this.renderRoot.querySelectorAll(".page > :not(.picture)")) el.toggleAttribute("inert", full);
+  }
+
+  /** The picture fills the screen (the cameras' numbers wait until it does not). */
+  get fullScreen(): boolean {
+    return this._player?.full === true;
   }
 
   private get _timeline(): RvTimeline | null {
@@ -1603,7 +1627,30 @@ export class RvPlayback extends LitElement {
     </div>`;
   }
 
-  /** The timeline and the transport; while a day is read, its empty lanes and the transport at rest. */
+  /**
+   * The page's notices (said once): the storage warning first, then why a
+   * day could not be read or a recording would not start.
+   */
+  private _renderNotices(reading: boolean): TemplateResult {
+    return html`${this._renderStorage()}${this._error && !reading
+      ? problem(
+          explainRecordings(this._error, { name: this.cameraName || "This camera", offline: this.offline }),
+          `Could not load recordings: ${this._error}`,
+          {
+            help: "recordings",
+            action: html`<button class="text retry" @click=${() => void this._loadDay(this._date)}>Try again</button>`,
+          },
+        )
+      : nothing}${this._playFailure
+      ? problem(explainPlayback(this._playFailure), `Playback failed: ${this._playFailure}`, { help: "recordings" })
+      : nothing}`;
+  }
+
+  /**
+   * The timeline and the transport; while a day is read, or when it could
+   * not be, its empty lanes and the transport at rest (the deck keeps its
+   * height whatever it shows).
+   */
   private _renderStrip(day: TimelineDay | undefined, reading: boolean): TemplateResult {
     const zone = this._zone;
     return html`<div class="timeline-wrap">
@@ -2033,8 +2080,9 @@ export class RvPlayback extends LitElement {
       role="group"
       aria-label="What was detected"
       @focusin=${(e: FocusEvent) => {
-        // A chip scrolled out of the row's view comes into it.
-        (e.target as HTMLElement).scrollIntoView({ block: "nearest", inline: "nearest" });
+        // A chip scrolled out of the row's view comes into it, its ring whole and clear of the fade.
+        const row = e.currentTarget as HTMLElement;
+        if (row.scrollWidth > row.clientWidth) scrollIntoRow(row, e.target as HTMLElement, 4, FADE_PX);
       }}
       @scroll=${(e: Event) => {
         fadeCut(e.currentTarget as HTMLElement);
@@ -2068,11 +2116,6 @@ export class RvPlayback extends LitElement {
             Hide motion only <span class="count">${motion}</span>
           </button>`
         : nothing}
-      ${this._only.size || hiding
-        ? html`<button class="text clear" @click=${() => {
-            this._setFilters(new Set(), false);
-          }}>Show every event</button>`
-        : nothing}
     </div>`;
   }
 
@@ -2090,13 +2133,7 @@ export class RvPlayback extends LitElement {
     const m = this._metrics;
     const ms = (v: number | undefined) => (v === undefined ? "–" : `${Math.round(v)} ms`);
     const server = m.timelineServer;
-    return html`<details
-      class="debug"
-      @toggle=${(e: Event) => {
-        if ((e.currentTarget as HTMLDetailsElement).open) void this._loadCheck().catch(() => undefined);
-      }}
-    >
-      <summary class="small">Details and playback check${icon("chevronDown")}</summary>
+    return html`<div class="debug">
       ${this._renderCheck()}
       <details class="tech">
         <summary class="small">Technical details${icon("chevronDown")}</summary>
@@ -2164,7 +2201,7 @@ export class RvPlayback extends LitElement {
         </dd>
         </dl>
       </details>
-    </details>`;
+    </div>`;
   }
 
   protected override render(): TemplateResult {
@@ -2176,21 +2213,8 @@ export class RvPlayback extends LitElement {
     return html`<div class="page">
       <div class="board-head"><slot name="picker"></slot></div>
       <div class="picture">${this._renderPlayer(day, reading)}</div>
+      <div class="side">
       <div class="deck">
-        ${this._renderStorage()}
-        ${this._error && !reading
-          ? problem(
-              explainRecordings(this._error, { name: this.cameraName || "This camera", offline: this.offline }),
-              `Could not load recordings: ${this._error}`,
-              {
-                help: "recordings",
-                action: html`<button class="text retry" @click=${() => void this._loadDay(this._date)}>Try again</button>`,
-              },
-            )
-          : nothing}
-        ${this._playFailure
-          ? problem(explainPlayback(this._playFailure), `Playback failed: ${this._playFailure}`, { help: "recordings" })
-          : nothing}
         <div class="dayline">
           ${dayControl({
             date: this._date,
@@ -2204,11 +2228,13 @@ export class RvPlayback extends LitElement {
             },
             panel: this._renderCalendar(),
           })}
-          ${day || reading ? this._renderZoom() : nothing}
+          ${this._renderZoom()}
           ${clockFace(this._cursor !== undefined ? formatClock(this._cursor, zone, true) : "--:--:--")}
         </div>
-        ${day || reading ? this._renderStrip(day, reading) : nothing}
+        ${this._renderStrip(day, reading || !day)}
       </div>
+      <div class="column">
+      <div class="notices">${this._renderNotices(reading)}</div>
       <section class="events" aria-labelledby="events-day">
         <div class="events-head">
           <h2 id="events-day">${dayTitle(this._date, this._today)}</h2>
@@ -2217,6 +2243,11 @@ export class RvPlayback extends LitElement {
                 ${this._events.length < day.events.length ? `${String(this._events.length)} of ` : ""}${day.events.length}
                 ${day.events.length === 1 ? "event" : "events"}
               </span>`
+            : nothing}
+          ${day && (this._only.size || (this._hideMotion && !this._only.has("MOTION")))
+            ? html`<button class="text clear" @click=${() => {
+                this._setFilters(new Set(), false);
+              }}>Show every event</button>`
             : nothing}
         </div>
         ${day ? this._renderFilters() : nothing}
@@ -2245,12 +2276,26 @@ export class RvPlayback extends LitElement {
                   this._cursor = e.detail.event.start;
                   if (this._day) this._view = centreOn(this._view, e.detail.event.start, this._day);
                   void this.playAt(e.detail.event.start);
+                  showPicture(this.renderRoot);
                 }}
                 @rv-thumbs-needed=${(e: CustomEvent<{ times: number[] }>) => void this._loadThumbs(e.detail.times)}
               ></rv-event-list>`}
+          ${admin
+            ? html`<button
+                class="text debug-toggle"
+                aria-expanded=${this._debugOpen ? "true" : "false"}
+                aria-controls="debug"
+                @click=${() => {
+                  this._debugOpen = !this._debugOpen;
+                  if (this._debugOpen) void this._loadCheck().catch(() => undefined);
+                }}
+              >Details and playback check${icon("chevronDown")}</button>`
+            : nothing}
         </div>
       </section>
-      ${admin ? html`<div class="foot">${this._renderDebug()}</div>` : nothing}
+      </div>
+      ${admin ? html`<div class="foot" id="debug" ?hidden=${!this._debugOpen}>${this._renderDebug()}</div>` : nothing}
+      </div>
     </div>`;
   }
 
@@ -2301,6 +2346,9 @@ export class RvPlayback extends LitElement {
       }}
       @rv-paused=${() => {
         this.requestUpdate(); // the transport's Play says it
+      }}
+      @rv-full=${(e: CustomEvent<{ full: boolean }>) => {
+        this._behindFull(e.detail.full);
       }}
       @rv-first-frame=${(e: CustomEvent<FirstFrameDetail>) => {
         this._pending = false;
@@ -2420,17 +2468,23 @@ export class RvPlayback extends LitElement {
         }
       }
       /* A short window, two columns: the timeline compact on top, then one row
-         of the day, the transport, the zoom and the clock (layout.ts). */
-      @media (max-height: 760px) {
-        @container (min-width: 1040px) {
+         of the day, the transport, the zoom and the clock (layout.ts), all
+         compact: 8 px gaps, the speed and the quality squares together, the clock at
+         22 px, the zoom without its span (the strip's hours say it) and its
+         buttons 36 wide, the day's button tighter. 640 px in all; where even
+         that does not fit, the clock (and the zoom) wrap to a row of
+         their own at the right rather than cover the transport. */
+      @media (min-height: 481px) and (max-height: 760px) {
+        @container rv-page ${TWO_COLUMNS} {
           .deck {
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr) auto auto;
-            gap: 8px 14px;
+            flex-flow: row wrap;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
             padding: 8px 24px 14px;
           }
           .deck > * {
-            grid-column: 1 / -1;
+            flex: 0 0 100%;
           }
           .dayline {
             display: contents;
@@ -2440,21 +2494,56 @@ export class RvPlayback extends LitElement {
             --rv-strip-short: 1;
           }
           .day-nav {
-            grid-column: 1;
+            flex: none;
             order: 2;
           }
+          /* The transport's own row at its narrowest: Previous, Play, Next,
+             the speed, the quality, More (its container has no width of its own). */
           .deck > .transport {
-            grid-column: 2;
+            flex: 1 0 ${unsafeCSS(SHORT_TRANSPORT_PX)}px;
             order: 2;
+          }
+          .deck .toolbar {
+            gap: 8px;
+          }
+          /* Not a small phone's tighter transport (its query asks the same width). */
+          .deck .toolbar .group {
+            gap: 8px;
+          }
+          .deck .toolbar button.play {
+            width: 56px;
+          }
+          /* Where the speed is a square, the quality is one too. */
+          @container transport (max-width: 640px) {
+            .toolbar .quality {
+              display: none;
+            }
+            .toolbar .quality-cycle {
+              display: grid;
+              font-family: var(--rv-font-cond);
+              font-size: 16px;
+              font-weight: 600;
+            }
           }
           .dayline .zoom {
-            grid-column: 3;
+            flex: none;
             order: 3;
+            margin-left: 0;
+          }
+          .dayline .zoom .span {
+            display: none;
+          }
+          .dayline .zoom button {
+            width: 36px;
+          }
+          .day-nav .pick {
+            padding: 0 4px 0 8px;
           }
           .dayline .clock {
-            grid-column: 4;
+            flex: none;
             order: 3;
-            align-self: center;
+            margin-left: 0;
+            font-size: 22px;
           }
         }
       }
@@ -2532,10 +2621,12 @@ export class RvPlayback extends LitElement {
         gap: 14px;
         height: 40px;
       }
+      /* 40 px; a finger's 44 in a narrow container (set on the toolbar below:
+         its own buttons would ask the transport's width, not the page's). */
       .toolbar button,
       .toolbar .action {
         min-height: 0;
-        height: 40px;
+        height: var(--rv-transport-h, 40px);
         box-sizing: border-box;
       }
       .toolbar .group {
@@ -2544,7 +2635,7 @@ export class RvPlayback extends LitElement {
         gap: 8px;
       }
       .square {
-        width: 40px;
+        width: var(--rv-transport-h, 40px);
         padding: 0;
         display: grid;
         place-items: center;
@@ -2676,16 +2767,12 @@ export class RvPlayback extends LitElement {
           display: none;
         }
       }
-      /* A phone (and a narrow panel): the speeds one square that cycles, the
-         actions behind "More". 640: the full row needs about 630 px. */
+      /* A phone (and a narrow panel or a short window): the speeds one square
+         that cycles, the actions behind "More". 640: the full row needs about
+         630 px. The squares are bare, as Previous and Next are: only Play is
+         filled, only the day button outlined. Their height is the row's (40
+         px; 44 in a narrow container). */
       @container transport (max-width: 640px) {
-        .toolbar button,
-        .toolbar .action {
-          height: 44px;
-        }
-        .square {
-          width: 44px;
-        }
         .speed {
           display: none;
         }
@@ -2725,7 +2812,38 @@ export class RvPlayback extends LitElement {
         .speed-cycle,
         .more,
         .quality-cycle {
-          flex: 0 0 44px;
+          flex: none;
+        }
+      }
+      .toolbar .speed-cycle,
+      .toolbar .quality-cycle,
+      .toolbar .more {
+        border-color: transparent;
+        background: transparent;
+      }
+      .toolbar .more[aria-expanded="true"],
+      .toolbar .speed-cycle:active:not(:disabled),
+      .toolbar .quality-cycle:active:not(:disabled),
+      .toolbar .more:active {
+        background: var(--rv-ground-2);
+      }
+      @media (hover: hover) {
+        .toolbar .bare:hover:not(:disabled),
+        .toolbar .speed-cycle:hover:not(:disabled),
+        .toolbar .quality-cycle:hover:not(:disabled),
+        .toolbar .more:hover {
+          background: var(--rv-ground-2);
+        }
+      }
+      /* Two columns: the deck sits at the window's foot, so "More" opens
+         upward, over the picture (as the calendar does); one column, and a
+         phone held sideways, downward. Opening it never grows the page. */
+      @media (min-height: 481px) {
+        @container rv-page ${TWO_COLUMNS} {
+          .toolbar .secondary {
+            top: auto;
+            bottom: calc(100% + 4px);
+          }
         }
       }
       /* A small phone (360, 375): tighter gaps, and Play as square as the rest. */
@@ -2765,13 +2883,37 @@ export class RvPlayback extends LitElement {
       .filters.cut {
         mask-image: linear-gradient(to right, var(--rv-text) calc(100% - 40px), transparent);
       }
-      @container (min-width: 1040px) {
+      /* Room at the row's end, inside the scroller, for the last chip's ring. */
+      .filters::after {
+        content: "";
+        flex: none;
+        width: 10px;
+      }
+      /* In the events column: the chips on a grid, three across where they
+         fit (six make two even rows), filling from the left; the group keeps
+         its name ("What was detected") without the visible label. */
+      @container ${TWO_COLUMNS} {
         .filters {
-          flex-wrap: wrap;
+          display: grid;
+          /* Three across; two where a third would cut the words (a 320 px column). */
+          grid-template-columns: repeat(auto-fill, minmax(max(112px, calc((100% - 16px) / 3)), 1fr));
           overflow-x: visible;
+        }
+        .filters .label {
+          display: none;
+        }
+        .filters .chip {
+          min-width: 0;
+          padding: 0 8px;
+        }
+        .filters .chip.plain {
+          grid-column: span 2;
         }
         .filters.cut {
           mask-image: none;
+        }
+        .filters::after {
+          display: none;
         }
       }
       .filters .label {
@@ -2922,8 +3064,10 @@ export class RvPlayback extends LitElement {
         .deck rv-calendar {
           --rv-calendar-target: 44px;
         }
-        /* The transport itself (its own container cannot ask its own width). */
+        /* The transport (asked on the toolbar: its buttons would ask the
+           transport's own width): every control a finger's size. */
         .deck .toolbar {
+          --rv-transport-h: 44px;
           gap: 8px;
           height: 44px;
         }
@@ -3107,6 +3251,9 @@ const WEEKDAY = new Intl.DateTimeFormat(undefined, { weekday: "long", timeZone: 
 function clockFace(time: string): TemplateResult {
   return html`<span class="clock">${time.slice(0, -3)}<span class="sec">${time.slice(-3)}</span></span>`;
 }
+
+/** How far a cut row's fade reaches in. */
+const FADE_PX = 40;
 
 /** A row that scrolls sideways fades at its end while some of it is past there. */
 export function fadeCut(row: HTMLElement): void {

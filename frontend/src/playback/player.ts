@@ -206,6 +206,9 @@ export class RvPlayer extends LitElement {
     for (const slot of [0, 1] as const) void exitPip(this._video(slot)).catch(() => undefined);
   }
 
+  /** Where the keyboard was before full screen, to go back to after it. */
+  private _focusBefore: HTMLElement | null | undefined;
+
   /** Whether the picture fills the screen. */
   get full(): boolean {
     return this._full;
@@ -219,18 +222,39 @@ export class RvPlayer extends LitElement {
 
   enterFull(): void {
     if (this._full) return;
+    // The keyboard goes to the picture, and back where it was on leaving.
+    this._focusBefore = deepActiveElement();
     this._full = true;
+    this._emit("rv-full", { full: true });
     void enterFullScreen(this, () => this._full).then((how) => {
       if (this._full) this._fullHow = how;
       else exitFullScreen(this, how); // left again before it was done
+    });
+    void this.updateComplete.then(() => {
+      if (this._full) this.renderRoot.querySelector<HTMLElement>(".frame")?.focus({ preventScroll: true });
     });
   }
 
   exitFull(): void {
     if (!this._full) return;
     this._full = false;
+    // Before the keyboard goes back: the page behind is no longer inert.
+    this._emit("rv-full", { full: false });
+    const native = this._fullHow === "native" && document.fullscreenElement !== null;
     exitFullScreen(this, this._fullHow);
     this._fullHow = "none";
+    const before = this._focusBefore;
+    this._focusBefore = undefined;
+    const restore = (): void => {
+      // Unless the keyboard went elsewhere meanwhile (it is still in the picture, or nowhere).
+      const now = deepActiveElement();
+      if (now && now !== document.body && !this.shadowRoot?.contains(now) && now !== this) return;
+      if (before?.isConnected && before !== document.body) before.focus({ preventScroll: true });
+      else (this.shadowRoot?.activeElement as HTMLElement | null)?.blur();
+    };
+    restore();
+    // The browser's full screen gives the focus back to the picture as it ends: again after it.
+    if (native) document.addEventListener("fullscreenchange", restore, { once: true });
   }
 
   /** Sound on or off (a recording starts muted until Sound is pressed). */
@@ -1092,10 +1116,13 @@ export class RvPlayer extends LitElement {
         height: 56px;
         padding: 0;
       }
-      /* No picture: the number alone. */
+      /* No picture: the number alone, in a frame whose edge is a hairline on the ink. */
       .bare .label,
       .bare .buttons {
         display: none;
+      }
+      .frame.bare {
+        box-shadow: inset 0 0 0 1px var(--rv-board-rule);
       }
       /* Full screen: an ink rail at the foot (the page's previous event,
          Play, next event and the time; the camera's name; the buttons at its
@@ -1292,4 +1319,11 @@ declare global {
   interface HTMLElementTagNameMap {
     "rv-player": RvPlayer;
   }
+}
+
+/** The focused element, down through the shadow roots. */
+function deepActiveElement(): HTMLElement | null {
+  let el = document.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  return el instanceof HTMLElement ? el : null;
 }

@@ -80,12 +80,122 @@ const VIEWS = {
   "playback-doorbell": "#playback/cam-door",
   "playback-four-three": "#playback/cam-garage",
   "playback-panorama": "#playback/cam-back",
+  // The pictures of a camera's events, each thing their board can say.
+  "pictures-looking": "&elsewhere=cam-door&slow=day#playback/cam-door",
+  "pictures-no-events": "&elsewhere=cam-door&empty=day#playback/cam-door",
+  "pictures-asking": "&elsewhere=cam-door&slow=pictures#playback/cam-door",
+  "pictures-missing": "&elsewhere=cam-door&fail=pictures#playback/cam-door",
 };
 const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
   phone: { width: 390, height: 844 },
 };
 const MAX_TABS = 160;
+
+// In the page: the focused element, down through the shadow roots, as a path
+// of tag[aria-label]; and an element found through every shadow root.
+const DEEP = `
+  window.__focused = () => {
+    const path = [];
+    for (let el = document.activeElement; el; el = el.shadowRoot?.activeElement)
+      path.push(el.localName + (el.getAttribute?.("aria-label") ? "[" + el.getAttribute("aria-label") + "]" : ""));
+    return path.join(" > ");
+  };
+  window.__find = (selector, root = document) => {
+    const hit = root.querySelector(selector);
+    if (hit) return hit;
+    for (const el of root.querySelectorAll("*")) {
+      const found = el.shadowRoot && window.__find(selector, el.shadowRoot);
+      if (found) return found;
+    }
+    return null;
+  };
+`;
+
+/**
+ * What the keyboard must keep, proved in the browser (a unit test does not
+ * lay out, slot or focus as a browser does). Each returns its failures.
+ */
+const KEYBOARD = {
+  /** After a camera is chosen (a digit, Enter in the picker, a press), the keyboard is on its chip. */
+  "camera chosen": async (page) => {
+    const failures = [];
+    for (const route of ["digit", "enter", "press"]) {
+      await page.goto(`${page.__origin}/index.html?admin=0#playback/cam-fyr`);
+      await page.waitForTimeout(1200);
+      if (route === "digit") await page.keyboard.press("3");
+      if (route === "enter") {
+        await page.evaluate(() => window.__find('[role="radio"][tabindex="0"]').focus());
+        await page.keyboard.press("ArrowRight");
+        await page.keyboard.press("Enter");
+      }
+      if (route === "press") {
+        const r = await page.evaluate(() => window.__find('[role="radio"][aria-checked="false"]').getBoundingClientRect().toJSON());
+        await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+      }
+      await page.waitForTimeout(1200);
+      const focused = await page.evaluate(() => window.__focused());
+      const chosen = await page.evaluate(() => window.__find('[role="radio"][aria-checked="true"]')?.getAttribute("aria-label"));
+      if (!focused.endsWith(`button[${chosen}]`)) failures.push(`${route}: the focus is on ${focused}, not the chosen camera (${chosen})`);
+    }
+    return failures;
+  },
+  /**
+   * F from the timeline, the calendar or the transport: the keyboard goes to
+   * the picture, and back where it was on leaving; a digit does not change
+   * the camera meanwhile.
+   */
+  "full screen": async (page) => {
+    const failures = [];
+    const from = {
+      timeline: () => window.__find("rv-timeline").shadowRoot.querySelector("canvas").focus(),
+      transport: () => window.__find(".toolbar button.play").focus(),
+      calendar: () => window.__find(".day-nav .pick").focus(),
+    };
+    for (const [name, focus] of Object.entries(from)) {
+      await page.goto(`${page.__origin}/index.html?admin=0#playback/cam-fyr`);
+      await page.waitForTimeout(1200);
+      await page.evaluate(focus);
+      const before = await page.evaluate(() => window.__focused());
+      await page.keyboard.press("f");
+      await page.waitForTimeout(400);
+      const inside = await page.evaluate(() => window.__focused());
+      if (!inside.includes("rv-player > div[")) failures.push(`${name}: in full screen the focus is on ${inside}`);
+      await page.keyboard.press("3");
+      await page.waitForTimeout(400);
+      if (!(await page.evaluate(() => location.hash)).endsWith("cam-fyr")) failures.push(`${name}: a digit changed the camera in full screen`);
+      await page.keyboard.press("f");
+      await page.waitForTimeout(400);
+      const after = await page.evaluate(() => window.__focused());
+      if (after !== before) failures.push(`${name}: after full screen the focus is on ${after}, not ${before}`);
+    }
+    return failures;
+  },
+  /** The calendar's panel keeps Tab (both ways) inside it while it is open. */
+  "calendar tab": async (page) => {
+    const failures = [];
+    await page.goto(`${page.__origin}/index.html?admin=0#playback/cam-fyr`);
+    await page.waitForTimeout(1200);
+    await page.evaluate(() => window.__find(".day-nav .pick").focus());
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(400);
+    for (const key of ["Tab", "Tab", "Tab", "Tab", "Shift+Tab", "Shift+Tab", "Shift+Tab", "Shift+Tab", "Shift+Tab"]) {
+      await page.keyboard.press(key);
+      const inside = await page.evaluate(() => {
+        const panel = window.__find(".day-panel");
+        let el = document.activeElement;
+        const path = [el];
+        while (el?.shadowRoot?.activeElement) path.push((el = el.shadowRoot.activeElement));
+        return Boolean(panel) && path.some((n) => panel.contains(n));
+      });
+      if (!inside) {
+        failures.push(`${key} left the open calendar (${await page.evaluate(() => window.__focused())})`);
+        break;
+      }
+    }
+    return failures;
+  },
+};
 
 function serve() {
   const server = http.createServer((req, res) => {
@@ -236,6 +346,21 @@ async function main() {
         }
       }
       console.log(`checked ${name}`);
+    }
+    for (const [name, check] of Object.entries(KEYBOARD)) {
+      if (ONLY && !ONLY.includes("keyboard") && !ONLY.includes(name)) continue;
+      for (const [size, viewport] of Object.entries(VIEWPORTS)) {
+        const page = await browser.newPage({ viewport, timezoneId: ZONE });
+        page.__origin = origin;
+        await page.clock.setFixedTime(new Date(NOW));
+        await page.addInitScript(DEEP);
+        for (const problem of await check(page)) {
+          failures += 1;
+          console.log(`✗ keyboard · ${name} · ${size}: ${problem}`);
+        }
+        await page.close();
+      }
+      console.log(`checked keyboard: ${name}`);
     }
   } finally {
     await browser.close();

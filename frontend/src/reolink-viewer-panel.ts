@@ -25,7 +25,7 @@ import { helpUrl, type HelpTopic } from "./help";
 import { icon } from "./icons";
 import { explainLoad, integrationProblem, versionProblem, type IntegrationProblem } from "./integration";
 import { fullScreenHd, keepsFullScreenTaps, rememberFullScreenHd, setKeepsFullScreenTaps, type Where } from "./network";
-import { layoutVars } from "./playback/layout";
+import { TWO_COLUMNS, layoutVars } from "./playback/layout";
 import { formatClock } from "./playback/time";
 import { rememberTimelineStyle, rememberedTimelineStyle, type TimelineStyle } from "./playback/timeline-style";
 import { helpLink, problem } from "./problem";
@@ -622,6 +622,22 @@ export class ReolinkViewerPanel extends LitElement {
       :host([narrow]) .clock {
         font-size: 24px;
       }
+      /* A phone held sideways: the band one row (the tabs beside the title),
+         not two that would take a quarter of the window's height. */
+      @media (max-height: 480px) and (min-width: 640px) {
+        :host([narrow]) .band {
+          flex-wrap: nowrap;
+          height: 56px;
+        }
+        :host([narrow]) nav {
+          order: 0;
+          width: auto;
+          height: auto;
+        }
+        :host([narrow]) .tab {
+          flex: none;
+        }
+      }
       main {
         flex: 1;
         min-width: 0;
@@ -811,7 +827,7 @@ export class ReolinkViewerPanel extends LitElement {
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
       }
       /* Playback, two columns: at the foot of the events column, never over the deck. */
-      @container panel (min-width: 1040px) {
+      @container panel ${TWO_COLUMNS} {
         .toast.beside {
           left: auto;
           right: calc(var(--col) / 2);

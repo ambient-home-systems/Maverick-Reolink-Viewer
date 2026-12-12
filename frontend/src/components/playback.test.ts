@@ -164,12 +164,28 @@ describe("rv-playback", () => {
     expect(el.renderRoot.textContent).toContain("Details and playback check");
   });
 
+  it("makes the page behind the full-screen picture inert, and lifts it as the picture comes back", async () => {
+    const el = await mount(playbackHass());
+    const player = el.renderRoot.querySelector("rv-player");
+    const full = (on: boolean): void => {
+      player?.dispatchEvent(new CustomEvent("rv-full", { detail: { full: on }, bubbles: true, composed: true }));
+    };
+    full(true);
+    const behind = [...el.renderRoot.querySelectorAll(".page > *")];
+    expect(behind.filter((part) => part.hasAttribute("inert")).map((part) => part.className)).toEqual(behind.filter((part) => !part.classList.contains("picture")).map((part) => part.className));
+    expect(el.renderRoot.querySelector(".picture")?.hasAttribute("inert")).toBe(false);
+    // At once, not at the next render: the keyboard goes back to the deck straight after.
+    full(false);
+    expect(el.renderRoot.querySelectorAll(".page [inert]:not(.transport)")).toHaveLength(0);
+  });
+
   it("shows Details and the playback check to administrators only", async () => {
     const hass = playbackHass();
     hass.user = { is_admin: false };
     const el = await mount(hass);
     expect(el.renderRoot.textContent).not.toContain("Details and playback check");
-    expect(el.renderRoot.querySelector("details.debug")).toBeNull();
+    expect(el.renderRoot.querySelector(".debug-toggle")).toBeNull();
+    expect(el.renderRoot.querySelector(".foot")).toBeNull();
   });
 
   it("in HD, keeps the timeline's recordings though HD copies start apart from them", async () => {
@@ -292,8 +308,9 @@ describe("rv-playback", () => {
         ],
       });
     }
+    // The filters, and "Show every event" in the events head.
     const chip = (el: RvPlayback, text: string) =>
-      [...el.renderRoot.querySelectorAll<HTMLButtonElement>(".filters button")].find((b) =>
+      [...el.renderRoot.querySelectorAll<HTMLButtonElement>(".filters button, .events-head button")].find((b) =>
         b.textContent.replace(/\s+/g, " ").includes(text),
       );
     const heading = (el: RvPlayback) =>
@@ -762,8 +779,8 @@ describe("rv-playback", () => {
     expect(banner?.querySelector("strong")?.textContent).toBe("This browser cannot play this recording.");
     expect(banner?.textContent).toContain("Try Chrome or Safari, or play it in SD.");
     expect(banner?.querySelector("details")?.textContent).toContain("Playback failed: no supported streams");
-    // Said once at the top of the deck; the board's short title; no toast over the controls.
-    expect(el.renderRoot.querySelector(".deck > .problem")).toBe(banner);
+    // Said once in the notices (first in the deck, or at the head of the events column); the board's short title; no toast over the controls.
+    expect(el.renderRoot.querySelector(".notices > .problem")).toBe(banner);
     expect(el.renderRoot.querySelector("rv-player")?.message?.text).toBe("Could not start this recording");
     expect(toasts).toEqual([]);
     await el.playAt(T0 + 61 * MIN);
@@ -799,7 +816,7 @@ describe("rv-playback", () => {
     expect(el.renderRoot.querySelector(".placeholder")).toBeNull();
   });
 
-  it("puts a day it could not read at the top, with Try again, and no dead strip", async () => {
+  it("puts a day it could not read in the notices, with Try again, its strip at rest", async () => {
     const hass = playbackHass();
     const answer = hass.callWS.bind(hass);
     let failing = true;
@@ -811,21 +828,23 @@ describe("rv-playback", () => {
       return answer<T>(message);
     };
     const el = await mount(hass);
-    const deck = el.renderRoot.querySelector(".deck");
-    expect(deck?.firstElementChild?.classList.contains("problem")).toBe(true);
-    expect(el.renderRoot.querySelector("rv-timeline")).toBeNull();
-    expect(el.renderRoot.querySelector(".toolbar")).toBeNull();
+    const notices = el.renderRoot.querySelector(".notices");
+    expect(notices?.firstElementChild?.classList.contains("problem")).toBe(true);
+    expect(el.renderRoot.querySelector(".deck .problem")).toBeNull();
+    // The deck keeps its height: its strip empty, its transport at rest.
+    expect(el.renderRoot.querySelector("rv-timeline")?.day).toBeUndefined();
+    expect(el.renderRoot.querySelector<HTMLElement>(".transport.resting")?.inert).toBe(true);
     // Why is the banner's; the board's short title.
     expect(el.renderRoot.querySelector("rv-player")?.message).toEqual({ text: "Could not read this day" });
     failing = false;
-    const again = [...(deck?.querySelectorAll<HTMLButtonElement>(".problem button") ?? [])].find(
+    const again = [...(notices?.querySelectorAll<HTMLButtonElement>(".problem button") ?? [])].find(
       (b) => b.textContent.trim() === "Try again",
     );
     again?.click();
     for (let i = 0; i < 4; i += 1) await flush();
     await el.updateComplete;
     expect(el.renderRoot.querySelector(".problem")).toBeNull();
-    expect(el.renderRoot.querySelector("rv-timeline")).not.toBeNull();
+    expect(el.renderRoot.querySelector("rv-timeline")?.day).toBeDefined();
   });
 
   it("says a day with nothing recorded on the board, and in the list", async () => {
@@ -1092,10 +1111,15 @@ describe("rv-playback", () => {
     // The check itself is loaded the first time it is opened.
     expect(named("Run playback check")).toBeUndefined();
     expect(el.renderRoot.querySelector(".check [role=status]")?.textContent).toBe("Loading…");
-    const details = el.renderRoot.querySelector<HTMLDetailsElement>("details.debug");
-    if (!details) throw new Error("no details");
-    details.open = true;
-    details.dispatchEvent(new Event("toggle"));
+    // A quiet link after the last event opens it (under the deck, or at the page's end).
+    const toggle = el.renderRoot.querySelector<HTMLButtonElement>(".list .debug-toggle");
+    if (!toggle) throw new Error("no toggle");
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(el.renderRoot.querySelector<HTMLElement>("#debug")?.hidden).toBe(true);
+    toggle.click();
+    await el.updateComplete;
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(el.renderRoot.querySelector<HTMLElement>("#debug")?.hidden).toBe(false);
     await vi.waitFor(() => {
       expect(named("Run playback check")).toBeDefined();
     });
@@ -1153,7 +1177,8 @@ describe("rv-playback", () => {
     expect(banner?.querySelector("a.help-link")?.getAttribute("href")).toMatch(/troubleshooting\.md#recordings-and-events$/);
     // Not "no events": none could be read; the banner says so, once (the list nothing).
     expect(el.renderRoot.querySelector("rv-event-list")).toBeNull();
-    expect(el.renderRoot.querySelector(".events .list")?.textContent.trim()).toBe("");
+    expect(el.renderRoot.querySelector(".events .list .placeholder")).toBeNull();
+    expect(el.renderRoot.querySelector(".events .list")?.textContent.trim()).toBe("Details and playback check");
     expect(el.renderRoot.querySelectorAll(".problem")).toHaveLength(1);
   });
 

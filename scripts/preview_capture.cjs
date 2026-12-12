@@ -20,7 +20,9 @@
 // playback-short (a short laptop window, 1366×650), playback-landscape (a phone
 // held sideways, 844×390), playback-full (full screen, with its rail),
 // playback-calendar (the day button's calendar open), playback-doorbell,
-// playback-four-three and playback-panorama (the frame in each camera's shape).
+// playback-four-three and playback-panorama (the frame in each camera's shape),
+// pictures-looking, pictures-no-events, pictures-asking and pictures-missing
+// (what the board of a camera's event pictures says).
 // `errors` takes every error state instead (ERRORS below). `guide` takes the
 // user docs' pictures (GUIDE below): light, as JPEGs, each at its own size.
 // The pictures and the recording are synthetic (frontend/preview/make-media.sh).
@@ -63,6 +65,11 @@ const VIEWS = {
   "playback-doorbell": { hash: "#playback/cam-door", then: "pick" },
   "playback-four-three": "#playback/cam-garage",
   "playback-panorama": "#playback/cam-back",
+  // The pictures of a camera's events, each thing their board can say.
+  "pictures-looking": "&elsewhere=cam-door&slow=day#playback/cam-door",
+  "pictures-no-events": "&elsewhere=cam-door&empty=day#playback/cam-door",
+  "pictures-asking": "&elsewhere=cam-door&slow=pictures#playback/cam-door",
+  "pictures-missing": "&elsewhere=cam-door&fail=pictures#playback/cam-door",
 };
 // Every error state the panel has (Phase 4 step 4), as the preview shows them.
 const ERRORS = {

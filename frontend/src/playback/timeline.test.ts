@@ -255,6 +255,15 @@ describe("rv-timeline", () => {
     expect(scrubs.at(-1)?.time).toBe(T0);
     key("ArrowLeft"); // not before the day
     expect(scrubs.at(-1)?.time).toBe(T0);
+    // Today, at now: neither an arrow nor a page goes past it.
+    key("End");
+    key("ArrowRight");
+    expect(scrubs.at(-1)?.time).toBe(T0 + 12 * HOUR);
+    key("ArrowUp");
+    expect(scrubs.at(-1)?.time).toBe(T0 + 12 * HOUR);
+    key("PageUp");
+    expect(scrubs.at(-1)?.time).toBe(T0 + 12 * HOUR);
+    key("Home");
     // Enter plays at once.
     key("Enter");
     expect(seeks.at(-1)).toEqual({ time: T0 });

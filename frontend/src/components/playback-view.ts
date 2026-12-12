@@ -17,7 +17,7 @@ import {
   type PlaybackShown,
 } from "../playback/source";
 import { focusKeeps } from "../keys";
-import { playbackFrameStyles } from "../playback/frame";
+import { playbackFrameStyles, scrollIntoRow } from "../playback/frame";
 import { layoutVars } from "../playback/layout";
 import { statesChanged } from "../render-filter";
 import { boardNumberStyles, sharedStyles } from "../styles";
@@ -101,6 +101,8 @@ export class RvPlaybackView extends LitElement {
   /** 1 to 9 choose the camera with that number on the board, wherever the focus is while the tab shows. */
   private readonly _onDigit = (e: KeyboardEvent): void => {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key) || focusKeeps(e)) return;
+    // Full screen is one camera's: a number does not leave it for another.
+    if (this.renderRoot.querySelector("rv-playback")?.fullScreen) return;
     const camera = this.pickerCameras.find((c) => c.number === Number(e.key));
     if (!camera) return;
     e.preventDefault();
@@ -187,9 +189,10 @@ export class RvPlaybackView extends LitElement {
     if (this._focusChosen && chosen) {
       // A camera chosen (a press, a digit, Enter): the keyboard on it, not on the page's body.
       this._focusChosen = false;
-      chosen.focus({ preventScroll: true });
+      this._focusChip(chosen);
     } else if (this._pickerFocused && !picker.contains((this.renderRoot as ShadowRoot).activeElement)) {
-      picker.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true });
+      const stop = picker.querySelector<HTMLElement>('[tabindex="0"]');
+      if (stop) this._focusChip(stop);
     }
     fitPicker(picker);
     if (picker !== this._picker) {
@@ -206,6 +209,28 @@ export class RvPlaybackView extends LitElement {
         picker.scrollLeft = chosen.offsetLeft - (picker.clientWidth - chosen.offsetWidth) / 2;
       }
     }
+  }
+
+  /**
+   * Put the keyboard on a chip of the picker. Slotted into a page that has
+   * not drawn its slot yet (a new camera's page, its first render to come,
+   * or its file still loading), the chip has no box and takes no focus: then
+   * once the page has drawn it, unless the keyboard went somewhere meanwhile.
+   */
+  private _focusChip(chip: HTMLElement): void {
+    chip.focus({ preventScroll: true });
+    const root = this.renderRoot as ShadowRoot;
+    if (root.activeElement === chip) return;
+    const page = chip.closest(".picker")?.parentElement;
+    if (!page?.localName.includes("-")) return;
+    void customElements
+      .whenDefined(page.localName)
+      .then(() => (page as HTMLElement & { updateComplete?: Promise<unknown> }).updateComplete)
+      .then(() => {
+        const active = this.ownerDocument.activeElement;
+        const elsewhere = active !== null && active !== this.ownerDocument.body && root.activeElement === null && !active.contains(this);
+        if (chip.isConnected && !elsewhere) chip.focus({ preventScroll: true });
+      });
   }
 
   /** Reload the camera (after an entity registry change). */
@@ -298,8 +323,8 @@ export class RvPlaybackView extends LitElement {
         this._onPickerKey(e);
       }}
       @focusin=${(e: FocusEvent) => {
-        // A chip scrolled out of the row's view comes into it.
-        (e.target as HTMLElement).scrollIntoView({ block: "nearest", inline: "nearest" });
+        // A chip scrolled out of the row's view comes into it, its ring whole.
+        scrollIntoRow(e.currentTarget as HTMLElement, e.target as HTMLElement);
       }}
     >
       ${cameras.map(
@@ -551,14 +576,12 @@ export class RvPlaybackView extends LitElement {
         .body {
           padding: 14px 14px 40px;
         }
-        .picker {
-          scroll-snap-type: x proximity;
-        }
         .picker button {
           min-height: 44px;
-          scroll-snap-align: center;
         }
-        .picker button:not(.chosen):has(.board-num) {
+        /* A finger's size, collapsed or not (the collapsed rule's 34 px is the desktop's). */
+        .picker button:not(.chosen):has(.board-num),
+        .picker.collapse button:not(.chosen):has(.board-num) {
           width: 44px;
           padding: 0;
           justify-content: center;

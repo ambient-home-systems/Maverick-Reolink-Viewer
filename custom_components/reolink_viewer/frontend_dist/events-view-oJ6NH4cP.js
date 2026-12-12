@@ -1,7 +1,7 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
 import { $ as i, I as a, h as o, p as s, st as c } from "./live-CR8R1uqx.js";
-import { B as l, M as u, N as d, Q as f, l as p } from "./home-BhVWRlcy.js";
-import { i as m, n as h, r as g } from "./day-control-DciHqALC.js";
+import { F as l, H as u, P as d, d as f, et as p } from "./home-DeeS5dOd.js";
+import { i as m, n as h, r as g } from "./day-control-CRui9CkZ.js";
 //#region src/components/events-view.ts
 var _ = class extends t {
 	static properties = {
@@ -55,7 +55,7 @@ var _ = class extends t {
 		}
 	}
 	_go(e) {
-		this._calendar = !1, f(this, e >= this._today ? { view: "events" } : {
+		this._calendar = !1, p(this, e >= this._today ? { view: "events" } : {
 			view: "events",
 			date: e
 		});
@@ -121,7 +121,7 @@ var _ = class extends t {
     </div>`;
 	}
 	_renderFilters() {
-		let t = this._feed?.events ?? [], n = new Set(t.map((e) => e.camera_id)), a = this.cameras.filter((e) => n.has(e.id) || this._cameraFilter.has(e.id)), o = [.../* @__PURE__ */ new Set([...t.flatMap((e) => u(e.types)), ...this._typeFilter])], s = this._marks?.enabled ? this._marks : void 0;
+		let t = this._feed?.events ?? [], n = new Set(t.map((e) => e.camera_id)), a = this.cameras.filter((e) => n.has(e.id) || this._cameraFilter.has(e.id)), o = [.../* @__PURE__ */ new Set([...t.flatMap((e) => d(e.types)), ...this._typeFilter])], s = this._marks?.enabled ? this._marks : void 0;
 		if (!a.length && !o.length && !s) return r;
 		let c = this._cameraFilter.size > 0 || this._typeFilter.size > 0 || this._unusualOnly;
 		return e`<div class="filters">
@@ -140,14 +140,14 @@ var _ = class extends t {
           </div>` : r}
       ${o.length ? e`<div class="group" role="group" aria-label="What was detected">
             <span class="label">Detected</span>
-            ${d(o).map((t) => e`<button
+            ${l(o).map((t) => e`<button
                   class="chip"
                   aria-pressed=${this._typeFilter.has(t) ? "true" : "false"}
                   @click=${() => {
 			this._typeFilter = this._toggle(this._typeFilter, t);
 		}}
                 >
-                  ${i(p([t]))}${l(t)}
+                  ${i(f([t]))}${u(t)}
                 </button>`)}
           </div>` : r}
       ${s ? this._renderUnusual(s) : r}

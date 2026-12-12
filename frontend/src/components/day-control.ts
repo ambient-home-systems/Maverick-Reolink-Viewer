@@ -94,9 +94,13 @@ export class CalendarPanel {
         this.focusDay = focusDay;
         close();
       });
+      const panel = control.querySelector<HTMLElement>(".day-panel");
       const calendar = control.querySelector("rv-calendar");
-      void calendar?.updateComplete.then(() => {
-        calendar.renderRoot.querySelector<HTMLElement>('button[tabindex="0"]')?.focus();
+      void (calendar?.updateComplete ?? Promise.resolve()).then(() => {
+        if (panel) placePanel(panel);
+        // Not the browser's scroll to the day (it centres it): the panel in view, by no more than it needs.
+        calendar?.renderRoot.querySelector<HTMLElement>('button[tabindex="0"]')?.focus({ preventScroll: true });
+        if (panel) showWhole(panel);
       });
       return;
     }
@@ -110,16 +114,112 @@ export class CalendarPanel {
   }
 }
 
+/** Room kept between the panel and the window's edges. */
+const EDGE_PX = 8;
+
 /**
- * While a calendar panel is open: a press outside the day control closes it,
- * and Escape closes it and puts the keyboard back on the day. Returns what
- * stops listening.
+ * Keep an open panel inside the window: it opens under the day (or over it,
+ * where the page says so); cut off at the foot it turns over the day if
+ * there is room there, and the other way round; past the window's right edge
+ * it moves left.
+ */
+export function placePanel(panel: HTMLElement): void {
+  panel.classList.remove("up", "down");
+  panel.style.removeProperty("translate");
+  const day = panel.parentElement?.getBoundingClientRect();
+  const rect = panel.getBoundingClientRect();
+  if (!day || !rect.height) return;
+  const above = day.top - EDGE_PX;
+  const below = window.innerHeight - day.bottom - EDGE_PX;
+  const opensUp = rect.bottom <= day.top + 1;
+  if (!opensUp && rect.bottom > window.innerHeight - EDGE_PX && above >= rect.height + 4 && above > below) {
+    panel.classList.add("up");
+  } else if (opensUp && rect.top < EDGE_PX && below >= rect.height + 4) {
+    panel.classList.add("down");
+  }
+  const right = rect.right - (window.innerWidth - EDGE_PX);
+  if (right > 0) panel.style.translate = `${String(-Math.min(right, Math.max(0, rect.left - EDGE_PX)))}px 0`;
+}
+
+/** Scroll the page (whatever scrolls it) just enough that the whole panel shows, if it does not. */
+export function showWhole(panel: HTMLElement): void {
+  const rect = panel.getBoundingClientRect();
+  if (rect.top >= 0 && rect.bottom <= window.innerHeight) return;
+  panel.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+
+/** What Tab reaches in `root`, in order, through shadow roots. */
+export function tabStops(root: ParentNode): HTMLElement[] {
+  const stops: HTMLElement[] = [];
+  for (const el of root.querySelectorAll<HTMLElement>("*")) {
+    if (el.shadowRoot) stops.push(...tabStops(el.shadowRoot));
+    else if (el.matches(FOCUSABLE) && el.tabIndex >= 0 && el.getClientRects().length > 0) stops.push(el);
+  }
+  return stops;
+}
+
+/** The focused element, down through the shadow roots. */
+function deepActive(): Element | null {
+  let el = document.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  return el;
+}
+
+/** The press events of one press, after its pointerdown. */
+const PRESS_REST = ["pointerup", "mousedown", "mouseup", "click", "touchend"] as const;
+
+/**
+ * While a calendar panel is open: a press outside the day control closes it
+ * and does nothing else (the picture or the timeline under it is not
+ * pressed); Escape closes it and puts the keyboard back on the day; Tab stays
+ * in the panel. Returns what stops listening.
  */
 export function dismissPanel(control: HTMLElement, close: (focusDay: boolean) => void): () => void {
+  let swallowing: (() => void) | undefined;
+  const swallow = (e: Event): void => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "click") swallowing?.();
+  };
+  /** The rest of this press goes nowhere: its events stop at the document, until its click (or a moment after it ends). */
+  const swallowPress = (): void => {
+    for (const type of PRESS_REST) document.addEventListener(type, swallow, true);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const done = (): void => {
+      clearTimeout(timer);
+      for (const type of PRESS_REST) document.removeEventListener(type, swallow, true);
+      document.removeEventListener("pointerup", soon, true);
+      document.removeEventListener("pointercancel", soon, true);
+      swallowing = undefined;
+    };
+    // A press that ends with no click (a drag, a touch the browser took).
+    const soon = (): void => {
+      timer = setTimeout(done, 400);
+    };
+    document.addEventListener("pointerup", soon, true);
+    document.addEventListener("pointercancel", soon, true);
+    swallowing = done;
+  };
   const press = (e: PointerEvent): void => {
-    if (!e.composedPath().includes(control)) close(false);
+    if (e.composedPath().includes(control)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    swallowPress();
+    close(false);
   };
   const key = (e: KeyboardEvent): void => {
+    if (e.key === "Tab") {
+      const panel = control.querySelector(".day-panel");
+      const stops = panel ? tabStops(panel) : [];
+      if (!stops.length) return;
+      const at = stops.indexOf(deepActive() as HTMLElement);
+      const to = e.shiftKey ? (at <= 0 ? stops.length - 1 : at - 1) : at < 0 || at === stops.length - 1 ? 0 : at + 1;
+      e.preventDefault();
+      stops[to]?.focus();
+      return;
+    }
     if (e.key !== "Escape") return;
     e.preventDefault();
     e.stopPropagation();
@@ -159,6 +259,16 @@ export const dayControlStyles = css`
     border: 1px solid var(--rv-rule-strong);
     box-shadow: var(--rv-elevation);
     white-space: normal;
+    scroll-margin: 8px;
+  }
+  /* Turned over the day, or under it, to stay inside the window (placePanel). */
+  .day-panel.up {
+    top: auto;
+    bottom: calc(100% + 4px);
+  }
+  .day-panel.down {
+    top: calc(100% + 4px);
+    bottom: auto;
   }
   /* The deck's one control height: 40 px, 44 when narrow. */
   .day-nav button {
@@ -166,11 +276,22 @@ export const dayControlStyles = css`
     min-height: 0;
     height: 40px;
   }
+  /* The day before and after: bare, as the transport's steps are (only the day itself is outlined). */
   .day-nav .step {
     width: 40px;
     padding: 0;
     display: grid;
     place-items: center;
+    border-color: transparent;
+    background: transparent;
+  }
+  .day-nav .step:active:not(:disabled) {
+    background: var(--rv-ground-2);
+  }
+  @media (hover: hover) {
+    .day-nav .step:hover:not(:disabled) {
+      background: var(--rv-ground-2);
+    }
   }
   .day-nav .pick {
     display: inline-flex;
@@ -210,6 +331,10 @@ export const dayControlStyles = css`
     }
     .day-nav .text {
       padding: 0 6px;
+    }
+    /* The deck's full width (its 14 px sides), not a strip of the deck beside it. */
+    .day-panel {
+      width: calc(100cqw - 28px);
     }
   }
   /* The smallest phones (360 px or less): the day without its chevron (still a button that opens the calendar). */

@@ -161,6 +161,23 @@ describe("rv-playback-view", () => {
     expect(routes).toHaveLength(1);
   });
 
+  it("leaves the cameras' numbers alone while the picture fills the screen", async () => {
+    const hass = makeHass(okDevices());
+    hass.responses["reolink_viewer/device"] = deviceOf(CAMERAS[1]);
+    const el = await mount(hass, "yard");
+    await customElements.whenDefined("rv-playback");
+    const routes: Route[] = [];
+    el.addEventListener(NAVIGATE_EVENT, (e) => routes.push((e as CustomEvent<Route>).detail));
+    const page = el.shadowRoot?.querySelector("rv-playback");
+    expect(page).not.toBeNull();
+    Object.defineProperty(page, "fullScreen", { value: true, configurable: true });
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "1", bubbles: true, cancelable: true }));
+    expect(routes).toEqual([]);
+    Object.defineProperty(page, "fullScreen", { value: false, configurable: true });
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "1", bubbles: true, cancelable: true }));
+    expect(routes).toEqual([{ view: "playback", id: "door" }]);
+  });
+
   it("keeps the keyboard in the picker while the next camera loads and shows", async () => {
     const hass = makeHass(okDevices());
     hass.responses["reolink_viewer/device"] = deviceOf(CAMERAS[1]);
