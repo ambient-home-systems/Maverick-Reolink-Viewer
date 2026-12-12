@@ -380,8 +380,8 @@ with pictures from each: one every 5 seconds through the event, up to 15. **‹*
   The next one is often there.
 - **"Looking for events…"**: the camera's own event search for the day is under way.
 - **"Could not load this day's events: …"**: that search failed; the picture says
-  **This day's events could not be read.** **Try again** asks once more. If it keeps
-  failing, the camera may be asleep or out of reach (see its Live tile).
+  **Could not read this day**. **Try again** asks once more. If it keeps failing, the
+  camera may be asleep or out of reach (see its Live tile).
 - The recordings themselves play in the Reolink app.
 
 ### A camera that is no longer there
@@ -428,7 +428,10 @@ event** to see them all.
 
 ### A day's recordings could not be read
 
-A day that could not be read says so at the top, with **Try again**.
+> **Could not read this day**
+
+A day that could not be read says so on the picture, and why at the top of the
+controls, with **Try again** (one of the messages below). The event list stays empty.
 
 > **[Camera] is offline, so the recordings on its SD card cannot be read.**
 
@@ -452,6 +455,10 @@ Something else went wrong. Try again in a moment. If it keeps happening, include
 text under **Details** when you ask for help.
 
 ### A recording could not play
+
+> **Could not start this recording**
+
+The picture says so; why is at the top of the controls (one of the messages below).
 
 > **Home Assistant's disk is too full to fetch this recording.**
 
@@ -513,6 +520,14 @@ include the text under **Details** when you ask for help.
 
 When HD fails during playback, the player says "HD could not play", gives the reason,
 and goes back to SD.
+
+### The recording's picture is the wrong shape
+
+The Playback picture takes the camera's shape from the size of its stream, as the
+camera reports it to Home Assistant; until it does, from the size of the first picture
+shown, and 16:9 if neither is known. The shape is kept while a recording plays, so a
+picture never jumps. If you changed a camera's resolution in the Reolink app, reload
+the Reolink integration in Home Assistant, then open Playback again.
 
 ### A start deep in a recording is still slow
 

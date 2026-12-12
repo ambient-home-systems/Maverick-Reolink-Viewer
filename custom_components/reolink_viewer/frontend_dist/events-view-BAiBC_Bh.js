@@ -1,7 +1,7 @@
-import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
-import { $ as i, I as a, h as o, p as s, st as c } from "./live-CjMsL6uS.js";
-import { M as l, Z as u, c as d, j as f, z as p } from "./home-BJUJqzNk.js";
-import { n as m, r as h, t as g } from "./day-control-A2I3DhbY.js";
+import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
+import { $ as i, I as a, h as o, p as s, st as c } from "./live-CR8R1uqx.js";
+import { B as l, M as u, N as d, Q as f, l as p } from "./home-BhVWRlcy.js";
+import { i as m, n as h, r as g } from "./day-control-DciHqALC.js";
 //#region src/components/events-view.ts
 var _ = class extends t {
 	static properties = {
@@ -55,7 +55,7 @@ var _ = class extends t {
 		}
 	}
 	_go(e) {
-		this._calendar = !1, u(this, e >= this._today ? { view: "events" } : {
+		this._calendar = !1, f(this, e >= this._today ? { view: "events" } : {
 			view: "events",
 			date: e
 		});
@@ -65,10 +65,10 @@ var _ = class extends t {
 		return n.delete(t) || n.add(t), n;
 	}
 	render() {
-		let t = this._day, n = t === this._today, i = h(t);
+		let t = this._day, n = t === this._today, i = m(t);
 		return e`<div class="head">
         <h1>Events</h1>
-        ${g({
+        ${h({
 			date: t,
 			today: this._today,
 			open: this._calendar,
@@ -121,7 +121,7 @@ var _ = class extends t {
     </div>`;
 	}
 	_renderFilters() {
-		let t = this._feed?.events ?? [], n = new Set(t.map((e) => e.camera_id)), a = this.cameras.filter((e) => n.has(e.id) || this._cameraFilter.has(e.id)), o = [.../* @__PURE__ */ new Set([...t.flatMap((e) => f(e.types)), ...this._typeFilter])], s = this._marks?.enabled ? this._marks : void 0;
+		let t = this._feed?.events ?? [], n = new Set(t.map((e) => e.camera_id)), a = this.cameras.filter((e) => n.has(e.id) || this._cameraFilter.has(e.id)), o = [.../* @__PURE__ */ new Set([...t.flatMap((e) => u(e.types)), ...this._typeFilter])], s = this._marks?.enabled ? this._marks : void 0;
 		if (!a.length && !o.length && !s) return r;
 		let c = this._cameraFilter.size > 0 || this._typeFilter.size > 0 || this._unusualOnly;
 		return e`<div class="filters">
@@ -140,14 +140,14 @@ var _ = class extends t {
           </div>` : r}
       ${o.length ? e`<div class="group" role="group" aria-label="What was detected">
             <span class="label">Detected</span>
-            ${l(o).map((t) => e`<button
+            ${d(o).map((t) => e`<button
                   class="chip"
                   aria-pressed=${this._typeFilter.has(t) ? "true" : "false"}
                   @click=${() => {
 			this._typeFilter = this._toggle(this._typeFilter, t);
 		}}
                 >
-                  ${i(d([t]))}${p(t)}
+                  ${i(p([t]))}${l(t)}
                 </button>`)}
           </div>` : r}
       ${s ? this._renderUnusual(s) : r}
@@ -178,7 +178,7 @@ var _ = class extends t {
 	}
 	static styles = [
 		a,
-		m,
+		g,
 		n`
       :host {
         display: block;

@@ -261,47 +261,66 @@ The **Playback** tab plays what your cameras recorded, from the NVR or a camera'
 own SD card. It opens on the camera you watched last.
 
 - **Pick a camera** in the row at the top, by its number and name as on the Live
-  board (on a phone, the cameras not chosen show their numbers). A camera's page
-  has a **Recordings** link that opens it here.
-- **Pick a day** with **‹** and **›**, or tap the day (**Today ▾**) to open a
-  calendar: a dot marks each day with recordings.
+  board (where the row has no room for every name, the cameras not chosen show
+  their numbers). A camera's page has a **Recordings** link that opens it here.
+- The picture takes the camera's own shape: a doorbell's is square, a panorama's
+  wide, and it does not change while it plays. The camera's number is in its
+  corner; its name is on the picture in full screen only.
+- **Pick a day** with **‹** and **›**, or tap the day (**Today ▾**, on a phone
+  **Tue 27**) to open a calendar under it: a dot marks each day with recordings.
+  It closes when you pick a day, press **Esc**, or tap anywhere else.
 - **Pick an event** in the day's list, or **click the timeline** at any time, to play
   from there. The large clock shows the time playing. The newest event is chosen
   when the day opens: its picture is on the board, with **▶** to play it. Events you
   have not opened yet have a red time and **New**; on today, a red line above the
   list marks the time now.
 - The **timeline** shows the day's recordings as a band, and each event as a mark
-  under it. The play point stays in the middle, and the timeline moves under it as
-  the video plays. **−** and **+** zoom from the whole day to 5 minutes, around the
-  play point. Drag the timeline left or right to look through the recording: the
-  video pauses and the picture at the play point shows, with its time in the
-  corner. Let go, and it plays from that picture. Click an event's mark, or any
-  time on the timeline, to play from there. On a computer, hovering over the
+  under it. A day opens on the whole day. **−** and **+**, beside the clock (on a
+  phone, beside the timeline), zoom from the whole day to 5 minutes, around the
+  play point; **24 h** is always the whole day. Zoomed in, the play point stays in
+  the middle and the timeline moves under it as the video plays; it never shows
+  past the day's start or end, so near them the play point moves instead. Drag the
+  timeline left or right to look through the recording: the video pauses and the
+  picture at the play point shows, with its time in the corner. Let go, and it
+  plays from that picture. Click an event's mark, or any time on the timeline, to
+  play from there: the timeline glides to it. On a computer, hovering over the
   timeline shows its time above the strip and the picture at that time in the
-  corner of the player; a sideways swipe on a trackpad moves through the time too.
-  Pinch on a trackpad, or hold **Ctrl** (**⌘** on a Mac) and turn the wheel, to
-  zoom; the wheel alone scrolls the page. A red line marks the time now: nothing is
-  recorded after it.
+  corner of the player; over an event's mark, it names the event
+  (**19:40 · Person · 0:30**). A sideways swipe on a trackpad moves through the
+  time too. Pinch on a trackpad, or hold **Ctrl** (**⌘** on a Mac) and turn the
+  wheel, to zoom; the wheel alone scrolls the page. A red line marks the time now:
+  the time after it is hatched, as nothing is recorded there yet.
 - Prefer the play point moving along a still timeline? Under **Devices → This
   device**, set **Playback timeline** to "Moving play point: drag it along".
+  Zoomed in, the timeline then moves on whenever the play point nears an edge.
 - **⏮ ▶ ⏭**: the previous event, play or pause, the next event. At the end of a
   recording, the next one plays by itself.
 - **0.5× 1× 2× 4× 8×**: the speed. On a phone, one button steps through them.
 - **SD / HD**: switch quality; playback carries on from the same moment. HD may take
   a few seconds to start: the recorder sends the full-quality recording first.
 - **Picture in picture** keeps the recording playing in a small window. **Save
-  event** saves the event playing as an MP4 (see [Save an event](#save-an-event)).
+  event** (the bookmark) saves the event playing as an MP4 (see [Save an event](#save-an-event)).
   **Download recording** downloads the whole recording it is in. Where the row has
   no room for their words they show as icons, and on a phone they are under **…**
   (More).
 - In the corner of the picture: **sound** on or off (recordings start muted), and
-  **full screen**.
+  **full screen**. In full screen, a bar along the bottom has the previous event,
+  play or pause, the next event and the time; it fades with the rest when the
+  pointer rests, and the keys below still work.
 - The buttons above the list (**Person 6**, **Vehicle 3**, …) show only those
   events, with how many there were. Each camera remembers them in this browser.
 - On a camera that records all the time, most events are motion and nothing more:
   those are hidden from its first visit on. The dashed **Motion only** button shows
   them again, and **Hide motion only** hides them again.
 - On a phone, the picture stays at the top while you scroll through the events.
+  Held sideways, the picture fills the screen's height; scroll down for the
+  timeline and the events.
+- In a short window (a laptop's, or a browser with its bars open), the day and the
+  clock move into the row of buttons and the timeline is shorter, to leave the
+  picture its room.
+- When something goes wrong, the yellow banner above the timeline says what and
+  what to do, with **Try again**; the board shows only a short title, such as
+  **Could not read this day**.
 - From the keyboard: see [Keyboard on the Playback tab](#keyboard-on-the-playback-tab).
 
 What the picture says when there is nothing to play:
@@ -893,7 +912,7 @@ calendar, which have their own keys):
 | **Space** or **K** | Play or pause (on a focused button, Space presses the button) |
 | **←** and **→** | Back or on 10 seconds |
 | **,** and **.** | The previous or next event |
-| **F** | Full screen, and back |
+| **F** | Full screen, and back (every key here works in full screen too) |
 | **M** | Sound on or off |
 | **1** to **9** | The camera with that number on the Live board |
 

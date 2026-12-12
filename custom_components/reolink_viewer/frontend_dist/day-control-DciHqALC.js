@@ -1,6 +1,6 @@
-import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
-import { $ as i, I as a } from "./live-CjMsL6uS.js";
-import { C as o, S as s, _ as c } from "./home-BJUJqzNk.js";
+import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
+import { $ as i, I as a } from "./live-CR8R1uqx.js";
+import { C as o, _ as s, w as c } from "./home-BhVWRlcy.js";
 //#region src/playback/calendar.ts
 var l = [
 	0,
@@ -40,7 +40,7 @@ var l = [
 		}));
 	}
 	_move(e) {
-		let [t, n] = c(this.year, this.month, e);
+		let [t, n] = s(this.year, this.month, e);
 		this._emit("rv-month", {
 			year: t,
 			month: n
@@ -56,20 +56,20 @@ var l = [
 		else if (e.key === "Home") a = /* @__PURE__ */ new Date(n.getTime() - r * 864e5);
 		else if (e.key === "End") a = new Date(n.getTime() + (6 - r) * 864e5);
 		else if (e.key === "PageUp" || e.key === "PageDown") {
-			let [n, r] = c(this.year, this.month, e.key === "PageUp" ? -1 : 1), i = new Date(Date.UTC(n, r, 0)).getUTCDate();
+			let [n, r] = s(this.year, this.month, e.key === "PageUp" ? -1 : 1), i = new Date(Date.UTC(n, r, 0)).getUTCDate();
 			a = new Date(Date.UTC(n, r - 1, Math.min(t, i)));
 		} else return;
 		e.preventDefault();
 		let o = a.toISOString().slice(0, 10);
 		if (this.today !== void 0 && o > this.today) return;
-		let s = (a.getUTCFullYear() - this.year) * 12 + a.getUTCMonth() + 1 - this.month;
+		let c = (a.getUTCFullYear() - this.year) * 12 + a.getUTCMonth() + 1 - this.month;
 		this._focusAfter = {
 			month: o.slice(0, 7),
 			day: a.getUTCDate()
-		}, s ? this._move(s) : this._focus = Math.min(a.getUTCDate(), i);
+		}, c ? this._move(c) : this._focus = Math.min(a.getUTCDate(), i);
 	}
 	get _shown() {
-		return s(this.year, this.month, 1).slice(0, 7);
+		return o(this.year, this.month, 1).slice(0, 7);
 	}
 	willUpdate(e) {
 		(e.has("month") || e.has("year")) && (this._focus = this._focusAfter?.month === this._shown ? this._focusAfter.day : void 0);
@@ -89,7 +89,7 @@ var l = [
 		})), a = l.map((e) => (e + this.firstDay) % 7).map((e) => new Date(Date.UTC(2023, 0, 1 + e)).toLocaleDateString(void 0, {
 			weekday: "long",
 			timeZone: "UTC"
-		})), u = this._stop(new Date(Date.UTC(this.year, this.month, 0)).getUTCDate()), [d, f] = c(this.year, this.month, 1), p = this.today !== void 0 && s(d, f, 1) > this.today;
+		})), u = this._stop(new Date(Date.UTC(this.year, this.month, 0)).getUTCDate()), [d, f] = s(this.year, this.month, 1), p = this.today !== void 0 && o(d, f, 1) > this.today;
 		return e`<div class="head">
         <button class="step" aria-label="Previous month" title="Previous month" @click=${() => {
 			this._move(-1);
@@ -103,10 +103,10 @@ var l = [
         <div class="week" role="row">
           ${n.map((t, n) => e`<span class="dow" role="columnheader" aria-label=${a[n] ?? t}>${t}</span>`)}
         </div>
-        ${o(this.year, this.month, this.firstDay).map((t) => e`<div class="week" role="row">
+        ${c(this.year, this.month, this.firstDay).map((t) => e`<div class="week" role="row">
             ${t.map((t) => {
 			if (t === null) return e`<span role="gridcell"></span>`;
-			let n = s(this.year, this.month, t), i = this.today !== void 0 && n > this.today, a = this.days.has(t), o = new Date(Date.UTC(this.year, this.month - 1, t)).toLocaleDateString(void 0, {
+			let n = o(this.year, this.month, t), i = this.today !== void 0 && n > this.today, a = this.days.has(t), s = new Date(Date.UTC(this.year, this.month - 1, t)).toLocaleDateString(void 0, {
 				weekday: "long",
 				month: "long",
 				day: "numeric",
@@ -120,7 +120,7 @@ var l = [
                 ?disabled=${i}
                 aria-selected=${n === this.selected ? "true" : "false"}
                 aria-current=${n === this.today ? "date" : r}
-                aria-label="${o}${a ? ", has recordings" : ""}"
+                aria-label="${s}${a ? ", has recordings" : ""}"
                 @click=${() => {
 				this._focus = t, this._emit("rv-day", { date: n });
 			}}
@@ -232,7 +232,7 @@ function f(t) {
       aria-label="The day before"
       title="The day before"
       @click=${() => {
-		t.go(m(t.date, -1));
+		t.go(g(t.date, -1));
 	}}
     >
       ${i("chevronBack")}
@@ -240,10 +240,10 @@ function f(t) {
     <button
       class="pick"
       aria-expanded=${t.open ? "true" : "false"}
-      aria-label="${n ? "Today, " : ""}${_(t.date)}: pick a day"
+      aria-label="${n ? "Today, " : ""}${y(t.date)}: pick a day"
       @click=${t.toggle}
     >
-      ${n ? "Today" : v(t.date)}${i("chevronDown")}
+      ${n ? "Today" : e`<span class="long">${b(t.date)}</span><span class="short">${S(t.date)}</span>`}${i("chevronDown")}
     </button>
     <button
       class="step"
@@ -251,7 +251,7 @@ function f(t) {
       title="The day after"
       ?disabled=${n}
       @click=${() => {
-		let e = m(t.date, 1);
+		let e = g(t.date, 1);
 		t.go(e > t.today ? t.today : e);
 	}}
     >
@@ -265,16 +265,74 @@ function f(t) {
         >
           Today
         </button>`}
+    ${t.panel && t.open ? e`<div class="day-panel" role="dialog" aria-label="Pick a day">${t.panel}</div>` : r}
   </div>`;
 }
-var p = n`
+var p = class {
+	focusDay = !1;
+	_stop;
+	follow(e, t, n) {
+		if (this.stop(), e) {
+			if (t) {
+				this._stop = m(e, (e) => {
+					this.focusDay = e, n();
+				});
+				let t = e.querySelector("rv-calendar");
+				t?.updateComplete.then(() => {
+					t.renderRoot.querySelector("button[tabindex=\"0\"]")?.focus();
+				});
+			} else this.focusDay && e.querySelector(".pick")?.focus(), this.focusDay = !1;
+		}
+	}
+	stop() {
+		this._stop?.(), this._stop = void 0;
+	}
+};
+function m(e, t) {
+	let n = (n) => {
+		n.composedPath().includes(e) || t(!1);
+	}, r = (e) => {
+		e.key === "Escape" && (e.preventDefault(), e.stopPropagation(), t(!0));
+	};
+	return document.addEventListener("pointerdown", n, !0), e.addEventListener("keydown", r), () => {
+		document.removeEventListener("pointerdown", n, !0), e.removeEventListener("keydown", r);
+	};
+}
+var h = n`
   .day-nav {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 4px;
+    white-space: nowrap;
+  }
+  .day-nav .short {
+    display: none;
+  }
+  /* The calendar as a panel: under the day (over the page above it where the
+     page puts it there, as Playback does when wide). */
+  .day-panel {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 6;
+    box-sizing: border-box;
+    width: 340px;
+    max-width: calc(100cqw - 28px);
+    padding: 14px;
+    background: var(--rv-ground);
+    border: 1px solid var(--rv-rule-strong);
+    box-shadow: var(--rv-elevation);
+    white-space: normal;
+  }
+  /* The deck's one control height: 40 px, 44 when narrow. */
+  .day-nav button {
+    box-sizing: border-box;
+    min-height: 0;
+    height: 40px;
   }
   .day-nav .step {
-    width: 36px;
+    width: 40px;
     padding: 0;
     display: grid;
     place-items: center;
@@ -297,39 +355,67 @@ var p = n`
     transform: rotate(180deg);
   }
   @container (max-width: 600px) {
+    .day-nav button {
+      height: 44px;
+    }
+    /* Another day on a phone: "Mon 26", so "Today" and the clock stay on the line. */
+    .day-nav .long {
+      display: none;
+    }
+    .day-nav .short {
+      display: inline;
+    }
     .day-nav .step {
       width: 44px;
-      min-height: 44px;
     }
-    .day-nav .pick,
+    /* Less air in the day and "Today": the line holds them and the clock at 320 px. */
+    .day-nav .pick {
+      gap: 4px;
+      padding: 0 4px 0 8px;
+    }
     .day-nav .text {
-      min-height: 44px;
+      padding: 0 6px;
+    }
+  }
+  /* The smallest phones (360 px or less): the day without its chevron (still a button that opens the calendar). */
+  @container (max-width: 360px) {
+    .day-nav .pick svg {
+      display: none;
     }
   }
 `;
-function m(e, t) {
+function g(e, t) {
 	let [n, r, i] = e.split("-").map(Number);
 	return !n || !r || !i ? e : new Date(Date.UTC(n, r - 1, i + t)).toISOString().slice(0, 10);
 }
-var h = new Intl.DateTimeFormat(void 0, {
+var _ = new Intl.DateTimeFormat(void 0, {
 	weekday: "long",
 	day: "numeric",
 	month: "long",
 	timeZone: "UTC"
-}), g = new Intl.DateTimeFormat(void 0, {
+}), v = new Intl.DateTimeFormat(void 0, {
 	weekday: "short",
 	day: "numeric",
 	month: "short",
 	timeZone: "UTC"
 });
-function _(e) {
-	return h.format(/* @__PURE__ */ new Date(`${e}T00:00:00Z`));
+function y(e) {
+	return _.format(/* @__PURE__ */ new Date(`${e}T00:00:00Z`));
 }
-function v(e) {
-	return g.format(/* @__PURE__ */ new Date(`${e}T00:00:00Z`));
+function b(e) {
+	return v.format(/* @__PURE__ */ new Date(`${e}T00:00:00Z`));
 }
-function y(e, t) {
-	return e === t ? "Today" : e === m(t, -1) ? "Yesterday" : _(e);
+var x = new Intl.DateTimeFormat(void 0, {
+	weekday: "short",
+	day: "numeric",
+	timeZone: "UTC"
+});
+function S(e) {
+	let t = x.formatToParts(/* @__PURE__ */ new Date(`${e}T00:00:00Z`)), n = (e) => t.find((t) => t.type === e)?.value ?? "";
+	return `${n("weekday")} ${n("day")}`;
+}
+function C(e, t) {
+	return e === t ? "Today" : e === g(t, -1) ? "Yesterday" : y(e);
 }
 //#endregion
-export { y as i, p as n, _ as r, f as t };
+export { C as a, y as i, f as n, h as r, p as t };

@@ -6,7 +6,7 @@ import type { CameraNode, DeviceResponse } from "../types";
 import type { BoardCamera } from "./live-grid";
 import { DAY_EVENT, NAVIGATE_EVENT, REPLACE_EVENT, type Route } from "./navigation";
 import "./playback-view";
-import type { RvPlaybackView } from "./playback-view";
+import { fitPicker, type RvPlaybackView } from "./playback-view";
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -119,6 +119,28 @@ describe("rv-playback-view", () => {
     expect(next?.date).toBe("2026-12-01");
   });
 
+  it("puts the keyboard on the camera chosen, and hears its digits with the focus on the page's body", async () => {
+    const hass = makeHass(okDevices());
+    hass.responses["reolink_viewer/device"] = deviceOf(CAMERAS[1]);
+    const el = await mount(hass, "yard");
+    const routes: Route[] = [];
+    el.addEventListener(NAVIGATE_EVENT, (e) => {
+      const route = (e as CustomEvent<Route>).detail;
+      routes.push(route);
+      if (route.view === "playback") el.cameraId = route.id;
+    });
+    // Nothing focused: a digit still chooses.
+    (document.activeElement as HTMLElement | null)?.blur();
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "1", bubbles: true, cancelable: true }));
+    expect(routes).toEqual([{ view: "playback", id: "door" }]);
+    hass.responses["reolink_viewer/device"] = deviceOf(CAMERAS[0]);
+    await flush();
+    await flush();
+    await el.updateComplete;
+    const focused = () => (el.shadowRoot?.activeElement as HTMLElement | null)?.getAttribute("aria-label");
+    expect(focused()).toBe("1 Doorbell");
+  });
+
   it("chooses a camera by its number on the board, from the keyboard", async () => {
     const hass = makeHass(okDevices());
     hass.responses["reolink_viewer/device"] = deviceOf(CAMERAS[1]);
@@ -173,11 +195,15 @@ describe("rv-playback-view", () => {
     expect(replaced.at(-1)).toEqual({ view: "playback", id: "yard" });
   });
 
-  it("says when the camera in the address is no longer in Home Assistant", async () => {
+  it("says when the camera in the address is no longer in Home Assistant, above the picker", async () => {
     const hass = makeHass(okDevices());
     hass.responses["reolink_viewer/device"] = undefined;
     const el = await mount(hass, "gone");
     expect(deepText(el)).toContain("This camera is no longer in Home Assistant.");
+    // Said first, then the picker (nothing else: no error banner, no empty page).
+    const first = el.shadowRoot?.firstElementChild;
+    expect(first?.classList.contains("gone")).toBe(true);
+    expect(el.shadowRoot?.querySelector(".banner")).toBeNull();
     expect(chips(el).some((c) => c.getAttribute("aria-checked") === "true")).toBe(false);
     expect(chips(el)[0]?.tabIndex).toBe(0);
   });
@@ -197,8 +223,8 @@ describe("rv-playback-view", () => {
     expect(why()).toContain("E1 Zoom keeps no recordings: it has no SD card, and it is not on a Reolink NVR");
     expect(why()).toContain("put a microSD card in it");
     // On the board, over its latest snapshot (Home Assistant's own picture URL) when it has one.
-    expect(el.shadowRoot?.querySelector(".board .empty-tab .say")?.getAttribute("role")).toBe("status");
-    expect(el.shadowRoot?.querySelector(".board .empty-tab img")).toBeNull();
+    expect(el.shadowRoot?.querySelector(".picture .empty-tab .say")?.getAttribute("role")).toBe("status");
+    expect(el.shadowRoot?.querySelector(".picture .empty-tab img")).toBeNull();
     hass.responses["reolink_viewer/device"] = deviceOf({
       ...zoom,
       connections: zoom.connections.map((c) => ({ ...c, playback_source: false })),
@@ -208,10 +234,10 @@ describe("rv-playback-view", () => {
     el.cameraId = "zoom";
     for (let i = 0; i < 4; i += 1) await flush();
     await el.updateComplete;
-    expect(el.shadowRoot?.querySelector(".board .empty-tab img")?.getAttribute("src")).toBe(
+    expect(el.shadowRoot?.querySelector(".picture .empty-tab img")?.getAttribute("src")).toBe(
       "/api/camera_proxy/camera.front_yard_fluent?token=abc",
     );
-    expect(el.shadowRoot?.querySelector(".board .empty-tab img")?.getAttribute("alt")).toBe("Latest snapshot of E1 Zoom");
+    expect(el.shadowRoot?.querySelector(".picture .empty-tab img")?.getAttribute("alt")).toBe("Latest snapshot of E1 Zoom");
 
     // Kept where they cannot be played here (the battery Doorbell's SD card):
     // its events, with pictures, opened at the time asked.
@@ -265,5 +291,31 @@ describe("the Playback tab's cameras", () => {
     expect(defaultCamera(cameras, "gone")).toBe("yard");
     expect(defaultCamera(cameras.filter((c) => !c.playable), undefined)).toBe("door");
     expect(defaultCamera([], undefined)).toBeUndefined();
+  });
+});
+
+describe("fitPicker", () => {
+  const row = (scroll: (collapsed: boolean) => number, width: () => number) => {
+    const picker = document.createElement("div");
+    Object.defineProperty(picker, "clientWidth", { get: width });
+    Object.defineProperty(picker, "scrollWidth", { get: () => scroll(picker.classList.contains("collapse")) });
+    return picker;
+  };
+
+  it("keeps the names while they fit in one row", () => {
+    const picker = row(() => 600, () => 800);
+    fitPicker(picker);
+    expect(picker.classList.contains("collapse")).toBe(false);
+  });
+
+  it("makes the cameras not chosen their numbers when the names do not fit, and gives them back when they do", () => {
+    let width = 500;
+    const picker = row((collapsed) => (collapsed ? 300 : 900), () => width);
+    fitPicker(picker);
+    expect(picker.classList.contains("collapse")).toBe(true);
+    // Measured with the names each time: a wider row has them again.
+    width = 1000;
+    fitPicker(picker);
+    expect(picker.classList.contains("collapse")).toBe(false);
   });
 });

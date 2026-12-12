@@ -1,6 +1,6 @@
 import { LitElement, css, html, type TemplateResult } from "lit";
 
-import { pictogram } from "../components/timetable";
+import { eventLabel, formatLength, pictogram } from "../components/timetable";
 import { icon, iconPath } from "../icons";
 import type { TimelineDay, TimelineEvent } from "../types";
 import { formatClock, offsetAt } from "./time";
@@ -9,6 +9,7 @@ import {
   ZOOM_LEVELS,
   bars,
   clampView,
+  follow,
   segmentAt,
   spanLabel,
   spanWords,
@@ -32,14 +33,18 @@ const PINCH_WHEEL = 0.01;
 const WHEEL_ZOOM_MAX = 50;
 /** Centred: a time left under the playhead stays this long at most for the cursor to follow (ms). */
 const HELD_MS = 3_000;
-/** The strip's height with its base rule; compact (a narrow strip), less. */
+/**
+ * The strip's height with its base rule; compact, less: a narrow strip, or a
+ * short window's (its page sets `--rv-strip-short: 1`).
+ */
 export const STRIP_PX = 96;
 export const COMPACT_STRIP_PX = 88;
-/** At this width or less the strip is compact, its zoom a column of two 44 px buttons at its right. */
+/**
+ * At this width or less the strip is compact, its zoom a column of two 44 px
+ * buttons at its right. Wider, the zoom is the page's (in its day line).
+ */
 export const COMPACT_MAX_PX = 576;
 const ZOOM_COLUMN_PX = 44;
-/** The zoom's place at the right end of the label row (wide): no label goes under it. */
-const ZOOM_RESERVE_PX = 104;
 /** The label row: tick labels, the now label, the hover readout, the playhead's flag. */
 const LABEL_ROW = 22;
 const RECORDING_LANE = 36;
@@ -54,6 +59,10 @@ const PICTOGRAM_MIN_PX = 28;
 const PICTOGRAM_PX = 16;
 /** How long a zoom step takes to show its new span (none with reduced motion). */
 export const ZOOM_ANIMATION_MS = 120;
+/** Centred: the strip eases this long to an event picked (none with reduced motion). */
+export const GLIDE_MS = 200;
+/** After now: diagonal hairlines this far apart. */
+const HATCH_PX = 8;
 
 /** Where the lanes are, from the canvas's top (the base rule is the canvas's border, below it). */
 function lanes(compact: boolean): { height: number; recording: number; event: number } {
@@ -85,9 +94,10 @@ export interface HoverDetail {
  * time now in red, the time under the pointer in a small ink box), the
  * recording lane (the day so far as a track, what was recorded in rail blue)
  * and the event lane (one ink mark per event, with its pictogram when wide
- * enough). After now there is nothing: no track, no ticks, no seek. The zoom's
- * buttons sit at the right end of the label row (a column at its right when
- * the strip is narrow).
+ * enough). After now there is nothing but a hatch: no track, no ticks, no
+ * seek. The zoom is the page's (in its day line); when the strip is narrow, a
+ * column of two buttons at its right. Over an event's mark, the pointer names
+ * the event and the mark fills its lane.
  *
  * Ctrl or ⌘ with the wheel zooms around the pointer, as does a trackpad pinch
  * (shift+wheel or a sideways wheel pans; a plain wheel scrolls the page);
@@ -107,8 +117,9 @@ export interface HoverDetail {
  * strip moves the time the other way (the time under the playhead is what
  * plays on release); a click plays from where it lands, which comes to the
  * middle; zooming keeps the middle's time; a sideways wheel moves the time as
- * the arrow keys do; two fingers zoom. The day's edges can come to the middle,
- * with nothing beyond them.
+ * the arrow keys do; two fingers zoom. The view stays within the day: near
+ * its start or end the playhead leaves the middle. An event picked elsewhere
+ * (the list, the previous and next buttons) eases into place.
  */
 export class RvTimeline extends LitElement {
   static override properties = {
@@ -153,10 +164,16 @@ export class RvTimeline extends LitElement {
   private _hoverTimer: ReturnType<typeof setTimeout> | undefined;
   /** A rv-hover was sent and no rv-hover-end since. */
   private _hovering = false;
-  /** Narrow: 88 px, the zoom a column at the right. */
-  private _compact = false;
   /** A zoom step under way: the view it started from, and when. */
   private _anim: { from: View; at: number } | undefined;
+  /** Centred: an ease to an event picked under way: the middle's time it started from, and when. */
+  private _glide: { from: number; at: number } | undefined;
+  /** Where the hover readout is (no tick label under it). */
+  private _readoutAt: [number, number] | undefined;
+  /** The event whose mark the pointer is over: it fills its lane. */
+  private _hoverEvent: TimelineEvent | undefined;
+  /** The lanes as last drawn (for what the pointer is over). */
+  private _lane = lanes(false);
   private _frame = 0;
   /** The time the arrow keys moved to (said at once), and the seek once they rest. */
   declare _keyTime: number | undefined;
@@ -189,7 +206,10 @@ export class RvTimeline extends LitElement {
     clearTimeout(this._keySeek);
     clearTimeout(this._heldTimer);
     cancelAnimationFrame(this._frame);
+    cancelAnimationFrame(this._glideFrame);
+    cancelAnimationFrame(this._readoutFrame);
     this._anim = undefined;
+    this._glide = undefined;
   }
 
   private get _canvas(): HTMLCanvasElement | null {
@@ -215,8 +235,41 @@ export class RvTimeline extends LitElement {
       start = anim.from.start + (start - anim.from.start) * k;
       span = anim.from.span + (span - anim.from.span) * k;
     }
-    return this.centred ? { start: this._centre - span / 2, span } : { start, span };
+    if (!this.centred) return { start, span };
+    // Centred: the middle's time in the middle, the view kept within the day.
+    const view = { start: this._glideCentre - span / 2, span };
+    return this.day ? clampView(view, this.day) : view;
   }
+
+  /** The middle's time drawn: easing to an event picked, else the middle's. */
+  private get _glideCentre(): number {
+    const glide = this._glide;
+    const to = this._centre;
+    if (!glide) return to;
+    const k = easeOut(Math.min(1, (performance.now() - glide.at) / GLIDE_MS));
+    return glide.from + (to - glide.from) * k;
+  }
+
+  /**
+   * Centred: ease the strip to the time about to be chosen (an event picked
+   * from the list or the previous and next buttons) instead of jumping. Call
+   * before the cursor changes. None while dragging or with reduced motion.
+   */
+  glide(): void {
+    if (!this.centred || this._drag || this._pinch) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    this._glide = { from: this._glideCentre, at: performance.now() };
+    cancelAnimationFrame(this._glideFrame);
+    const frame = (): void => {
+      if (!this._glide) return;
+      if (performance.now() - this._glide.at >= GLIDE_MS) this._glide = undefined;
+      else this._glideFrame = requestAnimationFrame(frame);
+      this._draw();
+    };
+    this._glideFrame = requestAnimationFrame(frame);
+  }
+
+  private _glideFrame = 0;
 
   /** Show a zoom step's new span over a moment, so the eye keeps its place (none with reduced motion). */
   private _animateFrom(from: View): void {
@@ -231,6 +284,12 @@ export class RvTimeline extends LitElement {
       this._draw();
     };
     this._frame = requestAnimationFrame(frame);
+  }
+
+  /** Centred: whether the playhead is in the middle (the view is not held at the day's start or end). */
+  private get _inMiddle(): boolean {
+    const width = this._width || 1;
+    return Math.abs(timeToX(this._centre, this._shown, width) - width / 2) < 1;
   }
 
   /** Centred: the time under the playhead (a drag's, the keys', one just left there, or the cursor). */
@@ -306,7 +365,9 @@ export class RvTimeline extends LitElement {
       return;
     }
     const at = anchor ?? this.cursor ?? this.view.start + this.view.span / 2;
-    this._setView(zoomAt(this.view, span, at, this._bounds));
+    const view = zoomAt(this.view, span, at, this._bounds);
+    // Zoomed in, the playhead within the middle 60% (around another time, as asked).
+    this._setView(anchor === undefined && this.cursor !== undefined ? follow(view, this.cursor, this._bounds) : view);
   }
 
   /** Centred: a new span around the middle's time (not kept within the day). */
@@ -336,6 +397,25 @@ export class RvTimeline extends LitElement {
   private _x(event: PointerEvent | WheelEvent): number {
     const rect = this._canvas?.getBoundingClientRect();
     return event.clientX - (rect?.left ?? 0);
+  }
+
+  private _y(event: PointerEvent): number {
+    const rect = this._canvas?.getBoundingClientRect();
+    return event.clientY - (rect?.top ?? 0);
+  }
+
+  /** The event whose mark is at a place on the strip (in or near the event lane), if any; the latest wins. */
+  private _markAt(x: number, y: number): TimelineEvent | undefined {
+    if (y < this._lane.event - 4) return undefined;
+    const view = this._shown;
+    const width = this._width || 1;
+    let found: TimelineEvent | undefined;
+    for (const event of this.events) {
+      const left = timeToX(event.start, view, width);
+      const right = left + Math.max(MIN_EVENT_PX, timeToX(event.end, view, width) - left);
+      if (x >= left && x <= right) found = event;
+    }
+    return found;
   }
 
   private _onWheel(event: WheelEvent): void {
@@ -368,6 +448,7 @@ export class RvTimeline extends LitElement {
       this._pinched = false;
     }
     const x = this._x(event);
+    this._glide = undefined;
     this._pointers.set(event.pointerId, x);
     capture(this._canvas, event.pointerId, true);
     if (this._pointers.size === 2) {
@@ -375,9 +456,12 @@ export class RvTimeline extends LitElement {
       return;
     }
     if (this._pinched || this._pointers.size > 2) return;
+    // Centred, with the playhead in the middle, a drag moves the strip; else
+    // (the whole day shown, or near its start or end) it moves the playhead.
+    const strip = this.centred && this._inMiddle;
     // A press after now (or with no day) is nothing to play: no scrub either.
-    if (!this.centred && !this._playable(this.timeAt(x))) return;
-    this._drag = { pointerId: event.pointerId, x, moved: false, ...(this.centred ? { from: this._centre } : {}) };
+    if (!strip && !this._playable(this.timeAt(x))) return;
+    this._drag = { pointerId: event.pointerId, x, moved: false, ...(strip ? { from: this._centre } : {}) };
   }
 
   /**
@@ -442,8 +526,10 @@ export class RvTimeline extends LitElement {
           drag.time = time;
           this.requestUpdate();
           this._emit("rv-scrub", { time } satisfies TimeDetail);
-          this._showReadout(time, width / 2, false);
-          this._scheduleHover(time, width / 2);
+          // In the middle, unless the strip reached the day's start or end.
+          const at = timeToX(time, this._shown, width);
+          this._showReadout(time, at, false);
+          this._scheduleHover(time, at);
           return;
         }
         // Not before the day nor after now: the scrub stops there.
@@ -466,7 +552,12 @@ export class RvTimeline extends LitElement {
       return;
     }
     this._setCursor(true);
-    this._showReadout(time, x, true);
+    const over = this._markAt(x, this._y(event));
+    if (over !== this._hoverEvent) {
+      this._hoverEvent = over;
+      this._redrawSoon();
+    }
+    this._showReadout(time, x, true, over);
     this._scheduleHover(time, x);
   }
 
@@ -535,20 +626,27 @@ export class RvTimeline extends LitElement {
    * kept inside the strip (and clear of the zoom); with `guide`, a line marks
    * the place in the lanes. Set directly: no render or redraw per move.
    */
-  private _showReadout(time: number, x: number, guide: boolean): void {
+  private _showReadout(time: number, x: number, guide: boolean, event?: TimelineEvent): void {
     const box = this.renderRoot.querySelector<HTMLElement>(".readout");
     const line = this.renderRoot.querySelector<HTMLElement>(".guide");
     if (!box || !line) return;
     const recorded = this.day ? segmentAt(this.day.segments, time) !== undefined : false;
-    const text = `${formatClock(time, this.timeZone, true)}${recorded ? "" : " · no recording"}`;
+    const text = event
+      ? eventReadout(event, this.timeZone)
+      : `${formatClock(time, this.timeZone, true)}${recorded ? "" : " · no recording"}`;
     if (box.textContent !== text) box.textContent = text;
     const width = this._textWidth(text) + 16; // its 8 px padding each side
-    const right = this._width - (this._compact ? 0 : ZOOM_RESERVE_PX);
-    const left = Math.max(0, Math.min(x - width / 2, right - width));
+    const left = Math.max(0, Math.min(x - width / 2, this._width - width));
     box.style.transform = `translateX(${String(Math.round(left))}px)`;
     box.hidden = false;
     line.style.transform = `translateX(${String(Math.round(x))}px)`;
     line.hidden = !guide;
+    // No tick label under it: the strip redrawn around it.
+    const at: [number, number] = [Math.round(left), Math.round(left + width)];
+    if (at[0] !== this._readoutAt?.[0] || at[1] !== this._readoutAt[1]) {
+      this._readoutAt = at;
+      this._redrawSoon();
+    }
   }
 
   private _hideReadout(): void {
@@ -556,6 +654,22 @@ export class RvTimeline extends LitElement {
     const line = this.renderRoot.querySelector<HTMLElement>(".guide");
     if (box) box.hidden = true;
     if (line) line.hidden = true;
+    if (this._readoutAt || this._hoverEvent) {
+      this._readoutAt = undefined;
+      this._hoverEvent = undefined;
+      this._redrawSoon();
+    }
+  }
+
+  private _readoutFrame = 0;
+
+  /** Draw at the next frame (at most once a frame: the pointer moves more often). */
+  private _redrawSoon(): void {
+    if (this._readoutFrame) return;
+    this._readoutFrame = requestAnimationFrame(() => {
+      this._readoutFrame = 0;
+      this._draw();
+    });
   }
 
   /** A text's width in the label row's font (measured on the canvas: no layout). */
@@ -640,14 +754,15 @@ export class RvTimeline extends LitElement {
     // From the ResizeObserver; measured (a forced layout) only until it reports.
     const host =
       this._observed || Math.max(1, Math.round(this.getBoundingClientRect().width || canvas.clientWidth || 300));
-    const compact = host <= COMPACT_MAX_PX;
-    const width = Math.max(1, compact ? host - ZOOM_COLUMN_PX : host);
-    if (compact !== this._compact) {
-      this._compact = compact;
-      this.requestUpdate(); // the zoom's buttons in the order drawn
-    }
+    const narrow = host <= COMPACT_MAX_PX;
+    const width = Math.max(1, narrow ? host - ZOOM_COLUMN_PX : host);
+    // The timetable's colours: recordings in rail blue, events in ink, the
+    // time now in signal red and the playhead in ink on a keyline of ground.
+    const style = getComputedStyle(this);
+    const compact = narrow || style.getPropertyValue("--rv-strip-short").trim() === "1";
     this._width = width;
     const lane = lanes(compact);
+    this._lane = lane;
     const height = lane.height;
     const ratio = window.devicePixelRatio || 1;
     if (canvas.width !== width * ratio || canvas.height !== height * ratio) {
@@ -657,9 +772,6 @@ export class RvTimeline extends LitElement {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    // The Timetable's colours: recordings in rail blue, events in ink, the
-    // time now in signal red and the playhead in ink on a keyline of ground.
-    const style = getComputedStyle(this);
     const color = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
     const ink = color("--rv-text", "#111418");
     const ground = color("--rv-ground", "#f4f4f1");
@@ -688,28 +800,30 @@ export class RvTimeline extends LitElement {
     ctx.font = `600 13px ${this._fontCond}`;
     ctx.textBaseline = "middle";
     const labelY = LABEL_ROW / 2 + 1;
-    const labelEnd = width - (compact ? 0 : ZOOM_RESERVE_PX) - 4;
+    const labelEnd = width - 4;
     // No time chosen (a day with nothing on it): no playhead, centred or not.
     const playhead = this.centred ? this._chosen : this.cursor;
-    const flagAt = playhead === undefined ? undefined : Math.round(x(playhead));
+    // The flag stays whole inside the strip at either end.
+    const flagAt = playhead === undefined ? undefined : flagX(Math.round(x(playhead)), width);
     const clear = (left: number, right: number): boolean =>
-      flagAt === undefined || left >= flagAt + 9 || right <= flagAt - 9;
-    // The time now, red, left of its line (nothing is after it), else right of
-    // it; clear of the playhead's flag if it can be. Placed before the ticks' labels.
+      flagAt === undefined || left >= flagAt + FLAG_HALF || right <= flagAt - FLAG_HALF;
+    // The time now, red, beside its line; never under the playhead's flag (if
+    // there is no room clear of it, not said: the red line says it). Placed
+    // before the ticks' labels.
     let nowLabel: [number, number] | undefined;
     const nowShown = day.now >= day.start && day.now < day.end && day.now >= view.start && day.now <= view.start + view.span;
     if (nowShown) {
       const px = Math.round(x(day.now));
       const text = `${formatClock(day.now, this.timeZone)} now`;
       const w = ctx.measureText(text).width;
-      const places = [px - 5 - w, px + 5]
-        .filter((left) => left >= 0)
-        .map((left) => Math.min(left, labelEnd - w));
-      const left = places.find((at) => clear(at, at + w)) ?? places.at(0) ?? px + 5;
-      nowLabel = [left - 8, left + w + 8];
-      ctx.fillStyle = color("--rv-red", "#e10600");
-      ctx.fillText(text, left, labelY);
+      const left = nowLabelAt(px, w, flagAt, labelEnd);
+      if (left !== undefined) {
+        nowLabel = [left - 8, left + w + 8];
+        ctx.fillStyle = color("--rv-red", "#e10600");
+        ctx.fillText(text, left, labelY);
+      }
     }
+    const readout = this._readoutAt;
     // Ticks: a line from the label row through the lanes, under what is drawn on them; only within the day so far.
     ctx.strokeStyle = color("--rv-rule", "rgba(17, 20, 24, 0.14)");
     ctx.lineWidth = 1;
@@ -725,8 +839,9 @@ export class RvTimeline extends LitElement {
       const label = formatClock(t, zone);
       const left = px + 4;
       const right = left + ctx.measureText(label).width;
-      // No label cut off at the right, under the zoom, over the now label or under the playhead's flag.
+      // No label cut off at the right, over the now label, under the hover readout or the playhead's flag.
       if (right > labelEnd || (nowLabel && left < nowLabel[1] && right > nowLabel[0])) continue;
+      if (readout && left < readout[1] + 4 && right > readout[0] - 4) continue;
       if (!clear(left, right)) continue;
       ctx.fillText(label, left, labelY);
     }
@@ -739,6 +854,27 @@ export class RvTimeline extends LitElement {
       ctx.fillRect(left, lane.recording, Math.max(MIN_BAR_PX, right - left), RECORDING_LANE);
     }
 
+    // After now (today): a hatch of hairlines, nothing to play there.
+    const after = Math.max(0, Math.round(x(last)));
+    const end = Math.min(width, Math.round(x(day.end)));
+    if (last < day.end && end > after) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(after, lane.recording, end - after, laneEnd - lane.recording);
+      ctx.clip();
+      ctx.strokeStyle = color("--rv-rule", "rgba(17, 20, 24, 0.14)");
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      const tall = laneEnd - lane.recording;
+      // Anchored to the canvas: the hatch stays still while the strip moves over it.
+      for (let at = Math.floor((after - tall) / HATCH_PX) * HATCH_PX; at < end; at += HATCH_PX) {
+        ctx.moveTo(at + 0.5, laneEnd);
+        ctx.lineTo(at + tall + 0.5, lane.recording);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
     this._drawEvents(ctx, x, width, lane.event, playhead, ink, ground);
 
     if (nowShown) {
@@ -749,13 +885,14 @@ export class RvTimeline extends LitElement {
       // The playhead: an ink line under a 14 × 8 flag, each on a keyline of
       // ground, so it shows on rail blue too (ink on it alone is faint).
       const px = Math.round(x(playhead));
+      const at = flagX(px, width);
       const top = LABEL_ROW - 8;
       ctx.fillStyle = ground;
       ctx.fillRect(px - 2, LABEL_ROW, 4, laneEnd - LABEL_ROW);
-      flag(ctx, px, top - 1, 9, 10);
+      flag(ctx, at, top - 1, 9, 10);
       ctx.fillStyle = ink;
       ctx.fillRect(px - 1, LABEL_ROW, 2, laneEnd - LABEL_ROW);
-      flag(ctx, px, top, 7, 8);
+      flag(ctx, at, top, 7, 8);
     }
   }
 
@@ -809,20 +946,23 @@ export class RvTimeline extends LitElement {
       ctx.stroke(path);
       ctx.restore();
     };
+    const hovered = this._hoverEvent;
     for (const event of this.events) {
       if (event.end < view.start || event.start > end) continue;
       if (active === undefined && playhead !== undefined && event.start <= playhead && playhead < event.end) {
         active = event;
         continue;
       }
+      if (event === hovered) continue;
       draw(event, false);
     }
+    if (hovered && hovered !== active) draw(hovered, true);
     if (active) draw(active, true);
   }
 
   protected override render(): TemplateResult {
     const span = this.view.span;
-    // Tab order is the order drawn: in a row, out, the span, in; in the narrow column, in above out.
+    // Shown only when narrow: a column, in above out (the order drawn), the span said only.
     const zoomOut = html`<button
       aria-label="Zoom out"
       title="Zoom out"
@@ -883,7 +1023,7 @@ export class RvTimeline extends LitElement {
       <div class="readout" aria-hidden="true" hidden></div>
       <div class="guide" hidden></div>
       <div class="zoom" role="group" aria-label="Zoom">
-        ${this._compact ? html`${zoomIn}${zoomOut}${shown}` : html`${zoomOut}${shown}${zoomIn}`}
+        ${zoomIn}${zoomOut}${shown}
       </div>
     </div>
     <span id="keys" class="hidden">
@@ -899,7 +1039,9 @@ export class RvTimeline extends LitElement {
     const recorded = this.day?.segments.some((s) => s.start <= time && time < s.end) ?? false;
     // To the second while the keys move it; while it plays, to the minute (said less often).
     const clock = formatClock(time, this.timeZone, this._keyTime !== undefined);
-    return `${clock}, ${recorded ? "recorded" : "nothing recorded"}`;
+    // And the event it is in, by its kind.
+    const event = this.events.find((e) => e.start <= time && time < e.end);
+    return `${clock}, ${recorded ? "recorded" : "nothing recorded"}${event ? `, ${eventLabel(event.types)}` : ""}`;
   }
 
   static override styles = css`
@@ -925,7 +1067,8 @@ export class RvTimeline extends LitElement {
       display: block;
       flex: 1;
       min-width: 0;
-      height: ${STRIP_PX - 1}px;
+      /* Compact in a short window: the page sets --rv-strip-short to 1. */
+      height: calc(${STRIP_PX - 1}px - var(--rv-strip-short, 0) * ${STRIP_PX - COMPACT_STRIP_PX}px);
       /* One finger scrolls the page up and down; the rest is the timeline's. */
       touch-action: pan-y;
       cursor: pointer;
@@ -945,15 +1088,16 @@ export class RvTimeline extends LitElement {
       outline: 2px solid var(--rv-action);
       outline-offset: 2px;
     }
-    /* The time under the pointer: a small ink box in the label row. */
+    /* The time under the pointer (or the event there): drawn as the flag is,
+       in the text's colour on the label row, no tick label under it. */
     .readout {
       position: absolute;
       top: 0;
       left: 0;
       height: ${LABEL_ROW}px;
       padding: 0 8px;
-      background: var(--rv-board);
-      color: var(--rv-on-board);
+      background: var(--rv-text);
+      color: var(--rv-ground);
       font-family: var(--rv-font-cond);
       font-size: 13px;
       font-weight: 600;
@@ -976,15 +1120,9 @@ export class RvTimeline extends LitElement {
     [hidden] {
       display: none;
     }
-    /* The span shown, out and in: at the right end of the label row. */
+    /* The zoom: the page's when wide (in its day line); a column here when narrow. */
     .zoom {
-      position: absolute;
-      top: 0;
-      right: 0;
-      display: flex;
-      align-items: stretch;
-      height: 24px;
-      background: var(--rv-ground);
+      display: none;
     }
     .zoom button {
       display: grid;
@@ -1001,8 +1139,10 @@ export class RvTimeline extends LitElement {
       width: 16px;
       height: 16px;
     }
-    .zoom button:hover:not(:disabled) {
-      background: var(--rv-ground-2);
+    @media (hover: hover) {
+      .zoom button:hover:not(:disabled) {
+        background: var(--rv-ground-2);
+      }
     }
     .zoom button:disabled {
       color: var(--rv-muted);
@@ -1029,6 +1169,7 @@ export class RvTimeline extends LitElement {
       }
       .zoom {
         position: relative;
+        display: flex;
         flex-direction: column;
         width: ${ZOOM_COLUMN_PX}px;
         height: ${COMPACT_STRIP_PX}px;
@@ -1071,6 +1212,33 @@ function flag(ctx: CanvasRenderingContext2D, px: number, top: number, half: numb
 }
 
 /** Whether a colour ("#rrggbb" or "rgb(…)") is dark: the panel's dark theme. */
+/** The flag's half width (with its keyline). */
+const FLAG_HALF = 9;
+
+/** Where the playhead's flag is drawn: at the playhead, kept whole inside the strip. */
+export function flagX(px: number, width: number): number {
+  return Math.min(Math.max(px, FLAG_HALF), Math.max(FLAG_HALF, width - FLAG_HALF));
+}
+
+/**
+ * Where the now label goes (its left edge), `w` wide, for the now line at
+ * `px`: left of the line, else right of it, else right or left of the
+ * playhead's flag (at `flagAt`), whole within the label row (`labelEnd`) and
+ * never under the flag. Undefined when no place is clear: not said.
+ */
+export function nowLabelAt(px: number, w: number, flagAt: number | undefined, labelEnd: number): number | undefined {
+  const places = [px - 5 - w, px + 5];
+  if (flagAt !== undefined) places.push(flagAt + FLAG_HALF + 4, flagAt - FLAG_HALF - 4 - w);
+  const clear = (left: number): boolean =>
+    flagAt === undefined || left >= flagAt + FLAG_HALF || left + w <= flagAt - FLAG_HALF;
+  return places.find((left) => left >= 0 && left + w <= labelEnd && clear(left));
+}
+
+/** What the pointer over an event's mark says: "19:40 · Person · 0:30". */
+export function eventReadout(event: TimelineEvent, timeZone: string | undefined): string {
+  return `${formatClock(event.start, timeZone)} · ${eventLabel(event.types)} · ${formatLength(event.end - event.start)}`;
+}
+
 export function isDark(color: string): boolean {
   const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(color);
   const rgb = hex

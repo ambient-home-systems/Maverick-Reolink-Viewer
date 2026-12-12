@@ -16,7 +16,9 @@ import {
   type PickerCamera,
   type PlaybackShown,
 } from "../playback/source";
-import { ownKeys } from "../keys";
+import { focusKeeps } from "../keys";
+import { playbackFrameStyles } from "../playback/frame";
+import { layoutVars } from "../playback/layout";
 import { statesChanged } from "../render-filter";
 import { boardNumberStyles, sharedStyles } from "../styles";
 import type { DeviceResponse, DevicesResponse, HassEntities, HomeAssistant, Unsubscribe } from "../types";
@@ -83,6 +85,10 @@ export class RvPlaybackView extends LitElement {
   private _pickerFocused = false;
   /** The picker last scrolled to its chosen camera. */
   private _picker: HTMLElement | undefined;
+  /** Fits the picker's one row as its width changes. */
+  private _fit: ResizeObserver | undefined;
+  /** A camera was just chosen here: the keyboard goes to its chip once it shows. */
+  private _focusChosen = false;
 
   constructor() {
     super();
@@ -90,23 +96,29 @@ export class RvPlaybackView extends LitElement {
     this.addEventListener(DAY_EVENT, (e) => {
       this._date = (e as CustomEvent<{ date: string }>).detail.date;
     });
-    // 1 to 9 choose the camera with that number on the board.
-    this.addEventListener("keydown", (e) => {
-      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key) || ownKeys(e)) return;
-      const camera = this.pickerCameras.find((c) => c.number === Number(e.key));
-      if (!camera) return;
-      e.preventDefault();
-      this.choose(camera.id);
-    });
   }
+
+  /** 1 to 9 choose the camera with that number on the board, wherever the focus is while the tab shows. */
+  private readonly _onDigit = (e: KeyboardEvent): void => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key) || focusKeeps(e)) return;
+    const camera = this.pickerCameras.find((c) => c.number === Number(e.key));
+    if (!camera) return;
+    e.preventDefault();
+    this.choose(camera.id);
+  };
 
   override connectedCallback(): void {
     super.connectedCallback();
+    window.addEventListener("keydown", this._onDigit);
     if (this.hass && !this._unsubRegistry) this._subscribeRegistry(this.hass);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    window.removeEventListener("keydown", this._onDigit);
+    this._fit?.disconnect();
+    this._fit = undefined;
+    this._picker = undefined;
     clearTimeout(this._reloadTimer);
     const unsub = this._unsubRegistry;
     this._unsubRegistry = undefined;
@@ -172,11 +184,23 @@ export class RvPlaybackView extends LitElement {
     const picker = this.renderRoot.querySelector<HTMLElement>(".picker");
     if (!picker) return;
     const chosen = picker.querySelector<HTMLElement>('[aria-checked="true"]');
-    if (this._pickerFocused && !picker.contains((this.renderRoot as ShadowRoot).activeElement)) {
-      picker.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+    if (this._focusChosen && chosen) {
+      // A camera chosen (a press, a digit, Enter): the keyboard on it, not on the page's body.
+      this._focusChosen = false;
+      chosen.focus({ preventScroll: true });
+    } else if (this._pickerFocused && !picker.contains((this.renderRoot as ShadowRoot).activeElement)) {
+      picker.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true });
     }
+    fitPicker(picker);
     if (picker !== this._picker) {
       this._picker = picker;
+      if (typeof ResizeObserver !== "undefined") {
+        this._fit?.disconnect();
+        this._fit = new ResizeObserver(() => {
+          fitPicker(picker);
+        });
+        this._fit.observe(picker);
+      }
       // A row that scrolls sideways (a phone): the chosen camera in view.
       if (chosen && picker.scrollWidth > picker.clientWidth) {
         picker.scrollLeft = chosen.offsetLeft - (picker.clientWidth - chosen.offsetWidth) / 2;
@@ -232,6 +256,7 @@ export class RvPlaybackView extends LitElement {
   /** Choose a camera: its own address (a history entry), on the day on show. */
   choose(id: string): void {
     if (id === this.cameraId) return;
+    this._focusChosen = true;
     navigate(this, { view: "playback", id });
   }
 
@@ -272,6 +297,10 @@ export class RvPlaybackView extends LitElement {
       @keydown=${(e: KeyboardEvent) => {
         this._onPickerKey(e);
       }}
+      @focusin=${(e: FocusEvent) => {
+        // A chip scrolled out of the row's view comes into it.
+        (e.target as HTMLElement).scrollIntoView({ block: "nearest", inline: "nearest" });
+      }}
     >
       ${cameras.map(
         (camera) => html`<button
@@ -308,14 +337,20 @@ export class RvPlaybackView extends LitElement {
           .storage=${node.recordings?.storage ?? null}
           .recorder=${playbackRecorder(device)}
           .number=${this.cameras.find((c) => c.id === node.id)?.number}
+          .ratio=${this.cameras.find((c) => c.id === node.id)?.ratio}
           >${this._renderPicker("picker")}</rv-playback
         >`,
       );
     }
     if (shown === "no-recordings") {
       const why = noRecordings(device, snapshotUrl(device, this.hass?.states));
-      return html`<div class="board">${this._renderPicker()}${why.board}</div>
-        <div class="body">${why.advice}</div>`;
+      // Playback's page and frame (the board in the same place and size as a camera's recordings).
+      const ratio = this.cameras.find((c) => c.id === node.id)?.ratio ?? 16 / 9;
+      return html`<div class="page">
+        <div class="board-head">${this._renderPicker()}</div>
+        <div class="picture" style=${`--ratio: ${String(ratio)}`}>${why.board}</div>
+        <div class="deck">${why.advice}</div>
+      </div>`;
     }
     if (shown === "pictures") {
       // Playback's frame, the pictures of its events on the board.
@@ -326,6 +361,7 @@ export class RvPlaybackView extends LitElement {
           .deviceId=${node.id}
           .cameraName=${node.name ?? ""}
           .number=${this.cameras.find((c) => c.id === node.id)?.number}
+          .ratio=${this.cameras.find((c) => c.id === node.id)?.ratio}
           .at=${this.at}
           >${this._renderPicker("picker")}</rv-event-pictures
         >`,
@@ -337,15 +373,27 @@ export class RvPlaybackView extends LitElement {
 
   protected override render(): TemplateResult {
     const device = this._device;
+    // An address with no camera of Home Assistant's (removed, or not a camera): said first, above the picker.
+    if (this.unknownCamera) {
+      return html`<p class="gone" role="status">This camera is no longer in Home Assistant.</p>
+        <div class="board">${this._renderPicker()}</div>`;
+    }
     const shown = device && !this._loadError ? this._renderShown(device) : undefined;
     if (shown) return html`${shown}`;
-    const loading = this.cameraId !== undefined && !this._error && !this.unknownCamera && !this._loadError;
+    const loading = this.cameraId !== undefined && !this._error && !this._loadError;
     return html`<div class="board">
         ${this._renderPicker()}
-        ${loading ? html`<div class="frame" role="status"><span>Loading…</span></div>` : nothing}
+        ${loading
+          ? html`<div
+              class="frame"
+              role="status"
+              style=${`--ratio: ${String(this.cameras.find((c) => c.id === this.cameraId)?.ratio ?? 16 / 9)}`}
+            >
+              <span>Loading…</span>
+            </div>`
+          : nothing}
       </div>
       <div class="body">
-        ${this.unknownCamera ? html`<p class="gone" role="status">This camera is no longer in Home Assistant.</p>` : nothing}
         ${this._error ? html`<div class="banner error" role="alert">Could not load the camera: ${this._error}</div>` : nothing}
         ${this._loadError
           ? html`<div class="banner error" role="alert">
@@ -368,6 +416,8 @@ export class RvPlaybackView extends LitElement {
   static override styles = [
     sharedStyles,
     boardNumberStyles,
+    layoutVars(":host"),
+    playbackFrameStyles,
     css`
       /* Small text in Playback is the label size (the shared .small is 14 px). */
       .small {
@@ -386,9 +436,10 @@ export class RvPlaybackView extends LitElement {
       .board .frame {
         display: grid;
         place-items: center;
-        max-width: calc(max(200px, calc(100vh - 358px)) * 16 / 9);
+        /* As Playback's picture will be (layout.ts). */
+        max-width: calc(var(--cap) * var(--ratio, 16 / 9));
         margin: 8px auto 0;
-        aspect-ratio: 16 / 9;
+        aspect-ratio: var(--ratio, 16 / 9);
         color: var(--rv-on-board-muted);
         font-size: 15px;
       }
@@ -403,17 +454,37 @@ export class RvPlaybackView extends LitElement {
       }
       .gone {
         margin: 0;
+        padding: 14px 24px;
+        font-size: 16px;
       }
       .loading {
         margin: 0;
       }
+      /* One row: the cameras not chosen are their numbers when the names do not fit (fitPicker). */
       .picker {
         position: relative;
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
         gap: 8px;
+        /* Room for a chip's focus ring (2 px at 2 px) inside the row, which may scroll and clip. */
+        padding: 4px;
+        margin: -4px;
+      }
+      .picker::-webkit-scrollbar {
+        display: none;
+      }
+      .picker.collapse button:not(.chosen):has(.board-num) {
+        width: 34px;
+        padding: 0;
+        justify-content: center;
+      }
+      .picker.collapse button:not(.chosen) .board-num + .name {
+        display: none;
       }
       .picker button {
+        flex: none;
         display: inline-flex;
         align-items: center;
         gap: 8px;
@@ -428,9 +499,21 @@ export class RvPlaybackView extends LitElement {
         font-weight: 500;
         white-space: nowrap;
       }
-      .picker button:hover:not(.chosen) {
-        background: transparent;
-        border-color: var(--rv-on-board-muted);
+      .picker button {
+        transition:
+          background-color 0.15s,
+          border-color 0.15s;
+      }
+      @media (hover: hover) {
+        .picker button:hover:not(.chosen) {
+          background: transparent;
+          border-color: var(--rv-on-board-muted);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .picker button {
+          transition: none;
+        }
       }
       .picker button:focus-visible {
         outline: 2px solid var(--rv-on-board);
@@ -446,9 +529,9 @@ export class RvPlaybackView extends LitElement {
         background: var(--rv-board);
         color: var(--rv-on-board);
       }
-      /* Nothing to play here: quieter, but its name stays readable (4.5:1). */
+      /* Nothing to play here: quieter, but its number and name stay readable (4.5:1). */
       .picker button.quiet:not(.chosen) .board-num {
-        opacity: 0.45;
+        opacity: 0.55;
       }
       .picker button.quiet:not(.chosen) .name {
         color: var(--rv-on-board-muted);
@@ -462,17 +545,16 @@ export class RvPlaybackView extends LitElement {
         .board {
           padding: 8px 14px 14px;
         }
+        .gone {
+          padding: 14px;
+        }
         .body {
           padding: 14px 14px 40px;
         }
         .picker {
-          flex-wrap: nowrap;
-          overflow-x: auto;
           scroll-snap-type: x proximity;
-          scrollbar-width: none;
         }
         .picker button {
-          flex: none;
           min-height: 44px;
           scroll-snap-align: center;
         }
@@ -486,8 +568,11 @@ export class RvPlaybackView extends LitElement {
         }
       }
       /* A camera with nothing to play: its snapshot on the board, why over it as a tile says it. */
-      .board .frame.empty-tab {
+      .frame.empty-tab {
         position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: var(--ratio, 16 / 9);
         overflow: hidden;
         background: var(--rv-board);
       }
@@ -505,7 +590,8 @@ export class RvPlaybackView extends LitElement {
         gap: 4px;
         max-width: calc(100% - 40px);
         padding: 8px 14px;
-        background: var(--rv-board-scrim);
+        /* Solid ink: its small line reads at 4.5:1 over any snapshot. */
+        background: var(--rv-board);
         color: var(--rv-on-board);
         text-align: center;
       }
@@ -520,18 +606,26 @@ export class RvPlaybackView extends LitElement {
         color: var(--rv-on-board-muted);
         font-size: 13px;
       }
+      /* What to do: in the body's size, on the page's ground. */
       .advice {
         max-width: 64ch;
         margin: 0;
-        color: var(--rv-muted);
-        font-size: 13px;
-        font-weight: 500;
+        font-size: 16px;
       }
       .loading {
         margin: 0;
       }
     `,
   ];
+}
+
+/**
+ * The picker is one row: when the cameras' names do not all fit, the cameras
+ * not chosen are their numbers (the row scrolls sideways if even those do not).
+ */
+export function fitPicker(picker: HTMLElement): void {
+  picker.classList.remove("collapse");
+  picker.classList.toggle("collapse", picker.scrollWidth > picker.clientWidth + 1);
 }
 
 if (!customElements.get("rv-playback-view")) {

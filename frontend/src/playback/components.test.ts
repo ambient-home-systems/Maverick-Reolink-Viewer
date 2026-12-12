@@ -121,7 +121,7 @@ describe("rv-player", () => {
     expect(el.zoomed).toBe(false);
   });
 
-  it("draws its own chrome: number, name, state, Sound and Full screen", async () => {
+  it("draws its own chrome: number, state, Sound and Full screen; the name in full screen", async () => {
     const el = await mount("rv-player");
     el.cameraName = "Front Yard";
     el.number = 2;
@@ -135,7 +135,8 @@ describe("rv-player", () => {
     el.renderRoot.querySelector<HTMLButtonElement>(".big-play")?.click();
     expect(requests).toHaveLength(1);
     expect(el.renderRoot.querySelector(".board-num")?.textContent).toBe("2");
-    expect(el.renderRoot.querySelector(".name")?.textContent).toBe("Front Yard");
+    // The name is the page's (under the picker), not the picture's.
+    expect(el.renderRoot.querySelector(".name")).toBeNull();
     // A start on its way (the page fetches the recording): "Starting" at once, the picture kept.
     el.starting = true;
     await el.updateComplete;
@@ -158,9 +159,43 @@ describe("rv-player", () => {
     await el.updateComplete;
     expect(el.full).toBe(true);
     expect(button("Exit full screen")).not.toBeNull();
+    // Full screen: the rail at the foot, with the page's controls and the camera's name.
+    expect(el.renderRoot.querySelector('.rail slot[name="rail"]')).not.toBeNull();
+    expect(el.renderRoot.querySelector(".rail .name")?.textContent).toBe("Front Yard");
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     await el.updateComplete;
     expect(el.full).toBe(false);
+    expect(el.renderRoot.querySelector(".rail")).toBeNull();
+  });
+
+  it("takes the camera's shape: the board's, else the first picture's, kept once a recording shows", async () => {
+    const el = await mount("rv-player");
+    const ratio = () => el.style.getPropertyValue("--ratio");
+    expect(ratio()).toBe(String(16 / 9));
+    // Nothing to show: no shade and no buttons, the number only.
+    expect(el.renderRoot.querySelector(".frame")?.classList.contains("bare")).toBe(true);
+    el.poster = { url: "/thumb/1", caption: "20:58 Person · 1:25" };
+    await el.updateComplete;
+    expect(el.renderRoot.querySelector(".frame")?.classList.contains("bare")).toBe(false);
+    // The poster's size, when the board does not know the camera's.
+    const poster = el.renderRoot.querySelector<HTMLImageElement>("img.poster");
+    Object.defineProperty(poster, "naturalWidth", { value: 800 });
+    Object.defineProperty(poster, "naturalHeight", { value: 600 });
+    poster?.dispatchEvent(new Event("load"));
+    await el.updateComplete;
+    expect(ratio()).toBe(String(4 / 3));
+    // The board's shape comes first.
+    el.ratio = 1;
+    await el.updateComplete;
+    expect(ratio()).toBe("1");
+    // Once a recording shows, the frame keeps its shape.
+    await el.play(item("a"), 0, performance.now());
+    videos(el)[0].dispatchEvent(new Event("playing"));
+    await el.updateComplete;
+    el.ratio = 16 / 9;
+    await el.updateComplete;
+    expect(el.shape).toBe(1);
+    expect(ratio()).toBe("1");
   });
 
   it("plays and pauses with a press on the picture, and goes full screen with a double click", async () => {
@@ -209,6 +244,22 @@ describe("rv-player", () => {
     await el.updateComplete;
     expect(frame()?.classList.contains("quiet")).toBe(false);
     expect(el.renderRoot.querySelector(".state")?.textContent).toBe("Paused");
+  });
+
+  it("fades its chrome after a press on the picture (the frame focused by a pointer)", async () => {
+    vi.useFakeTimers();
+    const el = await mount("rv-player");
+    await el.play(item("a"), 0);
+    const [a] = videos(el);
+    a.dispatchEvent(new Event("playing"));
+    await el.updateComplete;
+    const frame = () => el.renderRoot.querySelector<HTMLElement>(".frame");
+    // A press focuses the frame: not a reason to keep the chrome.
+    frame()?.focus();
+    frame()?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    vi.advanceTimersByTime(CHROME_IDLE_MS + 10);
+    await el.updateComplete;
+    expect(frame()?.classList.contains("quiet")).toBe(true);
   });
 
   it("says a note over the picture in two lines", () => {
@@ -470,6 +521,15 @@ describe("rv-event-list", () => {
     el.playing = true;
     await el.updateComplete;
     expect(el.renderRoot.querySelector("button.row.active")?.textContent).toContain("Playing");
+    // Paused: said so, as the player says it.
+    el.paused = true;
+    await el.updateComplete;
+    expect(el.renderRoot.querySelector("button.row.active")?.textContent).toContain("Paused");
+    el.starting = true;
+    await el.updateComplete;
+    expect(el.renderRoot.querySelector("button.row.active")?.textContent).toContain("Starting");
+    el.starting = false;
+    el.paused = false;
     expect(el.renderRoot.textContent).toContain("time ±1 h");
     el.events = [];
     await el.updateComplete;

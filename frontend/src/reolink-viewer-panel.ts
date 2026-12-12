@@ -25,6 +25,7 @@ import { helpUrl, type HelpTopic } from "./help";
 import { icon } from "./icons";
 import { explainLoad, integrationProblem, versionProblem, type IntegrationProblem } from "./integration";
 import { fullScreenHd, keepsFullScreenTaps, rememberFullScreenHd, setKeepsFullScreenTaps, type Where } from "./network";
+import { layoutVars } from "./playback/layout";
 import { formatClock } from "./playback/time";
 import { rememberTimelineStyle, rememberedTimelineStyle, type TimelineStyle } from "./playback/timeline-style";
 import { helpLink, problem } from "./problem";
@@ -255,7 +256,7 @@ export class ReolinkViewerPanel extends LitElement {
         aria-label=${VIEW_NAMES[route.view]}
       >${this._renderView()}</main>
       ${this._toast
-        ? html`<div class="toast ${this._toast.kind}" role="status" aria-live="polite">
+        ? html`<div class="toast ${this._toast.kind} ${route.view === "playback" ? "beside" : ""}" role="status" aria-live="polite">
             <span>${this._toast.message}</span>
             <button class="dismiss" aria-label="Dismiss" @click=${() => {
               this._toast = undefined;
@@ -529,8 +530,12 @@ export class ReolinkViewerPanel extends LitElement {
   static override styles = [
     themeTokens,
     sharedStyles,
+    // Playback's events column (--col): where its toast goes, when wide.
+    layoutVars(".toast.beside"),
     css`
       :host {
+        /* Its width: where Playback's toast goes (beside the deck, when wide). */
+        container: panel / inline-size;
         display: flex;
         flex-direction: column;
         min-height: 100vh;
@@ -804,6 +809,15 @@ export class ReolinkViewerPanel extends LitElement {
         background: var(--rv-board);
         color: var(--rv-on-board);
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      }
+      /* Playback, two columns: at the foot of the events column, never over the deck. */
+      @container panel (min-width: 1040px) {
+        .toast.beside {
+          left: auto;
+          right: calc(var(--col) / 2);
+          transform: translateX(50%);
+          max-width: calc(var(--col) - 48px);
+        }
       }
       .toast.error {
         background: var(--rv-fault);

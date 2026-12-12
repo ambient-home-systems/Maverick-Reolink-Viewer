@@ -24,6 +24,7 @@ export class RvEventList extends LitElement {
     thumbs: { attribute: false },
     current: { attribute: false },
     playing: { attribute: false },
+    paused: { attribute: false },
     starting: { attribute: false },
     timeZone: { attribute: false },
     now: { attribute: false },
@@ -37,6 +38,8 @@ export class RvEventList extends LitElement {
   declare current: number | undefined;
   /** A recording is loaded at `current` (else the row there is only selected). */
   declare playing: boolean;
+  /** The recording loaded is paused: the row says "Paused". */
+  declare paused: boolean;
   /** A start is on its way at `current`: the row says "Starting". */
   declare starting: boolean;
   declare timeZone: string | undefined;
@@ -51,6 +54,7 @@ export class RvEventList extends LitElement {
     this.events = [];
     this.thumbs = new Map();
     this.playing = false;
+    this.paused = false;
     this.starting = false;
     this.filtered = false;
     this._shown = PAGE;
@@ -100,13 +104,12 @@ export class RvEventList extends LitElement {
       >
         <span class="t">${formatClock(event.start, this.timeZone)}</span>
         <span class="ev">
-          ${icon(pictogram(event.types))}<span class="label">${label}</span>${event.new
-            ? html`<span class="new-tag">New</span>`
-            : nothing}
+          ${icon(pictogram(event.types))}<span class="label">${label}</span>
         </span>
         <span class="meta">
-          ${active ? html`<span class="tag">${this.starting ? "Starting" : this.playing ? "Playing" : "Selected"}</span>` : nothing}
+          ${active ? html`<span class="tag">${rowState(this.starting, this.playing, this.paused)}</span>` : nothing}
           <span class="len">${formatLength(event.end - event.start)}</span>
+          ${event.new ? html`<span class="new-tag">New</span>` : nothing}
           ${event.ambiguous
             ? html`<span title="Recorded in the hour repeated when clocks went back">time ±1 h</span>`
             : nothing}
@@ -176,8 +179,10 @@ export class RvEventList extends LitElement {
         font-weight: 400;
         transition: background-color 0.15s;
       }
-      .row:hover:not(:disabled) {
-        background: var(--rv-ground-2);
+      @media (hover: hover) {
+        .row:hover:not(:disabled) {
+          background: var(--rv-ground-2);
+        }
       }
       .row:focus-visible {
         outline-offset: -2px;
@@ -295,6 +300,13 @@ export class RvEventList extends LitElement {
       }
     `,
   ];
+}
+
+/** What the open row says: "Starting", "Playing", "Paused", else "Selected" (nothing loaded). */
+export function rowState(starting: boolean, playing: boolean, paused: boolean): string {
+  if (starting) return "Starting";
+  if (!playing) return "Selected";
+  return paused ? "Paused" : "Playing";
 }
 
 if (!customElements.get("rv-event-list")) {

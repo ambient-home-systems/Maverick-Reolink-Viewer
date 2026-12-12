@@ -1,15 +1,16 @@
-import { i as e, n as t, o as n, r } from "./lit-Bq4i85ev.js";
-import { $ as i, Ct as a, I as o, It as s, N as c, Ot as l, P as u, St as d, g as f, h as p, p as m, xt as h } from "./live-CjMsL6uS.js";
-import { a as g, i as _ } from "./home-BJUJqzNk.js";
-import { i as v, n as y, t as b } from "./day-control-A2I3DhbY.js";
-import { n as x, t as S } from "./frame-BOLL8b3a.js";
+import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
+import { $ as i, Ct as a, I as o, It as s, N as c, Ot as l, P as u, St as d, g as f, h as p, p as m, xt as h } from "./live-CR8R1uqx.js";
+import { a as g, o as _ } from "./home-BhVWRlcy.js";
+import { a as v, n as y, r as b, t as x } from "./day-control-DciHqALC.js";
+import { t as S } from "./explain-i4w8p-Cy.js";
+import { a as C, i as w, r as T, s as E } from "./playback-view-CzSqFStz.js";
 //#region src/components/event-pictures.ts
-var C = 5e3, w = 15, T = 5, E = 1e3, D = 10;
-function O(e) {
-	let t = Math.floor(Math.max(0, e.end - e.start) / C) + 1;
-	return Array.from({ length: Math.min(15, t) }, (t, n) => e.start + n * C);
+var D = 5e3, O = 15, k = 5, A = 1e3, j = 10, M = 186, N = 126;
+function P(e) {
+	let t = Math.floor(Math.max(0, e.end - e.start) / D) + 1;
+	return Array.from({ length: Math.min(15, t) }, (t, n) => e.start + n * D);
 }
-function k(e, t) {
+function F(e, t) {
 	if (!e.length) return;
 	if (t === void 0) return e.reduce((e, t) => t.start > e.start ? t : e);
 	let n = e.find((e) => e.start <= t && t <= e.end);
@@ -17,13 +18,15 @@ function k(e, t) {
 	let r = e.filter((e) => e.start <= t);
 	return r.length ? r.reduce((e, t) => t.start > e.start ? t : e) : e[0];
 }
-var A = class extends t {
+var I = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		deviceId: { attribute: !1 },
 		cameraName: { attribute: !1 },
 		number: { attribute: !1 },
+		ratio: { attribute: !1 },
 		at: { attribute: !1 },
+		_natural: { state: !0 },
 		_date: { state: !0 },
 		_day: { state: !0 },
 		_error: { state: !0 },
@@ -43,11 +46,21 @@ var A = class extends t {
 	_monthSeq = 0;
 	_thumbsAsked = /* @__PURE__ */ new Set();
 	_timer;
+	_unfollow;
+	_panel = new x();
 	constructor() {
 		super(), this.deviceId = "", this.cameraName = "", this._urls = [], this._index = 0, this._picture = "loading", this._playing = !1, this._thumbs = /* @__PURE__ */ new Map(), this._calendarOpen = !1, this._monthDays = /* @__PURE__ */ new Set(), this._monthLoading = !1;
 	}
+	connectedCallback() {
+		super.connectedCallback(), this._unfollow = T(this);
+	}
 	disconnectedCallback() {
-		super.disconnectedCallback(), this._stop();
+		super.disconnectedCallback(), this._unfollow?.(), this._unfollow = void 0, this._panel.stop(), this._stop();
+	}
+	updated(e) {
+		e.has("_calendarOpen") && this._panel.follow(this.renderRoot.querySelector(".day-nav"), this._calendarOpen, () => {
+			this._calendarOpen = !1;
+		});
 	}
 	get _zone() {
 		return this.hass?.config?.time_zone;
@@ -70,7 +83,7 @@ var A = class extends t {
 			let i = await d(n, this.deviceId, e);
 			if (r !== this._loadSeq) return;
 			this._day = i;
-			let a = k(i.events, t);
+			let a = F(i.events, t);
 			a && this._open(a);
 		} catch (e) {
 			r === this._loadSeq && (this._error = s(e).message);
@@ -99,7 +112,7 @@ var A = class extends t {
 		let r = this._thumbsAsked;
 		n.forEach((e) => r.add(e));
 		try {
-			let { urls: e } = await h(t, this.deviceId, n, D);
+			let { urls: e } = await h(t, this.deviceId, n, j);
 			if (r !== this._thumbsAsked) return;
 			let i = new Map(this._thumbs);
 			e.forEach((e, t) => i.set(n[t] ?? e.time, e.url)), this._thumbs = i;
@@ -113,7 +126,7 @@ var A = class extends t {
 		let n = ++this._picturesSeq;
 		this._stop(), this._selected = e.start, this._urls = [], this._index = 0, this._picture = "loading";
 		try {
-			let { urls: r } = await h(t, this.deviceId, O(e), T);
+			let { urls: r } = await h(t, this.deviceId, P(e), k);
 			if (n !== this._picturesSeq) return;
 			this._urls = r.map((e) => e.url), this._preload(1);
 		} catch {
@@ -140,7 +153,7 @@ var A = class extends t {
 	_togglePlay() {
 		this._playing ? this._stop() : (this._index >= this._urls.length - 1 && this._show(0), this._playing = !0, this._timer = setInterval(() => {
 			this._index >= this._urls.length - 1 ? this._stop() : this._show(this._index + 1);
-		}, E));
+		}, A));
 	}
 	_stop() {
 		clearInterval(this._timer), this._timer = void 0, this._playing = !1;
@@ -167,12 +180,12 @@ var A = class extends t {
       <div class="deck">
         ${this._error ? e`<div class="banner error problem" role="alert">
               Could not load this day's events: ${this._error}.
-              <button class="text" @click=${() => {
+              <button class="text retry" @click=${() => {
 			this._date && this._load(this._date, this.at);
 		}}>Try again</button>
             </div>` : r}
         <div class="dayline">
-          ${b({
+          ${y({
 			date: t,
 			today: this._today,
 			open: this._calendarOpen,
@@ -181,23 +194,23 @@ var A = class extends t {
 			},
 			toggle: () => {
 				this._toggleCalendar();
-			}
+			},
+			panel: this._month ? e`<rv-calendar
+                  .year=${this._month.year}
+                  .month=${this._month.month}
+                  .days=${this._monthDays}
+                  .selected=${t}
+                  .today=${this._today}
+                  .firstDay=${p(this.hass?.locale?.language)}
+                  ?loading=${this._monthLoading}
+                  @rv-month=${(e) => void this._loadMonth(e.detail.year, e.detail.month)}
+                  @rv-day=${(e) => {
+				this._panel.focusDay = !0, this._goDay(e.detail.date);
+			}}
+                ></rv-calendar>` : void 0
 		})}
-          <span class="clock">${a ? f(a.start + this._index * C, this._zone, !0) : "--:--:--"}</span>
+          <span class="clock">${a ? f(a.start + this._index * D, this._zone, !0) : "--:--:--"}</span>
         </div>
-        ${this._calendarOpen && this._month ? e`<rv-calendar
-              .year=${this._month.year}
-              .month=${this._month.month}
-              .days=${this._monthDays}
-              .selected=${t}
-              .today=${this._today}
-              .firstDay=${p(this.hass?.locale?.language)}
-              ?loading=${this._monthLoading}
-              @rv-month=${(e) => void this._loadMonth(e.detail.year, e.detail.month)}
-              @rv-day=${(e) => {
-			this._goDay(e.detail.date);
-		}}
-            ></rv-calendar>` : r}
         ${this._renderSteps(a)}
         <div class="note">
           <h2>Pictures of its events</h2>
@@ -212,7 +225,7 @@ var A = class extends t {
           <h2 id="events-day">${v(t, this._today)}</h2>
           ${n ? e`<span class="muted">${n.events.length} ${n.events.length === 1 ? "event" : "events"}</span>` : r}
         </div>
-        <div class="list">
+        <div class="list" @scroll=${E}>
           ${n ? e`<rv-event-list
                 .events=${n.events}
                 .thumbs=${this._thumbs}
@@ -223,14 +236,14 @@ var A = class extends t {
 			this._picked(e.detail.event);
 		}}
                 @rv-thumbs-needed=${(e) => void this._loadThumbs(e.detail.times)}
-              ></rv-event-list>` : i ? S() : e`<p class="muted">This day's events could not be read.</p>`}
+              ></rv-event-list>` : i ? w() : r}
         </div>
       </section>
     </div>`;
 	}
 	_boardMessage(e, t) {
 		if (t) return { text: "Looking for events…" };
-		if (!this._day) return { text: "This day's events could not be read." };
+		if (!this._day) return S();
 		if (!this._day.events.length) return { text: "No events on this day." };
 		if (e) {
 			if (this._picture === "loading") return { text: "Asking the camera for the picture…" };
@@ -238,14 +251,20 @@ var A = class extends t {
 		}
 	}
 	_renderBoard(t, n) {
-		let i = t ? this._urls[this._index] : void 0, a = t ? this._urls.length : 0, o = t ? _(t.types) : "", s = t ? t.start + this._index * C : 0, c = this._boardMessage(t, n);
-		return e`<figure class="frame" aria-label=${`${this.cameraName || "Camera"}: pictures of its events`}>
+		let i = t ? this._urls[this._index] : void 0, a = t ? this._urls.length : 0, o = t ? g(t.types) : "", s = t ? t.start + this._index * D : 0, c = this._boardMessage(t, n), l = !i || this._picture !== "shown", u = this.ratio ?? this._natural ?? 16 / 9;
+		return e`<figure
+      class="frame ${l ? "bare" : ""}"
+      style=${`--ratio: ${String(u)}`}
+      aria-label=${`${this.cameraName || "Camera"}: pictures of its events`}
+    >
       ${i ? e`<img
             src=${i}
             alt=${`${o} at ${f(s, this._zone, !0)}`}
             class=${this._picture === "shown" ? "" : "hidden"}
-            @load=${() => {
+            @load=${(e) => {
 			this._picture = "shown";
+			let t = e.target;
+			this._natural === void 0 && t.naturalWidth > 0 && t.naturalHeight > 0 && (this._natural = t.naturalWidth / t.naturalHeight);
 		}}
             @error=${() => {
 			this._picture = "missing";
@@ -255,37 +274,36 @@ var A = class extends t {
       ${this.number === void 0 ? r : e`<span class="num board-num" aria-hidden="true">${this.number}</span>`}
       <span class="state ${a ? "" : "none"}" aria-live="polite">${a ? `Picture ${String(this._index + 1)} of ${String(a)}` : ""}</span>
       <figcaption class="label">
-        <span class="name">${this.cameraName || "Camera"}</span>
-        ${t ? e`<span class="what">${f(t.start, this._zone)} ${o} · ${g(t.end - t.start)}</span>` : r}
+        ${t ? e`<span class="what">${f(t.start, this._zone)} ${o} · ${_(t.end - t.start)}</span>` : r}
       </figcaption>
     </figure>`;
 	}
 	_renderSteps(t) {
 		let n = t ? this._urls.length : 0;
 		return e`<div class="toolbar" role="group" aria-label="Pictures" ?inert=${!t}>
-      <button class="square" aria-label="The picture before" title="The picture before" ?disabled=${this._index <= 0} @click=${() => {
+      <button class="square bare" aria-label="The picture before" title="The picture before" ?disabled=${this._index <= 0} @click=${() => {
 			this._stop(), this._show(this._index - 1);
 		}}>${i("previous")}</button>
-      <button class="play" aria-label=${this._playing ? "Pause" : "Play the pictures"} title=${this._playing ? "Pause" : "Play the pictures"} ?disabled=${n < 2} @click=${() => {
+      <button class="primary play" aria-label=${this._playing ? "Pause" : "Play the pictures"} title=${this._playing ? "Pause" : "Play the pictures"} ?disabled=${n < 2} @click=${() => {
 			this._togglePlay();
 		}}>${i(this._playing ? "pause" : "play")}</button>
-      <button class="square" aria-label="The picture after" title="The picture after" ?disabled=${this._index >= n - 1} @click=${() => {
+      <button class="square bare" aria-label="The picture after" title="The picture after" ?disabled=${this._index >= n - 1} @click=${() => {
 			this._stop(), this._show(this._index + 1);
 		}}>${i("next")}</button>
     </div>`;
 	}
 	static styles = [
 		o,
-		y,
+		b,
 		c,
 		u,
-		x,
+		C(M, N),
 		n`
-      /* The board: as the player's, a picture in place of the video. */
+      /* The board: as the player's, a picture in place of the video, in the camera's shape. */
       .frame {
         position: relative;
         width: 100%;
-        aspect-ratio: 16 / 9;
+        aspect-ratio: var(--ratio, 16 / 9);
         margin: 0;
         background: var(--rv-board);
         color: var(--rv-on-board);
@@ -313,7 +331,7 @@ var A = class extends t {
         width: max-content;
         max-width: calc(100% - 40px);
         padding: 8px 14px;
-        background: var(--rv-board-scrim);
+        background: var(--rv-board);
         text-align: center;
       }
       .message .what {
@@ -337,6 +355,13 @@ var A = class extends t {
       .state.none {
         display: none;
       }
+      /* Inside the ink, however narrow the picture. */
+      .state {
+        max-width: calc(100% - 60px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        box-sizing: border-box;
+      }
       .label {
         position: absolute;
         left: 0;
@@ -344,6 +369,9 @@ var A = class extends t {
         bottom: 0;
         z-index: 1;
         padding-right: 10px;
+      }
+      .bare .label {
+        display: none;
       }
       .label .what {
         font-family: var(--rv-font-cond);
@@ -354,8 +382,8 @@ var A = class extends t {
       .dayline {
         display: flex;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 8px 14px;
+        gap: 14px;
+        height: 40px;
       }
       .clock {
         margin-left: auto;
@@ -382,12 +410,52 @@ var A = class extends t {
       .toolbar .square {
         width: 40px;
       }
+      /* The picture before and after: bare icons, a fill when pointed at or pressed. */
+      .toolbar .bare {
+        border-color: transparent;
+        background: transparent;
+      }
+      .toolbar .bare:active:not(:disabled) {
+        background: var(--rv-ground-2);
+      }
       .toolbar .play {
         width: 56px;
       }
       .note {
         max-width: 64ch;
-        padding-top: 8px;
+      }
+      /* A short window, two columns: the day, the steps and the clock one row (layout.ts). */
+      @media (max-height: 760px) {
+        @container (min-width: 1040px) {
+          .deck {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            gap: 8px 14px;
+            padding: 8px 24px 14px;
+          }
+          .deck > * {
+            grid-column: 1 / -1;
+          }
+          .dayline {
+            display: contents;
+          }
+          .day-nav {
+            grid-column: 1;
+            order: 1;
+          }
+          .deck > .toolbar {
+            grid-column: 2;
+            order: 1;
+          }
+          .dayline .clock {
+            grid-column: 3;
+            order: 2;
+            align-self: center;
+          }
+          .note {
+            order: 3;
+          }
+        }
       }
       .note h2 {
         margin: 0 0 4px;
@@ -399,6 +467,10 @@ var A = class extends t {
         margin: 0;
       }
       @container (max-width: 600px) {
+        .dayline {
+          height: 44px;
+          gap: 8px;
+        }
         .clock {
           font-size: 24px;
         }
@@ -418,6 +490,6 @@ var A = class extends t {
     `
 	];
 };
-customElements.get("rv-event-pictures") || customElements.define("rv-event-pictures", A);
+customElements.get("rv-event-pictures") || customElements.define("rv-event-pictures", I);
 //#endregion
-export { w as MAX_PICTURES, C as PICTURE_STEP_MS, E as PLAY_STEP_MS, A as RvEventPictures, k as eventAt, O as pictureTimes };
+export { O as MAX_PICTURES, D as PICTURE_STEP_MS, A as PLAY_STEP_MS, I as RvEventPictures, F as eventAt, P as pictureTimes };

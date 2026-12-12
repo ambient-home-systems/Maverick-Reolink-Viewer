@@ -5,7 +5,9 @@ import { icon } from "../icons";
 /**
  * The day control of the Events and Playback tabs: the day before, the day
  * (which discloses a calendar), the day after, and "Today" when another day
- * is shown. Each tab keeps its calendar where it wants it; this is the row.
+ * is shown. The calendar is a panel under the day when given (`panel`, as on
+ * Playback: the page ground, a strong rule, a dialog's shadow; see
+ * `dismissPanel`), else the tab shows it where it wants (Events: inline).
  */
 export interface DayControlOptions {
   /** The day shown (YYYY-MM-DD). */
@@ -18,6 +20,8 @@ export interface DayControlOptions {
   go: (date: string) => void;
   /** Open or close the calendar. */
   toggle: () => void;
+  /** The calendar, shown as a panel under the day while open. */
+  panel?: TemplateResult | undefined;
 }
 
 export function dayControl(o: DayControlOptions): TemplateResult {
@@ -39,7 +43,11 @@ export function dayControl(o: DayControlOptions): TemplateResult {
       aria-label="${today ? "Today, " : ""}${dayLabel(o.date)}: pick a day"
       @click=${o.toggle}
     >
-      ${today ? "Today" : shortDay(o.date)}${icon("chevronDown")}
+      ${today
+        ? "Today"
+        : html`<span class="long">${shortDay(o.date)}</span><span class="short">${tinyDay(o.date)}</span>`}${icon(
+        "chevronDown",
+      )}
     </button>
     <button
       class="step"
@@ -63,17 +71,103 @@ export function dayControl(o: DayControlOptions): TemplateResult {
         >
           Today
         </button>`}
+    ${o.panel && o.open ? html`<div class="day-panel" role="dialog" aria-label="Pick a day">${o.panel}</div>` : nothing}
   </div>`;
+}
+
+/**
+ * A page's calendar panel: as it opens, the keyboard goes to the calendar's
+ * day and a press outside or Escape closes it (`dismissPanel`); closed by
+ * Escape or a day picked (`focusDay`), the keyboard goes back to the day.
+ */
+export class CalendarPanel {
+  /** The next close puts the keyboard back on the day. */
+  focusDay = false;
+  private _stop: (() => void) | undefined;
+
+  /** After a render that opened or closed the panel; `control` is the day control (.day-nav). */
+  follow(control: HTMLElement | null, open: boolean, close: () => void): void {
+    this.stop();
+    if (!control) return;
+    if (open) {
+      this._stop = dismissPanel(control, (focusDay) => {
+        this.focusDay = focusDay;
+        close();
+      });
+      const calendar = control.querySelector("rv-calendar");
+      void calendar?.updateComplete.then(() => {
+        calendar.renderRoot.querySelector<HTMLElement>('button[tabindex="0"]')?.focus();
+      });
+      return;
+    }
+    if (this.focusDay) control.querySelector<HTMLElement>(".pick")?.focus();
+    this.focusDay = false;
+  }
+
+  stop(): void {
+    this._stop?.();
+    this._stop = undefined;
+  }
+}
+
+/**
+ * While a calendar panel is open: a press outside the day control closes it,
+ * and Escape closes it and puts the keyboard back on the day. Returns what
+ * stops listening.
+ */
+export function dismissPanel(control: HTMLElement, close: (focusDay: boolean) => void): () => void {
+  const press = (e: PointerEvent): void => {
+    if (!e.composedPath().includes(control)) close(false);
+  };
+  const key = (e: KeyboardEvent): void => {
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    e.stopPropagation();
+    close(true);
+  };
+  document.addEventListener("pointerdown", press, true);
+  control.addEventListener("keydown", key);
+  return () => {
+    document.removeEventListener("pointerdown", press, true);
+    control.removeEventListener("keydown", key);
+  };
 }
 
 export const dayControlStyles = css`
   .day-nav {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 4px;
+    white-space: nowrap;
+  }
+  .day-nav .short {
+    display: none;
+  }
+  /* The calendar as a panel: under the day (over the page above it where the
+     page puts it there, as Playback does when wide). */
+  .day-panel {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 6;
+    box-sizing: border-box;
+    width: 340px;
+    max-width: calc(100cqw - 28px);
+    padding: 14px;
+    background: var(--rv-ground);
+    border: 1px solid var(--rv-rule-strong);
+    box-shadow: var(--rv-elevation);
+    white-space: normal;
+  }
+  /* The deck's one control height: 40 px, 44 when narrow. */
+  .day-nav button {
+    box-sizing: border-box;
+    min-height: 0;
+    height: 40px;
   }
   .day-nav .step {
-    width: 36px;
+    width: 40px;
     padding: 0;
     display: grid;
     place-items: center;
@@ -96,13 +190,32 @@ export const dayControlStyles = css`
     transform: rotate(180deg);
   }
   @container (max-width: 600px) {
+    .day-nav button {
+      height: 44px;
+    }
+    /* Another day on a phone: "Mon 26", so "Today" and the clock stay on the line. */
+    .day-nav .long {
+      display: none;
+    }
+    .day-nav .short {
+      display: inline;
+    }
     .day-nav .step {
       width: 44px;
-      min-height: 44px;
     }
-    .day-nav .pick,
+    /* Less air in the day and "Today": the line holds them and the clock at 320 px. */
+    .day-nav .pick {
+      gap: 4px;
+      padding: 0 4px 0 8px;
+    }
     .day-nav .text {
-      min-height: 44px;
+      padding: 0 6px;
+    }
+  }
+  /* The smallest phones (360 px or less): the day without its chevron (still a button that opens the calendar). */
+  @container (max-width: 360px) {
+    .day-nav .pick svg {
+      display: none;
     }
   }
 `;
@@ -136,6 +249,15 @@ export function dayLabel(date: string): string {
 /** "Tue 27 Oct". */
 export function shortDay(date: string): string {
   return SHORT_DAY.format(new Date(`${date}T00:00:00Z`));
+}
+
+const TINY_DAY = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", timeZone: "UTC" });
+
+/** "Tue 27": the weekday, then the day (in every language's own words for them). */
+export function tinyDay(date: string): string {
+  const parts = TINY_DAY.formatToParts(new Date(`${date}T00:00:00Z`));
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("weekday")} ${part("day")}`;
 }
 
 /** "Today", "Yesterday", else "Tuesday 27 October". */
