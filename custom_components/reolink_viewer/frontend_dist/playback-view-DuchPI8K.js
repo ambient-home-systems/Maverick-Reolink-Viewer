@@ -1,19 +1,19 @@
-import { i as e, n as t, o as n, r, t as i } from "./lit-xoJTt6H1.js";
-import { I as a, It as o, P as s, at as c } from "./live-CR8R1uqx.js";
-import { $ as l, Q as u, i as d, q as f } from "./home-BhVWRlcy.js";
-import { a as p, c as m, d as h, i as g, l as _, n as v, o as y, r as b, s as x, t as S, u as C } from "./source-CT6v4wre.js";
+import { i as e, n as t, o as n, r, s as i, t as a } from "./lit-xoJTt6H1.js";
+import { I as o, It as s, P as c, at as l } from "./live-CR8R1uqx.js";
+import { Y as u, a as d, et as f, i as p, o as m, tt as h } from "./home-DeeS5dOd.js";
+import { a as g, c as _, d as v, i as y, l as b, n as x, o as S, r as C, s as w, t as T, u as E } from "./source-CT6v4wre.js";
 //#region \0rolldown/runtime.js
-var w = Object.defineProperty, T = (e, t) => {
+var D = Object.defineProperty, O = (e, t) => {
 	let n = {};
-	for (var r in e) w(n, r, {
+	for (var r in e) D(n, r, {
 		get: e[r],
 		enumerable: !0
 	});
-	return t || w(n, Symbol.toStringTag, { value: "Module" }), n;
+	return t || D(n, Symbol.toStringTag, { value: "Module" }), n;
 };
 //#endregion
 //#region src/playback/frame.ts
-function E(e) {
+function k(e) {
 	let t = 0, n = () => {
 		t = 0;
 		let n = e.getBoundingClientRect().top, r = Math.max(0, Math.round(window.innerHeight - Math.max(0, n)));
@@ -28,11 +28,26 @@ function E(e) {
 		cancelAnimationFrame(t), window.removeEventListener("scroll", r, { capture: !0 }), window.removeEventListener("resize", r);
 	};
 }
-function D(e) {
+function A(e) {
 	let t = e.currentTarget;
 	t.closest(".events")?.classList.toggle("scrolled", t.scrollTop > 0);
 }
-function O() {
+function j(e, t, n = 4, r = 0) {
+	let i = t.getBoundingClientRect(), a = e.getBoundingClientRect(), o = i.left - n - (e.scrollLeft > 0 ? r : 0) - a.left, s = i.right + n + r - a.right;
+	o < 0 ? e.scrollLeft += o : s > 0 && (e.scrollLeft += Math.min(s, e.scrollWidth - e.clientWidth - e.scrollLeft));
+}
+function M(e) {
+	let t = e.querySelector(".picture");
+	if (!t) return;
+	let n = t.getBoundingClientRect();
+	if (n.top >= 0 && n.bottom <= window.innerHeight) return;
+	let r = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+	t.scrollIntoView({
+		block: "nearest",
+		behavior: r ? "auto" : "smooth"
+	});
+}
+function N() {
 	return e`<ol class="placeholder" aria-hidden="true">
     ${[
 		0,
@@ -43,13 +58,14 @@ function O() {
 	].map(() => e`<li><span class="t"></span><span class="ev"></span><span class="thumb"></span></li>`)}
   </ol>`;
 }
-function k(e, t) {
-	return [d(".page", e, t), A];
+function P(e, t) {
+	return [m(".page", e, t), F];
 }
-var A = n`
+var F = n`
+      /* The page's own container (named: the transport is a container too, nearer its menu). */
       :host {
         display: block;
-        container-type: inline-size;
+        container: rv-page / inline-size;
       }
       /* Small text in Playback is the label size (the shared .small is 14 px, off the scale here). */
       .small {
@@ -77,6 +93,11 @@ var A = n`
       .picture > * {
         max-width: calc(var(--cap) * var(--ratio, 16 / 9));
         margin: 0 auto;
+      }
+      /* The deck and the events: in the page's flow (one column, or the grid
+         of two), except on a phone held sideways, where they are its column. */
+      .side {
+        display: contents;
       }
       .deck {
         display: flex;
@@ -132,17 +153,74 @@ var A = n`
         font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
+      /* Notices (the storage warning first, then a problem): first in the
+         deck in one column; at the head of the events column in two, so they
+         never move the transport. */
+      .notices {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 14px 24px 0;
+      }
+      .notices:empty {
+        display: none;
+      }
+      /* One column: the page's parts in this order (the notices before the deck). */
+      .page {
+        display: flex;
+        flex-direction: column;
+      }
+      .board-head {
+        order: 1;
+      }
+      .picture {
+        order: 2;
+      }
+      .notices {
+        order: 3;
+      }
+      .deck {
+        order: 4;
+      }
+      .events {
+        order: 5;
+      }
       .foot {
-        padding: 0 24px 40px;
+        order: 6;
       }
-      .foot .debug {
-        padding-top: 14px;
-        border-top: 2px solid var(--rv-rule-strong);
+      /* The events column: the notices and the day's events (two columns). */
+      .column {
+        display: contents;
       }
-      /* Wide: the board and the deck on the left; the day's events beside
-         them, as tall as the window, the list scrolling under its head. The
-         split follows a 16:9 picture at the cap (--col), whatever the camera. */
-      @container (min-width: 1040px) {
+      /* The administrator's details: opened from a quiet link after the last
+         event, shown under the deck (two columns) or at the page's end. */
+      .foot {
+        padding: 14px 24px 40px;
+      }
+      .foot:empty {
+        display: none;
+      }
+      .debug-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin: 14px 0 20px;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .debug-toggle svg {
+        width: 16px;
+        height: 16px;
+      }
+      .debug-toggle[aria-expanded="true"] svg {
+        transform: rotate(180deg);
+      }
+      /* Two columns: the board and the deck on the left; the day's events
+         beside them, as tall as the window, the list scrolling under its
+         head. The split follows a 16:9 picture at the cap (--col), whatever
+         the camera; the board is as high as the cap whatever the camera's
+         shape, the frame in its middle, so the deck never moves. */
+      @container ${d} {
         .page {
           display: grid;
           grid-template-columns: minmax(0, 1fr) var(--col);
@@ -165,6 +243,13 @@ var A = n`
         }
         .picture {
           grid-area: picture;
+          box-sizing: border-box;
+          min-height: calc(var(--cap) + ${i(14)}px);
+          display: grid;
+          align-content: center;
+        }
+        .picture > * {
+          width: 100%;
         }
         .deck {
           grid-area: deck;
@@ -172,18 +257,25 @@ var A = n`
         .foot {
           grid-area: foot;
         }
-        .events {
+        .column {
           grid-area: events;
           position: sticky;
           top: 0;
           align-self: start;
           box-sizing: border-box;
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
           /* What the window shows of the page (followWindow): under the
              band at first, the whole window once it has scrolled away. */
           height: var(--events-h, calc(100vh - 64px));
+          overflow: hidden;
+        }
+        .events {
+          flex: 1;
+          min-height: 0;
           padding: 14px 24px 0;
           border-top: none;
-          overflow: hidden;
         }
         .events .list {
           flex: 1;
@@ -204,11 +296,11 @@ var A = n`
           padding: 8px 24px;
         }
       }
-      /* One column (a phone, a tablet, the panel beside the sidebar): the
-         picture stays at the top while the deck and the events scroll under
-         it, so an event picked in the list plays in view; at most 40% of the
-         window high. */
-      @container (max-width: 1039px) {
+      /* One column (a phone, a tablet, a narrow panel): the picture stays at
+         the top while the deck and the events scroll under it, so an event
+         picked in the list plays in view; at most 40% of the window high,
+         50% from 600 px wide (a tablet upright, a small window). */
+      @container ${p} {
         .page {
           --cap: 40vh;
         }
@@ -218,24 +310,39 @@ var A = n`
           z-index: 3;
         }
       }
+      @container (min-width: 600px) and ${p} {
+        .page {
+          --cap: 50vh;
+        }
+      }
       @supports (height: 100svh) {
-        @container (max-width: 1039px) {
+        @container ${p} {
           .page {
             --cap: 40svh;
           }
         }
-      }
-      /* A phone held sideways: the picture fills the window's height when stuck. */
-      @media (max-height: 480px) {
-        @container (max-width: 1039px) {
+        @container (min-width: 600px) and ${p} {
           .page {
-            --cap: 100vh;
+            --cap: 50svh;
+          }
+        }
+      }
+      /* A phone held sideways, too narrow for two columns: the picture in
+         the flow, not held at the top (it would fill the window), at most
+         60% of the window high; an event picked brings it into view. */
+      @media (max-height: 480px) {
+        @container (max-width: 639px) {
+          .page {
+            --cap: 60vh;
+          }
+          .picture {
+            position: static;
           }
         }
         @supports (height: 100dvh) {
-          @container (max-width: 1039px) {
+          @container (max-width: 639px) {
             .page {
-              --cap: 100dvh;
+              --cap: 60dvh;
             }
           }
         }
@@ -254,8 +361,11 @@ var A = n`
         .events {
           padding: 14px 14px 20px;
         }
+        .notices {
+          padding: 14px 14px 0;
+        }
         .foot {
-          padding: 0 14px 40px;
+          padding: 14px 14px 40px;
         }
         .deck rv-calendar {
           --rv-calendar-target: 44px;
@@ -268,6 +378,82 @@ var A = n`
           margin-top: 8px;
           border: 1px solid var(--rv-rule-strong);
           text-decoration: none;
+        }
+      }
+      /* A phone held sideways (480 px high or less, 640 px wide or more): two
+         columns. The board on the left, held at the top as tall as the
+         window, the picture as large as the window less the picker allows;
+         on the right a 340 px column, the deck and the events as a phone
+         held upright shows them (it is their container), scrolling with the
+         page. */
+      @media (max-height: 480px) {
+        @container (min-width: 640px) {
+          .page {
+            --cap: calc(100vh - var(--band) - var(--head) - 8px);
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) ${i(340)}px;
+            grid-template-rows: auto 1fr;
+            grid-template-areas:
+              "head side"
+              "picture side";
+          }
+          .board-head {
+            grid-area: head;
+            position: sticky;
+            top: 0;
+            z-index: 3;
+            padding: 8px;
+          }
+          .picture {
+            grid-area: picture;
+            position: sticky;
+            top: var(--head);
+            z-index: 3;
+            align-self: start;
+            box-sizing: border-box;
+            /* What the window shows under the picker (followWindow): the frame in the middle. */
+            height: calc(var(--events-h, 100vh) - var(--head));
+            min-height: 0;
+            display: grid;
+            align-content: center;
+            padding: 0 8px 8px;
+          }
+          .picture > * {
+            width: 100%;
+          }
+          .side {
+            grid-area: side;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            container: side / inline-size;
+          }
+        }
+        @supports (height: 100dvh) {
+          @container (min-width: 640px) {
+            .page {
+              --cap: calc(100dvh - var(--band) - var(--head) - 8px);
+            }
+          }
+        }
+      }
+      /* In that column, a little tighter than upright, so the first event shows under the transport. */
+      @container side (min-width: 0px) {
+        .deck {
+          padding-block: 8px;
+        }
+        .events {
+          padding-top: 8px;
+        }
+      }
+      /* The panel's band over the page: one 56 px row where Home Assistant
+         calls the window narrow (870 px or less), else 64 px. */
+      .page {
+        --band: ${i(64)}px;
+      }
+      @media (max-width: 870px) {
+        .page {
+          --band: ${i(56)}px;
         }
       }
       /* A day being read: five ruled rows, their pictures' places on ink (no shimmer). */
@@ -298,7 +484,7 @@ var A = n`
         height: 47px;
         background: var(--rv-board);
       }
-`, j = k(), M = /* @__PURE__ */ new Set([
+`, I = P(), L = /* @__PURE__ */ new Set([
 	"ArrowLeft",
 	"ArrowRight",
 	"ArrowUp",
@@ -313,19 +499,19 @@ var A = n`
 	"Enter",
 	" "
 ]);
-function N(e) {
+function R(e) {
 	let t = e.composedPath();
-	return t.some((e) => e instanceof HTMLElement && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) || e.isContentEditable)) ? !0 : t.some((e) => e instanceof HTMLElement && /^(RV-TIMELINE|RV-CALENDAR)$/.test(e.tagName)) && M.has(e.key);
+	return t.some((e) => e instanceof HTMLElement && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) || e.isContentEditable)) ? !0 : t.some((e) => e instanceof HTMLElement && /^(RV-TIMELINE|RV-CALENDAR)$/.test(e.tagName)) && L.has(e.key);
 }
 //#endregion
 //#region src/components/playback-view.ts
-var P = /* @__PURE__ */ T({
-	RvPlaybackView: () => L,
-	fitPicker: () => R
-}), F = {
-	playback: () => import("./playback-odTFC41b.js").then((e) => e.t),
-	pictures: () => import("./event-pictures-BwnpY1LJ.js")
-}, I = 1e3, L = class extends t {
+var z = /* @__PURE__ */ O({
+	RvPlaybackView: () => H,
+	fitPicker: () => U
+}), B = {
+	playback: () => import("./playback-BJiJ5Em-.js").then((e) => e.t),
+	pictures: () => import("./event-pictures-CnQgMPjK.js")
+}, V = 1e3, H = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		cameras: { attribute: !1 },
@@ -347,12 +533,12 @@ var P = /* @__PURE__ */ T({
 	_fit;
 	_focusChosen = !1;
 	constructor() {
-		super(), this.cameras = [], this.addEventListener(f, (e) => {
+		super(), this.cameras = [], this.addEventListener(u, (e) => {
 			this._date = e.detail.date;
 		});
 	}
 	_onDigit = (e) => {
-		if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key) || N(e)) return;
+		if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key) || R(e) || this.renderRoot.querySelector("rv-playback")?.fullScreen) return;
 		let t = this.pickerCameras.find((t) => t.number === Number(e.key));
 		t && (e.preventDefault(), this.choose(t.id));
 	};
@@ -365,25 +551,25 @@ var P = /* @__PURE__ */ T({
 		this._unsubRegistry = void 0, e?.then((e) => e?.()).catch(() => void 0);
 	}
 	get pickerCameras() {
-		return b(this.devices?.cameras ?? [], this.cameras);
+		return C(this.devices?.cameras ?? [], this.cameras);
 	}
 	get unknownCamera() {
 		return this.cameraId !== void 0 && this.devices !== void 0 && !this.devices.cameras.some((e) => e.id === this.cameraId);
 	}
 	shouldUpdate(e) {
-		return e.size === 1 && e.has("hass") && this._renderedStates !== void 0 ? h(this._renderedStates, this.hass?.states, this._watched) : !0;
+		return e.size === 1 && e.has("hass") && this._renderedStates !== void 0 ? v(this._renderedStates, this.hass?.states, this._watched) : !0;
 	}
 	willUpdate(e) {
 		if (this.cameraId === void 0 && this.devices) {
-			let e = S(this.pickerCameras, x());
-			e && l(this, {
+			let e = T(this.pickerCameras, w());
+			e && h(this, {
 				view: "playback",
 				id: e
 			});
 		}
 		if (e.has("cameraId") ? (this._device = void 0, this._error = void 0, this._watched = [], this.cameraId !== void 0 && this.hass && this._load()) : e.has("hass") && this.hass && this.cameraId !== void 0 && !this._device && !this._error && this._load(), e.has("hass") && this.hass && this.isConnected && !this._unsubRegistry && this._subscribeRegistry(this.hass), e.has("_device") && this._device) {
-			let e = m(this._device);
-			e && this._loadShown(e), e === "playback" && this.cameraId && y(this.cameraId);
+			let e = _(this._device);
+			e && this._loadShown(e), e === "playback" && this.cameraId && S(this.cameraId);
 		}
 	}
 	update(e) {
@@ -397,9 +583,24 @@ var P = /* @__PURE__ */ T({
 		let e = this.renderRoot.querySelector(".picker");
 		if (!e) return;
 		let t = e.querySelector("[aria-checked=\"true\"]");
-		this._focusChosen && t ? (this._focusChosen = !1, t.focus({ preventScroll: !0 })) : this._pickerFocused && !e.contains(this.renderRoot.activeElement) && e.querySelector("[tabindex=\"0\"]")?.focus({ preventScroll: !0 }), R(e), e !== this._picker && (this._picker = e, typeof ResizeObserver < "u" && (this._fit?.disconnect(), this._fit = new ResizeObserver(() => {
-			R(e);
+		if (this._focusChosen && t) this._focusChosen = !1, this._focusChip(t);
+		else if (this._pickerFocused && !e.contains(this.renderRoot.activeElement)) {
+			let t = e.querySelector("[tabindex=\"0\"]");
+			t && this._focusChip(t);
+		}
+		U(e), e !== this._picker && (this._picker = e, typeof ResizeObserver < "u" && (this._fit?.disconnect(), this._fit = new ResizeObserver(() => {
+			U(e);
 		}), this._fit.observe(e)), t && e.scrollWidth > e.clientWidth && (e.scrollLeft = t.offsetLeft - (e.clientWidth - t.offsetWidth) / 2));
+	}
+	_focusChip(e) {
+		e.focus({ preventScroll: !0 });
+		let t = this.renderRoot;
+		if (t.activeElement === e) return;
+		let n = e.closest(".picker")?.parentElement;
+		n?.localName.includes("-") && customElements.whenDefined(n.localName).then(() => n.updateComplete).then(() => {
+			let n = this.ownerDocument.activeElement, r = n !== null && n !== this.ownerDocument.body && t.activeElement === null && !n.contains(this);
+			e.isConnected && !r && e.focus({ preventScroll: !0 });
+		});
 	}
 	async reload() {
 		await this._load(!0);
@@ -410,27 +611,27 @@ var P = /* @__PURE__ */ T({
 		let r = ++this._loadSeq;
 		e || (this._device = void 0, this._error = void 0);
 		try {
-			let e = await c(t, n);
+			let e = await l(t, n);
 			if (r !== this._loadSeq) return;
-			this._device = e, this._error = void 0, this._watched = C(e);
+			this._device = e, this._error = void 0, this._watched = E(e);
 		} catch (e) {
 			if (r !== this._loadSeq) return;
-			this._error = o(e).message;
+			this._error = s(e).message;
 		}
 	}
 	_loadShown(e) {
-		e !== "no-recordings" && (this._loadError = void 0, F[e]().catch((e) => {
-			this._loadError = o(e).message;
+		e !== "no-recordings" && (this._loadError = void 0, B[e]().catch((e) => {
+			this._loadError = s(e).message;
 		}));
 	}
 	_subscribeRegistry(e) {
 		this._unsubRegistry = e.connection.subscribeEvents((e) => {
 			let t = e.data?.entity_id;
-			(!t || this._device?.connections.some((e) => e.entities.some((e) => e.entity_id === t))) && (clearTimeout(this._reloadTimer), this._reloadTimer = setTimeout(() => void this.reload(), I));
+			(!t || this._device?.connections.some((e) => e.entities.some((e) => e.entity_id === t))) && (clearTimeout(this._reloadTimer), this._reloadTimer = setTimeout(() => void this.reload(), V));
 		}, "entity_registry_updated").catch(() => void 0);
 	}
 	choose(e) {
-		e !== this.cameraId && (this._focusChosen = !0, u(this, {
+		e !== this.cameraId && (this._focusChosen = !0, f(this, {
 			view: "playback",
 			id: e
 		}));
@@ -452,10 +653,7 @@ var P = /* @__PURE__ */ T({
 			this._onPickerKey(e);
 		}}
       @focusin=${(e) => {
-			e.target.scrollIntoView({
-				block: "nearest",
-				inline: "nearest"
-			});
+			j(e.currentTarget, e.target);
 		}}
     >
       ${n.map((t) => e`<button
@@ -475,29 +673,29 @@ var P = /* @__PURE__ */ T({
     </div>`;
 	}
 	_renderShown(t) {
-		let n = t.node, r = m(t);
-		if (r === "playback" && n.kind === "camera") return i(n.id, e`<rv-playback
+		let n = t.node, r = _(t);
+		if (r === "playback" && n.kind === "camera") return a(n.id, e`<rv-playback
           .hass=${this.hass}
           .deviceId=${n.id}
           .cameraName=${n.name ?? ""}
           .at=${this.at}
           .date=${this._date}
-          .offline=${g(t)}
+          .offline=${y(t)}
           .storage=${n.recordings?.storage ?? null}
-          .recorder=${p(t)}
+          .recorder=${g(t)}
           .number=${this.cameras.find((e) => e.id === n.id)?.number}
           .ratio=${this.cameras.find((e) => e.id === n.id)?.ratio}
           >${this._renderPicker("picker")}</rv-playback
         >`);
 		if (r === "no-recordings") {
-			let r = v(t, _(t, this.hass?.states)), i = this.cameras.find((e) => e.id === n.id)?.ratio ?? 16 / 9;
+			let r = x(t, b(t, this.hass?.states)), i = this.cameras.find((e) => e.id === n.id)?.ratio ?? 16 / 9;
 			return e`<div class="page">
         <div class="board-head">${this._renderPicker()}</div>
         <div class="picture" style=${`--ratio: ${String(i)}`}>${r.board}</div>
         <div class="deck">${r.advice}</div>
       </div>`;
 		}
-		return r === "pictures" ? i(n.id, e`<rv-event-pictures
+		return r === "pictures" ? a(n.id, e`<rv-event-pictures
           .hass=${this.hass}
           .deviceId=${n.id}
           .cameraName=${n.name ?? ""}
@@ -532,7 +730,7 @@ var P = /* @__PURE__ */ T({
               <button
                 @click=${() => {
 			if (t) {
-				let e = m(t);
+				let e = _(t);
 				e && this._loadShown(e);
 			}
 		}}
@@ -543,10 +741,10 @@ var P = /* @__PURE__ */ T({
       </div>`;
 	}
 	static styles = [
-		a,
-		s,
-		d(":host"),
-		j,
+		o,
+		c,
+		m(":host"),
+		I,
 		n`
       /* Small text in Playback is the label size (the shared .small is 14 px). */
       .small {
@@ -680,14 +878,12 @@ var P = /* @__PURE__ */ T({
         .body {
           padding: 14px 14px 40px;
         }
-        .picker {
-          scroll-snap-type: x proximity;
-        }
         .picker button {
           min-height: 44px;
-          scroll-snap-align: center;
         }
-        .picker button:not(.chosen):has(.board-num) {
+        /* A finger's size, collapsed or not (the collapsed rule's 34 px is the desktop's). */
+        .picker button:not(.chosen):has(.board-num),
+        .picker.collapse button:not(.chosen):has(.board-num) {
           width: 44px;
           padding: 0;
           justify-content: center;
@@ -747,9 +943,9 @@ var P = /* @__PURE__ */ T({
     `
 	];
 };
-function R(e) {
+function U(e) {
 	e.classList.remove("collapse"), e.classList.toggle("collapse", e.scrollWidth > e.clientWidth + 1);
 }
-customElements.get("rv-playback-view") || customElements.define("rv-playback-view", L);
+customElements.get("rv-playback-view") || customElements.define("rv-playback-view", H);
 //#endregion
-export { L as RvPlaybackView, k as a, T as c, R as fitPicker, O as i, N as n, j as o, E as r, D as s, P as t };
+export { H as RvPlaybackView, P as a, A as c, U as fitPicker, N as i, M as l, R as n, I as o, k as r, j as s, z as t, O as u };

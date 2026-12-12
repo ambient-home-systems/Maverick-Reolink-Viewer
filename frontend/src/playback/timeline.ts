@@ -685,7 +685,9 @@ export class RvTimeline extends LitElement {
   private _onKey(event: KeyboardEvent): void {
     const from = this.centred ? this._centre : (this._keyTime ?? this.cursor ?? this.view.start + this.view.span / 2);
     const step = keyStep(this.view.span);
-    const { start, end } = this._bounds;
+    const { start } = this._bounds;
+    // Today ends now: nothing is recorded after it, so no key moves past it.
+    const end = Math.min(this._bounds.end, this.day?.now ?? this._bounds.end);
     const moves: Partial<Record<string, number>> = {
       ArrowLeft: from - step,
       ArrowDown: from - step,
@@ -694,8 +696,7 @@ export class RvTimeline extends LitElement {
       PageDown: from - 6 * step,
       PageUp: from + 6 * step,
       Home: start,
-      // Today ends now: nothing is recorded after it.
-      End: Math.min(end, this.day?.now ?? end),
+      End: end,
     };
     const actions: Partial<Record<string, () => void>> = {
       Enter: () => {

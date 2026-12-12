@@ -1,6 +1,6 @@
-import { css, html, type CSSResult, type TemplateResult } from "lit";
+import { css, html, unsafeCSS, type CSSResult, type TemplateResult } from "lit";
 
-import { layoutVars } from "./layout";
+import { BAND_PX, LANDSCAPE_BAND_PX, LANDSCAPE_SIDE_PX, ONE_COLUMN, PICTURE_FOOT_PX, TWO_COLUMNS, layoutVars } from "./layout";
 
 /**
  * Keep the events column (beside the board, when wide) as tall as what the
@@ -39,6 +39,34 @@ export function scrolledUnder(e: Event): void {
   list.closest(".events")?.classList.toggle("scrolled", list.scrollTop > 0);
 }
 
+/**
+ * Bring `el` wholly into view inside `row` (a row that scrolls sideways), its
+ * focus ring too (`ring`, round its box), clear of a fade at a cut edge
+ * (`fade`): the row alone scrolls, never the page, and by no more than it needs.
+ */
+export function scrollIntoRow(row: HTMLElement, el: HTMLElement, ring = 4, fade = 0): void {
+  const r = el.getBoundingClientRect();
+  const s = row.getBoundingClientRect();
+  const before = r.left - ring - (row.scrollLeft > 0 ? fade : 0) - s.left;
+  const after = r.right + ring + fade - s.right;
+  if (before < 0) row.scrollLeft += before;
+  else if (after > 0) row.scrollLeft += Math.min(after, row.scrollWidth - row.clientWidth - row.scrollLeft);
+}
+
+/**
+ * An event picked further down the page: its picture into view, where the
+ * picture does not stay in view by itself (a phone held sideways, too short
+ * for it to stay at the top).
+ */
+export function showPicture(root: ParentNode): void {
+  const picture = root.querySelector<HTMLElement>(".picture");
+  if (!picture) return;
+  const r = picture.getBoundingClientRect();
+  if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  picture.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+}
+
 /** A day being read: five ruled rows in place of its events. */
 export function placeholderRows(): TemplateResult {
   return html`<ol class="placeholder" aria-hidden="true">
@@ -51,8 +79,8 @@ export function placeholderRows(): TemplateResult {
  * and the pictures of a camera's events where its recordings cannot be
  * played): the board (the picker, then the picture on ink, flush under the
  * band), the deck under it, and the day's events, beside them when wide.
- * Markup: .page > .board-head, .picture, .deck, section.events (.events-head,
- * .list), and an optional .foot. The picture's frame takes the camera's shape
+ * Markup: .page > .board-head, .picture, .side > (.deck, .column >
+ * (.notices, section.events > (.events-head, .list)), and an optional .foot). The picture's frame takes the camera's shape
  * (`--ratio` on the element in .picture, 16:9 until known), at most `--cap`
  * high (layout.ts). `deck` and `shortDeck` are the deck's fixed heights (the
  * recordings' by default); the one-column caps below come after them.
@@ -62,9 +90,10 @@ export function playbackFrame(deck?: number, shortDeck?: number): CSSResult[] {
 }
 
 const frameCss = css`
+      /* The page's own container (named: the transport is a container too, nearer its menu). */
       :host {
         display: block;
-        container-type: inline-size;
+        container: rv-page / inline-size;
       }
       /* Small text in Playback is the label size (the shared .small is 14 px, off the scale here). */
       .small {
@@ -92,6 +121,11 @@ const frameCss = css`
       .picture > * {
         max-width: calc(var(--cap) * var(--ratio, 16 / 9));
         margin: 0 auto;
+      }
+      /* The deck and the events: in the page's flow (one column, or the grid
+         of two), except on a phone held sideways, where they are its column. */
+      .side {
+        display: contents;
       }
       .deck {
         display: flex;
@@ -147,17 +181,74 @@ const frameCss = css`
         font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
+      /* Notices (the storage warning first, then a problem): first in the
+         deck in one column; at the head of the events column in two, so they
+         never move the transport. */
+      .notices {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 14px 24px 0;
+      }
+      .notices:empty {
+        display: none;
+      }
+      /* One column: the page's parts in this order (the notices before the deck). */
+      .page {
+        display: flex;
+        flex-direction: column;
+      }
+      .board-head {
+        order: 1;
+      }
+      .picture {
+        order: 2;
+      }
+      .notices {
+        order: 3;
+      }
+      .deck {
+        order: 4;
+      }
+      .events {
+        order: 5;
+      }
       .foot {
-        padding: 0 24px 40px;
+        order: 6;
       }
-      .foot .debug {
-        padding-top: 14px;
-        border-top: 2px solid var(--rv-rule-strong);
+      /* The events column: the notices and the day's events (two columns). */
+      .column {
+        display: contents;
       }
-      /* Wide: the board and the deck on the left; the day's events beside
-         them, as tall as the window, the list scrolling under its head. The
-         split follows a 16:9 picture at the cap (--col), whatever the camera. */
-      @container (min-width: 1040px) {
+      /* The administrator's details: opened from a quiet link after the last
+         event, shown under the deck (two columns) or at the page's end. */
+      .foot {
+        padding: 14px 24px 40px;
+      }
+      .foot:empty {
+        display: none;
+      }
+      .debug-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin: 14px 0 20px;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .debug-toggle svg {
+        width: 16px;
+        height: 16px;
+      }
+      .debug-toggle[aria-expanded="true"] svg {
+        transform: rotate(180deg);
+      }
+      /* Two columns: the board and the deck on the left; the day's events
+         beside them, as tall as the window, the list scrolling under its
+         head. The split follows a 16:9 picture at the cap (--col), whatever
+         the camera; the board is as high as the cap whatever the camera's
+         shape, the frame in its middle, so the deck never moves. */
+      @container ${TWO_COLUMNS} {
         .page {
           display: grid;
           grid-template-columns: minmax(0, 1fr) var(--col);
@@ -180,6 +271,13 @@ const frameCss = css`
         }
         .picture {
           grid-area: picture;
+          box-sizing: border-box;
+          min-height: calc(var(--cap) + ${unsafeCSS(PICTURE_FOOT_PX)}px);
+          display: grid;
+          align-content: center;
+        }
+        .picture > * {
+          width: 100%;
         }
         .deck {
           grid-area: deck;
@@ -187,18 +285,25 @@ const frameCss = css`
         .foot {
           grid-area: foot;
         }
-        .events {
+        .column {
           grid-area: events;
           position: sticky;
           top: 0;
           align-self: start;
           box-sizing: border-box;
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
           /* What the window shows of the page (followWindow): under the
              band at first, the whole window once it has scrolled away. */
           height: var(--events-h, calc(100vh - 64px));
+          overflow: hidden;
+        }
+        .events {
+          flex: 1;
+          min-height: 0;
           padding: 14px 24px 0;
           border-top: none;
-          overflow: hidden;
         }
         .events .list {
           flex: 1;
@@ -219,11 +324,11 @@ const frameCss = css`
           padding: 8px 24px;
         }
       }
-      /* One column (a phone, a tablet, the panel beside the sidebar): the
-         picture stays at the top while the deck and the events scroll under
-         it, so an event picked in the list plays in view; at most 40% of the
-         window high. */
-      @container (max-width: 1039px) {
+      /* One column (a phone, a tablet, a narrow panel): the picture stays at
+         the top while the deck and the events scroll under it, so an event
+         picked in the list plays in view; at most 40% of the window high,
+         50% from 600 px wide (a tablet upright, a small window). */
+      @container ${ONE_COLUMN} {
         .page {
           --cap: 40vh;
         }
@@ -233,24 +338,39 @@ const frameCss = css`
           z-index: 3;
         }
       }
+      @container (min-width: 600px) and ${ONE_COLUMN} {
+        .page {
+          --cap: 50vh;
+        }
+      }
       @supports (height: 100svh) {
-        @container (max-width: 1039px) {
+        @container ${ONE_COLUMN} {
           .page {
             --cap: 40svh;
           }
         }
-      }
-      /* A phone held sideways: the picture fills the window's height when stuck. */
-      @media (max-height: 480px) {
-        @container (max-width: 1039px) {
+        @container (min-width: 600px) and ${ONE_COLUMN} {
           .page {
-            --cap: 100vh;
+            --cap: 50svh;
+          }
+        }
+      }
+      /* A phone held sideways, too narrow for two columns: the picture in
+         the flow, not held at the top (it would fill the window), at most
+         60% of the window high; an event picked brings it into view. */
+      @media (max-height: 480px) {
+        @container (max-width: 639px) {
+          .page {
+            --cap: 60vh;
+          }
+          .picture {
+            position: static;
           }
         }
         @supports (height: 100dvh) {
-          @container (max-width: 1039px) {
+          @container (max-width: 639px) {
             .page {
-              --cap: 100dvh;
+              --cap: 60dvh;
             }
           }
         }
@@ -269,8 +389,11 @@ const frameCss = css`
         .events {
           padding: 14px 14px 20px;
         }
+        .notices {
+          padding: 14px 14px 0;
+        }
         .foot {
-          padding: 0 14px 40px;
+          padding: 14px 14px 40px;
         }
         .deck rv-calendar {
           --rv-calendar-target: 44px;
@@ -283,6 +406,82 @@ const frameCss = css`
           margin-top: 8px;
           border: 1px solid var(--rv-rule-strong);
           text-decoration: none;
+        }
+      }
+      /* A phone held sideways (480 px high or less, 640 px wide or more): two
+         columns. The board on the left, held at the top as tall as the
+         window, the picture as large as the window less the picker allows;
+         on the right a 340 px column, the deck and the events as a phone
+         held upright shows them (it is their container), scrolling with the
+         page. */
+      @media (max-height: 480px) {
+        @container (min-width: 640px) {
+          .page {
+            --cap: calc(100vh - var(--band) - var(--head) - 8px);
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) ${unsafeCSS(LANDSCAPE_SIDE_PX)}px;
+            grid-template-rows: auto 1fr;
+            grid-template-areas:
+              "head side"
+              "picture side";
+          }
+          .board-head {
+            grid-area: head;
+            position: sticky;
+            top: 0;
+            z-index: 3;
+            padding: 8px;
+          }
+          .picture {
+            grid-area: picture;
+            position: sticky;
+            top: var(--head);
+            z-index: 3;
+            align-self: start;
+            box-sizing: border-box;
+            /* What the window shows under the picker (followWindow): the frame in the middle. */
+            height: calc(var(--events-h, 100vh) - var(--head));
+            min-height: 0;
+            display: grid;
+            align-content: center;
+            padding: 0 8px 8px;
+          }
+          .picture > * {
+            width: 100%;
+          }
+          .side {
+            grid-area: side;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            container: side / inline-size;
+          }
+        }
+        @supports (height: 100dvh) {
+          @container (min-width: 640px) {
+            .page {
+              --cap: calc(100dvh - var(--band) - var(--head) - 8px);
+            }
+          }
+        }
+      }
+      /* In that column, a little tighter than upright, so the first event shows under the transport. */
+      @container side (min-width: 0px) {
+        .deck {
+          padding-block: 8px;
+        }
+        .events {
+          padding-top: 8px;
+        }
+      }
+      /* The panel's band over the page: one 56 px row where Home Assistant
+         calls the window narrow (870 px or less), else 64 px. */
+      .page {
+        --band: ${unsafeCSS(BAND_PX)}px;
+      }
+      @media (max-width: 870px) {
+        .page {
+          --band: ${unsafeCSS(LANDSCAPE_BAND_PX)}px;
         }
       }
       /* A day being read: five ruled rows, their pictures' places on ink (no shimmer). */

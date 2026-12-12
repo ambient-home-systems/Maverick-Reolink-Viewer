@@ -4,8 +4,9 @@
 // &disk=cam-door,dev-nvr for an SD card or the NVR's disk that is not ready,
 // &degraded=changed|stopped|none when Reolink Viewer cannot reach the cameras
 // (an update changed the Reolink integration, it is not running, no devices),
-// &fail=board,events,day,tiles,devices to fail the board's, the events', a
-// day's recordings', the tiles' or the device list's requests;
+// &fail=board,events,day,tiles,devices,pictures to fail the board's, the events', a
+// day's recordings', the tiles', the device list's or the pictures' requests
+// (&slow= the same names: a request that never answers);
 // the view is the URL hash, as in Home Assistant (none for Live, #devices,
 // #playback/cam-fyr). &dashboard=1 shows a dashboard instead, with the
 // Reolink camera card (Phase 7) and its editor.

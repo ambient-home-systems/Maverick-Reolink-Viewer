@@ -6,8 +6,9 @@ import type { Explained } from "../live/explain";
 import "../playback/calendar";
 import "../playback/event-list";
 import { dayNotRead } from "../playback/explain";
-import { followWindow, placeholderRows, playbackFrame, scrolledUnder } from "../playback/frame";
+import { followWindow, placeholderRows, playbackFrame, scrolledUnder, showPicture } from "../playback/frame";
 import { dateIn, firstDayOfWeek, formatClock } from "../playback/time";
+import { TWO_COLUMNS } from "../playback/layout";
 import { boardChromeStyles, boardNumberStyles, sharedStyles } from "../styles";
 import type { HomeAssistant, TimelineDay, TimelineEvent } from "../types";
 import { CalendarPanel, dayControl, dayControlStyles, dayTitle } from "./day-control";
@@ -28,8 +29,6 @@ const ROW_BUCKET_S = 10;
  * (its heading and two lines, 56) + 20; in a short window the day, the steps
  * and the clock one row: 8 + 40 + 8 + 56 + 14.
  */
-const PICTURES_DECK_PX = 186;
-const PICTURES_SHORT_DECK_PX = 126;
 
 /** The times to show an event at: its start, then every step to its end, at most MAX_PICTURES. */
 export function pictureTimes(event: Pick<TimelineEvent, "start" | "end">): number[] {
@@ -327,15 +326,8 @@ export class RvEventPictures extends LitElement {
     return html`<div class="page">
       <div class="board-head"><slot name="picker"></slot></div>
       <div class="picture">${this._renderBoard(open, reading)}</div>
+      <div class="side">
       <div class="deck">
-        ${this._error
-          ? html`<div class="banner error problem" role="alert">
-              Could not load this day's events: ${this._error}.
-              <button class="text retry" @click=${() => {
-                if (this._date) void this._load(this._date, this.at);
-              }}>Try again</button>
-            </div>`
-          : nothing}
         <div class="dayline">
           ${dayControl({
             date,
@@ -376,6 +368,15 @@ export class RvEventPictures extends LitElement {
           </p>
         </div>
       </div>
+      <div class="column">
+      <div class="notices">${this._error
+        ? html`<div class="banner error problem" role="alert">
+            Could not load this day's events: ${this._error}.
+            <button class="text retry" @click=${() => {
+              if (this._date) void this._load(this._date, this.at);
+            }}>Try again</button>
+          </div>`
+        : nothing}</div>
       <section class="events" aria-labelledby="events-day">
         <div class="events-head">
           <h2 id="events-day">${dayTitle(date, this._today)}</h2>
@@ -396,11 +397,14 @@ export class RvEventPictures extends LitElement {
                 .now=${date === this._today ? day.now : undefined}
                 @rv-pick=${(e: CustomEvent<{ event: TimelineEvent }>) => {
                   this._picked(e.detail.event);
+                  showPicture(this.renderRoot);
                 }}
                 @rv-thumbs-needed=${(e: CustomEvent<{ times: number[] }>) => void this._loadThumbs(e.detail.times)}
               ></rv-event-list>`}
         </div>
       </section>
+      </div>
+      </div>
     </div>`;
   }
 
@@ -486,15 +490,16 @@ export class RvEventPictures extends LitElement {
     dayControlStyles,
     boardChromeStyles,
     boardNumberStyles,
-    // Its deck: the day line, the steps and the note (layout.ts).
-    playbackFrame(PICTURES_DECK_PX, PICTURES_SHORT_DECK_PX),
+    // The recordings' frame, to the pixel: the same board, its picture the
+    // same size; its deck (the day line, the steps and the note) as tall.
+    playbackFrame(),
     css`
       /* The board: as the player's, a picture in place of the video, in the camera's shape. */
       .frame {
         position: relative;
         width: 100%;
         aspect-ratio: var(--ratio, 16 / 9);
-        margin: 0;
+        margin: 0 auto;
         background: var(--rv-board);
         color: var(--rv-on-board);
         overflow: hidden;
@@ -512,17 +517,22 @@ export class RvEventPictures extends LitElement {
       .message {
         display: none;
       }
+      /* As the player's: centred by its margins, on whole pixels. */
       .message.on {
         position: absolute;
-        left: 50%;
-        top: 50%;
+        inset: 0;
+        margin: auto;
         z-index: 2;
-        transform: translate(-50%, -50%);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
         width: max-content;
+        height: max-content;
         max-width: calc(100% - 40px);
         padding: 8px 14px;
         background: var(--rv-board);
         text-align: center;
+        pointer-events: none;
       }
       .message .what {
         font-family: var(--rv-font-cond);
@@ -614,9 +624,20 @@ export class RvEventPictures extends LitElement {
       .note {
         max-width: 64ch;
       }
+      /* No picture: the frame's edge, a hairline on the ink (its number is not adrift). */
+      .frame.bare {
+        box-shadow: inset 0 0 0 1px var(--rv-board-rule);
+      }
+      /* Two columns: the deck as tall as the recordings' (layout.ts), so the page is the same. */
+      @container ${TWO_COLUMNS} {
+        .deck {
+          box-sizing: border-box;
+          min-height: var(--deck);
+        }
+      }
       /* A short window, two columns: the day, the steps and the clock one row (layout.ts). */
       @media (max-height: 760px) {
-        @container (min-width: 1040px) {
+        @container ${TWO_COLUMNS} {
           .deck {
             display: grid;
             grid-template-columns: auto minmax(0, 1fr) auto;

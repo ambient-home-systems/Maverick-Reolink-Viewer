@@ -1,7 +1,7 @@
 import { html, render } from "lit";
 import { describe, expect, it, vi } from "vitest";
 
-import { CalendarPanel, dayControl, dayLabel, dayTitle, dismissPanel, shiftDay, shortDay, tinyDay } from "./day-control";
+import { CalendarPanel, dayControl, dayLabel, dayTitle, dismissPanel, shiftDay, shortDay, tabStops, tinyDay } from "./day-control";
 
 function mount(date: string, today: string, open = false) {
   const go = vi.fn<(date: string) => void>();
@@ -72,6 +72,61 @@ describe("the calendar's panel", () => {
     stop();
     document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
     expect(close).toHaveBeenCalledTimes(2);
+    host.remove();
+  });
+
+  it("lets the press that closes it do nothing else", () => {
+    const host = panel(true);
+    const control = host.querySelector<HTMLElement>(".day-nav");
+    if (!control) throw new Error("no control");
+    const close = vi.fn<(focusDay: boolean) => void>();
+    const stop = dismissPanel(control, close);
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    const pressed = vi.fn();
+    outside.addEventListener("pointerdown", pressed);
+    outside.addEventListener("click", pressed);
+    const down = new PointerEvent("pointerdown", { bubbles: true, composed: true, cancelable: true });
+    outside.dispatchEvent(down);
+    outside.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, composed: true }));
+    outside.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+    expect(close).toHaveBeenCalledOnce();
+    expect(down.defaultPrevented).toBe(true);
+    expect(pressed).not.toHaveBeenCalled();
+    // The next press is its own again.
+    stop();
+    outside.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+    expect(pressed).toHaveBeenCalledOnce();
+    outside.remove();
+    host.remove();
+  });
+
+  it("keeps Tab inside it while it is open", () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const calendar = html`<button class="prev">‹</button><button class="in" tabindex="0">27</button><button class="next">›</button>`;
+    render(
+      html`${dayControl({ date: "2026-10-26", today: "2026-10-27", open: true, go: () => undefined, toggle: () => undefined, panel: calendar })}`,
+      host,
+    );
+    const control = host.querySelector<HTMLElement>(".day-nav");
+    if (!control) throw new Error("no control");
+    const stops = tabStops(host.querySelector(".day-panel") ?? host);
+    // A browser lays it out; happy-dom has no boxes, so the stops are given as the panel's buttons.
+    const buttons = [...host.querySelectorAll<HTMLButtonElement>(".day-panel button")];
+    expect(stops.length === 0 || stops.length === 3).toBe(true);
+    for (const b of buttons) b.getClientRects = () => [new DOMRect(0, 0, 10, 10)] as unknown as DOMRectList;
+    const stop = dismissPanel(control, () => undefined);
+    const tab = (shiftKey = false) =>
+      (document.activeElement ?? control).dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey, bubbles: true, cancelable: true }));
+    buttons[2]?.focus();
+    tab();
+    expect(document.activeElement).toBe(buttons[0]);
+    tab(true);
+    expect(document.activeElement).toBe(buttons[2]);
+    tab(true);
+    expect(document.activeElement).toBe(buttons[1]);
+    stop();
     host.remove();
   });
 

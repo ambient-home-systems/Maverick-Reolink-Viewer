@@ -1101,6 +1101,8 @@ const FAILURES: Record<string, { code: string; message: string }> = {
   },
   // Reolink Viewer updated, Home Assistant not restarted since.
   devices: { code: "unknown_command", message: "Unknown command." },
+  // The pictures of an event (and the list's thumbnails): the camera did not answer.
+  pictures: { code: "thumbnail_failed", message: "thumbnail search failed: Timeout error" },
 };
 const REQUESTS: Record<string, string> = {
   "reolink_viewer/live/cameras": "board",
@@ -1111,6 +1113,7 @@ const REQUESTS: Record<string, string> = {
   "reolink_viewer/live/mse": "tiles",
   "reolink_viewer/live/webrtc": "tiles",
   "reolink_viewer/devices": "devices",
+  "reolink_viewer/thumbnail/urls": "pictures",
 };
 
 export function fakeHass(options: {
@@ -1234,10 +1237,11 @@ export function fakeHass(options: {
       const camera = CAMS.find((c) => c.id === m.device_id);
       const cams = CAMS.filter((c) => c.records);
       return {
+        // Each time its own address (the same picture): a picture stepped to loads, as a real one does.
         urls: times.map((time, i) => ({
           time,
           bucket: Number(m.bucket),
-          url: media(camera ?? cams[i % cams.length]),
+          url: `${media(camera ?? cams[i % cams.length])}?t=${String(time)}`,
         })),
       };
     },

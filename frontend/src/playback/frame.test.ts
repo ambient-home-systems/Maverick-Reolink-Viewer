@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { followWindow, scrolledUnder } from "./frame";
+import { followWindow, scrollIntoRow, scrolledUnder } from "./frame";
 
 describe("followWindow", () => {
   afterEach(() => {
@@ -44,5 +44,47 @@ describe("scrolledUnder", () => {
     top = 0;
     scrolledUnder(scroll);
     expect(events.classList.contains("scrolled")).toBe(false);
+  });
+});
+
+describe("scrollIntoRow", () => {
+  /** A 300 px row from x 0, scrolled `left`, 1000 px of content; a chip at `x` (content), 44 wide. */
+  function row(left: number, x: number) {
+    const el = document.createElement("div");
+    const chip = document.createElement("button");
+    el.append(chip);
+    let scrollLeft = left;
+    Object.defineProperty(el, "scrollLeft", { get: () => scrollLeft, set: (v: number) => (scrollLeft = Math.max(0, Math.min(700, v))) });
+    Object.defineProperty(el, "scrollWidth", { value: 1000 });
+    Object.defineProperty(el, "clientWidth", { value: 300 });
+    el.getBoundingClientRect = () => ({ left: 0, right: 300 }) as DOMRect;
+    chip.getBoundingClientRect = () => ({ left: x - scrollLeft, right: x - scrollLeft + 44 }) as DOMRect;
+    return { el, chip, left: () => scrollLeft };
+  }
+
+  it("scrolls the row just enough for the chip and its ring", () => {
+    const after = row(0, 280);
+    scrollIntoRow(after.el, after.chip);
+    expect(after.left()).toBe(280 + 44 + 4 - 300);
+    const before = row(200, 150);
+    scrollIntoRow(before.el, before.chip);
+    expect(before.left()).toBe(146);
+    const inView = row(100, 200);
+    scrollIntoRow(inView.el, inView.chip);
+    expect(inView.left()).toBe(100);
+  });
+
+  it("keeps the chip clear of a fade, but not past the row's ends", () => {
+    const after = row(0, 250);
+    scrollIntoRow(after.el, after.chip, 4, 40);
+    expect(after.left()).toBe(250 + 44 + 4 + 40 - 300);
+    // The last chip: the row ends there, and so does its fade.
+    const last = row(600, 956);
+    scrollIntoRow(last.el, last.chip, 4, 40);
+    expect(last.left()).toBe(700);
+    // At the row's start there is no fade before it.
+    const first = row(0, 4);
+    scrollIntoRow(first.el, first.chip, 4, 40);
+    expect(first.left()).toBe(0);
   });
 });
