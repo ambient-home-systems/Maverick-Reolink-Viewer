@@ -101,7 +101,7 @@ import type {
   Timing,
 } from "../types";
 import { LIVE_REPORT_PREFIX, wsUrl } from "../live/check-util";
-import { CalendarPanel, dayControl, dayControlStyles, dayLabel, dayTitle } from "./day-control";
+import { CalendarPanel, dayControl, dayControlStyles, dayTitle } from "./day-control";
 import { followWindow, placeholderRows, playbackFrameStyles, scrolledUnder, scrollIntoRow, showPicture } from "../playback/frame";
 import { TWO_COLUMNS } from "../playback/layout";
 import "./findings";
@@ -1634,15 +1634,21 @@ export class RvPlayback extends LitElement {
   private _renderNotices(reading: boolean): TemplateResult {
     return html`${this._renderStorage()}${this._error && !reading
       ? problem(
-          explainRecordings(this._error, { name: this.cameraName || "This camera", offline: this.offline }),
+          explainRecordings(this._error, {
+            name: this.cameraName || "This camera",
+            offline: this.offline,
+          }),
           `Could not load recordings: ${this._error}`,
           {
             help: "recordings",
-            action: html`<button class="text retry" @click=${() => void this._loadDay(this._date)}>Try again</button>`,
+            action: html`<button class="retry" @click=${() => void this._loadDay(this._date)}>Try again</button>`,
           },
         )
       : nothing}${this._playFailure
-      ? problem(explainPlayback(this._playFailure), `Playback failed: ${this._playFailure}`, { help: "recordings" })
+      ? problem(explainPlayback(this._playFailure), `Playback failed: ${this._playFailure}`, {
+          help: "recordings",
+          action: html`<button class="retry" @click=${() => void this._retryStart()}>Try again</button>`,
+        })
       : nothing}`;
   }
 
@@ -1695,7 +1701,8 @@ export class RvPlayback extends LitElement {
     return html`<div slot="rail" class="rail-controls">
       <button
         aria-label="Previous event"
-        title="Previous event"
+        title="Previous event (,)"
+        aria-keyshortcuts=","
         ?disabled=${previousEvent(this._events, from) === undefined}
         @click=${() => {
           this._jump(-1);
@@ -1704,7 +1711,8 @@ export class RvPlayback extends LitElement {
       <button
         class="play"
         aria-label=${playing ? "Pause" : "Play"}
-        title=${playing ? "Pause" : "Play"}
+        title=${playing ? "Pause (Space)" : "Play (Space)"}
+        aria-keyshortcuts="Space k"
         ?disabled=${!playable}
         @click=${() => {
           this._togglePlay();
@@ -1712,13 +1720,14 @@ export class RvPlayback extends LitElement {
       >${icon(playing ? "pause" : "play")}</button>
       <button
         aria-label="Next event"
-        title="Next event"
+        title="Next event (.)"
+        aria-keyshortcuts="."
         ?disabled=${nextEvent(this._events, from) === undefined}
         @click=${() => {
           this._jump(1);
         }}
       >${icon("next")}</button>
-      ${clockFace(this._cursor !== undefined ? formatClock(this._cursor, this._zone, true) : "--:--:--")}
+      ${clockFace(this._cursor !== undefined ? formatClock(this._cursor, this._zone, true) : undefined)}
     </div>`;
   }
 
@@ -1796,20 +1805,21 @@ export class RvPlayback extends LitElement {
       }}
     >
       <div class="group transport">
-        <button class="square bare" aria-label="Previous event" title="Previous event" ?disabled=${!earlier} @click=${() => {
+        <button class="square bare" aria-label="Previous event" title="Previous event (,)" aria-keyshortcuts="," ?disabled=${!earlier} @click=${() => {
           this._jump(-1);
         }}>${icon("previous")}</button>
         <button
           class="primary play"
           aria-label=${playing ? "Pause" : "Play"}
-          title=${playing ? "Pause" : "Play"}
+          title=${playing ? "Pause (Space)" : "Play (Space)"}
+          aria-keyshortcuts="Space k"
           aria-busy=${this._pending ? "true" : "false"}
           ?disabled=${!playable}
           @click=${() => {
             this._togglePlay();
           }}
         >${icon(playing ? "pause" : "play")}</button>
-        <button class="square bare" aria-label="Next event" title="Next event" ?disabled=${!later} @click=${() => {
+        <button class="square bare" aria-label="Next event" title="Next event (.)" aria-keyshortcuts="." ?disabled=${!later} @click=${() => {
           this._jump(1);
         }}>${icon("next")}</button>
       </div>
@@ -2229,7 +2239,7 @@ export class RvPlayback extends LitElement {
             panel: this._renderCalendar(),
           })}
           ${this._renderZoom()}
-          ${clockFace(this._cursor !== undefined ? formatClock(this._cursor, zone, true) : "--:--:--")}
+          ${clockFace(this._cursor !== undefined ? formatClock(this._cursor, zone, true) : undefined)}
         </div>
         ${this._renderStrip(day, reading || !day)}
       </div>
@@ -2322,13 +2332,19 @@ export class RvPlayback extends LitElement {
     return this._day.segments.length ? { caption: formatClock(at, this._zone, true) } : undefined;
   }
 
+  /** A start that failed, asked again: from where it was asked. */
+  private async _retryStart(): Promise<void> {
+    if (this._cursor !== undefined) await this.playAt(this._cursor);
+  }
+
   /** What the board says in place of the picture, if anything: a day being read, a start that failed, a day not read, nothing recorded. */
   private _boardMessage(day: TimelineDay | undefined, reading: boolean): Explained | undefined {
-    if (reading) return readingDay(WEEKDAY.format(new Date(`${this._date}T00:00:00Z`)));
+    // The day in the day control's words: today, yesterday, else its date.
+    if (reading) return readingDay(dayTitle(this._date, this._today));
     // Why, and what to do, is the banner's (said once): the board's short title.
     if (this._playFailure) return startFailed();
     if (!day) return this._error ? dayNotRead() : undefined;
-    return day.segments.length ? undefined : nothingRecorded(dayLabel(this._date));
+    return day.segments.length ? undefined : nothingRecorded(dayTitle(this._date, this._today));
   }
 
   private _renderPlayer(day: TimelineDay | undefined, reading: boolean): TemplateResult {
@@ -2442,7 +2458,7 @@ export class RvPlayback extends LitElement {
       }
       .zoom button:disabled {
         color: var(--rv-muted);
-        opacity: 0.5;
+        opacity: 0.45;
       }
       .zoom .span {
         min-width: 44px;
@@ -2591,6 +2607,16 @@ export class RvPlayback extends LitElement {
       .rail-controls .clock {
         margin-left: 6px;
         font-size: 22px;
+      }
+      .clock.blank {
+        color: var(--rv-muted);
+      }
+      /* A banner's Try again: outlined, 40 px (44 in a narrow container, below). */
+      .problem .retry {
+        min-height: 40px;
+      }
+      .rail-controls .clock.blank {
+        color: var(--rv-on-board-muted);
       }
       /* A day being read: the transport at rest. */
       .transport.resting {
@@ -2883,6 +2909,12 @@ export class RvPlayback extends LitElement {
       .filters.cut {
         mask-image: linear-gradient(to right, var(--rv-text) calc(100% - 40px), transparent);
       }
+      .filters.cut-start {
+        mask-image: linear-gradient(to right, transparent, var(--rv-text) 40px);
+      }
+      .filters.cut.cut-start {
+        mask-image: linear-gradient(to right, transparent, var(--rv-text) 40px, var(--rv-text) calc(100% - 40px), transparent);
+      }
       /* Room at the row's end, inside the scroller, for the last chip's ring. */
       .filters::after {
         content: "";
@@ -2909,7 +2941,8 @@ export class RvPlayback extends LitElement {
         .filters .chip.plain {
           grid-column: span 2;
         }
-        .filters.cut {
+        .filters.cut,
+        .filters.cut-start {
           mask-image: none;
         }
         .filters::after {
@@ -3049,6 +3082,7 @@ export class RvPlayback extends LitElement {
         .foot .option,
         .foot button,
         .problem button,
+        .problem .retry,
         .problem summary,
         .events .clear {
           min-height: 44px;
@@ -3056,13 +3090,15 @@ export class RvPlayback extends LitElement {
         .problem summary {
           min-width: 44px;
         }
-        /* A 44 px target that leaves the banner's lines as they are. */
+        /* More help on a row of its own: flush left, 8 px under the words. */
         .problem .help-link {
+          display: flex;
+          width: fit-content;
           min-height: 44px;
-          margin-block: -12px;
+          margin: 8px 0 0;
         }
-        .deck rv-calendar {
-          --rv-calendar-target: 44px;
+        .problem .acts .help-link {
+          margin: 0;
         }
         /* The transport (asked on the toolbar: its buttons would ask the
            transport's own width): every control a finger's size. */
@@ -3245,19 +3281,22 @@ function rememberSetup(setup: string): void {
   }
 }
 
-const WEEKDAY = new Intl.DateTimeFormat(undefined, { weekday: "long", timeZone: "UTC" });
-
 /** The position clock: its seconds go first when the day line is short of room. */
-function clockFace(time: string): TemplateResult {
-  return html`<span class="clock">${time.slice(0, -3)}<span class="sec">${time.slice(-3)}</span></span>`;
+function clockFace(time: string | undefined): TemplateResult {
+  // No time yet: its place held, muted (a time to come, not one).
+  const shown = time ?? "--:--:--";
+  return html`<span class="clock ${time === undefined ? "blank" : ""}"
+    >${shown.slice(0, -3)}<span class="sec">${shown.slice(-3)}</span></span
+  >`;
 }
 
 /** How far a cut row's fade reaches in. */
 const FADE_PX = 40;
 
-/** A row that scrolls sideways fades at its end while some of it is past there. */
+/** A row that scrolls sideways fades at its end while some of it is past there, and at its start once scrolled. */
 export function fadeCut(row: HTMLElement): void {
   row.classList.toggle("cut", row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  row.classList.toggle("cut-start", row.scrollLeft > 1);
 }
 
 /** "0.5×", "1×". */

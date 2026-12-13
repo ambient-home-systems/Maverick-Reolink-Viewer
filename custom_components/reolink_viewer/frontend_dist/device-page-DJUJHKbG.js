@@ -1,12 +1,12 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { $ as i, I as a, It as o, at as s, it as c } from "./live-CR8R1uqx.js";
-import { et as l } from "./home-DeeS5dOd.js";
+import { L as i, Rt as a, ot as o, st as s, tt as c } from "./live-CB-hkgoH.js";
+import { et as l } from "./home-dBMECtGn.js";
 import { n as u } from "./format-PkS7ugEv.js";
 import { d, u as f } from "./source-CT6v4wre.js";
 //#region src/components/device-page.ts
 var p = {
-	overview: () => import("./overview-wvSycwGI.js"),
-	settings: () => import("./settings-CHwJgxXf.js")
+	overview: () => import("./overview-Dc-Af6wL.js"),
+	settings: () => import("./settings-BO-Qz4Sm.js")
 }, m = 1e3, h = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
@@ -50,7 +50,7 @@ var p = {
 	}
 	_loadTab(e) {
 		e !== "live" && (this._tabError = void 0, p[e]().catch((e) => {
-			this._tabError = o(e).message;
+			this._tabError = a(e).message;
 		}));
 	}
 	updated() {
@@ -65,12 +65,12 @@ var p = {
 		let n = ++this._loadSeq;
 		e || (this._device = void 0, this._error = void 0);
 		try {
-			let [e, r] = await Promise.all([s(t, this.deviceId), c(t)]);
+			let [e, r] = await Promise.all([s(t, this.deviceId), o(t)]);
 			if (n !== this._loadSeq) return;
 			this._catalog = r, this._device = e, this._error = void 0, this._watched = f(e);
 		} catch (e) {
 			if (n !== this._loadSeq) return;
-			this._error = o(e).message;
+			this._error = a(e).message;
 		}
 	}
 	_subscribeRegistry(e) {
@@ -89,12 +89,13 @@ var p = {
       <div class="header">
         <button class="text with-icon back" @click=${() => {
 			l(this, { view: "list" });
-		}}>${i("back")}All devices</button>
+		}}>${c("back")}All devices</button>
       </div>
       ${this._error ? e`<div class="banner error" role="alert">Could not load the device: ${this._error}</div>` : r}
       ${n ? e`<div class="title">
               ${this._number(n.id) === void 0 ? r : e`<span class="plat" aria-hidden="true">${this._number(n.id)}</span>`}
               <h1>${n.name ?? "Reolink device"}</h1>
+              <p class="kind muted">${_(t)}</p>
               ${n.kind === "camera" ? e`<button
                     class="text with-icon recordings"
                     @click=${() => {
@@ -104,9 +105,8 @@ var p = {
 			});
 		}}
                   >
-                    ${i("recordings")}Recordings
+                    ${c("recordings")}Recordings
                   </button>` : r}
-              <p class="kind muted">${_(t)}</p>
             </div>
             <div
               class="tabs"
@@ -160,7 +160,7 @@ var p = {
             </div>` : this._error ? r : e`<p class="muted">Loading…</p>`}
     `;
 	}
-	static styles = [a, n`
+	static styles = [i, n`
       :host {
         display: flex;
         flex-direction: column;
@@ -186,7 +186,6 @@ var p = {
         line-height: 1.1;
       }
       .kind {
-        flex-basis: 100%;
         margin: 0;
         font-size: 15px;
       }
@@ -200,27 +199,22 @@ var p = {
         background: var(--rv-platform);
         color: var(--rv-on-rail);
         font-family: var(--rv-font-cond);
-        font-size: 18px;
+        font-size: 17px;
         font-weight: 600;
         line-height: 1;
       }
+      /* The head row: the number, the name, the kind line, then "Recordings" at its end. */
       .recordings {
         margin-left: auto;
       }
-      /* A phone: "Recordings" on a line of its own under the name, at the left. */
+      /* A phone: the kind line under the name, then "Recordings" on a line of its own, at the left. */
       @container panel (max-width: 600px) {
-        .title::after {
-          content: "";
+        .kind {
           flex-basis: 100%;
-          order: 1;
         }
         .recordings {
-          order: 2;
           margin-left: 0;
           padding-left: 0;
-        }
-        .kind {
-          order: 3;
         }
       }
       .tabs {

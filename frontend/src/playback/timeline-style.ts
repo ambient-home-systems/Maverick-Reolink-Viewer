@@ -1,5 +1,5 @@
 /**
- * How the Playback timeline moves, kept on this device (Devices → This device):
+ * How the Playback timeline moves, kept on this device (Devices > This device):
  * "centred" keeps the play point in the middle and moves the strip under it;
  * "moving" moves the play point along a still strip.
  */

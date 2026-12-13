@@ -19,7 +19,12 @@ export interface View {
 export interface Bounds {
   start: number;
   end: number;
+  /** The time now, on today: a zoomed view ends a little past it, not on hours to come. */
+  now?: number | undefined;
 }
+
+/** How far past now a zoomed view of today may reach: a twentieth of its span. */
+export const PAST_NOW = 0.05;
 
 export function timeToX(t: number, view: View, width: number): number {
   return ((t - view.start) / view.span) * width;
@@ -29,13 +34,19 @@ export function xToTime(x: number, view: View, width: number): number {
   return view.start + (x / width) * view.span;
 }
 
-/** Keep the view inside the day (a 25-hour day can still be shown whole). */
+/**
+ * Keep the view inside the day (a 25-hour day can still be shown whole).
+ * Zoomed on today, it ends no further than a little past now (`PAST_NOW`
+ * of its span): the hours to come hold nothing to see.
+ */
 export function clampView(view: View, bounds: Bounds): View {
   const length = bounds.end - bounds.start;
   const narrowest = ZOOM_LEVELS[ZOOM_LEVELS.length - 1] ?? MINUTE;
   const span = Math.min(Math.max(view.span, narrowest), Math.max(length, narrowest));
   if (span >= length) return { start: bounds.start, span: length };
-  const start = Math.min(Math.max(view.start, bounds.start), bounds.end - span);
+  const now = bounds.now;
+  const end = now !== undefined && now >= bounds.start && now < bounds.end ? Math.min(bounds.end, now + PAST_NOW * span) : bounds.end;
+  const start = Math.max(bounds.start, Math.min(view.start, end - span));
   return { start, span };
 }
 

@@ -42,7 +42,7 @@ What still works: your cameras keep recording, the Reolink app works as before, 
 your devices and their settings are still on the **Devices** page. Live view,
 recordings and events are off until Reolink Viewer is updated.
 
-Home Assistant's **Settings → System → Repairs** shows the same message. Reolink
+Home Assistant's **Settings > System > Repairs** shows the same message. Reolink
 Viewer checks again each time a Reolink entry loads or reloads, so the message goes
 away by itself once the cause is gone.
 
@@ -68,13 +68,13 @@ connected to your NVR or cameras.
 
 What to do:
 
-1. Open Home Assistant's **Settings → Devices & services → Reolink**.
+1. Open Home Assistant's **Settings > Devices & services > Reolink**.
 2. If an entry says **Retrying setup** or **Failed to set up**, Home Assistant cannot
    connect to that NVR or camera. The usual causes:
    - it is switched off, or unplugged from the network;
    - its address changed (give it a fixed address in your router to stop this
      happening again);
-   - its password changed in the Reolink app. Choose **⋮ → Reconfigure** on the
+   - its password changed in the Reolink app. Choose the three-dot menu > **Reconfigure** on the
      entry and enter the new one.
 3. Once the entry says it is loaded, press **Check again** in Reolink Viewer.
 
@@ -83,7 +83,7 @@ What to do:
 > **Set up your cameras or NVR in Home Assistant's Reolink integration first.**
 
 Nothing is wrong: Home Assistant's Reolink integration has no devices yet. Add them
-under **Settings → Devices & services → Add integration → Reolink**, with the NVR's or
+under **Settings > Devices & services > Add integration > Reolink**, with the NVR's or
 camera's address, user name and password. An NVR brings all of its cameras with it.
 They appear in Reolink Viewer once the integration has loaded them.
 
@@ -91,7 +91,7 @@ They appear in Reolink Viewer once the integration has loaded them.
 
 > **Reolink Viewer cannot use its cache folder …: No space left on device.**
 
-**Settings → Devices & services → Reolink Viewer** says **Retrying setup** with this
+**Settings > Devices & services > Reolink Viewer** says **Retrying setup** with this
 message when Reolink Viewer cannot create or read one of the folders where it keeps
 copies of recordings, pictures and saved clips. The folder named is inside Home
 Assistant's configuration folder. The usual causes are a full disk, or a folder that
@@ -108,7 +108,7 @@ page says which one is behind (Details gives both versions):
 > it has not restarted since the update.**
 
 HACS installed the new version, but Home Assistant still runs the one it started
-with. Restart Home Assistant (**Settings → System → Restart**), then reload the
+with. Restart Home Assistant (**Settings > System > Restart**), then reload the
 page. Until then, what is new in the update does not work, and a check run now
 measures the old version.
 
@@ -126,9 +126,9 @@ day's events" or "Your devices".
 
 > **…could not load: Reolink Viewer is not running.**
 
-Reolink Viewer itself is not loaded. Open **Settings → Devices & services → Reolink
+Reolink Viewer itself is not loaded. Open **Settings > Devices & services > Reolink
 Viewer**. If it says **Failed to set up**, restart Home Assistant. If it is not listed,
-add it again: **Add integration → Reolink Viewer**. Then press **Try again**.
+add it again: **Add integration > Reolink Viewer**. Then press **Try again**.
 
 > **…could not load: Reolink Viewer needs an update to work with this Home Assistant
 > release.**
@@ -139,7 +139,7 @@ See [Reolink Viewer needs an update](#reolink-viewer-needs-an-update).
 > since.**
 
 HACS installed a new version, but Home Assistant is still running the old one.
-Restart Home Assistant (**Settings → System → Restart**), then reload the page: pull
+Restart Home Assistant (**Settings > System > Restart**), then reload the page: pull
 down on it in the Home Assistant app, or use your browser's reload button.
 
 > **…could not load from Home Assistant.**
@@ -191,10 +191,10 @@ full screen on a computer), or turn off **Keep warm** on cameras you rarely watc
 Reolink Viewer runs its own video service (go2rtc) inside Home Assistant to bring live
 video to the panel. Restart Home Assistant. If the message comes back, run the
 [live check](user-guide.md#the-live-check): its first lines say whether the service
-runs. Home Assistant's log (**Settings → System → Logs**, search for "go2rtc") says
+runs. Home Assistant's log (**Settings > System > Logs**, search for "go2rtc") says
 why it stopped; include those lines when you report it.
 
-When the service cannot run at all, **Settings → System → Repairs** also says **Live
+When the service cannot run at all, **Settings > System > Repairs** also says **Live
 view is unavailable**, with the reason. Usually Home Assistant could not download it:
 the first time live view is used, Reolink Viewer downloads a fixed version of go2rtc
 from GitHub, unless Home Assistant already has one. Check that Home Assistant can
@@ -212,8 +212,8 @@ models that offer it.
 
 > **The camera refused Home Assistant's login.**
 
-The camera's password changed since Home Assistant was set up. In **Settings →
-Devices & services → Reolink**, choose **⋮ → Reconfigure** on that camera's (or its
+The camera's password changed since Home Assistant was set up. In **Settings >
+Devices & services > Reolink**, choose the three-dot menu > **Reconfigure** on that camera's (or its
 NVR's) entry, and enter the new password.
 
 > **It could not be woken.**
@@ -251,7 +251,7 @@ briefly loses its network. The tile starts again by itself.
 > **Live video stopped.**
 
 Live video stopped for another reason. The tile tries again by itself. If it keeps
-happening, an administrator can open the tile's **ⓘ** view, press **Copy**, and
+happening, an administrator can open the tile's **debug info**, press **Copy**, and
 include that text when you ask for help.
 
 In full screen, **HD cannot play:** followed by one of these messages means the HD
@@ -274,7 +274,7 @@ that is not kept warm takes 1 to 4 seconds to start, depending on when you open 
   streaming (WebRTC). The first time, a camera that is not kept warm then starts
   after about 15 seconds, over the other way. The device remembers it for a week,
   for that Home Assistant address, so its cameras start the other way at once from
-  then on; the camera's ⓘ view says "Network: WebRTC does not connect from here".
+  then on; the camera's debug info says "Network: WebRTC does not connect from here".
 - The [live check](user-guide.md#the-live-check) measures how fast each camera starts
   on the device you run it on, and says what is slow.
 
@@ -291,7 +291,7 @@ Away from home (through Nabu Casa or Tailscale), on mobile data, or with your
 device's data saver on, full screen starts in the lighter SD, and says why: "Lighter
 SD through Nabu Casa. Tap HD for full quality." Tap **HD** for full quality: each
 device remembers your choice. To have full screen start in HD (or SD) every time,
-choose it under **Devices → This device**; there you can also stop it remembering
+choose it under **Devices > This device**; there you can also stop it remembering
 what you tap.
 
 HD is the camera's full-resolution stream where this browser can play it smoothly,
@@ -310,7 +310,7 @@ warm. A doorbell on wired power is watched like any other camera.
 **Talk** opens Home Assistant's own two-way audio, and shows only for cameras Home
 Assistant can talk through. If a camera has two-way audio and there is no **Talk**:
 
-- Turn on **Two-way audio** in **Settings** → **System** → **Labs** (Home Assistant
+- Turn on **Two-way audio** in **Settings** > **System** > **Labs** (Home Assistant
   2026.11 or later), then open the camera's **Live** tab again.
 - Set the camera's Reolink integration entry to the **RTSP** protocol (**Configure**
   on the integration): RTMP and FLV cannot carry sound to the camera.
@@ -344,7 +344,7 @@ tile as the board does, with the same words and messages. It can also say:
 
 Every camera Home Assistant's Reolink integration has set up appears once, numbered.
 A camera on an NVR that is also added on its own appears once. If one is missing,
-check that the Reolink integration lists it (**Settings → Devices & services →
+check that the Reolink integration lists it (**Settings > Devices & services >
 Reolink**), then press **Refresh** on Reolink Viewer's **Devices** page.
 
 ## Recordings and events
@@ -387,10 +387,11 @@ with pictures from each: one every 5 seconds through the event, up to 15. **‹*
 ### A camera that is no longer there
 
 > **This camera is no longer in Home Assistant.**
+> Pick a camera above.
 
-A link or bookmark opened **Playback** on a camera that has since been removed from
-Home Assistant's Reolink integration, or renamed so that it is a new device. Choose
-a camera in the row of cameras.
+The picture's place says it. A link or bookmark opened **Playback** on a camera that
+has since been removed from Home Assistant's Reolink integration, or renamed so that it
+is a new device. Choose a camera in the row of cameras above it.
 
 ### Recordings cannot be played right now
 
@@ -409,12 +410,21 @@ on it), or replace it. The camera's **Overview** shows each disk's state, and th
 
 ### Reading a day, and a day with nothing on it
 
-> **Reading Tuesday's recordings…**
+> **Reading today's recordings…**
+>
+> **Reading yesterday's recordings…**
+>
+> **Reading the recordings of Tuesday 27 October…**
 
 Playback is asking the NVR or camera for the day's recordings and events; the picture
-says so, and the event list shows empty rows until they come. It takes 1 to 5 seconds,
-longer when the recorder is busy.
+says so, in the day button's words (today, yesterday, or the date), and the event list
+shows empty rows until they come. It takes 1 to 5 seconds, longer when the recorder is
+busy.
 
+> **Nothing was recorded today.**
+>
+> **Nothing was recorded yesterday.**
+>
 > **Nothing was recorded on Tuesday 27 October.**
 
 The recorder kept nothing from that day: the camera was off or offline, its SD card or
@@ -440,7 +450,7 @@ back when it does. Recordings kept on an NVR still play while a camera is offlin
 
 > **Reolink Viewer is not running.**
 
-Open **Settings → Devices & services → Reolink Viewer**, and restart Home Assistant if
+Open **Settings > Devices & services > Reolink Viewer**, and restart Home Assistant if
 it failed to set up. Then open the day again.
 
 > **The recorder did not answer when asked for this day's recordings.**
@@ -629,12 +639,12 @@ Then open an issue on the project's
 with:
 
 - Reolink Viewer's version (the **Help** section of the **Devices** page shows it)
-  and Home Assistant's (**Settings → About**);
+  and Home Assistant's (**Settings > About**);
 - the camera or NVR model and its firmware (its **Overview**);
 - the device and network you watched from ("iPhone app through Nabu Casa");
 - the message you saw, and the text under its **Details**;
-- for live view, the tile's **ⓘ** view (administrators): press **Copy** and paste it;
+- for live view, the tile's **debug info** (administrators): press **Copy** and paste it;
 - the check's report: press its **Copy** button and paste it;
 - Reolink Viewer's diagnostics file (administrators:
-  **Settings → Devices & services → Reolink Viewer → ⋮ → Download diagnostics**). It leaves passwords, addresses, serial numbers and other private details
+  **Settings > Devices & services > Reolink Viewer > the three-dot menu > Download diagnostics**). It leaves passwords, addresses, serial numbers and other private details
   out.

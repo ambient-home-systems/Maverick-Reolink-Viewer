@@ -87,7 +87,12 @@ describe("help", () => {
       ...[...source("components/event-pictures.ts").matchAll(/<h2>([^<$]+)<\/h2>/g)].map((m) => m[1]),
       "No picture of this moment.",
       // Playback's day, and its list.
-      "Reading Tuesday's recordings…",
+      "Reading today's recordings…",
+      "Reading yesterday's recordings…",
+      "Reading the recordings of",
+      "Nothing was recorded today.",
+      "Nothing was recorded yesterday.",
+      "Nothing was recorded on",
       "No events on this day.",
       "No events for the chosen kinds.",
       // The dashboard card's own.

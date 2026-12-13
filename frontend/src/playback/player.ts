@@ -59,6 +59,8 @@ const TAP_WAIT_MS = 300;
 
 /** The speeds offered (playbackRate). */
 export const RATES = [0.5, 1, 2, 4, 8] as const;
+/** A frame at least this many times as wide as tall is a panorama (its idle caption at the foot). */
+export const PANORAMA = 2;
 
 /** A play() the browser refused or cut short. */
 export interface PlayRefusal {
@@ -404,7 +406,13 @@ export class RvPlayer extends LitElement {
   }
 
   /** The active feeder's counters, if the recording plays through MSE. */
-  get mseStats(): (FeederStats & { ahead: number; behind: number; streaming: boolean | undefined }) | undefined {
+  get mseStats():
+    | (FeederStats & {
+        ahead: number;
+        behind: number;
+        streaming: boolean | undefined;
+      })
+    | undefined {
     const feeder = this._feeders[this._active];
     return feeder ? { ...feeder.stats, ...feeder.around, streaming: feeder.streaming } : undefined;
   }
@@ -863,10 +871,12 @@ export class RvPlayer extends LitElement {
     // No picture (a day being read, nothing recorded, a day or start that
     // failed, nothing chosen): no shade and no buttons, the number only.
     const bare = !this._shown && !posterShown && !this._full;
+    // A panorama (twice as wide as tall, or wider): its idle caption at the foot, clear of Play.
+    const wide = this.shape >= PANORAMA;
     return html`<div
       class="frame ${zoomed ? "zoomed" : ""} ${this._chrome ? "" : "quiet"} ${bare ? "bare" : ""} ${this._full
         ? "full"
-        : ""}"
+        : ""} ${wide ? "wide" : ""}"
       tabindex="0"
       role="group"
       aria-label=${`${name}: the recording`}
@@ -913,7 +923,8 @@ export class RvPlayer extends LitElement {
               <button
                 class="big-play"
                 aria-label=${`Play ${poster.caption}`}
-                title="Play"
+                title="Play (Space)"
+                aria-keyshortcuts="Space k"
                 @click=${() => {
                   this._emit("rv-play-request", {});
                 }}
@@ -939,7 +950,8 @@ export class RvPlayer extends LitElement {
             class="corner-button"
             aria-label=${this.muted ? "Sound on" : "Sound off"}
             aria-pressed=${this.muted ? "false" : "true"}
-            title=${this.muted ? "Sound on" : "Sound off"}
+            title=${this.muted ? "Sound on (M)" : "Sound off (M)"}
+            aria-keyshortcuts="m"
             @click=${() => {
               this.toggleSound();
             }}
@@ -949,7 +961,8 @@ export class RvPlayer extends LitElement {
           <button
             class="corner-button"
             aria-label=${this._full ? "Exit full screen" : "Full screen"}
-            title=${this._full ? "Exit full screen" : "Full screen"}
+            title=${this._full ? "Exit full screen (F)" : "Full screen (F)"}
+            aria-keyshortcuts="f"
             @click=${() => {
               this.toggleFull();
             }}
@@ -1007,6 +1020,8 @@ export class RvPlayer extends LitElement {
         position: relative;
         width: 100%;
         aspect-ratio: var(--ratio, 16 / 9);
+        /* Its height asked by the idle Play (a short panorama's). */
+        container: frame / size;
         background: var(--rv-board);
         color: var(--rv-on-board);
         overflow: hidden;
@@ -1210,6 +1225,34 @@ export class RvPlayer extends LitElement {
         font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
+      /* A panorama idle: the caption at the foot-left, clear of the corner
+         buttons, over the shade; Play alone in the middle. */
+      .wide .idle {
+        z-index: 2;
+      }
+      .wide .idle .caption {
+        position: absolute;
+        left: 14px;
+        bottom: 14px;
+        max-width: calc(100% - 120px);
+      }
+      /* A short frame (a panorama on a phone): a smaller Play, its 44 px
+         width kept for a finger. */
+      @container frame (max-height: 159px) {
+        .big-play {
+          width: 44px;
+          height: 36px;
+        }
+        .big-play svg {
+          width: 20px;
+          height: 20px;
+        }
+        /* The caption on the corner buttons' line, clear of Play. */
+        .wide .idle .caption {
+          left: 8px;
+          bottom: 6px;
+        }
+      }
       /* What the player waits for (the recorder's download): two lines, as a tile says it. */
       .note {
         position: absolute;
@@ -1253,6 +1296,11 @@ export class RvPlayer extends LitElement {
         font-family: var(--rv-font-cond);
         font-size: 17px;
         font-weight: 600;
+      }
+      /* A short message centred on the board: lines of even length. */
+      .message,
+      .note {
+        text-wrap: balance;
       }
       .message .small,
       .note .small {

@@ -204,6 +204,7 @@ export class RvDevicePage extends LitElement {
                 ? html`<span class="plat" aria-hidden="true">${this._number(node.id)}</span>`
                 : nothing}
               <h1>${node.name ?? "Reolink device"}</h1>
+              <p class="kind muted">${kindLine(device)}</p>
               ${node.kind === "camera"
                 ? html`<button
                     class="text with-icon recordings"
@@ -214,7 +215,6 @@ export class RvDevicePage extends LitElement {
                     ${icon("recordings")}Recordings
                   </button>`
                 : nothing}
-              <p class="kind muted">${kindLine(device)}</p>
             </div>
             <div
               class="tabs"
@@ -304,7 +304,6 @@ export class RvDevicePage extends LitElement {
         line-height: 1.1;
       }
       .kind {
-        flex-basis: 100%;
         margin: 0;
         font-size: 15px;
       }
@@ -318,27 +317,22 @@ export class RvDevicePage extends LitElement {
         background: var(--rv-platform);
         color: var(--rv-on-rail);
         font-family: var(--rv-font-cond);
-        font-size: 18px;
+        font-size: 17px;
         font-weight: 600;
         line-height: 1;
       }
+      /* The head row: the number, the name, the kind line, then "Recordings" at its end. */
       .recordings {
         margin-left: auto;
       }
-      /* A phone: "Recordings" on a line of its own under the name, at the left. */
+      /* A phone: the kind line under the name, then "Recordings" on a line of its own, at the left. */
       @container panel (max-width: 600px) {
-        .title::after {
-          content: "";
+        .kind {
           flex-basis: 100%;
-          order: 1;
         }
         .recordings {
-          order: 2;
           margin-left: 0;
           padding-left: 0;
-        }
-        .kind {
-          order: 3;
         }
       }
       .tabs {

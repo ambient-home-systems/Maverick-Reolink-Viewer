@@ -26,7 +26,7 @@ export interface BoardCamera {
 export const BOARD_EVENT = "rv-board";
 
 /**
- * Every camera live, on its sub stream (Reolink → Live): the live board.
+ * Every camera live, on its sub stream (Reolink > Live): the live board.
  * Each tile shows the camera's last picture at once and fades into video; a
  * click opens the camera's Live tab. Tiles are numbered, and packed by the
  * camera's shape: a square doorbell runs two rows tall, a panorama two

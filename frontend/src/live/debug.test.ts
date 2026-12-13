@@ -81,7 +81,7 @@ describe("debugText", () => {
       "SD (sub, kept warm): playing over MSE · first frame in 0.31 s · 640×360 · avc1.640029",
       "  server: go2rtc streaming, 2 consumers, held 1×, warm feed 720 s old, 1 viewer, key frame 1.20 s ago, every 4.00 s, parameter sets same, 1 feed dropped (last: EOF)",
       "HD (main, cold): playing over WebRTC · first frame in 1.90 s · 3840×2160 · H265",
-      "  path: host/udp ↔ host/udp, rtt 3 ms",
+      "  path: host/udp <-> host/udp, rtt 3 ms",
       "  server: cannot read: not loaded",
       "HD choice: main: H.265 at 3840×2160, smooth here",
       "Events (SD):",

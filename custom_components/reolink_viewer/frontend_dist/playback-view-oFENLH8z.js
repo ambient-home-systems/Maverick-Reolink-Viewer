@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r, s as i, t as a } from "./lit-xoJTt6H1.js";
-import { I as o, It as s, P as c, at as l } from "./live-CR8R1uqx.js";
-import { Y as u, a as d, et as f, i as p, o as m, tt as h } from "./home-DeeS5dOd.js";
+import { F as o, L as s, Rt as c, st as l } from "./live-CB-hkgoH.js";
+import { Y as u, a as d, et as f, i as p, o as m, tt as h } from "./home-dBMECtGn.js";
 import { a as g, c as _, d as v, i as y, l as b, n as x, o as S, r as C, s as w, t as T, u as E } from "./source-CT6v4wre.js";
 //#region \0rolldown/runtime.js
 var D = Object.defineProperty, O = (e, t) => {
@@ -88,6 +88,13 @@ var F = n`
         box-shadow:
           inset -1px 0 var(--rv-board-edge),
           inset 0 -1px var(--rv-board-edge);
+      }
+      /* A board the page's full width: nothing beside it, so no hairline at its right. */
+      .page.full .board-head {
+        box-shadow: none;
+      }
+      .page.full .picture {
+        box-shadow: inset 0 -1px var(--rv-board-edge);
       }
       /* The frame in the camera's shape, as high as the cap allows, centred. */
       .picture > * {
@@ -233,6 +240,15 @@ var F = n`
             "deck events"
             "foot events";
         }
+        /* Nothing beside the board (no recordings, an unknown address): the board the page's width. */
+        .page.full {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-areas:
+            "head"
+            "picture"
+            "deck"
+            "foot";
+        }
         .board-head {
           grid-area: head;
         }
@@ -309,6 +325,15 @@ var F = n`
           top: 0;
           z-index: 3;
         }
+        /* Nothing beside the board: no hairline at its right (it would be a
+           stub beside the picker, the picture covering the rest); the one
+           under it stays. */
+        .board-head {
+          box-shadow: none;
+        }
+        .picture {
+          box-shadow: inset 0 -1px var(--rv-board-edge);
+        }
       }
       @container (min-width: 600px) and ${p} {
         .page {
@@ -370,14 +395,10 @@ var F = n`
         .deck rv-calendar {
           --rv-calendar-target: 44px;
         }
-        /* A banner's "Try again": a full-width button a finger's size. */
+        /* A banner's "Try again": a full-width button a finger's size (its row's first). */
         .problem .retry {
-          display: block;
-          width: 100%;
+          flex: 1 0 100%;
           min-height: 44px;
-          margin-top: 8px;
-          border: 1px solid var(--rv-rule-strong);
-          text-decoration: none;
         }
       }
       /* A phone held sideways (480 px high or less, 640 px wide or more): two
@@ -403,6 +424,8 @@ var F = n`
             top: 0;
             z-index: 3;
             padding: 8px;
+            /* The column beside it: its hairline back. */
+            box-shadow: inset -1px 0 var(--rv-board-edge);
           }
           .picture {
             grid-area: picture;
@@ -417,9 +440,19 @@ var F = n`
             display: grid;
             align-content: center;
             padding: 0 8px 8px;
+            box-shadow:
+              inset -1px 0 var(--rv-board-edge),
+              inset 0 -1px var(--rv-board-edge);
           }
           .picture > * {
             width: 100%;
+          }
+          /* Nothing beside the board (no recordings, an unknown address): one column. */
+          .page.full {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-areas:
+              "head"
+              "picture";
           }
           .side {
             grid-area: side;
@@ -509,8 +542,8 @@ var z = /* @__PURE__ */ O({
 	RvPlaybackView: () => H,
 	fitPicker: () => U
 }), B = {
-	playback: () => import("./playback-BJiJ5Em-.js").then((e) => e.t),
-	pictures: () => import("./event-pictures-CnQgMPjK.js")
+	playback: () => import("./playback-CJQ0b5LE.js").then((e) => e.t),
+	pictures: () => import("./event-pictures-CaRHfKN_.js")
 }, V = 1e3, H = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
@@ -616,12 +649,12 @@ var z = /* @__PURE__ */ O({
 			this._device = e, this._error = void 0, this._watched = E(e);
 		} catch (e) {
 			if (r !== this._loadSeq) return;
-			this._error = s(e).message;
+			this._error = c(e).message;
 		}
 	}
 	_loadShown(e) {
 		e !== "no-recordings" && (this._loadError = void 0, B[e]().catch((e) => {
-			this._loadError = s(e).message;
+			this._loadError = c(e).message;
 		}));
 	}
 	_subscribeRegistry(e) {
@@ -689,7 +722,7 @@ var z = /* @__PURE__ */ O({
         >`);
 		if (r === "no-recordings") {
 			let r = x(t, b(t, this.hass?.states)), i = this.cameras.find((e) => e.id === n.id)?.ratio ?? 16 / 9;
-			return e`<div class="page">
+			return e`<div class="page full">
         <div class="board-head">${this._renderPicker()}</div>
         <div class="picture" style=${`--ratio: ${String(i)}`}>${r.board}</div>
         <div class="deck">${r.advice}</div>
@@ -708,8 +741,17 @@ var z = /* @__PURE__ */ O({
 	}
 	render() {
 		let t = this._device;
-		if (this.unknownCamera) return e`<p class="gone" role="status">This camera is no longer in Home Assistant.</p>
-        <div class="board">${this._renderPicker()}</div>`;
+		if (this.unknownCamera) return e`<div class="page full">
+        <div class="board-head">${this._renderPicker()}</div>
+        <div class="picture">
+          <div class="frame empty-tab">
+            <div class="say" role="status">
+              <h2>This camera is no longer in Home Assistant.</h2>
+              <p class="small">Pick a camera above.</p>
+            </div>
+          </div>
+        </div>
+      </div>`;
 		let n = t && !this._loadError ? this._renderShown(t) : void 0;
 		if (n) return e`${n}`;
 		let i = this.cameraId !== void 0 && !this._error && !this._loadError;
@@ -741,8 +783,8 @@ var z = /* @__PURE__ */ O({
       </div>`;
 	}
 	static styles = [
+		s,
 		o,
-		c,
 		m(":host"),
 		I,
 		n`
@@ -778,11 +820,6 @@ var z = /* @__PURE__ */ O({
       }
       .body:empty {
         display: none;
-      }
-      .gone {
-        margin: 0;
-        padding: 14px 24px;
-        font-size: 16px;
       }
       .loading {
         margin: 0;
@@ -872,9 +909,6 @@ var z = /* @__PURE__ */ O({
         .board {
           padding: 8px 14px 14px;
         }
-        .gone {
-          padding: 14px;
-        }
         .body {
           padding: 14px 14px 40px;
         }
@@ -936,9 +970,6 @@ var z = /* @__PURE__ */ O({
         max-width: 64ch;
         margin: 0;
         font-size: 16px;
-      }
-      .loading {
-        margin: 0;
       }
     `
 	];

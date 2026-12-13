@@ -371,7 +371,8 @@ export class RvPlaybackView extends LitElement {
       const why = noRecordings(device, snapshotUrl(device, this.hass?.states));
       // Playback's page and frame (the board in the same place and size as a camera's recordings).
       const ratio = this.cameras.find((c) => c.id === node.id)?.ratio ?? 16 / 9;
-      return html`<div class="page">
+      // No events beside it: the board the page's full width.
+      return html`<div class="page full">
         <div class="board-head">${this._renderPicker()}</div>
         <div class="picture" style=${`--ratio: ${String(ratio)}`}>${why.board}</div>
         <div class="deck">${why.advice}</div>
@@ -398,10 +399,20 @@ export class RvPlaybackView extends LitElement {
 
   protected override render(): TemplateResult {
     const device = this._device;
-    // An address with no camera of Home Assistant's (removed, or not a camera): said first, above the picker.
+    // An address with no camera of Home Assistant's (removed, or not a camera):
+    // Playback's board as it would be, saying so where the picture would be.
     if (this.unknownCamera) {
-      return html`<p class="gone" role="status">This camera is no longer in Home Assistant.</p>
-        <div class="board">${this._renderPicker()}</div>`;
+      return html`<div class="page full">
+        <div class="board-head">${this._renderPicker()}</div>
+        <div class="picture">
+          <div class="frame empty-tab">
+            <div class="say" role="status">
+              <h2>This camera is no longer in Home Assistant.</h2>
+              <p class="small">Pick a camera above.</p>
+            </div>
+          </div>
+        </div>
+      </div>`;
     }
     const shown = device && !this._loadError ? this._renderShown(device) : undefined;
     if (shown) return html`${shown}`;
@@ -476,11 +487,6 @@ export class RvPlaybackView extends LitElement {
       }
       .body:empty {
         display: none;
-      }
-      .gone {
-        margin: 0;
-        padding: 14px 24px;
-        font-size: 16px;
       }
       .loading {
         margin: 0;
@@ -570,9 +576,6 @@ export class RvPlaybackView extends LitElement {
         .board {
           padding: 8px 14px 14px;
         }
-        .gone {
-          padding: 14px;
-        }
         .body {
           padding: 14px 14px 40px;
         }
@@ -634,9 +637,6 @@ export class RvPlaybackView extends LitElement {
         max-width: 64ch;
         margin: 0;
         font-size: 16px;
-      }
-      .loading {
-        margin: 0;
       }
     `,
   ];

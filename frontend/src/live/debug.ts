@@ -42,7 +42,7 @@ export function debugText(info: TileDebug, states: DebugStates, now: number = Da
     if (player.state.kind === "playing") {
       const pair = player.state.result.pair;
       if (pair?.local) {
-        lines.push(`  path: ${pair.local} ↔ ${pair.remote ?? "?"}${pair.rttMs !== undefined ? `, rtt ${pair.rttMs} ms` : ""}`);
+        lines.push(`  path: ${pair.local} <-> ${pair.remote ?? "?"}${pair.rttMs !== undefined ? `, rtt ${pair.rttMs} ms` : ""}`);
       }
     }
     lines.push(`  server: ${serverLine(states[player.label])}`);

@@ -34,7 +34,7 @@ export function integrationProblem(devices: DevicesResponse | undefined): Integr
       kind: "none",
       title: "No Reolink devices yet",
       text: "Set up your cameras or NVR in Home Assistant's Reolink integration first.",
-      advice: "Settings → Devices & services → Add integration → Reolink. They appear here once it has loaded them.",
+      advice: "Settings > Devices & services > Add integration > Reolink. They appear here once it has loaded them.",
     };
   }
   return {
@@ -42,7 +42,7 @@ export function integrationProblem(devices: DevicesResponse | undefined): Integr
     title: "The Reolink integration is not running",
     text: "Home Assistant's Reolink integration has not loaded your cameras or NVR, so Reolink Viewer cannot reach them.",
     advice:
-      "Check it under Settings → Devices & services → Reolink: it may be waiting for a camera or NVR to come back online. Live view, recordings and events come back once it runs.",
+      "Check it under Settings > Devices & services > Reolink: it may be waiting for a camera or NVR to come back online. Live view, recordings and events come back once it runs.",
   };
 }
 
@@ -70,7 +70,7 @@ export function versionProblem(devices: DevicesResponse | undefined, page: strin
   if (server === undefined || laterVersion(page, server)) {
     return {
       text: `This page is Reolink Viewer ${page}, but Home Assistant is still running ${server ?? "an older version"}: it has not restarted since the update.`,
-      advice: "Restart Home Assistant (Settings → System → Restart), then reload this page.",
+      advice: "Restart Home Assistant (Settings > System > Restart), then reload this page.",
     };
   }
   return {
@@ -91,7 +91,7 @@ export function explainLoad(error: string, what: string): Explained {
   if (/not loaded/i.test(error)) {
     return {
       text: `${what} could not load: Reolink Viewer is not running.`,
-      advice: "Check it under Settings → Devices & services, then try again.",
+      advice: "Check it under Settings > Devices & services, then try again.",
     };
   }
   if (/internals changed|incompatible/i.test(error)) {

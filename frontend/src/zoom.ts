@@ -6,9 +6,9 @@
 // - touch: pinch, a two-finger pan, a one-finger pan while zoomed, and a
 //   double tap (in at the tap, or back out);
 // - desktop: a trackpad pinch (a wheel with Ctrl; Safari's gesture events),
-//   Ctrl or ⌘ with a mouse's wheel, and while zoomed a scroll or a drag pans.
+//   Ctrl or Cmd with a mouse's wheel, and while zoomed a scroll or a drag pans.
 //   Unzoomed, a scroll stays the page's;
-// - keyboard, while focus is on the picture: + − 0.
+// - keyboard, while focus is on the picture: +, - and 0.
 //
 // The pan is clamped to the picture, not its letterbox: the picture (shown
 // with object-fit: contain) covers the box wherever it is larger than it, and
@@ -71,7 +71,7 @@ export function clampZoom(zoom: Zoom, box: Size, content: Size | undefined): Zoo
   const scale = Math.min(ZOOM_MAX, Math.max(1, zoom.scale));
   if (scale <= 1.0001) return NO_ZOOM;
   const rect = pictureRect(box, content);
-  // (|| 0: no −0 at an edge.)
+  // (|| 0: no -0 at an edge.)
   return {
     scale,
     x: clampAxis(zoom.x, scale, rect.x, rect.w, box.w) || 0,
@@ -365,7 +365,7 @@ export class ZoomController implements ReactiveController {
     const box = this._box();
     if (!box) return;
     if (e.ctrlKey || e.metaKey) {
-      // A trackpad's pinch (Chrome, Edge and Firefox send it so), or Ctrl or ⌘ with a
+      // A trackpad's pinch (Chrome, Edge and Firefox send it so), or Ctrl or Cmd with a
       // mouse's wheel. Safari's pinch is its gesture events, below: not twice.
       e.preventDefault();
       if (this._gestureFrom !== undefined) return;

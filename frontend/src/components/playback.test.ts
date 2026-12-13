@@ -10,7 +10,6 @@ import type { KeyFramePainter } from "../playback/scrub-paint";
 import { ThumbLoader } from "../playback/thumb-loader";
 import "./playback";
 import { TOAST_EVENT } from "./navigation";
-import { dayLabel } from "./day-control";
 import {
   EVENTS_RETRIES,
   EVENTS_RETRY_MS,
@@ -803,7 +802,7 @@ describe("rv-playback", () => {
     };
     const el = await mount(hass);
     const player = el.renderRoot.querySelector("rv-player");
-    expect(player?.message).toEqual({ text: "Reading Saturday's recordings…" });
+    expect(player?.message).toEqual({ text: "Reading today's recordings…" });
     expect(player?.renderRoot.querySelector(".message.on")?.getAttribute("role")).toBe("status");
     expect(el.renderRoot.querySelector("rv-timeline")?.day).toBeUndefined();
     expect(el.renderRoot.querySelector(".transport")?.hasAttribute("inert")).toBe(true);
@@ -849,9 +848,8 @@ describe("rv-playback", () => {
 
   it("says a day with nothing recorded on the board, and in the list", async () => {
     const el = await mount(playbackHass(makeDay({ segments: [], events: [] })));
-    expect(el.renderRoot.querySelector("rv-player")?.message?.text).toBe(
-      `Nothing was recorded on ${dayLabel("2026-10-17")}.`,
-    );
+    // In the day control's words: "today", "yesterday", else the date.
+    expect(el.renderRoot.querySelector("rv-player")?.message?.text).toBe("Nothing was recorded today.");
     const list = el.renderRoot.querySelector("rv-event-list");
     await list?.updateComplete;
     expect(list?.renderRoot.textContent).toContain("No events on this day.");
@@ -1783,9 +1781,15 @@ describe("fadeCut", () => {
     Object.defineProperty(row, "scrollWidth", { get: () => 500 });
     fadeCut(row);
     expect(row.classList.contains("cut")).toBe(true);
-    // Scrolled to its end: nothing past it.
+    expect(row.classList.contains("cut-start")).toBe(false);
+    // Part way: faded at both ends.
+    left = 100;
+    fadeCut(row);
+    expect([row.classList.contains("cut-start"), row.classList.contains("cut")]).toEqual([true, true]);
+    // Scrolled to its end: nothing past it, its start faded.
     left = 200;
     fadeCut(row);
     expect(row.classList.contains("cut")).toBe(false);
+    expect(row.classList.contains("cut-start")).toBe(true);
   });
 });

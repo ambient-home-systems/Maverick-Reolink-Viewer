@@ -3,7 +3,7 @@
 // while nobody can see it, so the tablet stays cool), and a doorbell ring can
 // wake the screen.
 
-/** Fully Kiosk's JavaScript interface (Settings → Advanced Web Settings), as far as the cards use it. */
+/** Fully Kiosk's JavaScript interface (Settings > Advanced Web Settings), as far as the cards use it. */
 interface Fully {
   bind?(event: string, code: string): void;
   turnScreenOn?(): void;

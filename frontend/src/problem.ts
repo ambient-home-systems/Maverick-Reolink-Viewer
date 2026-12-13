@@ -15,7 +15,11 @@ export function problem(
 ): TemplateResult {
   return html`<div class="banner ${options.kind ?? "error"} problem" role="alert">
     <strong>${explained.text}</strong>${explained.advice ? html` ${explained.advice}` : nothing}
-    ${options.action ?? nothing} ${options.help ? helpLink(options.help) : nothing}
+    ${options.action
+      ? html`<span class="acts">${options.action}${options.help ? helpLink(options.help) : nothing}</span>`
+      : options.help
+        ? html` ${helpLink(options.help)}`
+        : nothing}
     ${technical
       ? html`<details>
           <summary>Details</summary>

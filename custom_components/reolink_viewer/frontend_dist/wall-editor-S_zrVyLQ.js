@@ -1,5 +1,5 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { Et as i, It as a } from "./live-CR8R1uqx.js";
+import { Ot as i, Rt as a } from "./live-CB-hkgoH.js";
 import { a as o, o as s, r as c } from "./wall-config-CRjQhRDF.js";
 import { t as l } from "./editor-event-DOL4ACcL.js";
 //#region src/card/wall-editor.ts
@@ -62,7 +62,7 @@ var u = class extends t {
               ${i ? r : e`<option value=${t.layout ?? ""} selected>“${t.layout}” (not one of yours)</option>`}
             </select>` : e`<span class="note">${this._error ? `Could not load the layouts: ${this._error}` : "Loading the layouts…"}</span>`}
         <span class="note">
-          Layouts are made on the Reolink panel's Wall (Layout ⌄), and are your own: shown to another Home
+          Layouts are made on the Reolink panel's Wall (in the Layout menu), and are your own: shown to another Home
           Assistant user, the card shows every camera.
         </span>
       </label>

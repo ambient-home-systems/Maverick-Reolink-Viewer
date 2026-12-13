@@ -23,7 +23,7 @@ const STREAM_WORDS: Record<LiveStreamKind, string> = {
 };
 
 /**
- * The live check page (Reolink → Live check): measures live view on this
+ * The live check page (Reolink > Live check): measures live view on this
  * device for every camera and stream, warm or not, beside Home Assistant's own view.
  */
 export class RvLiveCheck extends LitElement {

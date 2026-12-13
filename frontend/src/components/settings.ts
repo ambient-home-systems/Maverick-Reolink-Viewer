@@ -11,7 +11,7 @@ import {
   type Action,
 } from "../catalog";
 import { differsFromFactory, factoryText, factoryWrite, type FactoryValue } from "../factory";
-import { icon } from "../icons";
+import { glyph, icon } from "../icons";
 import { connectionLabel, optionLabel } from "../format";
 
 export { connectionLabel, optionLabel };
@@ -593,7 +593,7 @@ export class RvSettings extends LitElement {
     const canInstall = state.state === "on" && (features & UPDATE_INSTALL) !== 0;
     return html`<span class="update small">
       <span>
-        ${installed}${latest && latest !== installed ? html` → <strong>${latest}</strong>` : nothing}
+        ${installed}${latest && latest !== installed ? html` ${glyph("arrow", "to")} <strong>${latest}</strong>` : nothing}
         ${state.state === "off" ? html`<span class="muted">(up to date)</span>` : nothing}
       </span>
       ${canInstall || inProgress
@@ -921,7 +921,7 @@ export class RvSettings extends LitElement {
 }
 
 
-/** A select's raw option as words: "black&white" → "Black & white". */
+/** A select's raw option as words: "black&white" becomes "Black & white". */
 
 function numberAttr(value: unknown, fallback: number): number {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;

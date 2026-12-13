@@ -1,5 +1,5 @@
 // Why live video cannot play, in plain words, and what to do.
-// A tile shows these; the technical text stays in its debug view (ⓘ), where
+// A tile shows these; the technical text stays in its debug info, where
 // support can read it.
 
 export interface Explained {
@@ -60,5 +60,5 @@ export function explainLive(error: string, battery = false): Explained {
   if (/ICE failed|no path/i.test(error)) return NO_PATH;
   if (/no frame within|no new frame/i.test(error)) return NO_PICTURE;
   if (/closed the stream|stream ended/i.test(error)) return ENDED;
-  return { text: "Live video stopped.", advice: "It tries again by itself. The ⓘ view has the details." };
+  return { text: "Live video stopped.", advice: "It tries again by itself. The tile's debug info has the details." };
 }

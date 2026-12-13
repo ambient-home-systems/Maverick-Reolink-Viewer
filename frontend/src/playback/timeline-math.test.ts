@@ -79,6 +79,17 @@ describe("time <-> pixels", () => {
     expect(clampView({ start: T0, span: 1 }, BOUNDS).span).toBe(5 * MINUTE);
   });
 
+  it("ends a zoomed view of today a twentieth of its span past now", () => {
+    const today = { ...BOUNDS, now: T0 + 12 * HOUR };
+    expect(clampView({ start: T0 + 11 * HOUR, span: 6 * HOUR }, today)).toEqual({ start: T0 + 6 * HOUR + 18 * MINUTE, span: 6 * HOUR });
+    expect(clampView({ start: T0 + 11.5 * HOUR, span: HOUR }, today)).toEqual({ start: T0 + 11 * HOUR + 3 * MINUTE, span: HOUR });
+    expect(clampView({ start: T0 + 11 * HOUR, span: HOUR }, today)).toEqual({ start: T0 + 11 * HOUR, span: HOUR });
+    // Early in the day: never before its start; the whole day, whole; a day gone by, to its end.
+    expect(clampView({ start: T0 + 2 * HOUR, span: 6 * HOUR }, { ...BOUNDS, now: T0 + HOUR })).toEqual({ start: T0, span: 6 * HOUR });
+    expect(clampView({ start: T0, span: DAY }, today)).toEqual({ start: T0, span: DAY });
+    expect(clampView({ start: T0 + 20 * HOUR, span: HOUR }, { ...BOUNDS, now: T0 + DAY + HOUR })).toEqual({ start: T0 + 20 * HOUR, span: HOUR });
+  });
+
   it("zooms around an anchor and centres", () => {
     const view = { start: T0, span: DAY };
     const anchor = T0 + 6 * HOUR;

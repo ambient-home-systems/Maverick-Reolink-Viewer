@@ -237,8 +237,10 @@ export class RvEventList extends LitElement {
         font-size: 13px;
         font-weight: 500;
       }
+      /* A length, as the clock and the picture's count: Barlow Semi Condensed 600. */
       .len {
         font-family: var(--rv-font-cond);
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
       .tag {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { explainPlayback, explainRecordings } from "./explain";
+import { explainPlayback, explainRecordings, nothingRecorded, readingDay } from "./explain";
 
 describe("explainRecordings", () => {
   const online = { name: "Front Yard", offline: false };
@@ -51,5 +51,16 @@ describe("explainPlayback", () => {
     const explained = explainPlayback(error);
     expect(explained.text).toBe(text);
     expect(explained.advice).toBeTruthy();
+  });
+});
+
+describe("the board's words for a day", () => {
+  it("names it as the day control does: today, yesterday, else its date", () => {
+    expect(readingDay("Today").text).toBe("Reading today's recordings…");
+    expect(readingDay("Yesterday").text).toBe("Reading yesterday's recordings…");
+    expect(readingDay("Tuesday 27 October").text).toBe("Reading the recordings of Tuesday 27 October…");
+    expect(nothingRecorded("Today").text).toBe("Nothing was recorded today.");
+    expect(nothingRecorded("Yesterday").text).toBe("Nothing was recorded yesterday.");
+    expect(nothingRecorded("Tuesday 27 October").text).toBe("Nothing was recorded on Tuesday 27 October.");
   });
 });

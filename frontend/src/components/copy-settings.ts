@@ -1,4 +1,5 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
+import { glyph } from "../icons";
 
 import { fetchDevice, toError } from "../api";
 import { catalogEntry, confirmationFor, entityLabel, orderedCategories } from "../catalog";
@@ -375,7 +376,7 @@ export class RvCopySettings extends LitElement {
     return html`<li data-entity-id=${item.target?.entity_id ?? ""}>
       <span class="what">${this._label(entity)}</span>
       <span class="values">
-        <span class="muted">${this._value(entity, from)}</span> → <strong>${this._value(entity, item.setting.value)}</strong>
+        <span class="muted">${this._value(entity, from)}</span> ${glyph("arrow", "to")} <strong>${this._value(entity, item.setting.value)}</strong>
       </span>
       ${status ? html`<span class="status ${status.kind}">${statusText(status)}</span>` : nothing}
       ${warning ? html`<span class="warning small">${warning}</span>` : nothing}

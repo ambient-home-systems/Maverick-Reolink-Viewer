@@ -251,7 +251,7 @@ export interface DeviceResponse {
 
 /** reolink_viewer/settings/factory: a camera connection's factory values. */
 export interface FactoryValues {
-  /** Entity id → its factory value as the entity's state: a number, an option, "on"/"off". */
+  /** Entity id to its factory value as the entity's state: a number, an option, "on"/"off". */
   values: Record<string, number | string>;
   /** Why the camera was not asked (a battery camera, offline…), or null. */
   skipped: string | null;
@@ -701,7 +701,7 @@ export interface Go2rtcStatus {
 
 export interface LiveStatus {
   go2rtc: Go2rtcStatus;
-  /** Running streams (go2rtc name → holds). */
+  /** Running streams (go2rtc name to holds). */
   running: Record<string, number>;
   preloaded: string[];
   sessions: number;

@@ -1,5 +1,5 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { B as i, It as a, V as o, pt as s } from "./live-CR8R1uqx.js";
+import { H as i, Rt as a, V as o, ht as s } from "./live-CB-hkgoH.js";
 import { a as c, c as l, r as u } from "./config-D80frQMF.js";
 import { t as d } from "./editor-event-DOL4ACcL.js";
 //#region src/card/editor.ts
@@ -97,13 +97,13 @@ var f = class extends t {
     </div>`;
 	}
 	_renderWarm(t, n) {
-		if (o(t)?.is_battery) return e`<p class="note">
+		if (i(t)?.is_battery) return e`<p class="note">
         A battery camera is never kept warm, so it can sleep: the card shows its last picture, and its video plays when
         tapped.
       </p>`;
 		let s = t.keep_warm_entity;
 		if (!s) return r;
-		let c = i(this.hass, t), l = this.hass?.states[s]?.state;
+		let c = o(this.hass, t), l = this.hass?.states[s]?.state;
 		return e`<div class=${c ? "warm" : "warm cold"}>
       ${c || n.quality === "hd" ? r : e`<p class="warning" role="status">
             Not kept warm: its video takes a few seconds to start. Keep it warm to start at once.

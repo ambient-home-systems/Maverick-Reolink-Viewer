@@ -8,6 +8,7 @@ import {
   KEY_SEEK_MS,
   ZOOM_ANIMATION_MS,
   eventReadout,
+  pictogramX,
   flagX,
   isDark,
   keyStep,
@@ -50,10 +51,13 @@ describe("rv-timeline", () => {
     timing: {},
   };
 
-  async function timeline(): Promise<RvTimeline> {
+  /** A day gone by: zoomed, its view may reach the day's end (today's stops a little past now). */
+  const past: TimelineDay = { ...day, now: T0 + DAY + HOUR };
+
+  async function timeline(shown: TimelineDay = day): Promise<RvTimeline> {
     const el = await mount("rv-timeline");
     el.style.display = "block";
-    el.day = day;
+    el.day = shown;
     el.view = { start: T0, span: DAY };
     el.getBoundingClientRect = () => ({ width: 1000, left: 0 }) as DOMRect;
     const canvas = el.renderRoot.querySelector("canvas");
@@ -401,7 +405,7 @@ describe("rv-timeline", () => {
   });
 
   it("pinches to zoom and slides two fingers to pan; one finger still scrubs", async () => {
-    const el = await timeline();
+    const el = await timeline(past);
     const canvas = el.renderRoot.querySelector("canvas");
     const views = collect(el, "rv-view-change") as { view: { start: number; span: number } }[];
     const seeks = collect(el, "rv-seek");
@@ -486,7 +490,7 @@ describe("rv-timeline", () => {
   });
 
   it("zooms smoothly with a trackpad pinch or Ctrl or ⌘ and the wheel, around the pointer", async () => {
-    const el = await timeline();
+    const el = await timeline(past);
     const canvas = el.renderRoot.querySelector("canvas");
     const views = collect(el, "rv-view-change") as { view: { start: number; span: number } }[];
     const pinch = wheel({ deltaY: -40, ctrlKey: true }, 250);
@@ -544,7 +548,7 @@ describe("rv-timeline", () => {
   });
 
   it("zooms in with the playhead within the middle 60%", async () => {
-    const el = await timeline();
+    const el = await timeline(past);
     const views = collect(el, "rv-view-change") as { view: { start: number; span: number } }[];
     el.cursor = T0 + 9 * HOUR + 50 * MINUTE;
     await el.updateComplete;
@@ -557,6 +561,24 @@ describe("rv-timeline", () => {
     await el.updateComplete;
     el.zoom(1);
     expect(views.at(-1)?.view).toEqual({ start: T0 + 11 * HOUR - 12 * MINUTE, span: HOUR });
+  });
+
+  it("zoomed on today, ends a little past now, not on the hours to come", async () => {
+    const el = await timeline();
+    const views = collect(el, "rv-view-change") as { view: { start: number; span: number } }[];
+    // 6 hours around 11:00, now 12:00: it would run to 14:00; it ends at 12:18 (now and a twentieth of 6 hours).
+    el.cursor = T0 + 11 * HOUR;
+    await el.updateComplete;
+    el.zoom(1);
+    const shown = views.at(-1)?.view;
+    expect(shown?.span).toBe(6 * HOUR);
+    expect((shown?.start ?? 0) + 6 * HOUR).toBe(T0 + 12 * HOUR + 18 * MINUTE);
+    // Panned on: it stays there.
+    el.pan(1);
+    expect((views.at(-1)?.view.start ?? 0) + 6 * HOUR).toBe(T0 + 12 * HOUR + 18 * MINUTE);
+    // The whole day is still the whole day.
+    el.zoom(-1);
+    expect(views.at(-1)?.view).toEqual({ start: T0, span: DAY });
   });
 
   it("opens centred on the whole day, and stays within the day zoomed in", async () => {
@@ -643,5 +665,20 @@ describe("the label row", () => {
   it("names an event: its time, its kind and its length", () => {
     const event = { start: Date.UTC(2026, 9, 17, 19, 40), end: Date.UTC(2026, 9, 17, 19, 40, 30), types: ["PERSON"], new: false, segment: null, ambiguous: false };
     expect(eventReadout(event, "UTC")).toBe("19:40 · Person · 0:30");
+  });
+});
+
+describe("an event mark's pictogram", () => {
+  it("sits 6 px in, or beside the playhead's line where the line would cross it", () => {
+    // A 100 px mark from x 100: 6 px in, the playhead elsewhere or at its start.
+    expect(pictogramX(100, 200, undefined)).toBe(106);
+    expect(pictogramX(100, 200, 100)).toBe(106);
+    expect(pictogramX(100, 200, 300)).toBe(106);
+    // The playhead over it: after the line (2 px keyline and 4 px of air).
+    expect(pictogramX(100, 200, 112)).toBe(118);
+    // Near the mark's end: before the line instead.
+    expect(pictogramX(100, 140, 125)).toBe(103);
+    // A 30 px mark with the line in its middle: no room either side, no pictogram.
+    expect(pictogramX(100, 130, 115)).toBeUndefined();
   });
 });
