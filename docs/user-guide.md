@@ -922,7 +922,7 @@ calendar, which have their own keys):
 | **1** to **9** | The camera with that number on the Live board |
 
 **Keyboard.** Hold the pointer over a button to see its key: **Play (Space)**,
-**Previous event (,)**, **Next event (.)**, **Sound off (M)**, **Full screen (F)**.
+**Previous event (,)**, **Next event (.)**, **Mute (M)**, **Full screen (F)**.
 A screen reader announces the same keys.
 
 When your device asks for less motion, the panel stops its fades and movement.

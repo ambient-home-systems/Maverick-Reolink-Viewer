@@ -148,9 +148,14 @@ describe("rv-player", () => {
     // Every button says what it does.
     for (const b of el.renderRoot.querySelectorAll<HTMLButtonElement>(".buttons button")) expect(b.title).not.toBe("");
     expect(el.muted).toBe(true);
+    // The tooltip names the key; the accessible name stays what the button does.
+    expect(button("Sound on")?.title).toBe("Unmute (M)");
+    expect(button("Sound on")?.getAttribute("aria-keyshortcuts")).toBe("m");
+    expect(button("Full screen")?.title).toBe("Full screen (F)");
     button("Sound on")?.click();
     await el.updateComplete;
     expect(el.muted).toBe(false);
+    expect(button("Sound off")?.title).toBe("Mute (M)");
     expect(button("Sound off")?.getAttribute("aria-pressed")).toBe("true");
     button("Sound off")?.click();
     expect(el.muted).toBe(true);

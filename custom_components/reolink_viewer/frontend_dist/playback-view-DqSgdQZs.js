@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r, s as i, t as a } from "./lit-xoJTt6H1.js";
 import { F as o, L as s, Rt as c, st as l } from "./live-CB-hkgoH.js";
-import { Y as u, a as d, et as f, i as p, o as m, tt as h } from "./home-dBMECtGn.js";
+import { Y as u, a as d, et as f, i as p, o as m, tt as h } from "./home-ByCCXXSA.js";
 import { a as g, c as _, d as v, i as y, l as b, n as x, o as S, r as C, s as w, t as T, u as E } from "./source-CT6v4wre.js";
 //#region \0rolldown/runtime.js
 var D = Object.defineProperty, O = (e, t) => {
@@ -325,14 +325,15 @@ var F = n`
           top: 0;
           z-index: 3;
         }
-        /* Nothing beside the board: no hairline at its right (it would be a
-           stub beside the picker, the picture covering the rest); the one
-           under it stays. */
+        /* No hairlines: nothing is beside the board, and the frame sits on
+           its foot, so a line there would show only as stubs beside a frame
+           narrower than the board (a doorbell's, a 4:3 camera's). */
         .board-head {
           box-shadow: none;
         }
-        .picture {
-          box-shadow: inset 0 -1px var(--rv-board-edge);
+        .picture,
+        .page.full .picture {
+          box-shadow: none;
         }
       }
       @container (min-width: 600px) and ${p} {
@@ -542,8 +543,8 @@ var z = /* @__PURE__ */ O({
 	RvPlaybackView: () => H,
 	fitPicker: () => U
 }), B = {
-	playback: () => import("./playback-CJQ0b5LE.js").then((e) => e.t),
-	pictures: () => import("./event-pictures-CaRHfKN_.js")
+	playback: () => import("./playback-yHGm4AQn.js").then((e) => e.t),
+	pictures: () => import("./event-pictures-D-qr7ivb.js")
 }, V = 1e3, H = class extends t {
 	static properties = {
 		hass: { attribute: !1 },

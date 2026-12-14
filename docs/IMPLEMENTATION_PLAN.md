@@ -10294,12 +10294,13 @@ timeline, splitting playback.ts, tabular figures in the canvas, Greek and Cyrill
    `.impeccable/design.json` by hand, the surface brief; CHANGELOG.md; v0.80.0.
    *Exit:* every check passes in CI. **Done** (locally; CI runs on the pull request).
 
-Phase 18 deviations from the brief, all told to the owner: the shortcut tooltips
-for the picture's buttons use their own names, "Sound off (M)" and "Full screen
-(F)" (the button is named for what it does, not "Mute"); with the fonts blocked,
+Phase 18 deviations from the brief, all told to the owner: with the fonts blocked,
 words can shift along a line by up to 7.5px (nothing moves down, and no line
-rewraps); the board's right hairline is dropped wherever nothing is beside the
-board (one column, and the full-width boards), which is how the stubs went; a
+rewraps); the board's hairlines are drawn only where something is beside the
+board (two columns, a phone held sideways), not at all in one column or on a
+full-width board, which is how the stubs went (v0.80.1: the stubs under a
+doorbell's frame on a phone too, and the sound button's tooltip "Mute (M)" as
+asked); a
 panorama is a frame twice as wide as tall or wider; the problem row (an action
 and More help under the words) applies to every banner with an action, not only
 Playback's.

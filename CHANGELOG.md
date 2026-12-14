@@ -3,6 +3,15 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.80.1
+
+Two finishing touches to 0.80.0.
+
+- In dark mode on a phone, a doorbell's or 4:3 camera's picture no longer has short
+  grey lines either side of its bottom edge.
+- The sound button's tooltip reads **Mute (M)** (or **Unmute (M)**), as the other
+  buttons name their keys.
+
 ## 0.80.0
 
 **Playback, finished.** The last of Playback's rough edges: states that broke on a
