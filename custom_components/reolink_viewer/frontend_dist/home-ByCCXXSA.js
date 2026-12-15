@@ -59,7 +59,7 @@ function h(e, t) {
 }
 //#endregion
 //#region src/version.ts
-var g = "0.80.0", ue = "https://github.com/ambient-home-systems/Maverick-Reolink-Viewer", de = {
+var g = "0.80.1", ue = "https://github.com/ambient-home-systems/Maverick-Reolink-Viewer", de = {
 	guide: ["user-guide"],
 	troubleshooting: ["troubleshooting"],
 	cameras: ["cameras"],
@@ -1579,12 +1579,12 @@ function Et(e) {
 //#endregion
 //#region src/views.ts
 var Dt = {
-	events: () => import("./events-view-C-aMIRHU.js"),
-	playback: () => import("./playback-view-oFENLH8z.js").then((e) => e.t),
-	list: () => import("./device-list-CYNTKGFf.js"),
-	device: () => import("./device-page-DJUJHKbG.js"),
-	"live-check": () => import("./live-check-z1GT4Cku.js"),
-	wall: () => import("./wall-DGBnRYIC.js")
+	events: () => import("./events-view-JRiro10r.js"),
+	playback: () => import("./playback-view-DqSgdQZs.js").then((e) => e.t),
+	list: () => import("./device-list-mgdrkoz9.js"),
+	device: () => import("./device-page-D2stPJBZ.js"),
+	"live-check": () => import("./live-check-D_pmL-Wv.js"),
+	wall: () => import("./wall-BSYPFkKX.js")
 }, $ = /* @__PURE__ */ new Map();
 function Ot(e) {
 	let t = Dt[e];

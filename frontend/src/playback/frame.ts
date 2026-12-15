@@ -353,14 +353,15 @@ const frameCss = css`
           top: 0;
           z-index: 3;
         }
-        /* Nothing beside the board: no hairline at its right (it would be a
-           stub beside the picker, the picture covering the rest); the one
-           under it stays. */
+        /* No hairlines: nothing is beside the board, and the frame sits on
+           its foot, so a line there would show only as stubs beside a frame
+           narrower than the board (a doorbell's, a 4:3 camera's). */
         .board-head {
           box-shadow: none;
         }
-        .picture {
-          box-shadow: inset 0 -1px var(--rv-board-edge);
+        .picture,
+        .page.full .picture {
+          box-shadow: none;
         }
       }
       @container (min-width: 600px) and ${ONE_COLUMN} {

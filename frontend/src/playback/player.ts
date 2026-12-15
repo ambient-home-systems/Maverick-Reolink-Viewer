@@ -950,7 +950,7 @@ export class RvPlayer extends LitElement {
             class="corner-button"
             aria-label=${this.muted ? "Sound on" : "Sound off"}
             aria-pressed=${this.muted ? "false" : "true"}
-            title=${this.muted ? "Sound on (M)" : "Sound off (M)"}
+            title=${this.muted ? "Unmute (M)" : "Mute (M)"}
             aria-keyshortcuts="m"
             @click=${() => {
               this.toggleSound();
