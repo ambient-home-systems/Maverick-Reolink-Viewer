@@ -1,6 +1,6 @@
 import { a as e, i as t, n, o as r, r as i } from "./lit-xoJTt6H1.js";
-import { At as a, Ct as o, Dt as s, Ft as c, H as l, L as u, Ot as d, Rt as f, V as p, _ as m, m as h, pt as g, rt as _, tt as v, v as y, z as ee } from "./live-CB-hkgoH.js";
-import { J as b, at as x, d as S, et as C, m as w, ot as T, p as E, q as D, s as O, st as te } from "./home-ByCCXXSA.js";
+import { At as a, Ct as o, Dt as s, Ft as c, H as l, L as u, Ot as d, Rt as f, V as p, _ as m, m as h, pt as g, rt as _, tt as v, v as y, z as ee } from "./live-DR43Q0Wj.js";
+import { J as b, at as x, d as S, et as C, m as w, ot as T, p as E, q as D, s as O, st as te } from "./home-BskD_xbv.js";
 import { t as k } from "./tablet-dVcWiyCf.js";
 //#region src/wall/arrange.ts
 function ne(e, t) {
@@ -1157,10 +1157,11 @@ var X = 3e3, Z = class extends n {
       .bar select {
         max-width: 40vw;
         min-height: 32px;
-        padding: 0 8px;
+        padding: 0 30px 0 8px;
         border: 1px solid var(--rv-on-board-muted);
         border-radius: 0;
-        background: transparent;
+        background-color: transparent;
+        background-image: var(--rv-on-board-arrow);
         color: var(--rv-on-board);
         font: inherit;
         font-size: 15px;
@@ -1261,10 +1262,11 @@ var X = 3e3, Z = class extends n {
       }
       .editor select {
         min-height: 34px;
-        padding: 0 8px;
+        padding: 0 30px 0 8px;
         border: 1px solid var(--rv-on-board-muted);
         border-radius: 0;
-        background: transparent;
+        background-color: transparent;
+        background-image: var(--rv-on-board-arrow);
         color: var(--rv-on-board);
         font: inherit;
       }
@@ -1389,6 +1391,16 @@ var X = 3e3, Z = class extends n {
         align-items: center;
         gap: 6px;
         min-height: 32px;
+      }
+      /* On the board's ink, as the chosen grid: paper, with an ink tick. */
+      .shows input {
+        border-color: var(--rv-on-board-muted);
+        background-color: transparent;
+      }
+      .shows input:checked {
+        border-color: var(--rv-on-board);
+        background-color: var(--rv-on-board);
+        background-image: var(--rv-on-board-tick);
       }
       .editor code {
         font-family: var(--rv-mono);

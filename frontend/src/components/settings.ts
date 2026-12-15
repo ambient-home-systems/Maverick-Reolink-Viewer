@@ -307,7 +307,7 @@ export class RvSettings extends LitElement {
             ? html`<span class="badge">Read only</span>`
             : nothing}
           ${entry?.impact === "disruptive"
-            ? html`<span class="badge warning" title=${entry.impact_note ?? ""}>Asks first</span>`
+            ? html`<span class="badge caution" title=${entry.impact_note ?? ""}>Asks first</span>`
             : nothing}
         </div>
         ${entry ? html`<div class="muted small">${entry.summary}</div>` : nothing}
@@ -482,8 +482,12 @@ export class RvSettings extends LitElement {
             min="1"
             max="100"
             aria-label="${label} brightness"
+            style=${fillStyle(typeof optimistic === "number" ? optimistic : percent, 1, 100)}
             .value=${String(typeof optimistic === "number" ? optimistic : percent)}
             ?disabled=${disabled}
+            @input=${(e: Event) => {
+              fillTo(e.target as HTMLInputElement, 1, 100);
+            }}
             @change=${(e: Event) => {
               const value = Number((e.target as HTMLInputElement).value);
               void this._write(entity, label, value, "on", brightnessCall(value));
@@ -527,10 +531,12 @@ export class RvSettings extends LitElement {
             max=${max}
             step=${step}
             aria-label=${label}
+            style=${fillStyle(value, min, max)}
             .value=${shown}
             ?disabled=${disabled}
             @input=${(e: Event) => {
               // Show the value while dragging; write on release.
+              fillTo(e.target as HTMLInputElement, min, max);
               const box = (e.target as HTMLElement).nextElementSibling as HTMLInputElement | null;
               if (box) box.value = (e.target as HTMLInputElement).value;
             }}
@@ -814,8 +820,16 @@ export class RvSettings extends LitElement {
       }
       .about summary {
         min-height: 28px;
-        color: var(--rv-action);
+        color: var(--rv-muted);
         font-weight: 400;
+      }
+      .about[open] summary {
+        color: var(--rv-text);
+      }
+      @media (hover: hover) {
+        .about summary:hover {
+          color: var(--rv-text);
+        }
       }
       .about-body p {
         margin: 6px 0;
@@ -827,13 +841,50 @@ export class RvSettings extends LitElement {
         align-items: center;
         gap: 8px;
       }
-      .number input[type="range"],
-      .light input[type="range"] {
+      /* A slider: a square knob on a ruled track, the action colour up to it. */
+      input[type="range"] {
+        appearance: none;
         width: 160px;
+        height: 28px;
         padding: 0;
         border: none;
         background: transparent;
-        accent-color: var(--rv-action);
+        cursor: var(--rv-pointer, pointer);
+        --track: linear-gradient(var(--rv-action), var(--rv-action)) 0 / calc(5px + (100% - 10px) * var(--fill, 0)) 100%
+          no-repeat var(--rv-muted);
+      }
+      input[type="range"]:disabled {
+        cursor: default;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 2px;
+        background: var(--track);
+      }
+      input[type="range"]::-moz-range-track {
+        height: 2px;
+        background: var(--track);
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        appearance: none;
+        width: 10px;
+        height: 20px;
+        margin-top: -9px;
+        border: none;
+        border-radius: 1px;
+        background: var(--rv-action);
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 10px;
+        height: 20px;
+        border: none;
+        border-radius: 1px;
+        background: var(--rv-action);
+      }
+      @media (forced-colors: active) {
+        input[type="range"],
+        input[type="range"]::-webkit-slider-thumb {
+          appearance: auto;
+        }
       }
       .box {
         width: 72px;
@@ -920,6 +971,21 @@ export class RvSettings extends LitElement {
   ];
 }
 
+
+/** How far along a slider is, 0 to 1. */
+export function fillOf(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value) || max <= min) return 0;
+  return Math.min(1, Math.max(0, (value - min) / (max - min)));
+}
+
+function fillStyle(value: number, min: number, max: number): string {
+  return `--fill: ${String(fillOf(value, min, max))}`;
+}
+
+/** While a slider is dragged, its track fills to the knob. */
+function fillTo(input: HTMLInputElement, min: number, max: number): void {
+  input.style.setProperty("--fill", String(fillOf(Number(input.value), min, max)));
+}
 
 /** A select's raw option as words: "black&white" becomes "Black & white". */
 

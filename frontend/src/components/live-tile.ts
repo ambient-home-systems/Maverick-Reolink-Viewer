@@ -893,6 +893,7 @@ export class RvLiveTile extends LitElement {
         height: 100%;
       }
       :host([full]) .tile {
+        --bars: #000;
         aspect-ratio: auto;
         /* A pinch and a pan are the zoom's. */
         touch-action: none;
@@ -912,7 +913,8 @@ export class RvLiveTile extends LitElement {
       .tile {
         position: relative;
         aspect-ratio: 16 / 9;
-        background: #000;
+        /* Beside a picture that does not fill it: the board's ink; in full screen, black. */
+        background: var(--bars, var(--rv-board));
         border-radius: 2px;
         overflow: hidden;
         color: #f4f4f1;
@@ -967,7 +969,7 @@ export class RvLiveTile extends LitElement {
       /* HD replaces the sub stream at once, on its first frame. */
       video.hd {
         transition: none;
-        background: #000;
+        background: var(--bars, var(--rv-board));
       }
       .hd-on video.hd {
         opacity: 1;

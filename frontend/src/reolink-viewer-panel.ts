@@ -548,9 +548,9 @@ export class ReolinkViewerPanel extends LitElement {
       .band {
         display: flex;
         align-items: stretch;
-        gap: 24px;
         height: 64px;
-        padding: 0 20px;
+        /* The title and the clock stand over the page's own edges. */
+        padding: 0 24px;
         background: var(--rv-rail);
         color: var(--rv-on-rail);
         box-sizing: border-box;
@@ -565,6 +565,8 @@ export class ReolinkViewerPanel extends LitElement {
         font-family: var(--rv-font-cond);
         font-size: 22px;
         font-weight: 600;
+        /* Not a gap: the menu button is there, and empty, beside a docked sidebar. */
+        margin-right: 24px;
       }
       nav {
         display: flex;
@@ -602,12 +604,12 @@ export class ReolinkViewerPanel extends LitElement {
       :host([narrow]) .band {
         flex-wrap: wrap;
         height: auto;
-        gap: 0;
         padding: 0 16px 0 4px;
       }
       /* A phone: the band's 56 px; the title keeps its 22 px. */
       :host([narrow]) .title {
         height: 56px;
+        margin-right: 0;
         padding-left: 8px;
       }
       :host([narrow]) nav {
@@ -765,6 +767,8 @@ export class ReolinkViewerPanel extends LitElement {
         gap: 16px;
         width: 100%;
         min-height: 64px;
+        /* A link's box is not a button's: its padding would be outside. */
+        box-sizing: border-box;
         padding: 10px 4px;
         border: none;
         border-radius: 0;
@@ -807,9 +811,18 @@ export class ReolinkViewerPanel extends LitElement {
         gap: 2px;
         margin: 12px 0 14px;
       }
+      /* A select after its words: on a line of its own on a phone, clear of them. */
+      .option > span:has(select) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 8px;
+        min-width: 0;
+      }
       .options select {
-        margin: -4px 4px 0;
-        padding: 2px 6px;
+        max-width: 100%;
+        padding: 2px 28px 2px 8px;
+        background-position: right 6px center;
       }
       .toast {
         position: fixed;

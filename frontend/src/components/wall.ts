@@ -982,10 +982,11 @@ export class RvWall extends LitElement {
       .bar select {
         max-width: 40vw;
         min-height: 32px;
-        padding: 0 8px;
+        padding: 0 30px 0 8px;
         border: 1px solid var(--rv-on-board-muted);
         border-radius: 0;
-        background: transparent;
+        background-color: transparent;
+        background-image: var(--rv-on-board-arrow);
         color: var(--rv-on-board);
         font: inherit;
         font-size: 15px;
@@ -1086,10 +1087,11 @@ export class RvWall extends LitElement {
       }
       .editor select {
         min-height: 34px;
-        padding: 0 8px;
+        padding: 0 30px 0 8px;
         border: 1px solid var(--rv-on-board-muted);
         border-radius: 0;
-        background: transparent;
+        background-color: transparent;
+        background-image: var(--rv-on-board-arrow);
         color: var(--rv-on-board);
         font: inherit;
       }
@@ -1214,6 +1216,16 @@ export class RvWall extends LitElement {
         align-items: center;
         gap: 6px;
         min-height: 32px;
+      }
+      /* On the board's ink, as the chosen grid: paper, with an ink tick. */
+      .shows input {
+        border-color: var(--rv-on-board-muted);
+        background-color: transparent;
+      }
+      .shows input:checked {
+        border-color: var(--rv-on-board);
+        background-color: var(--rv-on-board);
+        background-image: var(--rv-on-board-tick);
       }
       .editor code {
         font-family: var(--rv-mono);

@@ -5,7 +5,19 @@
 // colours: the band is railway blue, the live board ink, the timetable paper
 // (departure-board navy in the dark). Signal red means only "now" and "new";
 // the action blue marks only what can be pressed; faults are amber.
-import { css } from "lit";
+import { css, unsafeCSS } from "lit";
+
+/** A mark drawn on the icons' 24 × 24 grid, for a background (which cannot take a colour from a token). */
+const mark = (path: string, colour: string, width: number) =>
+  unsafeCSS(
+    `url("data:image/svg+xml,${encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${colour}" stroke-width="${String(width)}" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`,
+    )}")`,
+  );
+/** A select's arrow (icons.ts's chevronDown). */
+const arrow = (colour: string) => mark("m5.5 9.5 6.5 6.5 6.5-6.5", colour, 1.8);
+/** A ticked checkbox's tick (icons.ts's check, heavier at its size). */
+const tick = (colour: string) => mark("m5 12.5 4.5 4.5L19 7.5", colour, 2.8);
 
 /** The panel's own colours and fonts, light and dark (a dashboard card uses them too). */
 export const rvTokens = css`
@@ -30,7 +42,8 @@ export const rvTokens = css`
     /* Under a name at the foot of a picture. */
     --rv-board-shade: rgba(0, 0, 0, 0.72);
     /* The board's edge against the page: nothing on the light ground; in the
-       dark, the on-ink hairline, so ink and navy read as two surfaces. */
+       dark, the on-ink hairline (and a deeper ink), so ink and navy read as
+       two surfaces. */
     --rv-board-edge: transparent;
     /* What floats over the page (a dialog, the calendar's panel): its shadow. */
     --rv-elevation: 0 12px 40px rgba(0, 0, 0, 0.35);
@@ -46,6 +59,13 @@ export const rvTokens = css`
     --rv-fault: #f2b100;
     --rv-on-fault: #111418;
     --rv-fault-ink: #8a5a00;
+    /* A checkbox or radio that is off, and the marks drawn on controls. */
+    --rv-box: transparent;
+    --rv-box-rule: #111418;
+    --rv-tick: ${tick("#ffffff")};
+    --rv-arrow: ${arrow("#111418")};
+    --rv-on-board-tick: ${tick("#111418")};
+    --rv-on-board-arrow: ${arrow("#f4f4f1")};
     /* Until Barlow has come: local faces sized to its width and line (fonts.ts). */
     --rv-font: Barlow, "Barlow Fallback", "Barlow Fallback Roboto", system-ui, sans-serif;
     --rv-font-cond: "Barlow Semi Condensed", "Barlow Semi Condensed Fallback", "Barlow Semi Condensed Fallback Roboto", Barlow, system-ui, sans-serif;
@@ -65,6 +85,11 @@ export const rvTokens = css`
     --rv-fault-ink: #f2b100;
     --rv-platform: #3349a8;
     --rv-recording: #5a6cb4;
+    --rv-board: #05070b;
+    --rv-box: #18224a;
+    --rv-box-rule: #9aa3c0;
+    --rv-tick: ${tick("#0e1530")};
+    --rv-arrow: ${arrow("#eef0f6")};
     --rv-board-edge: rgba(244, 244, 241, 0.16);
     color-scheme: dark;
   }
@@ -157,6 +182,11 @@ export const sharedStyles = css`
     border-color: var(--rv-fault);
     color: var(--rv-on-fault);
   }
+  /* Something to know before pressing, not a fault: amber drawn, not filled. */
+  .badge.caution {
+    border-color: var(--rv-fault);
+    color: var(--rv-fault-ink);
+  }
   button {
     font: inherit;
     font-weight: 500;
@@ -242,12 +272,50 @@ export const sharedStyles = css`
     accent-color: var(--rv-action);
     caret-color: var(--rv-action);
   }
+  select {
+    appearance: none;
+    padding-right: 30px;
+    background-image: var(--rv-arrow);
+    background-position: right 8px center;
+    background-size: 16px;
+    background-repeat: no-repeat;
+  }
   input[type="checkbox"],
   input[type="radio"] {
+    appearance: none;
+    box-sizing: border-box;
     width: 18px;
     height: 18px;
     padding: 0;
-    vertical-align: -3px;
+    vertical-align: -6px;
+    border-color: var(--rv-box-rule);
+    background: var(--rv-box) center / 16px no-repeat;
+  }
+  input[type="checkbox"]:checked {
+    border-color: var(--rv-action);
+    background-color: var(--rv-action);
+    background-image: var(--rv-tick);
+  }
+  /* One of several: round, as everywhere, so it is not taken for a checkbox. */
+  input[type="radio"] {
+    border-radius: 50%;
+  }
+  input[type="radio"]:checked {
+    border: 5px solid var(--rv-action);
+    background-color: var(--rv-on-action);
+  }
+  input:disabled,
+  select:disabled {
+    opacity: 0.45;
+  }
+  /* The system's own colours (Windows' contrast themes) need its own controls. */
+  @media (forced-colors: active) {
+    select,
+    input[type="checkbox"],
+    input[type="radio"] {
+      appearance: auto;
+      background-image: none;
+    }
   }
   a {
     color: var(--rv-action);

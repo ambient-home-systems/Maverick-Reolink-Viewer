@@ -1,8 +1,8 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { L as i, mt as a, tt as o } from "./live-CB-hkgoH.js";
-import { H as s, f as c } from "./home-ByCCXXSA.js";
+import { L as i, mt as a, tt as o } from "./live-DR43Q0Wj.js";
+import { H as s, f as c } from "./home-BskD_xbv.js";
 import { a as l, n as u, r as d, t as f } from "./format-PkS7ugEv.js";
-import "./device-list-mgdrkoz9.js";
+import "./device-list-D5nSTd-m.js";
 var p = (e) => `${String(e % 24).padStart(2, "0")}:00`, m = (e) => e.toLocaleString("en-US");
 function h(e) {
 	let t = s(c(e));
@@ -322,7 +322,7 @@ var b = 3e4, x = {
 	}
 	_renderSnapshot(t) {
 		let n = this.snapshotUrl(), i = t.primary_view === "snapshot";
-		return e`<figure class="snapshot ${i ? "primary" : ""}">
+		return e`<figure class="snapshot">
       <div class="frame">
         ${n ? e`<img src=${n} alt="Latest snapshot of ${t.name ?? "the camera"}" />` : e`<p class="none">
               No snapshot: enable one of this camera's stream entities (for example
@@ -395,31 +395,31 @@ var b = 3e4, x = {
       }
       .snapshot {
         margin: 0;
-        max-width: 760px;
       }
-      .snapshot.primary {
-        max-width: none;
-      }
-      /* The picture sits on the board's ink, with a margin of it. */
+      /* The picture sits on the board's ink, with the same margin of it all round. */
       .frame {
-        aspect-ratio: 16 / 9;
         display: grid;
         place-items: center;
         padding: 10px;
         box-sizing: border-box;
         background: var(--rv-board);
+        box-shadow: inset 0 0 0 1px var(--rv-board-edge);
         color: var(--rv-on-board-muted);
       }
       .frame img {
         display: block;
         width: 100%;
-        height: 100%;
-        min-height: 0;
+        aspect-ratio: 16 / 9;
         object-fit: contain;
       }
+      /* No picture yet: the message keeps the picture's shape, so nothing moves when it comes. */
       .none {
-        max-width: 40ch;
-        padding: 16px;
+        box-sizing: border-box;
+        display: grid;
+        place-content: center;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        padding: 16px max(16px, calc(50% - 20ch));
         text-align: center;
       }
       figcaption {

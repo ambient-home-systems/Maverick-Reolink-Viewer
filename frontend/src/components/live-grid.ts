@@ -225,6 +225,7 @@ export class RvLiveGrid extends LitElement {
         padding: 16px 24px 28px;
         color: var(--rv-on-board);
         background: var(--rv-board);
+        box-shadow: inset 0 -1px var(--rv-board-edge);
       }
       .head {
         display: flex;
@@ -443,6 +444,7 @@ export class RvLiveCamera extends LitElement {
       .board {
         padding: 10px;
         background: var(--rv-board);
+        box-shadow: inset 0 0 0 1px var(--rv-board-edge);
       }
       .keep-warm {
         display: flex;

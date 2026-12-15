@@ -362,7 +362,7 @@ export class RvLiveControls extends LitElement {
       select {
         border: none;
         border-radius: 2px;
-        background: rgba(17, 20, 24, 0.72);
+        background-color: rgba(17, 20, 24, 0.72);
         color: var(--rv-on-board);
         min-height: 32px;
       }
@@ -377,7 +377,8 @@ export class RvLiveControls extends LitElement {
         align-items: center;
       }
       .top select {
-        padding: 4px 8px;
+        padding: 4px 28px 4px 8px;
+        background-image: var(--rv-on-board-arrow);
         max-width: 140px;
       }
       .toggle {
