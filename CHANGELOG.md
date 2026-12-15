@@ -3,6 +3,22 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.82.0
+
+**Clearer type and icons.** The second half of the visual polish that began in 0.81.0.
+Nothing works differently.
+
+- **Fewer text sizes.** The panel's text comes in six sizes instead of about twenty, so
+  titles, names and notes are easy to tell apart. Page titles are all the same size.
+  Some text is a little larger or smaller than before.
+- **Easier to read.** Notes, advice and messages have more space between their lines.
+- **Playback's clock stands out.** The time of day at the top is smaller there, so the
+  recording's own time is the one you see first.
+- **Even icons.** Every icon's lines are the same thickness, whatever its size, and the
+  paw for animals is clear when small.
+- **On a phone**, most lists and boxes you type in have larger text, to stop the page
+  zooming in when you tap one.
+
 ## 0.81.0
 
 **A visual polish of the whole panel.** Nothing works differently; it is tidier to
