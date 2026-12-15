@@ -201,7 +201,9 @@ const ALL_CAMS: Cam[] = [
 
 /** ?names=basic: the cameras with basic-Latin names only (no "Wejście główne"), for the font check. */
 const BASIC_NAMES = new URLSearchParams(location.search).get("names") === "basic";
-const CAMS: Cam[] = BASIC_NAMES ? ALL_CAMS.filter((c) => /^[\x20-\x7e]*$/.test(c.name)) : ALL_CAMS;
+/** ?only=cam-door,cam-fyr: a home with only these cameras (the board fills itself for any number). */
+const ONLY = (new URLSearchParams(location.search).get("only") ?? "").split(",").filter(Boolean);
+const CAMS: Cam[] = ALL_CAMS.filter((c) => (!BASIC_NAMES || /^[\x20-\x7e]*$/.test(c.name)) && (!ONLY.length || ONLY.includes(c.id)));
 
 const NVR: HostNode = {
   id: "dev-nvr",

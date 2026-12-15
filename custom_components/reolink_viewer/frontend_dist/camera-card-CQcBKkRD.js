@@ -1,5 +1,5 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { B as i, H as a, L as o, R as s, U as c, V as l, j as u, t as d } from "./live-CGyJ2Fk7.js";
+import { A as i, B as a, C as o, R as s, V as c, k as l, t as u, z as d } from "./live-BL_bHC4M.js";
 import { s as f } from "./config-D80frQMF.js";
 import { n as p, t as m } from "./panel-C_Oja-Tm.js";
 import { t as h } from "./tablet-dVcWiyCf.js";
@@ -27,13 +27,13 @@ var x = class extends t {
 		config: { attribute: !1 },
 		_hd: { state: !0 }
 	};
-	_data = new i(this);
+	_data = new s(this);
 	_choosing;
 	_ringSeen;
 	_ringTimer;
 	_ringFull = !1;
 	connectedCallback() {
-		super.connectedCallback(), d(import.meta.url), g.add(this), h.listenToFully();
+		super.connectedCallback(), u(import.meta.url), g.add(this), h.listenToFully();
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), g.delete(this), _ === this && v(void 0), clearTimeout(this._ringTimer), this._ringFull = !1, this._ringSeen = void 0;
@@ -42,7 +42,7 @@ var x = class extends t {
 		return this.renderRoot.querySelector("rv-live-tile");
 	}
 	updated() {
-		let e = this._data.cameras && this.config?.camera ? l(this._data.cameras, this.config.camera) : void 0;
+		let e = this._data.cameras && this.config?.camera ? d(this._data.cameras, this.config.camera) : void 0;
 		e && this._ring(e);
 	}
 	_ring(e) {
@@ -69,7 +69,7 @@ var x = class extends t {
 		if (this.config?.quality !== "hd") return "sub";
 		let t = e.connection_id;
 		if (this._hd?.connectionId === t) return this._hd.stream ?? "sub";
-		this._choosing !== t && (this._choosing = t, u(e).then((e) => {
+		this._choosing !== t && (this._choosing = t, o(e).then((e) => {
 			this._choosing === t && (this._hd = {
 				connectionId: t,
 				stream: e.stream
@@ -90,7 +90,7 @@ var x = class extends t {
           </button>
         </div>`);
 		if (!n.cameras) return this._card(e`<p class="note on-board">Loading…</p>`, !0);
-		let r = l(n.cameras, t.camera);
+		let r = d(n.cameras, t.camera);
 		if (!r) return this._card(e`<p class="note">This camera cannot be watched live. Choose another in this card's settings.</p>`);
 		let i = c(r), a = i ? this._stream(i) : "sub", o = b(i, a ?? "sub");
 		return o && f(r.id, o), this._card(a === void 0 ? e`<p class="note on-board">Loading…</p>` : this._tile(r, i, a), !0, o);
@@ -128,8 +128,8 @@ var x = class extends t {
     </ha-card>`;
 	}
 	static styles = [
-		o,
-		s,
+		l,
+		i,
 		n`
       /* Around the video, Home Assistant's theme (the panel's own is inside it). */
       :host {

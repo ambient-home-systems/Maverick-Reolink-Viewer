@@ -1,13 +1,28 @@
 # Maverick Reolink Viewer
 
-A Home Assistant companion for Reolink cameras that are already set up in the
-built-in [Reolink integration](https://www.home-assistant.io/integrations/reolink/).
-It adds a **Reolink** panel to Home Assistant's sidebar:
+**Every Reolink camera live the moment you look, what each one last saw, and the
+recording one press away.** All in Home Assistant's sidebar.
+
+It works with the cameras you have already added to the built-in
+[Reolink integration](https://www.home-assistant.io/integrations/reolink/). No new
+account, no passwords to enter, no cloud service.
 
 ![The Reolink panel: every camera live on the board, today's events underneath](https://raw.githubusercontent.com/ambient-home-systems/Maverick-Reolink-Viewer/main/docs/images/live-board.jpg)
 
-- **Live:** every camera on one board, each starting from its last picture; full
-  screen in HD; picture-in-picture; the camera's own controls (pan and tilt, zoom,
+- **Open it and see.** Each camera shows its last picture at once and fades into live
+  video. Kept warm, video starts in about a tenth of a second on the cameras measured
+  ([the measurements](docs/hardware-matrix.md)).
+- **Know what happened without looking for it.** Each tile says its camera's last event
+  ("19:40 Person"), in red until you have opened it. Press it to watch.
+- **Press 3, see camera 3.** A camera's number on the keyboard fills the screen with it;
+  the arrows go to the next.
+
+[Install it](#install) in three steps.
+
+## What is in it
+
+- **Live:** every camera on one board that fills itself, whether you have one camera or
+  twenty; full screen in HD; picture-in-picture; the camera's own controls (pan and tilt, zoom,
   presets, floodlight, siren).
 - **The Wall:** the Live page as a security monitor, in saved layouts, with HD in the
   large tiles and a strip of the latest detections.

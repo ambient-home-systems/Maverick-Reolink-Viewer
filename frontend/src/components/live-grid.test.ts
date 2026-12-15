@@ -870,6 +870,98 @@ describe("full screen", () => {
   });
 });
 
+describe("the board's keys", () => {
+  const press = (key: string, init: KeyboardEventInit = {}) => {
+    const e = new KeyboardEvent("keydown", { key, bubbles: true, composed: true, cancelable: true, ...init });
+    document.body.dispatchEvent(e);
+    return e;
+  };
+  const full = (tiles: () => HTMLElementTagNameMap["rv-live-tile"][]) => tiles().findIndex((t) => t.full) + 1;
+
+  it("fills the screen with a camera by its number, and goes to another from there", async () => {
+    const { hass } = fakeHass();
+    const { el, tiles } = await mountGrid(hass);
+    expect(press("1").defaultPrevented).toBe(true);
+    expect(full(tiles)).toBe(1);
+    // Another number: that camera in its place, never two.
+    press("3");
+    expect(tiles().filter((t) => t.full)).toHaveLength(1);
+    expect(full(tiles)).toBe(3);
+    // The arrows go round.
+    press("ArrowRight");
+    expect(full(tiles)).toBe(1);
+    press("ArrowLeft");
+    expect(full(tiles)).toBe(3);
+    // Its own number, or F: back to the board.
+    press("3");
+    expect(full(tiles)).toBe(0);
+    press("2");
+    press("f");
+    expect(full(tiles)).toBe(0);
+    // A number no camera has, the arrows on the board, and shortcuts of the browser's: not the board's.
+    for (const e of [press("9"), press("ArrowRight"), press("1", { metaKey: true })]) expect(e.defaultPrevented).toBe(false);
+    expect(full(tiles)).toBe(0);
+    // Typing in a field is typing.
+    const field = document.createElement("input");
+    document.body.append(field);
+    field.dispatchEvent(new KeyboardEvent("keydown", { key: "1", bubbles: true, composed: true }));
+    expect(full(tiles)).toBe(0);
+    el.remove();
+    press("1");
+    expect(full(tiles)).toBe(0);
+  });
+});
+
+describe("a tile's last event", () => {
+  const event = (camera_id: string, start: number, types: string[], isNew: boolean) => ({
+    camera_id, start, end: start + 30_000, types, segment: null, new: isNew,
+  });
+
+  it("is the camera's latest today, lit until opened, and plays when pressed", async () => {
+    const { hass, sent } = fakeHass();
+    const { el, tiles } = await mountGrid(hass);
+    const late = new Date(2026, 9, 27, 19, 40).getTime();
+    el.events = [event("cam1", late, ["PERSON", "ANIMAL"], true), event("cam1", late - 3_600_000, ["MOTION"], false)];
+    await el.updateComplete;
+    const garage = tiles().at(0);
+    const bell = tiles().at(1);
+    await garage?.updateComplete;
+    const last = garage?.shadowRoot?.querySelector<HTMLButtonElement>(".last");
+    expect(last?.textContent.replace(/\s+/g, " ").trim()).toBe(`${formatClock(late)} Person · Animal`);
+    expect(last?.classList.contains("new")).toBe(true);
+    expect(last?.getAttribute("aria-label")).toBe(`${formatClock(late)} Person · Animal, new: play it (Garage)`);
+    // Nothing today: nothing said.
+    expect(bell?.shadowRoot?.querySelector(".last")).toBeNull();
+    const routes: Route[] = [];
+    el.addEventListener("rv-navigate", (e) => routes.push((e as CustomEvent<Route>).detail));
+    last?.click();
+    // Its recording, not the camera's page; and opened, for this user.
+    expect(routes).toEqual([{ view: "playback", id: "cam1", at: late }]);
+    expect(sent).toContainEqual({ type: "reolink_viewer/events/seen", camera_id: "cam1", start: late });
+  });
+});
+
+describe("the browser's full screen, from inside shadow roots", () => {
+  it("is an element's own, not one inside it", async () => {
+    const { isFullScreen } = await import("../full-screen");
+    const host = document.createElement("div");
+    const board = document.createElement("div");
+    host.attachShadow({ mode: "open" }).append(board);
+    const tile = document.createElement("div");
+    board.attachShadow({ mode: "open" }).append(tile);
+    const say = (root: ShadowRoot | null, el: Element | null) => {
+      if (root) Object.defineProperty(root, "fullscreenElement", { value: el, configurable: true });
+    };
+    say(host.shadowRoot, board);
+    say(board.shadowRoot, null);
+    expect(isFullScreen(board)).toBe(true);
+    // A tile fills the screen: from the board's root, the board is what is seen.
+    say(board.shadowRoot, tile);
+    expect(isFullScreen(board)).toBe(false);
+    expect(isFullScreen(tile)).toBe(true);
+  });
+});
+
 describe("the board", () => {
   const camera = (id: string, width?: number, height?: number): LiveCamera => ({
     id,

@@ -355,6 +355,7 @@ export class RvTimetable extends LitElement {
       ...feed,
       events: feed.events.map((e) => ({ ...e, new: false })),
     };
+    this.dispatchEvent(new CustomEvent(FEED_EVENT, { detail: { feed: this._feed } }));
     try {
       await markAllEventsSeen(hass);
     } catch (err) {
@@ -367,6 +368,7 @@ export class RvTimetable extends LitElement {
     const events = this._matching;
     const zone = this.hass?.config?.time_zone;
     const cameras = new Set(events.map((e) => e.camera_id)).size;
+    const fresh = events.filter((e) => e.new).length;
     const filtered =
       this.cameraFilter.size > 0 ||
       this.typeFilter.size > 0 ||
@@ -377,7 +379,7 @@ export class RvTimetable extends LitElement {
         ${this.heading ? html`<h2>${this.heading}</h2>` : nothing}
         ${feed
           ? html`<p class="count">
-              ${events.length
+              ${fresh ? html`<b class="fresh">${fresh} new</b> · ` : nothing}${events.length
                 ? `${String(events.length)} ${events.length === 1 ? "event" : "events"} on ${String(cameras)} ${cameras === 1 ? "camera" : "cameras"}`
                 : filtered
                   ? "None match"
@@ -583,6 +585,10 @@ export class RvTimetable extends LitElement {
         margin: 0;
         color: var(--rv-muted);
         font-size: 15px;
+      }
+      .fresh {
+        color: var(--rv-red);
+        font-weight: 600;
       }
       .all-seen {
         margin-left: auto;

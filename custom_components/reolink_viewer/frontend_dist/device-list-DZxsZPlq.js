@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { Dt as i, R as a, nt as o, pt as s, r as c, tt as l, v as u, zt as d } from "./live-CGyJ2Fk7.js";
-import { et as f, it as p } from "./home-O2Yj8Alv.js";
+import { $ as i, A as a, Bt as o, I as s, Ot as c, et as l, mt as u, r as d } from "./live-BL_bHC4M.js";
+import { et as f, it as p } from "./home-BI63FI15.js";
 import { n as m } from "./format-PkS7ugEv.js";
 //#region src/components/learning-check.ts
 var h = (e, t) => `${e.toLocaleString("en-US")} ${t}${e === 1 ? "" : "s"}`, g = (e) => e.replace(/_/g, " ");
@@ -9,7 +9,7 @@ function _(e, t, n) {
 		ok: !1,
 		text: "Learning is off: turn on Learn what is normal in Reolink Viewer's options."
 	}];
-	let r = (e) => u(e, t), i = (e) => n.get(e) ?? e, a = [];
+	let r = (e) => s(e, t), i = (e) => n.get(e) ?? e, a = [];
 	if (a.push(e.built ? {
 		ok: !0,
 		text: "Learning is on, and it has learned from the journal."
@@ -21,21 +21,21 @@ function _(e, t, n) {
 			text: `House-wide signal ${t.name}: ${e ? `${t.state ?? "not found"} now` : `${t.state} now`}, ${h(t.changes, "change")} learned with`
 		});
 	}
-	let o = `since ${r(e.since)}`, s = e.marks;
-	if (!s.length) a.push({ text: `No mark ${o}: nothing to compare yet. Each mark from now on is compared with the event fired for it; open this again in a few days.` });
+	let o = `since ${r(e.since)}`, c = e.marks;
+	if (!c.length) a.push({ text: `No mark ${o}: nothing to compare yet. Each mark from now on is compared with the event fired for it; open this again in a few days.` });
 	else {
-		let t = s.filter((e) => e.fired === 1), n = e.built_at ?? void 0, c = s.filter((e) => e.fired === 0 && (e.quiet ?? 0) > 0), l = s.filter((e) => e.fired === 0 && !(e.quiet ?? 0)), u = l.filter((e) => n === void 0 || e.start >= n), d = l.filter((e) => n !== void 0 && e.start < n), f = s.filter((e) => e.fired > 1), p = (e) => `${r(e.start)}, ${g(e.kind)} on ${(e.cameras ?? []).join(", ") || i(e.camera)}`;
+		let t = c.filter((e) => e.fired === 1), n = e.built_at ?? void 0, s = c.filter((e) => e.fired === 0 && (e.quiet ?? 0) > 0), l = c.filter((e) => e.fired === 0 && !(e.quiet ?? 0)), u = l.filter((e) => n === void 0 || e.start >= n), d = l.filter((e) => n !== void 0 && e.start < n), f = c.filter((e) => e.fired > 1), p = (e) => `${r(e.start)}, ${g(e.kind)} on ${(e.cameras ?? []).join(", ") || i(e.camera)}`;
 		a.push({
-			ok: t.length + d.length + c.length === s.length,
-			text: `${h(s.length, "mark")} ${o}: ${String(t.length)} of ${String(s.length)} fired its event once`,
+			ok: t.length + d.length + s.length === c.length,
+			text: `${h(c.length, "mark")} ${o}: ${String(t.length)} of ${String(c.length)} fired its event once`,
 			details: [
 				...u.map((e) => `not fired: ${p(e)}`),
 				...f.map((e) => `fired ${String(e.fired)} times: ${p(e)}`),
 				...d.map((e) => `not fired, marked since by the nightly relearn: ${p(e)}`),
-				...c.map((e) => `kept quiet, its camera's visit had fired already (one alert per visit): ${p(e)}`)
+				...s.map((e) => `kept quiet, its camera's visit had fired already (one alert per visit): ${p(e)}`)
 			]
 		});
-		let m = s.filter((e) => e.fired > 0);
+		let m = c.filter((e) => e.fired > 0);
 		if (m.length) {
 			let t = m.filter((e) => e.when === "start"), n = m.filter((e) => e.when === "end"), r = m.filter((e) => e.when === "late");
 			a.push({
@@ -45,23 +45,23 @@ function _(e, t, n) {
 			});
 		}
 	}
-	let c = e.unmarked.filter((e) => !e.relearned), l = e.unmarked.filter((e) => e.relearned), d = (e) => `${r(e.start)}, ${g(e.kind)} on ${i(e.camera)}`;
-	if (c.length ? a.push({
+	let l = e.unmarked.filter((e) => !e.relearned), u = e.unmarked.filter((e) => e.relearned), d = (e) => `${r(e.start)}, ${g(e.kind)} on ${i(e.camera)}`;
+	if (l.length ? a.push({
 		ok: !1,
-		text: `${h(c.length, "event")} fired for no mark`,
-		details: c.map(d)
-	}) : s.length && a.push({
+		text: `${h(l.length, "event")} fired for no mark`,
+		details: l.map(d)
+	}) : c.length && a.push({
 		ok: !0,
 		text: "No event fired that is not marked"
-	}), l.length && a.push({
-		text: `${h(l.length, "event")} fired before the last nightly relearn, and not marked since: the relearn judged them again with what it had learned since (expected now and then)`,
-		details: l.map(d)
+	}), u.length && a.push({
+		text: `${h(u.length, "event")} fired before the last nightly relearn, and not marked since: the relearn judged them again with what it had learned since (expected now and then)`,
+		details: u.map(d)
 	}), !e.automations.length) a.push({
 		ok: !1,
 		text: "No automation listens for unusual activity, so nothing is notified: make the user guide's example (Settings > Automations & scenes, triggered by Reolink Viewer's Unusual activity)."
 	});
 	else {
-		let t = s.filter((e) => e.fired > 0);
+		let t = c.filter((e) => e.fired > 0);
 		for (let n of e.automations) {
 			let e = t.filter((e) => e.automations.includes(n.entity_id)).length;
 			a.push({
@@ -75,7 +75,7 @@ function _(e, t, n) {
 function v(e, t, n) {
 	let r = (e) => e === void 0 ? "·" : e ? "✓" : "✗", i = e.filter((e) => e.ok === !1).length;
 	return [
-		`Reolink Viewer learning check · ${u(t, n)}`,
+		`Reolink Viewer learning check · ${s(t, n)}`,
 		i ? `${h(i, "thing")} to look at.` : "Everything checked is as it should be.",
 		...e.flatMap((e) => [`${r(e.ok)} ${e.text}`, ...(e.details ?? []).map((e) => `    ${e}`)])
 	].join("\n");
@@ -98,9 +98,9 @@ var y = class extends t {
 	async _load(e) {
 		this._read = !0;
 		try {
-			this._state = await s(e);
+			this._state = await u(e);
 		} catch (e) {
-			this._state = { error: d(e).message };
+			this._state = { error: o(e).message };
 		}
 	}
 	render() {
@@ -115,13 +115,13 @@ var y = class extends t {
 		if (e) {
 			this._check = "running";
 			try {
-				let t = await i(e), n = e.config?.time_zone, r = this._state, a = _(t, n, new Map(r !== "loading" && !("error" in r) && r.enabled ? r.cameras.map((e) => [e.id, e.name]) : []));
+				let t = await c(e), n = e.config?.time_zone, r = this._state, i = _(t, n, new Map(r !== "loading" && !("error" in r) && r.enabled ? r.cameras.map((e) => [e.id, e.name]) : []));
 				this._check = {
-					lines: a,
-					report: v(a, Date.now(), n)
+					lines: i,
+					report: v(i, Date.now(), n)
 				};
 			} catch (e) {
-				this._check = { error: d(e).message };
+				this._check = { error: o(e).message };
 			}
 		}
 	}
@@ -140,7 +140,7 @@ var y = class extends t {
         ${typeof t == "object" && "report" in t ? e`<button
               class="text"
               @click=${async () => {
-			p(this, await c(t.report) ? "Report copied" : "Could not copy the report", "info");
+			p(this, await d(t.report) ? "Report copied" : "Could not copy the report", "info");
 		}}
             >
               Copy the report
@@ -150,7 +150,7 @@ var y = class extends t {
       ${typeof t == "object" && "lines" in t ? e`<ul class="check">
             ${t.lines.map((t) => e`<li class=${t.ok === void 0 ? "said" : t.ok ? "pass" : "fail"}>
                   <span class="mark"
-                    >${t.ok === void 0 ? e`<span aria-label="noted" role="img">·</span>` : l(t.ok ? "check" : "close", t.ok ? "yes" : "no")}</span
+                    >${t.ok === void 0 ? e`<span aria-label="noted" role="img">·</span>` : i(t.ok ? "check" : "close", t.ok ? "yes" : "no")}</span
                   >
                   <span>${t.text}</span>
                   ${t.details?.length ? e`<ul>
@@ -174,7 +174,7 @@ var y = class extends t {
       </p>`;
 		let n = this.hass?.config?.time_zone, i = t.cameras, a = t.unusual;
 		return e`<p>
-        On since ${u(t.created, n)}:
+        On since ${s(t.created, n)}:
         ${b(t.detections, "detection")} from
         ${b(i.length, "camera")} so far
         (${E(t.bytes)}).${t.imported ? ` It started with ${b(t.imported, "change")} from Home Assistant's history.` : ""}
@@ -184,7 +184,7 @@ var y = class extends t {
                   <span class="name">${t.name}</span>:
                   <span class="muted"
                     >${b(t.detections, "detection")}, since
-                    ${u(t.first, n)}</span
+                    ${s(t.first, n)}</span
                   >${a?.built ? e`. ${w(a.cameras[t.id])}` : r}
                 </li>`)}
           </ul>` : r}
@@ -195,7 +195,7 @@ var y = class extends t {
                     >${r.name}</span
                   >
                   <span class="muted"
-                    >(${b(r.changes, "change")} since ${u(r.first, n)})</span
+                    >(${b(r.changes, "change")} since ${s(r.first, n)})</span
                   >`)}.
           </p>` : r}
       ${a ? this._renderUnusual(a, n, new Map(i.map((e) => [e.id, e.name]))) : r}`;
@@ -217,7 +217,7 @@ var y = class extends t {
           </p>`}
       ${t.latest.length ? e`<ol class="marks">
             ${t.latest.map((t) => e`<li>
-                  <span class="when">${u(t.start, n)}</span>
+                  <span class="when">${s(t.start, n)}</span>
                   <span>${t.reason}</span>
                 </li>`)}
           </ol>` : r}
@@ -245,7 +245,7 @@ var y = class extends t {
           <dd>${S[t.scope]}</dd>
           <dt>Learned</dt>
           <dd>
-            ${u(t.built, n)}, in ${t.built_in_s}
+            ${s(t.built, n)}, in ${t.built_in_s}
             s${t.computed_s === void 0 ? "" : `, ${t.computed_s} s of it computing`}
           </dd>
         </dl>
@@ -450,7 +450,7 @@ var D = class extends t {
       </ul>`;
 	}
 	_renderCamera(t, n) {
-		let i = n ? t.connections.find((e) => e.host_id === n.id)?.channel : void 0, a = n !== void 0 && t.connections.some((e) => e.via === "direct"), s = this.cameras.find((e) => e.id === t.id)?.number, c = [a ? "Also added directly" : void 0, t.primary_view === "snapshot" ? "Snapshots only" : void 0].filter((e) => e !== void 0);
+		let i = n ? t.connections.find((e) => e.host_id === n.id)?.channel : void 0, a = n !== void 0 && t.connections.some((e) => e.via === "direct"), o = this.cameras.find((e) => e.id === t.id)?.number, s = [a ? "Also added directly" : void 0, t.primary_view === "snapshot" ? "Snapshots only" : void 0].filter((e) => e !== void 0);
 		return e`<li>
       <button
         class="row"
@@ -462,12 +462,12 @@ var D = class extends t {
 			});
 		}}
       >
-        <span class="plat-cell">${s === void 0 ? r : e`<span class="plat" aria-hidden="true">${s}</span>`}</span>
+        <span class="plat-cell">${o === void 0 ? r : e`<span class="plat" aria-hidden="true">${o}</span>`}</span>
         <span class="name">${t.name ?? "Camera"}</span>
         <span class="ch muted">${i == null ? "Direct" : `Ch ${String(i + 1)}`}</span>
         <span class="model muted">${t.model ?? ""}</span>
-        <span class="state">${O(t)}${c.length ? e`<span class="flags muted">${c.join(" · ")}</span>` : r}</span>
-        ${o("chevron")}
+        <span class="state">${O(t)}${s.length ? e`<span class="flags muted">${s.join(" · ")}</span>` : r}</span>
+        ${l("chevron")}
       </button>
     </li>`;
 	}
