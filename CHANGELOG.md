@@ -3,6 +3,25 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.81.0
+
+**A visual polish of the whole panel.** Nothing works differently; it is tidier to
+look at, most of all in dark mode.
+
+- **Controls in the panel's own style.** Sliders, lists, checkboxes and radio buttons
+  are drawn to match the rest, instead of looking like the browser's. In dark mode
+  they are navy and blue, no longer a muddy grey.
+- **Calmer Settings.** **Asks first** is outlined in amber instead of filled, and
+  **About this setting** is grey.
+- **Dark mode tells the board from the page.** The area behind the cameras is a deeper
+  black with a fine line at its edge. The bars beside a doorbell's picture are the same
+  colour as the board.
+- **Everything lines up.** The title, the times, the headings and the events' pictures
+  share the page's edges, with a little more room between events.
+- **A camera's Overview** shows its picture at full width, with an even border.
+- **On a phone**, the number of events sits under **Today**, so the buttons beside it
+  stay on one line, and the lists under **This device** no longer touch the words above.
+
 ## 0.80.1
 
 Two finishing touches to 0.80.0.
