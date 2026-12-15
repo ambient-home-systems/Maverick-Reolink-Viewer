@@ -1,5 +1,5 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { L as i } from "./live-DR43Q0Wj.js";
+import { R as i } from "./live-CGyJ2Fk7.js";
 //#region src/plain.ts
 var a = {
 	good: "Good",
@@ -375,12 +375,13 @@ var ne = (e) => e.callWS({ type: "reolink_viewer/playback/check_reports" }), re 
         align-items: baseline;
         padding: 10px 0;
         border-bottom: 1px solid var(--rv-rule);
-        font-size: 16px;
+        font-size: 15px;
+        line-height: 1.45;
       }
       .grade {
         justify-self: start;
         font-family: var(--rv-font-cond);
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 600;
       }
       /* What needs a look stands out: a problem in the fault colour, slow ruled in it. */
@@ -421,9 +422,6 @@ var ne = (e) => e.callWS({ type: "reolink_viewer/playback/check_reports" }), re 
           grid-template-columns: 72px minmax(0, 1fr);
           column-gap: 10px;
           font-size: 15px;
-        }
-        .headline {
-          font-size: 20px;
         }
       }
     `];

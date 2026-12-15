@@ -2,6 +2,7 @@ import { LitElement, css, html, type TemplateResult } from "lit";
 
 import { eventLabel, formatLength, pictogram } from "../components/timetable";
 import { icon, iconPath } from "../icons";
+import { iconStyles } from "../styles";
 import type { TimelineDay, TimelineEvent } from "../types";
 import { formatClock, offsetAt } from "./time";
 import {
@@ -951,7 +952,8 @@ export class RvTimeline extends LitElement {
       ctx.translate(at, y + (h - PICTOGRAM_PX) / 2);
       ctx.scale(PICTOGRAM_PX / 24, PICTOGRAM_PX / 24);
       ctx.strokeStyle = dark ? ink : ground;
-      ctx.lineWidth = 2.2;
+      // The icons' 1.5 px, on their 24 × 24 grid.
+      ctx.lineWidth = (1.5 * 24) / PICTOGRAM_PX;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.stroke(path);
@@ -1056,6 +1058,7 @@ export class RvTimeline extends LitElement {
   }
 
   static override styles = css`
+    ${iconStyles}
     :host {
       display: block;
       position: relative;

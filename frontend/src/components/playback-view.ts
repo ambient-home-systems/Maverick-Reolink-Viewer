@@ -636,7 +636,7 @@ export class RvPlaybackView extends LitElement {
       .advice {
         max-width: 64ch;
         margin: 0;
-        font-size: 16px;
+        font-size: 15px;
       }
     `,
   ];

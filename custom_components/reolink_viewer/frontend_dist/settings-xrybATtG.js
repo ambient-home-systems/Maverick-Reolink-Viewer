@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { L as i, Rt as a, et as o, it as s, st as c, tt as l, ut as u } from "./live-DR43Q0Wj.js";
-import { it as d } from "./home-aBN6H_in.js";
+import { R as i, at as a, ct as o, dt as s, nt as c, tt as l, zt as u } from "./live-CGyJ2Fk7.js";
+import { it as d } from "./home-DuE_VtjB.js";
 import { i as f, t as p } from "./format-PkS7ugEv.js";
 //#region src/catalog.ts
 var m = {
@@ -354,7 +354,7 @@ var G = class extends t {
 		let n = P(t.entities, e.states, this._categories), r = this._otherCameras.filter((e) => this._targets.has(e.id));
 		this._plans = await Promise.all(r.map(async (t) => {
 			try {
-				let r = W((await c(e, t.id)).connections);
+				let r = W((await o(e, t.id)).connections);
 				return {
 					camera: t,
 					items: B(n, r?.entities ?? [], this.hass?.states ?? e.states)
@@ -363,7 +363,7 @@ var G = class extends t {
 				return {
 					camera: t,
 					items: [],
-					error: a(e).message
+					error: u(e).message
 				};
 			}
 		}));
@@ -378,7 +378,7 @@ var G = class extends t {
 				try {
 					await e.callService(n.domain, n.service, n.data, { entity_id: t.target.entity_id }, !1), r = { at: performance.now() };
 				} catch (e) {
-					r = { refused: a(e).message };
+					r = { refused: u(e).message };
 				}
 				this._sent = new Map([...this._sent, [t.target.entity_id, r]]);
 			}
@@ -518,13 +518,13 @@ var G = class extends t {
     </section>`;
 	}
 	_renderChange(t) {
-		let n = t.setting.entity, i = t.verdict.kind === "change" ? t.verdict.from : "", a = _(h(this.catalog, n.domain, n.key), U(n.domain, t.setting.value)), s = this._stage === "preview" ? void 0 : this._status(t);
+		let n = t.setting.entity, i = t.verdict.kind === "change" ? t.verdict.from : "", a = _(h(this.catalog, n.domain, n.key), U(n.domain, t.setting.value)), o = this._stage === "preview" ? void 0 : this._status(t);
 		return e`<li data-entity-id=${t.target?.entity_id ?? ""}>
       <span class="what">${this._label(n)}</span>
       <span class="values">
-        <span class="muted">${this._value(n, i)}</span> ${o("arrow", "to")} <strong>${this._value(n, t.setting.value)}</strong>
+        <span class="muted">${this._value(n, i)}</span> ${l("arrow", "to")} <strong>${this._value(n, t.setting.value)}</strong>
       </span>
-      ${s ? e`<span class="status ${s.kind}">${K(s)}</span>` : r}
+      ${o ? e`<span class="status ${o.kind}">${K(o)}</span>` : r}
       ${a ? e`<span class="warning small">${a}</span>` : r}
     </li>`;
 	}
@@ -674,7 +674,7 @@ var q = 1, J = class extends t {
 	async _loadFactory(e, t) {
 		let n;
 		try {
-			n = await u(e, t);
+			n = await s(e, t);
 		} catch (e) {
 			console.debug("Reolink Viewer: no factory values", e);
 		}
@@ -828,7 +828,7 @@ var q = 1, J = class extends t {
 			this._setOpen(n.entity_id, e.target.open);
 		}}
           >
-            <summary class="small" aria-label=${`About this setting: ${a}`}>About this setting${l("chevronDown")}</summary>
+            <summary class="small" aria-label=${`About this setting: ${a}`}>About this setting${c("chevronDown")}</summary>
             ${o ? this._renderAbout(i) : r}
           </details>` : r}
     </li>`;
@@ -1000,10 +1000,10 @@ var q = 1, J = class extends t {
     </select>`;
 	}
 	_update(t, n, i, a) {
-		let s = i.attributes, c = typeof s.installed_version == "string" ? s.installed_version : "?", l = typeof s.latest_version == "string" ? s.latest_version : null, u = typeof s.supported_features == "number" ? s.supported_features : 0, d = s.in_progress === !0 || a, f = i.state === "on" && (u & q) !== 0;
+		let o = i.attributes, s = typeof o.installed_version == "string" ? o.installed_version : "?", c = typeof o.latest_version == "string" ? o.latest_version : null, u = typeof o.supported_features == "number" ? o.supported_features : 0, d = o.in_progress === !0 || a, f = i.state === "on" && (u & q) !== 0;
 		return e`<span class="update small">
       <span>
-        ${c}${l && l !== c ? e` ${o("arrow", "to")} <strong>${l}</strong>` : r}
+        ${s}${c && c !== s ? e` ${l("arrow", "to")} <strong>${c}</strong>` : r}
         ${i.state === "off" ? e`<span class="muted">(up to date)</span>` : r}
       </span>
       ${f || d ? e`<button
@@ -1015,16 +1015,16 @@ var q = 1, J = class extends t {
     </span>`;
 	}
 	async _write(e, t, n, r, i) {
-		let o = this.hass;
-		if (!o) return;
-		let s = _(h(this.catalog, e.domain, e.key), r);
-		if (s !== null && !await this.confirm(t, s)) return;
-		let c = i ?? C(e.domain, e.domain === "button" ? "press" : e.domain === "update" ? "install" : n), l = e.entity_id, u = this.writes.begin(l, n, o.states[l]);
+		let a = this.hass;
+		if (!a) return;
+		let o = _(h(this.catalog, e.domain, e.key), r);
+		if (o !== null && !await this.confirm(t, o)) return;
+		let s = i ?? C(e.domain, e.domain === "button" ? "press" : e.domain === "update" ? "install" : n), c = e.entity_id, l = this.writes.begin(c, n, a.states[c]);
 		this.requestUpdate();
 		try {
-			await o.callService(c.domain, c.service, c.data, { entity_id: l }, !1), this.writes.confirm(l, u), this._scheduleSettle();
+			await a.callService(s.domain, s.service, s.data, { entity_id: c }, !1), this.writes.confirm(c, l), this._scheduleSettle();
 		} catch (e) {
-			this.writes.fail(l, u) && d(this, `Could not change ${t}: ${a(e).message}`, "error");
+			this.writes.fail(c, l) && d(this, `Could not change ${t}: ${u(e).message}`, "error");
 		}
 		this.requestUpdate();
 	}
@@ -1077,13 +1077,13 @@ var q = 1, J = class extends t {
 		if (n) {
 			this._enabling = /* @__PURE__ */ new Set([...this._enabling, e.entity_id]);
 			try {
-				let r = (await s(n, e.entity_id)).reload_delay;
+				let r = (await a(n, e.entity_id)).reload_delay;
 				d(this, `${t} enabled. Home Assistant reloads the Reolink entry${r ? ` in about ${r} seconds` : ""}; the entity becomes available after that.`), this.dispatchEvent(new CustomEvent("rv-entity-enabled", {
 					bubbles: !0,
 					composed: !0
 				}));
 			} catch (e) {
-				d(this, `Could not enable ${t}: ${a(e).message}`, "error");
+				d(this, `Could not enable ${t}: ${u(e).message}`, "error");
 			} finally {
 				let t = new Set(this._enabling);
 				t.delete(e.entity_id), this._enabling = t;
@@ -1133,7 +1133,7 @@ var q = 1, J = class extends t {
       .category h2 {
         margin: 0 0 2px;
         font-family: var(--rv-font-cond);
-        font-size: 21px;
+        font-size: 22px;
         font-weight: 600;
       }
       .category > p {
@@ -1157,7 +1157,7 @@ var q = 1, J = class extends t {
         flex-wrap: wrap;
         gap: 6px;
         align-items: center;
-        font-size: 16px;
+        font-size: 17px;
         font-weight: 500;
       }
       .control {
@@ -1281,7 +1281,7 @@ var q = 1, J = class extends t {
         background: var(--rv-on-action);
       }
       .value {
-        font-size: 14px;
+        font-size: 15px;
       }
       .scrim {
         position: fixed;

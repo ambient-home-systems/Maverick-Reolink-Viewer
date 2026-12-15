@@ -263,7 +263,7 @@ export class RvWallStrip extends LitElement {
       .none {
         padding: 6px 6px 2px;
         color: var(--rv-on-board-muted);
-        font-size: 14px;
+        font-size: 13px;
       }
       .card {
         display: flex;
@@ -335,7 +335,7 @@ export class RvWallStrip extends LitElement {
         flex: none;
         border-color: var(--rv-on-board-muted);
         color: var(--rv-on-board);
-        font-size: 12px;
+        font-size: 13px;
         line-height: 18px;
         padding: 0 5px;
       }

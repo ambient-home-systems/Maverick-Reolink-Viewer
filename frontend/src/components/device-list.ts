@@ -195,7 +195,7 @@ export class RvDeviceList extends LitElement {
         background: var(--rv-platform);
         color: var(--rv-on-rail);
         font-family: var(--rv-font-cond);
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 600;
         line-height: 1;
       }
@@ -247,7 +247,7 @@ export class RvDeviceList extends LitElement {
         .ch {
           grid-column: 2;
           grid-row: 2;
-          font-size: 14px;
+          font-size: 13px;
         }
         .state {
           grid-column: 3;

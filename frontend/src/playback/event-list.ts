@@ -194,7 +194,7 @@ export class RvEventList extends LitElement {
       .t {
         grid-area: t;
         font-family: var(--rv-font-cond);
-        font-size: 24px;
+        font-size: 22px;
         font-weight: 600;
         line-height: 1;
         font-variant-numeric: tabular-nums;

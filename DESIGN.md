@@ -41,7 +41,7 @@ typography:
     fontFeature: "\"tnum\""
   clock:
     fontFamily: "Barlow Semi Condensed, Barlow Semi Condensed Fallback, Barlow, system-ui, sans-serif"
-    fontSize: "30px"
+    fontSize: "28px"
     fontWeight: 600
     lineHeight: 1
     fontFeature: "\"tnum\""
@@ -61,13 +61,9 @@ typography:
     fontWeight: 600
   body:
     fontFamily: "Barlow, Barlow Fallback, system-ui, sans-serif"
-    fontSize: "16px"
-    fontWeight: 400
-    fontFeature: "\"tnum\""
-  body-small:
-    fontFamily: "Barlow, Barlow Fallback, system-ui, sans-serif"
     fontSize: "15px"
     fontWeight: 400
+    fontFeature: "\"tnum\""
   label:
     fontFamily: "Barlow, Barlow Fallback, system-ui, sans-serif"
     fontSize: "13px"
@@ -75,12 +71,12 @@ typography:
     lineHeight: "20px"
   platform:
     fontFamily: "Barlow Semi Condensed, Barlow Semi Condensed Fallback, Barlow, system-ui, sans-serif"
-    fontSize: "16px"
+    fontSize: "15px"
     fontWeight: 600
     lineHeight: 1
   mono:
     fontFamily: "ui-monospace, SF Mono, Menlo, Consolas, monospace"
-    fontSize: "12.5px"
+    fontSize: "13px"
     lineHeight: 1.55
 rounded:
   none: "0px"
@@ -187,7 +183,7 @@ components:
   camera-picker:
     backgroundColor: "{colors.board-ink}"
     textColor: "{colors.on-board}"
-    typography: "{typography.body-small}"
+    typography: "{typography.body}"
     rounded: "{rounded.none}"
     padding: "0 14px 0 4px"
     height: "34px"
@@ -269,21 +265,22 @@ The palette is railway signage: one deep rail blue, an ink board, paper, and thr
 **Character:** Station signage. A sturdy grotesque for words, with its semi-condensed cut for anything you read at a glance: times, numbers, titles. Both faces are self-hosted as woff2 (weights 400/500/600 and condensed 500/600, OFL, Barlow 1.408 from @fontsource 5.3.1, recorded beside OFL.txt), with no CDN. Each face comes in two files chosen by `unicode-range`: Latin, and Latin Extended (Polish, Czech, Turkish and the like), which is fetched only when a name on the page needs it. Barlow 400, Barlow 500 and Barlow Semi Condensed 600 are preloaded when the panel's module runs. Until a file arrives, and wherever it cannot, the text is set in a fallback face: Arial (or Helvetica, Liberation Sans, Arimo), else Roboto, scaled with `size-adjust` and given Barlow's ascent (1.0), descent (0.2) and line gap (0) through the overrides, with its own scale for figures and for the colon, so that a line keeps its width within 2% and nothing moves down when Barlow swaps in (`scripts/font_check.cjs`). The fallbacks sit in `--rv-font` and `--rv-font-cond` before `system-ui`. The host sets `font-variant-numeric: tabular-nums`. `strong` and `b` are 600. Notes, advice and banners wrap with `text-wrap: pretty`; the short messages centred on the board with `balance`. The interface's text is basic Latin plus a short list (· … × – — “ ” ° ± and accented Latin letters): arrows, ticks and other signs are drawn from `icons.ts`, and paths are written with " > " (a test holds this; `pre.report` text is exempt).
 
 ### Hierarchy
-- **Display** (condensed 600, 32px, line-height 1): the departure times in timetable rows (24px in a narrow container). Times in the playback event list use the same style: 24px in its 380px column, 32px when the list is 640px or wider.
-- **Clock** (condensed 600, 30px, line-height 1): the band clock (24px narrow) and Playback's position clock (24px narrow).
-- **Headline** (condensed 600, 28px, line-height 1.1): page titles (h1). The device name is 30px, and its number chip is 30px square with a 17px number.
-- **Title** (condensed 600, 22px, line-height 1.15): section titles (h2), the board's "Live", the band title (22px on a phone too), check headlines and dialog titles. The timetable's "Today" uses 26px.
-- **Subtitle** (Barlow 600, 17px): h3 and the names in check rows.
-- **Body** (Barlow 400/500, 16px): rows and camera names. Event types are 17px/500. An event's length in the Playback list, and "Picture 2 of 3" on the board, are condensed 600. Paragraphs stop at 72ch.
-- **Body small** (Barlow 400, 15px): counts, fact rows, form labels and advice.
-- **Label** (Barlow 500, 13px, 20px line): badges, tile states, column labels and the grade key. Sentence case, no tracking.
-- **Platform** (condensed 600, 16px): the numbers in platform and tile chips (14px when small, 13px in narrow meta).
-- **Mono** (12.5px, 1.55): `pre.report` support details and logs.
+- **Display** (condensed 600, 32px, line-height 1): the departure times in timetable rows (22px in a narrow container). Times in the playback event list use the same style: 22px in its 380px column, 32px when the list is 640px or wider.
+- **Clock** (condensed 600, 28px, line-height 1): the band clock and Playback's position clock (both 22px narrow). On Playback the band clock steps down, to 22px (17px narrow), so the position clock is the one to read.
+- **Headline** (condensed 600, 28px, line-height 1.1): page titles (h1). The board's "Live", "Events", "Devices" and a device's name are all this size, on a phone too; a device's number chip is 30px square with a 17px number.
+- **Title** (condensed 600, 22px, line-height 1.15): section titles (h2), the timetable's "Today", the band title (22px on a phone too), check headlines and dialog titles.
+- **Subtitle** (Barlow 500/600, 17px): h3 and the names in rows (a check, a device, a setting, an event's type).
+- **Body** (Barlow 400/500, 15px): everything else: rows, camera names, buttons, tabs, counts, facts, form labels and advice. It is the panel's base size, set on its host (Home Assistant's page is 14px). A field is 17px under a finger, as a phone zooms into smaller type. An event's length in the Playback list, and "Picture 2 of 3" on the board, are condensed 600. Paragraphs stop at 72ch.
+- **Label** (Barlow 500, 13px, 20px line): badges, tile states, column labels, small notes and the grade key. Sentence case, no tracking.
+- **Platform** (condensed 600, 15px): the numbers in platform and tile chips (13px when small).
+- **Mono** (13px, 1.55): `pre.report` support details and logs.
 
 ### Named Rules
 **The Condensed Numbers Rule.** Every time, count chip, clock and title uses the semi-condensed face at 600. Running words use Barlow.
 
-**The Scale Not Weight Rule.** Hierarchy comes from size steps (32, 28, 22, 17, 16, 13). Weights stay between 400 and 600.
+**The Scale Not Weight Rule.** Hierarchy comes from six size steps (32, 28, 22, 17, 15, 13), and no other size is used (`type-scale.test.ts` holds this; the dashboard cards' editors keep Home Assistant's type). Weights stay between 400 and 600.
+
+**The Open Text Rule.** Running text (paragraphs, notes, advice, banners, lists of sentences) has a line-height of 1.45. Labels, rows, buttons and titles keep a tight line.
 
 ## Layout
 
@@ -308,7 +305,7 @@ The system is flat. Depth comes from the three grounds (rail, ink, paper) and fr
 
 ## Shapes
 
-Shapes are square and rectilinear. Buttons, inputs, tiles and switches use a 2px radius. Chips, badges, tabs, rows and the band use none. The switch knob is a 1px square, and the tile's Live dot is a square. Tabs mark the current one with a 3px inset underline: on-rail in the band, ink in device tabs. Disclosures use a drawn chevron that turns 180° when open. Icons are drawn on one 24×24 grid with one stroke (1.8, round caps and joins), at 20px in buttons and 22px in rows. The detection pictograms (person, visitor, vehicle, animal, package, motion) are drawn per type.
+Shapes are square and rectilinear. Buttons, inputs, tiles and switches use a 2px radius. Chips, badges, tabs, rows and the band use none. The switch knob is a 1px square, and the tile's Live dot is a square. Tabs mark the current one with a 3px inset underline: on-rail in the band, ink in device tabs. Disclosures use a drawn chevron that turns 180° when open. Icons are drawn on one 24×24 grid with one stroke, 1.5px on the screen at every size (`iconStyles`, a non-scaling stroke; round caps and joins), at 20px in buttons and 22px in rows. A detail too small for the stroke is solid (the paw's toes). The detection pictograms (person, visitor, vehicle, animal, package, motion) are drawn per type.
 
 ## Components
 
@@ -344,7 +341,7 @@ Shapes are square and rectilinear. Buttons, inputs, tiles and switches use a 2px
 - **Form grid:** a ruled two-column grid, muted 15px labels, and options as `label.option` rows (32px min, nested by 28px).
 
 ### Navigation
-- **Band:** a rail-blue band (64px) with the condensed 22px title, four tabs (Live, Playback, Events, Devices; 16px, on-rail-muted, then on-rail with a 3px on-rail underline when current) and the condensed clock pushed right. When narrow, the tabs wrap to a full-width 44px row of four equal tabs.
+- **Band:** a rail-blue band (64px) with the condensed 22px title, four tabs (Live, Playback, Events, Devices; 15px, on-rail-muted, then on-rail with a 3px on-rail underline when current) and the condensed clock pushed right. When narrow, the tabs wrap to a full-width 44px row of four equal tabs.
 - **Device tabs:** a camera's page has three (Overview, Live, Settings) and a **Recordings** text button with the drawn recordings icon beside its name, which opens the camera on Playback.
 - **Device tab strip:** muted text over a strong bottom rule. The active tab is ink with a 3px ink underline, 44px tall, and scrolls horizontally.
 
@@ -355,7 +352,7 @@ An ink field with a condensed "Live" title, a "N of M playing" count (or "N came
 A head with "Today", the count, "Mark all seen" and "All events". Below it: a camera filter row of filter chips, muted 13px column labels over a strong rule, then a red "hh:mm now" line (condensed 15px label, then a 2px red rule). Rows show the condensed time, the pictogram and type, the platform chip and camera, the muted length and a 96×54 thumbnail. In a narrow container the count goes under the title, so the buttons keep to one line. An unseen row keeps its time in signal red with a red "New" tag until it is opened. A new row arrives with a 0.5s slide from -8px (`cubic-bezier(0.16, 1, 0.3, 1)`) and appears without moving under reduced motion. The playback event list uses the same rows (hh:mm, no seconds; thumbnails on ink, 84 wide, 104×58 from 640px) and marks the current row with an inset 3px ink bar at its left and a "Selected", "Starting" or "Playing" tag; its row hover fades over 0.15s. On today the same red "hh:mm now" rule sits above the first row.
 
 ### Playback Deck
-The paper under the Playback board. Every control is one height, 40px (44px in a narrow container). The day line has the day control (‹, the day as "Tue 27 Oct ▾", or "Tue 27" under 600px, ›, and Today), the zoom (bare "−", the span in condensed 13px, "+"; at 45% when it can go no further) and the 30px clock at the right. The transport row has bare Previous and Next event buttons (no border; a paper-2 fill on hover and press) around **Play**, the one filled action-blue button; then the speeds and the quality as tabs (condensed 16px/600, muted, the current one ink with a 3px ink underline); then picture in picture, Save event (the bookmark) and Download as bare icon buttons. 1px hairlines, 8px in from top and bottom, divide the groups. Backgrounds ease over 0.15s (none under reduced motion). The day button opens the calendar as a panel anchored under it (above it beside the events column): ground, a strong rule, the dialog shadow; it takes the focus, and closes on a pick, Escape or a press outside, giving the focus back to the day button. Notices (the storage warning first, then a problem) sit at the top of the deck. A problem's action and "More help" are a row of their own under its words, 8px below them: **Try again** is an outlined 40px button (a day not read reads it again; a start that failed asks for it again), a full-width 44px one under 600px with "More help" under it, flush left. Under 600px a banner's "More help" alone is also on a line of its own, flush left, 8px under the words. Before a time is chosen the clock reads "--:--:--" in the muted colour. The transport's buttons name their key in their tooltip ("Play (Space)", "Previous event (,)", "Next event (.)", and on the picture "Mute (M)" or "Unmute (M)", "Full screen (F)"; the accessible names stay "Sound off" and "Sound on"), and carry it in `aria-keyshortcuts`. The board says what the day control says: "Reading today's recordings…", "Nothing was recorded yesterday.", "Nothing was recorded on Tuesday 27 October.". The event filters scroll sideways in one column and fade over 40px at the end with more past it, and at the start once scrolled. The Events tab keeps its calendar inline.
+The paper under the Playback board. Every control is one height, 40px (44px in a narrow container). The day line has the day control (‹, the day as "Tue 27 Oct ▾", or "Tue 27" under 600px, ›, and Today), the zoom (bare "−", the span in condensed 13px, "+"; at 45% when it can go no further) and the 28px clock at the right. The transport row has bare Previous and Next event buttons (no border; a paper-2 fill on hover and press) around **Play**, the one filled action-blue button; then the speeds and the quality as tabs (condensed 15px/600, muted, the current one ink with a 3px ink underline); then picture in picture, Save event (the bookmark) and Download as bare icon buttons. 1px hairlines, 8px in from top and bottom, divide the groups. Backgrounds ease over 0.15s (none under reduced motion). The day button opens the calendar as a panel anchored under it (above it beside the events column): ground, a strong rule, the dialog shadow; it takes the focus, and closes on a pick, Escape or a press outside, giving the focus back to the day button. Notices (the storage warning first, then a problem) sit at the top of the deck. A problem's action and "More help" are a row of their own under its words, 8px below them: **Try again** is an outlined 40px button (a day not read reads it again; a start that failed asks for it again), a full-width 44px one under 600px with "More help" under it, flush left. Under 600px a banner's "More help" alone is also on a line of its own, flush left, 8px under the words. Before a time is chosen the clock reads "--:--:--" in the muted colour. The transport's buttons name their key in their tooltip ("Play (Space)", "Previous event (,)", "Next event (.)", and on the picture "Mute (M)" or "Unmute (M)", "Full screen (F)"; the accessible names stay "Sound off" and "Sound on"), and carry it in `aria-keyshortcuts`. The board says what the day control says: "Reading today's recordings…", "Nothing was recorded yesterday.", "Nothing was recorded on Tuesday 27 October.". The event filters scroll sideways in one column and fade over 40px at the end with more past it, and at the start once scrolled. The Events tab keeps its calendar inline.
 
 ### Playback Timeline
 A canvas strip, 96px tall (88px in a container of 576px or less, or in a short window): a 22px label row, a 36px recording lane on a paper-2 track that runs from the day's start to now and no further, a 24px event lane, then the strong base rule. Recordings are rail-blue spans (recording-blue-dark on navy) at least 3px wide; events are ink marks at least 8px wide, the one under the playhead full lane height, and a mark 28px or wider carries its detection pictogram (drawn from `icons.ts`). In the dark, a wide mark is an outline with its pictogram. Ticks and their labels run only within the day so far: Barlow Semi Condensed 600 at 13px in ink, at least 72px apart, from 1-minute steps. A tick's hairline starts 4px down, or under the label row where the now label or the hover readout is beside it. The now line is a 2px signal-red rule labelled "21:24 now" in red beside it; nothing after it can be chosen. The time after now is hatched with 8px diagonal rules in the hairline colour. The playhead is a 2px ink line on a 2px ground keyline each side under a 14 × 8 ink flag (a mark's pictogram moves off the line and its keyline, or is left out where there is no room), kept inside the strip; no label sits under the flag, and the now label moves to the other side of the now line, or is left out, rather than touch the flag at any zoom. A day opens on the whole day in both styles, and the 24 h step is always the whole day. The zoom sits on the day line, left of the clock; at 576px and less it is a column of two 44px buttons at the strip's right. A zoom step eases over 120ms, and a picked event glides into view over 200ms (neither under reduced motion, nor while dragging). In the centred style the view is clamped to the day, so near the day's ends the playhead moves; in the moving style, zoomed in, the view moves on when the playhead leaves 20–80% of the strip. Zoomed in on today (moving style), the view ends no more than a twentieth of its span past now, so the hatched future never fills the strip. The hover readout is drawn like the flag, an ink box in the label row with ground text ("20:58:12 · no recording" where nothing was recorded; over an event's mark, "19:40 · Person · 0:30", with the mark drawn at full lane height), kept inside the strip, over a muted 1px guide line; no tick label is drawn under it, and it has no shadow. The slider's value text names the event at the playhead. Ctrl or Cmd with the wheel, or a pinch, zooms; the wheel alone scrolls the page.
@@ -389,4 +386,4 @@ The checks open with a condensed headline that names the slow camera when there 
 - **Don't** add shadows to anything in the page flow. Shadows are for toasts and dialogs only. (An inset 3px bar, as on the playing row, is a rule, not a shadow.)
 - **Don't** use grey badges as decoration. A badge carries a plain word or a meaning colour (accent or warning).
 - **Don't** place video on paper or navy, or let it follow light mode.
-- **Don't** use icon fonts or text glyphs as icons. Draw them on the 24×24, 1.8-stroke grid in `icons.ts`.
+- **Don't** use icon fonts or text glyphs as icons. Draw them on the 24×24 grid in `icons.ts`, with the 1.5px stroke.

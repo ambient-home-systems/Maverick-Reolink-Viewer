@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { L as i, _ as a, tt as o } from "./live-DR43Q0Wj.js";
-import { c as s, d as c, l, s as u, u as d } from "./home-aBN6H_in.js";
+import { R as i, _ as a, nt as o } from "./live-CGyJ2Fk7.js";
+import { c as s, d as c, l, s as u, u as d } from "./home-DuE_VtjB.js";
 var f = class extends t {
 	static properties = {
 		events: { attribute: !1 },
@@ -135,7 +135,7 @@ var f = class extends t {
       .t {
         grid-area: t;
         font-family: var(--rv-font-cond);
-        font-size: 24px;
+        font-size: 22px;
         font-weight: 600;
         line-height: 1;
         font-variant-numeric: tabular-nums;

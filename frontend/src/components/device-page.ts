@@ -299,7 +299,7 @@ export class RvDevicePage extends LitElement {
       .title h1 {
         margin: 0;
         font-family: var(--rv-font-cond);
-        font-size: 30px;
+        font-size: 28px;
         font-weight: 600;
         line-height: 1.1;
       }
@@ -349,7 +349,7 @@ export class RvDevicePage extends LitElement {
         border-radius: 0;
         background: transparent;
         color: var(--rv-muted);
-        font-size: 16px;
+        font-size: 15px;
         box-shadow: inset 0 -3px 0 transparent;
       }
       .tabs button:hover:not(:disabled) {

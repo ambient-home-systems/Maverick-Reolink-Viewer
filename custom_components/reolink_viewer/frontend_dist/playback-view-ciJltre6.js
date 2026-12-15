@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r, s as i, t as a } from "./lit-xoJTt6H1.js";
-import { F as o, L as s, Rt as c, st as l } from "./live-DR43Q0Wj.js";
-import { Y as u, a as d, et as f, i as p, o as m, tt as h } from "./home-aBN6H_in.js";
+import { F as o, R as s, ct as c, zt as l } from "./live-CGyJ2Fk7.js";
+import { Y as u, a as d, et as f, i as p, o as m, tt as h } from "./home-DuE_VtjB.js";
 import { a as g, c as _, d as v, i as y, l as b, n as x, o as S, r as C, s as w, t as T, u as E } from "./source-CT6v4wre.js";
 //#region \0rolldown/runtime.js
 var D = Object.defineProperty, O = (e, t) => {
@@ -543,8 +543,8 @@ var z = /* @__PURE__ */ O({
 	RvPlaybackView: () => H,
 	fitPicker: () => U
 }), B = {
-	playback: () => import("./playback-BI63RWfx.js").then((e) => e.t),
-	pictures: () => import("./event-pictures-pF6T81v1.js")
+	playback: () => import("./playback-CKtWy9o1.js").then((e) => e.t),
+	pictures: () => import("./event-pictures-C8uh_nck.js")
 }, V = 1e3, H = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
@@ -645,17 +645,17 @@ var z = /* @__PURE__ */ O({
 		let r = ++this._loadSeq;
 		e || (this._device = void 0, this._error = void 0);
 		try {
-			let e = await l(t, n);
+			let e = await c(t, n);
 			if (r !== this._loadSeq) return;
 			this._device = e, this._error = void 0, this._watched = E(e);
 		} catch (e) {
 			if (r !== this._loadSeq) return;
-			this._error = c(e).message;
+			this._error = l(e).message;
 		}
 	}
 	_loadShown(e) {
 		e !== "no-recordings" && (this._loadError = void 0, B[e]().catch((e) => {
-			this._loadError = c(e).message;
+			this._loadError = l(e).message;
 		}));
 	}
 	_subscribeRegistry(e) {
@@ -970,7 +970,7 @@ var z = /* @__PURE__ */ O({
       .advice {
         max-width: 64ch;
         margin: 0;
-        font-size: 16px;
+        font-size: 15px;
       }
     `
 	];

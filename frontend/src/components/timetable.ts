@@ -577,7 +577,7 @@ export class RvTimetable extends LitElement {
       }
       h2 {
         margin: 0;
-        font-size: 26px;
+        font-size: 22px;
       }
       .count {
         margin: 0;
@@ -630,7 +630,7 @@ export class RvTimetable extends LitElement {
       .chip .plat {
         min-width: 22px;
         height: 22px;
-        font-size: 14px;
+        font-size: 13px;
       }
       .chip[aria-pressed="true"] {
         background: var(--rv-text);
@@ -724,7 +724,7 @@ export class RvTimetable extends LitElement {
         gap: 4px;
         min-height: 32px;
         color: var(--rv-action);
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 500;
       }
       .why rv-unusual-reason {
@@ -739,7 +739,7 @@ export class RvTimetable extends LitElement {
         align-items: center;
         gap: 10px;
         min-width: 0;
-        font-size: 16px;
+        font-size: 15px;
       }
       .name {
         overflow: hidden;
@@ -757,14 +757,14 @@ export class RvTimetable extends LitElement {
         background: var(--rv-platform);
         color: var(--rv-on-rail);
         font-family: var(--rv-font-cond);
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 600;
         line-height: 1;
       }
       .len {
         text-align: right;
         color: var(--rv-muted);
-        font-size: 16px;
+        font-size: 15px;
       }
       .thumb {
         width: 96px;
@@ -801,12 +801,9 @@ export class RvTimetable extends LitElement {
         padding: 8px 12px;
         background: var(--rv-fault);
         color: var(--rv-on-fault);
-        font-size: 14px;
+        font-size: 15px;
       }
       @container (max-width: 640px) {
-        h2 {
-          font-size: 22px;
-        }
         /* The count under the title, so the buttons keep to one line. */
         .head {
           flex-wrap: wrap;
@@ -832,7 +829,7 @@ export class RvTimetable extends LitElement {
         }
         .t {
           grid-area: t;
-          font-size: 24px;
+          font-size: 22px;
         }
         .ev {
           grid-area: ev;
@@ -861,7 +858,7 @@ export class RvTimetable extends LitElement {
           gap: 8px;
           min-width: 0;
           color: var(--rv-muted);
-          font-size: 14px;
+          font-size: 13px;
         }
         .meta .plat {
           min-width: 20px;

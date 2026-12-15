@@ -134,22 +134,22 @@ var fe = (e, t) => e.callWS({
 }), Ee = (e, t) => e.callWS({
 	type: "reolink_viewer/live/frame",
 	...p(t)
-}), De = (e, t) => e.callWS({
+}), m = (e, t) => e.callWS({
 	type: "reolink_viewer/live/state",
 	...p(t)
-}), Oe = (e, t, n) => e.callWS({
+}), De = (e, t, n) => e.callWS({
 	type: "reolink_viewer/live/preload",
 	...p(t),
 	enabled: n
-}), ke = (e) => e.callWS({ type: "web_rtc/ice_servers" }), Ae = (e, t, n, r) => e.connection.subscribeMessage(r, {
+}), Oe = (e) => e.callWS({ type: "web_rtc/ice_servers" }), ke = (e, t, n, r) => e.connection.subscribeMessage(r, {
 	type: "reolink_viewer/live/webrtc",
 	...we(t),
 	offer: n
-}), je = (e, t, n) => e.callWS({
+}), Ae = (e, t, n) => e.callWS({
 	type: "reolink_viewer/live/candidate",
 	session_id: t,
 	candidate: n
-}), m = (e, t, n) => e.connection.subscribeMessage(t, {
+}), je = (e, t, n) => e.connection.subscribeMessage(t, {
 	type: "reolink_viewer/live/images",
 	...n ? { camera_ids: [...n] } : {}
 }), Me = (e) => e.callWS({ type: "reolink_viewer/wall/layouts" }), Ne = (e, t) => {
@@ -166,7 +166,7 @@ var fe = (e, t) => e.callWS({
 	person: e`<circle cx="12" cy="7" r="3.2" /><path d="M5.5 20.5v-1.8a6.5 6.5 0 0 1 13 0v1.8" />`,
 	visitor: e`<path d="M6.2 16.5v-5.3a5.8 5.8 0 0 1 11.6 0v5.3l1.7 1.8H4.5z" /><path d="M10 21a2.1 2.1 0 0 0 4 0" />`,
 	vehicle: e`<path d="M3.5 16.5v-3.8l2.1-5a1.6 1.6 0 0 1 1.5-1h9.8a1.6 1.6 0 0 1 1.5 1l2.1 5v3.8z" /><path d="M3.8 12.5h16.4" /><circle cx="7.6" cy="16.6" r="1.9" /><circle cx="16.4" cy="16.6" r="1.9" />`,
-	animal: e`<circle cx="6.6" cy="10" r="1.7" /><circle cx="10" cy="6.4" r="1.7" /><circle cx="14" cy="6.4" r="1.7" /><circle cx="17.4" cy="10" r="1.7" /><path d="M8.3 17.6c0-3.1 1.7-5.6 3.7-5.6s3.7 2.5 3.7 5.6c0 1.6-1.3 2.1-2.3 1.7a3.7 3.7 0 0 0-2.8 0c-1 .4-2.3-.1-2.3-1.7z" />`,
+	animal: e`<circle cx="5.2" cy="11.2" r="1" fill="currentColor" /><circle cx="9.4" cy="6.2" r="1" fill="currentColor" /><circle cx="14.6" cy="6.2" r="1" fill="currentColor" /><circle cx="18.8" cy="11.2" r="1" fill="currentColor" /><path d="M7.6 17.4c0-3 2-5.6 4.4-5.6s4.4 2.6 4.4 5.6c0 1.8-1.5 2.4-2.6 2a5 5 0 0 0-3.6 0c-1.1.4-2.6-.2-2.6-2z" />`,
 	package: e`<path d="M4 7.6 12 3.6l8 4v8.8l-8 4-8-4z" /><path d="m4 7.6 8 4 8-4M12 11.6v8.8M8 5.6l8 4" />`,
 	motion: e`<path d="M3 12.5h3.6l2.3-5.6 4.2 11 2.4-5.4H21" />`,
 	picture: e`<rect x="3.5" y="5.5" width="17" height="13" rx="1.5" /><circle cx="9" cy="10" r="1.6" /><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4" />`,
@@ -198,26 +198,26 @@ var fe = (e, t) => e.callWS({
 	mic: e`<rect x="9" y="3.5" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5" />`
 };
 function Fe(e, n) {
-	return t`<svg class="glyph" role="img" aria-label=${n} viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align: -0.125em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${h[e]}</svg>`;
+	return t`<svg class="glyph icon" role="img" aria-label=${n} viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align: -0.125em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${h[e]}</svg>`;
 }
 function g(e) {
-	return t`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${h[e]}</svg>`;
+	return t`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${h[e]}</svg>`;
 }
-var _ = /* @__PURE__ */ new Map();
-function Ie(e) {
+var Ie = /* @__PURE__ */ new Map();
+function Le(e) {
 	if (typeof Path2D > "u") return;
-	let t = _.get(e);
+	let t = Ie.get(e);
 	if (t) return t;
 	let n = new Path2D();
 	for (let [, t = "", r = ""] of h[e].strings.join("").matchAll(/<(path|circle|rect)\b([^>]*)>/g)) {
 		let e = (e) => RegExp(`\\b${e}="([^"]*)"`).exec(r)?.[1] ?? "", i = (t) => Number(e(t)) || 0;
 		t === "path" ? n.addPath(new Path2D(e("d"))) : t === "circle" ? (n.moveTo(i("cx") + i("r"), i("cy")), n.arc(i("cx"), i("cy"), i("r"), 0, 2 * Math.PI)) : n.rect(i("x"), i("y"), i("width"), i("height"));
 	}
-	return _.set(e, n), n;
+	return Ie.set(e, n), n;
 }
 //#endregion
 //#region src/live/check-util.ts
-var Le = "Live check · ", v = [
+var Re = "Live check · ", ze = [
 	"avc1.640029",
 	"avc1.64002A",
 	"avc1.640033",
@@ -227,25 +227,25 @@ var Le = "Live check · ", v = [
 	"flac",
 	"opus"
 ];
-function y(e, t = !1) {
-	return v.filter((n) => (!t || /^(avc1|hvc1)\./.test(n)) && e(`video/mp4; codecs="${n}"`)).join(",");
+function Be(e, t = !1) {
+	return ze.filter((n) => (!t || /^(avc1|hvc1)\./.test(n)) && e(`video/mp4; codecs="${n}"`)).join(",");
 }
-function Re(e) {
+function Ve(e) {
 	return [/live check (v[\w.-]+)/.exec(e)?.[1], /^Browser: (.+?)(?: · |$)/m.exec(e)?.[1]].filter((e) => e !== void 0).join(" · ");
 }
-function ze(e) {
+function He(e) {
 	let t = 0, n = 0, r = !1;
 	for (let i of e) for (let e of Array.isArray(i.urls) ? i.urls : [i.urls]) /^turns?:/i.test(e) ? n += 1 : /^stun:/i.test(e) && (t += 1), /nabucasa|nabu\.casa/i.test(e) && (r = !0);
 	return [`${t} STUN`, `${n} TURN${r && n ? " (Nabu Casa)" : ""}`].join(", ");
 }
-function b(e) {
+function _(e) {
 	return e.map((e) => ({
 		urls: e.urls,
 		...e.username ? { username: e.username } : {},
 		...e.credential ? { credential: e.credential } : {}
 	}));
 }
-function Be(e) {
+function Ue(e) {
 	let t = /* @__PURE__ */ new Map();
 	e.forEach((e) => {
 		t.set(String(e.id), e);
@@ -267,26 +267,26 @@ function Be(e) {
 	}
 	return r;
 }
-function x(e) {
+function v(e) {
 	return e === void 0 ? "–" : `${(e / 1e3).toFixed(2)} s`;
 }
-function Ve(e) {
+function We(e) {
 	if (!e.length) return;
 	let t = [...e].sort((e, t) => e - t), n = Math.floor(t.length / 2);
 	return t.length % 2 ? t[n] : ((t[n - 1] ?? 0) + (t[n] ?? 0)) / 2;
 }
-function He(e) {
+function Ge(e) {
 	if (!e) return "";
 	let t = [
-		e.key_interval_ms === null ? void 0 : `key frames every ${x(e.key_interval_ms)}`,
+		e.key_interval_ms === null ? void 0 : `key frames every ${v(e.key_interval_ms)}`,
 		e.parameter_sets === null ? void 0 : `parameter sets: ${e.parameter_sets}`,
 		e.frame_order ? `frame order: ${e.frame_order}` : void 0,
 		e.ends ? `feed ended ${String(e.ends)}× (${e.last_end ?? "?"})` : void 0,
-		`feed opened ${x(e.age_ms)} before`
+		`feed opened ${v(e.age_ms)} before`
 	].filter(Boolean);
 	return t.length ? `; ${t.join("; ")}` : "";
 }
-function Ue(e, t) {
+function Ke(e, t) {
 	if (!t) return e;
 	let n = [
 		t.codec,
@@ -296,13 +296,13 @@ function Ue(e, t) {
 	].filter(Boolean);
 	return n.length ? `${e} (${n.join(", ")})` : e;
 }
-function S(e, t) {
+function qe(e, t) {
 	let n = new URL(e, t);
 	return n.protocol = n.protocol === "https:" ? "wss:" : "ws:", n.toString();
 }
 //#endregion
 //#region src/live/data.ts
-var We = class {
+var Je = class {
 	_host;
 	cameraIds;
 	cameras;
@@ -336,12 +336,12 @@ var We = class {
 		this._hass && this._connected && !this._started && (this._started = !0, this._load(this._hass, this._run));
 	}
 	async _load(e, t) {
-		let n = m(e, (e) => {
+		let n = je(e, (e) => {
 			t === this._run && (this.images = {
 				...this.images,
 				...e.images
 			}, this._host.requestUpdate());
-		}, this.cameraIds), r = ke(e).then(b, () => []);
+		}, this.cameraIds), r = Oe(e).then(_, () => []);
 		try {
 			let [i, { cameras: a }, o] = await Promise.all([
 				n,
@@ -360,25 +360,25 @@ var We = class {
 		this._host.requestUpdate();
 	}
 };
-function Ge(e, t) {
+function Ye(e, t) {
 	let n = t.keep_warm_entity;
-	return n && e?.states[n]?.state === "on" ? !0 : w(t)?.streams.sub?.warm === !0;
+	return n && e?.states[n]?.state === "on" ? !0 : Ze(t)?.streams.sub?.warm === !0;
 }
-function C(e, t) {
+function Xe(e, t) {
 	let n = t?.status_entity, r = n ? e?.states[n] : void 0;
 	if (r?.state !== "unavailable") return;
 	let i = Date.parse(r.last_changed);
 	return Number.isNaN(i) ? Date.now() : i;
 }
-function w(e) {
+function Ze(e) {
 	return e.connections.find((e) => e.via === "nvr") ?? e.connections[0];
 }
-function Ke(e, t) {
+function Qe(e, t) {
 	return e.find((e) => e.id === t || e.connections.some((e) => e.connection_id === t));
 }
 //#endregion
 //#region src/styles.ts
-var T = (e, t, n) => a(`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${t}" stroke-width="${String(n)}" stroke-linecap="round" stroke-linejoin="round"><path d="${e}"/></svg>`)}")`), E = (e) => T("m5.5 9.5 6.5 6.5 6.5-6.5", e, 1.8), D = (e) => T("m5 12.5 4.5 4.5L19 7.5", e, 2.8), O = r`
+var $e = (e, t, n) => a(`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${t}" stroke-width="${String(n)}" stroke-linecap="round" stroke-linejoin="round"><path d="${e}"/></svg>`)}")`), y = (e) => $e("m5.5 9.5 6.5 6.5 6.5-6.5", e, 2.25), b = (e) => $e("m5 12.5 4.5 4.5L19 7.5", e, 2.8), et = r`
   :host {
     --rv-rail: #1b2a6e;
     --rv-on-rail: #f4f4f1;
@@ -420,14 +420,19 @@ var T = (e, t, n) => a(`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns
     /* A checkbox or radio that is off, and the marks drawn on controls. */
     --rv-box: transparent;
     --rv-box-rule: #111418;
-    --rv-tick: ${D("#ffffff")};
-    --rv-arrow: ${E("#111418")};
-    --rv-on-board-tick: ${D("#111418")};
-    --rv-on-board-arrow: ${E("#f4f4f1")};
+    --rv-tick: ${b("#ffffff")};
+    --rv-arrow: ${y("#111418")};
+    --rv-on-board-tick: ${b("#111418")};
+    --rv-on-board-arrow: ${y("#f4f4f1")};
     /* Until Barlow has come: local faces sized to its width and line (fonts.ts). */
     --rv-font: Barlow, "Barlow Fallback", "Barlow Fallback Roboto", system-ui, sans-serif;
     --rv-font-cond: "Barlow Semi Condensed", "Barlow Semi Condensed Fallback", "Barlow Semi Condensed Fallback Roboto", Barlow, system-ui, sans-serif;
     --rv-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    /* The type scale is 13, 15, 17, 22, 28 and 32 px (DESIGN.md, held by
+       type-scale.test.ts): words with no size of their own are 15, whatever
+       Home Assistant's page is set in. */
+    font-size: 15px;
+    line-height: normal;
     color-scheme: light;
   }
   :host([dark]) {
@@ -446,13 +451,13 @@ var T = (e, t, n) => a(`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns
     --rv-board: #05070b;
     --rv-box: #18224a;
     --rv-box-rule: #9aa3c0;
-    --rv-tick: ${D("#0e1530")};
-    --rv-arrow: ${E("#eef0f6")};
+    --rv-tick: ${b("#0e1530")};
+    --rv-arrow: ${y("#eef0f6")};
     --rv-board-edge: rgba(244, 244, 241, 0.16);
     color-scheme: dark;
   }
-`, qe = r`
-  ${O}
+`, tt = r`
+  ${et}
   :host {
     --primary-color: var(--rv-action);
     --accent-color: var(--rv-action);
@@ -472,7 +477,15 @@ var T = (e, t, n) => a(`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns
     --switch-checked-track-color: var(--rv-action);
     --switch-checked-button-color: var(--rv-action);
   }
-`, k = r`
+`, nt = r`
+  svg.icon {
+    stroke-width: 1.5px;
+  }
+  svg.icon > * {
+    vector-effect: non-scaling-stroke;
+  }
+`, x = r`
+  ${nt}
   :host {
     color: var(--rv-text);
     font-family: var(--rv-font);
@@ -508,11 +521,18 @@ var T = (e, t, n) => a(`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns
   p {
     max-width: 72ch;
   }
+  /* Running text: open leading. Labels, rows and buttons keep the face's own. */
+  p,
+  .muted.small,
+  .banner,
+  dl.facts dd {
+    line-height: 1.45;
+  }
   .muted {
     color: var(--rv-muted);
   }
   .small {
-    font-size: 14px;
+    font-size: 13px;
   }
   .badge {
     display: inline-block;
@@ -660,6 +680,14 @@ var T = (e, t, n) => a(`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns
   select:disabled {
     opacity: 0.45;
   }
+  /* A phone zooms the page into a field whose type is under 16 px. */
+  @media (pointer: coarse) {
+    input,
+    select,
+    textarea {
+      font-size: 17px;
+    }
+  }
   /* The system's own colours (Windows' contrast themes) need its own controls. */
   @media (forced-colors: active) {
     select,
@@ -798,7 +826,7 @@ var T = (e, t, n) => a(`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns
     min-height: 32px;
     padding: 4px 0;
     box-sizing: border-box;
-    line-height: 1.35;
+    line-height: 1.45;
   }
   label.option input {
     flex: none;
@@ -830,7 +858,7 @@ var T = (e, t, n) => a(`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns
     overflow: auto;
     background: var(--rv-ground-2);
     border-top: 2px solid var(--rv-rule-strong);
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 1.55;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -862,7 +890,7 @@ var T = (e, t, n) => a(`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns
     scrollbar-width: thin;
     scrollbar-color: var(--rv-rule) transparent;
   }
-`, Je = r`
+`, rt = r`
   .state {
     display: flex;
     align-items: center;
@@ -913,7 +941,7 @@ var T = (e, t, n) => a(`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns
     width: 22px;
     height: 22px;
   }
-`, Ye = r`
+`, it = r`
   .board-num {
     min-width: 26px;
     height: 26px;
@@ -924,51 +952,51 @@ var T = (e, t, n) => a(`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns
     background: var(--rv-on-board);
     color: var(--rv-board);
     font-family: var(--rv-font-cond);
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
     line-height: 1;
   }
-`, Xe = {
+`, at = {
 	text: "Too many cameras are streaming from this recorder at once.",
 	advice: "Close live view on another screen, or keep fewer cameras warm."
-}, Ze = {
+}, ot = {
 	text: "Live view's video service is not running.",
 	advice: "Restart Home Assistant. If it stays, run the live check."
-}, Qe = {
+}, st = {
 	text: "This browser cannot play this camera's video.",
 	advice: "Try Chrome or Safari, or set the camera's video to H.264 in the Reolink app."
-}, $e = {
+}, ct = {
 	text: "The camera refused Home Assistant's login.",
 	advice: "Check its password in the Reolink integration."
-}, et = {
+}, lt = {
 	text: "It could not be woken.",
 	advice: "It may be out of Wi-Fi range or low on battery. Try again in a moment."
-}, tt = {
+}, ut = {
 	text: "The camera did not answer.",
 	advice: "Check that it is powered and connected. It tries again by itself."
-}, nt = {
+}, dt = {
 	text: "No connection for live video could be made from here.",
 	advice: "It tries again by itself. If it stays, run the live check on this device."
-}, rt = {
+}, ft = {
 	text: "The camera sent no picture in time.",
 	advice: "It may be busy, or far from its Wi-Fi. It tries again by itself."
-}, it = {
+}, pt = {
 	text: "The camera's video stopped.",
 	advice: "It starts again by itself."
-}, at = /did not give its stream address|i\/o timeout|timed? ?out|connection refused|no route to host|unreachable|dial tcp|\bEOF\b/i;
-function ot(e, t = !1) {
-	return /every stream slot|slots? .*in use/i.test(e) ? Xe : /go2rtc (is not running|is not installed|did not start)|did not start within|exited with code/i.test(e) ? Ze : /refused (video|audio)|MSE refused|codec|no MediaSource|append failed|not supported/i.test(e) ? Qe : /\b401\b|unauthori[sz]ed|wrong (user|password)|password/i.test(e) ? $e : t && (at.test(e) || /no frame|closed the stream/i.test(e)) ? et : at.test(e) ? tt : /ICE failed|no path/i.test(e) ? nt : /no frame within|no new frame/i.test(e) ? rt : /closed the stream|stream ended/i.test(e) ? it : {
+}, mt = /did not give its stream address|i\/o timeout|timed? ?out|connection refused|no route to host|unreachable|dial tcp|\bEOF\b/i;
+function ht(e, t = !1) {
+	return /every stream slot|slots? .*in use/i.test(e) ? at : /go2rtc (is not running|is not installed|did not start)|did not start within|exited with code/i.test(e) ? ot : /refused (video|audio)|MSE refused|codec|no MediaSource|append failed|not supported/i.test(e) ? st : /\b401\b|unauthori[sz]ed|wrong (user|password)|password/i.test(e) ? ct : t && (mt.test(e) || /no frame|closed the stream/i.test(e)) ? lt : mt.test(e) ? ut : /ICE failed|no path/i.test(e) ? dt : /no frame within|no new frame/i.test(e) ? ft : /closed the stream|stream ended/i.test(e) ? pt : {
 		text: "Live video stopped.",
 		advice: "It tries again by itself. The tile's debug info has the details."
 	};
 }
 //#endregion
 //#region src/playback/codec.ts
-function st() {
+function gt() {
 	let e = navigator.mediaCapabilities, t = e?.decodingInfo;
 	return t ? t.bind(e) : void 0;
 }
-async function ct(e, t = st()) {
+async function _t(e, t = gt()) {
 	if (!e) return {
 		main: !0,
 		reason: "not tried yet: falls back to SD if this browser cannot play it"
@@ -1010,13 +1038,13 @@ async function ct(e, t = st()) {
 		};
 	}
 }
-function lt(e = navigator.userAgent) {
+function vt(e = navigator.userAgent) {
 	return !(/AppleWebKit/.test(e) && !/Chrome|Chromium|CriOS|Edg|Android|FxiOS/.test(e));
 }
 //#endregion
 //#region src/live/hd.ts
-var ut = 4096, dt = v.find((e) => e.startsWith("hvc1.")) ?? "hvc1.1.6.L153.B0";
-async function ft(e, t = st()) {
+var yt = 4096, bt = ze.find((e) => e.startsWith("hvc1.")) ?? "hvc1.1.6.L153.B0";
+async function xt(e, t = gt()) {
 	let n = (t) => e.streams.ext ? {
 		stream: "ext",
 		reason: `ext: ${t}`
@@ -1026,7 +1054,7 @@ async function ft(e, t = st()) {
 	}, r = e.streams.main;
 	if (!r) return n("no main stream");
 	let i = r.encoding, a = i?.width ?? void 0, o = i?.height ?? void 0, s = a && o ? `${a}×${o}` : void 0;
-	if (a && a > 4096) return n(`the main stream's ${s ?? `${a} pixels`} is wider than ${ut} pixels`);
+	if (a && a > 4096) return n(`the main stream's ${s ?? `${a} pixels`} is wider than ${yt} pixels`);
 	let c = i?.codec?.toLowerCase();
 	if (c === "h264") return {
 		stream: "main",
@@ -1039,7 +1067,7 @@ async function ft(e, t = st()) {
 		let e = await t({
 			type: "media-source",
 			video: {
-				contentType: `video/mp4; codecs="${dt}"`,
+				contentType: `video/mp4; codecs="${bt}"`,
 				width: a,
 				height: o,
 				bitrate: (i?.bit_rate ?? 8e3) * 1e3,
@@ -1056,16 +1084,16 @@ async function ft(e, t = st()) {
 }
 //#endregion
 //#region src/playback/mse-feeder.ts
-var A = class extends Error {}, j = 4e3, pt = 2e4, mt = 12e4, ht = 16777216, gt = 50331648, _t = 1e3, vt = 500, yt = .1;
-function M() {
+var S = class extends Error {}, C = 4e3, St = 2e4, Ct = 12e4, wt = 16777216, Tt = 50331648, Et = 1e3, Dt = 500, Ot = .1;
+function w() {
 	let e = window;
 	if (typeof e.ManagedMediaSource == "function") return "ManagedMediaSource";
 	if (typeof e.MediaSource == "function") return "MediaSource";
 }
-function bt(e) {
+function kt(e) {
 	return window[e];
 }
-function N(e) {
+function T(e) {
 	let t = [];
 	for (let n = 0; n < e.length; n += 1) {
 		let r = {
@@ -1076,17 +1104,17 @@ function N(e) {
 	}
 	return t;
 }
-function xt(e, t) {
+function At(e, t) {
 	let n = Math.min(30 * Math.max(1, e), 240);
-	return t > 0 ? Math.max(4, Math.min(n, gt / t)) : n;
+	return t > 0 ? Math.max(4, Math.min(n, Tt / t)) : n;
 }
-function St(e) {
+function jt(e) {
 	return e.aborted;
 }
-function Ct(e) {
+function Mt(e) {
 	return e instanceof DOMException && e.name === "QuotaExceededError";
 }
-var wt = class {
+var Nt = class {
 	_video;
 	_src;
 	_onError;
@@ -1141,10 +1169,10 @@ var wt = class {
 		};
 	}
 	async start(e) {
-		let t = M();
-		if (!t) throw new A("this browser has no MediaSource");
+		let t = w();
+		if (!t) throw new S("this browser has no MediaSource");
 		this.stats.api = t;
-		let n = bt(t), r = this._get(`init?at=${Math.round(e)}`), i = new AbortController(), a = this._ask({ at: e }, j, i);
+		let n = kt(t), r = this._get(`init?at=${Math.round(e)}`), i = new AbortController(), a = this._ask({ at: e }, C, i);
 		r.catch(() => void 0), a.catch(() => void 0);
 		let o = !1;
 		try {
@@ -1157,7 +1185,7 @@ var wt = class {
 			});
 			if (this._video.src = this._url, await s, this._gone()) return;
 			let c = await r, l = c.headers.get("X-RV-Mime") ?? "";
-			if (this.stats.mime = l, this.stats.source = c.headers.get("X-RV-Source") ?? "file", !l || !n.isTypeSupported(l)) throw new A(`MSE cannot play ${l || "this recording"}`);
+			if (this.stats.mime = l, this.stats.source = c.headers.get("X-RV-Source") ?? "file", !l || !n.isTypeSupported(l)) throw new S(`MSE cannot play ${l || "this recording"}`);
 			let u = new Uint8Array(await c.arrayBuffer());
 			if (this._gone()) return;
 			this._buffer = t.addSourceBuffer(l), this._src.durationMs > 0 && (t.duration = this._src.durationMs / 1e3);
@@ -1167,14 +1195,14 @@ var wt = class {
 				"ratechange",
 				"progress"
 			]) this._listen(this._video, e, this._pump);
-			this._listen(this._video, "waiting", this._jumpGap), this._listen(t, "startstreaming", this._pump), this._listen(this._buffer, "updateend", this._pump), this._listen(this._buffer, "bufferedchange", this._pump), await this._append(u), o = !0, await this._fetch({ at: e }, j, !0, {
+			this._listen(this._video, "waiting", this._jumpGap), this._listen(t, "startstreaming", this._pump), this._listen(this._buffer, "updateend", this._pump), this._listen(this._buffer, "bufferedchange", this._pump), await this._append(u), o = !0, await this._fetch({ at: e }, C, !0, {
 				asked: a,
 				controller: i
 			});
 		} finally {
 			o || i.abort();
 		}
-		e > 0 && this._video.currentTime === 0 && (this._video.currentTime = e / 1e3), this._ready = !0, this._pump(), this._closed || (this._stallTimer = setInterval(this._watchStall, vt));
+		e > 0 && this._video.currentTime === 0 && (this._video.currentTime = e / 1e3), this._ready = !0, this._pump(), this._closed || (this._stallTimer = setInterval(this._watchStall, Dt));
 	}
 	destroy() {
 		this._closed = !0, clearInterval(this._stallTimer), this._pending?.controller.abort(), this._pending = void 0;
@@ -1198,7 +1226,7 @@ var wt = class {
 		let n = await this._src.fetch(`${this._src.base}/${e}`, t ? { signal: t } : {});
 		if (!n.ok) {
 			let e = await n.text().catch(() => "");
-			throw e.startsWith("not playable as fragments") ? new A(e) : Error(`HTTP ${n.status}${e ? `: ${e}` : ""}`);
+			throw e.startsWith("not playable as fragments") ? new S(e) : Error(`HTTP ${n.status}${e ? `: ${e}` : ""}`);
 		}
 		return n;
 	}
@@ -1215,7 +1243,7 @@ var wt = class {
 		if (e.updating) return;
 		if (!n) {
 			let e = this._next, n = this._runStartS;
-			e && n !== void 0 && t >= e.atS - .5 && t < e.atS + .5 ? this._fetch({ first: e.index }, j, !1) : this._fetch({ at: t * 1e3 }, j, !1);
+			e && n !== void 0 && t >= e.atS - .5 && t < e.atS + .5 ? this._fetch({ first: e.index }, C, !1) : this._fetch({ at: t * 1e3 }, C, !1);
 			return;
 		}
 		if (this._trim(t, n)) return;
@@ -1223,12 +1251,12 @@ var wt = class {
 			this._endOfStream();
 			return;
 		}
-		if (this._source?.streaming === !1 || n.end - t >= xt(this._video.playbackRate, this._bytesPerSecond)) return;
-		let i = this._next, a = i && Math.abs(i.atS - n.end) < .5 ? { first: i.index } : { at: n.end * 1e3 }, o = Math.min(pt * Math.max(1, this._video.playbackRate), mt);
+		if (this._source?.streaming === !1 || n.end - t >= At(this._video.playbackRate, this._bytesPerSecond)) return;
+		let i = this._next, a = i && Math.abs(i.atS - n.end) < .5 ? { first: i.index } : { at: n.end * 1e3 }, o = Math.min(St * Math.max(1, this._video.playbackRate), Ct);
 		this._fetch(a, o, !1);
 	};
 	async _ask(e, t, n) {
-		let r = performance.now(), i = e.first === void 0 ? `at=${Math.round(e.at ?? 0)}` : `first=${e.first}`, a = this._buffer ? `&have=${encodeURIComponent(this.stats.source)}` : "", o = await this._get(`frags?${i}&ms=${Math.round(t)}&bytes=${ht}${a}`, n.signal);
+		let r = performance.now(), i = e.first === void 0 ? `at=${Math.round(e.at ?? 0)}` : `first=${e.first}`, a = this._buffer ? `&have=${encodeURIComponent(this.stats.source)}` : "", o = await this._get(`frags?${i}&ms=${Math.round(t)}&bytes=${wt}${a}`, n.signal);
 		return {
 			response: o,
 			data: new Uint8Array(await o.arrayBuffer()),
@@ -1256,7 +1284,7 @@ var wt = class {
 					mime: n.headers.get("X-RV-Mime") ?? "",
 					data: a.subarray(0, r)
 				} : void 0, f = o ? a.subarray(r) : a;
-				if (t !== this.stats.source && (await this._switch(t, i.signal, o), this._gone() || St(i.signal))) return;
+				if (t !== this.stats.source && (await this._switch(t, i.signal, o), this._gone() || jt(i.signal))) return;
 				await this._append(f), e.at !== void 0 && this._onTarget(e.at / 1e3), this.stats.firstSource ??= t, e.at !== void 0 && (this.stats.atSource = t), (e.first === void 0 || this._runStartS === void 0) && (this._runStartS = u / 1e3), this._next = {
 					index: c + l,
 					atS: d / 1e3
@@ -1267,7 +1295,7 @@ var wt = class {
 				this._endS = l > 0 ? d / 1e3 : t ?? this._video.duration, this._endOfStream();
 			}
 			if (l === 0) {
-				this._settle(i), setTimeout(this._pump, _t);
+				this._settle(i), setTimeout(this._pump, Et);
 				return;
 			}
 		} catch (e) {
@@ -1290,7 +1318,7 @@ var wt = class {
 			};
 		}
 		let { mime: i, data: a } = r;
-		if (this._gone() || St(t)) return;
+		if (this._gone() || jt(t)) return;
 		let o = this._buffer;
 		i && i !== this.stats.mime && o && typeof o.changeType == "function" && (o.changeType(i), this.stats.mime = i), await this._append(a), this.stats.source = e, this.stats.switches += 1;
 	}
@@ -1301,7 +1329,7 @@ var wt = class {
 			try {
 				t.appendBuffer(e);
 			} catch (n) {
-				if (!Ct(n)) throw n;
+				if (!Mt(n)) throw n;
 				await this._removeAllBut(t, 2), t.appendBuffer(e);
 			}
 			await this._idle(t);
@@ -1312,14 +1340,14 @@ var wt = class {
 			let r = () => {
 				e.removeEventListener("error", i), t();
 			}, i = () => {
-				e.removeEventListener("updateend", r), n(new A("append error"));
+				e.removeEventListener("updateend", r), n(new S("append error"));
 			};
 			e.addEventListener("updateend", r, { once: !0 }), e.addEventListener("error", i, { once: !0 });
 		}) : Promise.resolve();
 	}
 	async _removeAllBut(e, t) {
 		let n = this._video.currentTime;
-		for (let r of N(e.buffered)) {
+		for (let r of T(e.buffered)) {
 			let i = Math.max(r.start, n - t), a = Math.min(r.end, n + t);
 			a <= i ? (this._remove(e, r.start, r.end), await this._idle(e)) : (i > r.start && (this._remove(e, r.start, i), await this._idle(e)), r.end > a && (this._remove(e, a, r.end), await this._idle(e)));
 		}
@@ -1328,7 +1356,7 @@ var wt = class {
 	_trim(e, t) {
 		let n = this._buffer;
 		if (!n) return !1;
-		for (let r of N(n.buffered)) if (r.start !== t.start && (r.end < e - 30 || r.start > e + 240)) return this._remove(n, r.start, r.end), this.stats.trims += 1, !0;
+		for (let r of T(n.buffered)) if (r.start !== t.start && (r.end < e - 30 || r.start > e + 240)) return this._remove(n, r.start, r.end), this.stats.trims += 1, !0;
 		return e - t.start > 40 && (this._remove(n, t.start, e - 30), this.stats.trims += 1, !0);
 	}
 	_remove(e, t, n) {
@@ -1349,11 +1377,11 @@ var wt = class {
 	}
 	_rangeAt(e) {
 		let t = this._buffer;
-		if (t) return N(t.buffered).find((t) => e >= t.start - .05 && e < t.end);
+		if (t) return T(t.buffered).find((t) => e >= t.start - .05 && e < t.end);
 	}
 	_onTarget(e) {
 		let t = this._buffer;
-		if (!t || N(t.buffered).some((t) => e >= t.start - .5 && e < t.end)) this._offTarget = 0;
+		if (!t || T(t.buffered).some((t) => e >= t.start - .5 && e < t.end)) this._offTarget = 0;
 		else if (this._offTarget += 1, this._offTarget >= 3) throw Error(`the recording's fragments do not hold the time asked (${e.toFixed(1)} s), 3 windows in a row`);
 	}
 	_watchStall = () => {
@@ -1382,7 +1410,7 @@ var wt = class {
 			this._leftAt = t, this._nudgedTo = void 0;
 			return;
 		}
-		let a = Math.min(t + yt * this._nudgesHere, n.end - .05);
+		let a = Math.min(t + Ot * this._nudgesHere, n.end - .05);
 		this._nudgedTo = a, this.stats.nudges += 1, e.currentTime = a, e.dispatchEvent(new CustomEvent("rv-nudge", { detail: {
 			from: t,
 			to: a
@@ -1400,8 +1428,8 @@ var wt = class {
 			}
 		}
 	};
-}, Tt = 10, Et = 2, Dt = .5, Ot = 1e4;
-function kt(e) {
+}, Pt = 10, Ft = 2, It = .5, Lt = 1e4;
+function Rt(e) {
 	return new Promise((t) => {
 		let n = !1, r = () => {
 			n || (n = !0, t(performance.now()));
@@ -1411,7 +1439,7 @@ function kt(e) {
 		}) : e.addEventListener("playing", r, { once: !0 });
 	});
 }
-var At = class {
+var E = class {
 	video;
 	done;
 	onEnd;
@@ -1429,7 +1457,7 @@ var At = class {
 			this._resolve = e;
 		}), this._timer = setTimeout(() => {
 			this.fail(`no frame within ${Math.round(t / 1e3)} s`);
-		}, t), e.muted = !0, e.playsInline = !0, e.autoplay = !0, kt(e).then(async (t) => {
+		}, t), e.muted = !0, e.playsInline = !0, e.autoplay = !0, Rt(e).then(async (t) => {
 			if (this.closed) return;
 			clearTimeout(this._timer), this._playing = !0, this._watchFrames();
 			let n = await this.describe().catch(() => ({}));
@@ -1480,7 +1508,7 @@ var At = class {
 			e.requestVideoFrameCallback(n);
 		} else e.addEventListener("timeupdate", t);
 		this._stallTimer = setInterval(() => {
-			performance.now() - this._lastFrame > 1e4 && this.fail(`no new frame for ${Math.round(Ot / 1e3)} s`);
+			performance.now() - this._lastFrame > 1e4 && this.fail(`no new frame for ${Math.round(Lt / 1e3)} s`);
 		}, 1e3);
 	}
 	close() {
@@ -1488,7 +1516,7 @@ var At = class {
 		let e = this.video;
 		e.pause(), e.srcObject = null, e.removeAttribute("src"), e.load();
 	}
-}, jt = class extends At {
+}, D = class extends E {
 	pc;
 	async connect(e) {
 		let t = new RTCPeerConnection({ iceServers: e });
@@ -1504,12 +1532,12 @@ var At = class {
 		return await t.setLocalDescription(n), this.step("offer"), n;
 	}
 	async describe() {
-		return this.pc ? { pair: Be(await this.pc.getStats()) } : {};
+		return this.pc ? { pair: Ue(await this.pc.getStats()) } : {};
 	}
 	close() {
 		super.close(), this.pc?.close();
 	}
-}, Mt = class extends jt {
+}, O = class extends D {
 	_hass;
 	_unsubscribe;
 	_session;
@@ -1523,7 +1551,7 @@ var At = class {
 			this.pc?.addEventListener("icecandidate", (e) => {
 				let t = e.candidate?.candidate;
 				t && (this._session ? this._send(t) : this._early.push(t));
-			}), this._unsubscribe = await Ae(this._hass, e, n.sdp ?? "", (e) => {
+			}), this._unsubscribe = await ke(this._hass, e, n.sdp ?? "", (e) => {
 				this._signal(e);
 			}), this.closed && this._unsubscribe();
 		} catch (e) {
@@ -1531,7 +1559,7 @@ var At = class {
 		}
 	}
 	async _send(e) {
-		this._session && !this.closed && await je(this._hass, this._session, e).catch(() => void 0);
+		this._session && !this.closed && await Ae(this._hass, this._session, e).catch(() => void 0);
 	}
 	async _signal(e) {
 		let t = this.pc;
@@ -1567,7 +1595,7 @@ var At = class {
 	close() {
 		super.close(), this._unsubscribe?.().catch(() => void 0);
 	}
-}, Nt = class extends jt {
+}, zt = class extends D {
 	_hass;
 	_entityId;
 	_unsubscribe;
@@ -1635,7 +1663,7 @@ var At = class {
 	close() {
 		super.close(), this._unsubscribe?.().catch(() => void 0);
 	}
-}, Pt = class extends At {
+}, k = class extends E {
 	_hass;
 	_base;
 	_videoOnly;
@@ -1650,7 +1678,7 @@ var At = class {
 		super(t, r), this._hass = e, this._base = i, this._videoOnly = a, this._start(n);
 	}
 	async _start(e) {
-		let t = M();
+		let t = w();
 		if (!t) {
 			this.fail("this browser has no MediaSource");
 			return;
@@ -1660,10 +1688,10 @@ var At = class {
 		try {
 			let { path: t } = await Te(this._hass, e);
 			if (this.step("url"), this.closed) return;
-			let r = new WebSocket(S(t, this._base));
+			let r = new WebSocket(qe(t, this._base));
 			r.binaryType = "arraybuffer", this._ws = r, r.addEventListener("open", () => {
 				this.step("open");
-				let e = y((e) => n.isTypeSupported(e), this._videoOnly);
+				let e = Be((e) => n.isTypeSupported(e), this._videoOnly);
 				r.send(JSON.stringify({
 					type: "mse",
 					value: e
@@ -1720,8 +1748,8 @@ var At = class {
 		let n = e.buffered;
 		if (n.length) {
 			let r = n.start(0), i = n.end(n.length - 1);
-			if (!this._started && i > r ? (this._started = !0, this.step("appended"), t.currentTime = Math.max(r, i - Dt), this.play()) : i - t.currentTime > Et && (t.currentTime = i - .3), t.currentTime - r > 20 && !e.updating) {
-				e.remove(r, t.currentTime - Tt);
+			if (!this._started && i > r ? (this._started = !0, this.step("appended"), t.currentTime = Math.max(r, i - It), this.play()) : i - t.currentTime > Ft && (t.currentTime = i - .3), t.currentTime - r > 20 && !e.updating) {
+				e.remove(r, t.currentTime - Pt);
 				return;
 			}
 		}
@@ -1736,21 +1764,21 @@ var At = class {
 	close() {
 		this._ws?.close(), super.close(), this._url && URL.revokeObjectURL(this._url);
 	}
-}, Ft = {
+}, Bt = {
 	WebRTC: 15e3,
 	MSE: 12e3
-}, P = [
+}, A = [
 	1,
 	2,
 	5,
 	10,
 	30
-], It = 12e5, Lt = 36e5, F = new class {
+], j = 12e5, M = 36e5, N = new class {
 	_cuts = [];
 	until = 0;
 	note(e = Date.now()) {
 		let t = this._cuts.at(-1);
-		return t !== void 0 && e - t < 1e4 || (this._cuts = [...this._cuts.filter((t) => e - t < It), e], this._cuts.length < 2 || this.preferWebRtc(e)) ? !1 : (this.until = e + Lt, this._cuts = [], !0);
+		return t !== void 0 && e - t < 1e4 || (this._cuts = [...this._cuts.filter((t) => e - t < j), e], this._cuts.length < 2 || this.preferWebRtc(e)) ? !1 : (this.until = e + M, this._cuts = [], !0);
 	}
 	preferWebRtc(e = Date.now()) {
 		return e < this.until;
@@ -1758,7 +1786,7 @@ var At = class {
 	giveUp() {
 		this.until = 0;
 	}
-}(), Rt = 6048e5, zt = "reolink-viewer.webrtc-blocked", I = new class {
+}(), P = 6048e5, F = "reolink-viewer.webrtc-blocked", I = new class {
 	_host;
 	_storage;
 	_until = 0;
@@ -1773,7 +1801,7 @@ var At = class {
 		return e < this.until;
 	}
 	note(e = Date.now()) {
-		return !this.preferMse(e) && (this._keep(e + Rt), !0);
+		return !this.preferMse(e) && (this._keep(e + P), !0);
 	}
 	works() {
 		this.until && this._keep(0);
@@ -1782,18 +1810,18 @@ var At = class {
 		this._until = e;
 		try {
 			let t = Object.fromEntries(Object.entries(this._read()).filter(([e]) => e !== this._host));
-			e && (t[this._host] = e), this._storage()?.setItem(zt, JSON.stringify(t));
+			e && (t[this._host] = e), this._storage()?.setItem(F, JSON.stringify(t));
 		} catch {}
 	}
 	_read() {
 		try {
-			let e = JSON.parse(this._storage()?.getItem(zt) ?? "{}");
+			let e = JSON.parse(this._storage()?.getItem(F) ?? "{}");
 			return e && typeof e == "object" ? e : {};
 		} catch {
 			return {};
 		}
 	}
-}(), Bt = (e, t, n, r, i, a) => e === "MSE" ? new Pt(t, n, r, a) : new Mt(t, n, r, i, a), Vt = class {
+}(), Vt = (e, t, n, r, i, a) => e === "MSE" ? new k(t, n, r, a) : new O(t, n, r, i, a), Ht = class {
 	_hass;
 	_video;
 	ref;
@@ -1810,7 +1838,7 @@ var At = class {
 	_switchNoted = !1;
 	_blockedNoted = !1;
 	_run = 0;
-	constructor(e, t, n, r, i = () => void 0, a = Bt, o = F, s = I) {
+	constructor(e, t, n, r, i = () => void 0, a = Vt, o = N, s = I) {
 		this._hass = e, this._video = t, this.ref = n, this.options = r, this._onState = i, this._factory = a, this._cuts = o, this._webRtc = s;
 	}
 	get running() {
@@ -1837,7 +1865,7 @@ var At = class {
 				transport: t,
 				...c ? { after: c } : {}
 			});
-			let n = this._factory(t, this._hass, this._video, this.ref, this.options.iceServers, Ft[t]);
+			let n = this._factory(t, this._hass, this._video, this.ref, this.options.iceServers, Bt[t]);
 			this._session = n;
 			let i = Date.now();
 			n.onEnd = (r, a) => {
@@ -1847,7 +1875,7 @@ var At = class {
 			if (e !== this._run || this._session !== n) return;
 			if (a.ok) {
 				let e = a.firstFrameMs;
-				this._note(`${t}: playing${e === void 0 ? "" : `, first frame in ${(e / 1e3).toFixed(2)} s`}`), t === "WebRTC" ? this._webRtc.works() : s && this._webRtc.note() && this._note(`WebRTC could not connect but MSE played: MSE goes first from here for ${Rt / 864e5} days`), this._set({
+				this._note(`${t}: playing${e === void 0 ? "" : `, first frame in ${(e / 1e3).toFixed(2)} s`}`), t === "WebRTC" ? this._webRtc.works() : s && this._webRtc.note() && this._note(`WebRTC could not connect but MSE played: MSE goes first from here for ${P / 864e5} days`), this._set({
 					kind: "playing",
 					transport: t,
 					result: a
@@ -1862,10 +1890,10 @@ var At = class {
 		if (e !== this._run || this._session !== t) return;
 		t.close(), this._session = void 0;
 		let a = Date.now() - n;
-		this._note(`ended after ${Math.round(a / 1e3)} s: ${r}`), i && a >= 6e4 && this._cuts.note() && this._note(`this page's MSE connections were cut twice within ${It / 6e4} min: WebRTC goes first for ${Lt / 6e4} min`), a >= 3e4 ? (this._failures = 0, this._attempt(e)) : (this._failures += 1, this._wait(e, r));
+		this._note(`ended after ${Math.round(a / 1e3)} s: ${r}`), i && a >= 6e4 && this._cuts.note() && this._note(`this page's MSE connections were cut twice within ${j / 6e4} min: WebRTC goes first for ${M / 6e4} min`), a >= 3e4 ? (this._failures = 0, this._attempt(e)) : (this._failures += 1, this._wait(e, r));
 	}
 	_wait(e, t) {
-		let n = P[Math.min(this._failures, P.length) - 1] ?? P[0];
+		let n = A[Math.min(this._failures, A.length) - 1] ?? A[0];
 		this._note(`next try in ${n} s`), this._set({
 			kind: "waiting",
 			error: t,
@@ -1886,7 +1914,7 @@ var At = class {
 };
 //#endregion
 //#region src/network.ts
-function L(e) {
+function Ut(e) {
 	let t = e.toLowerCase();
 	if (t.endsWith(".ui.nabu.casa")) return "Nabu Casa";
 	if (t.endsWith(".ts.net")) return "Tailscale";
@@ -1897,8 +1925,8 @@ function L(e) {
 	}
 	return t === "localhost" || t.endsWith(".local") || t.endsWith(".lan") || !t.includes(".") ? "local" : "own domain";
 }
-var Ht = () => navigator.connection;
-function Ut(e = location.hostname, t = Ht()) {
+var Wt = () => navigator.connection;
+function Gt(e = location.hostname, t = Wt()) {
 	if (t?.saveData) return {
 		where: "away",
 		why: "with data saver on"
@@ -1911,7 +1939,7 @@ function Ut(e = location.hostname, t = Ht()) {
 		where: "away",
 		why: "on a slow connection"
 	};
-	switch (L(e)) {
+	switch (Ut(e)) {
 		case "Nabu Casa": return {
 			where: "away",
 			why: "through Nabu Casa"
@@ -1930,17 +1958,17 @@ function Ut(e = location.hostname, t = Ht()) {
 		};
 	}
 }
-var Wt = "reolink-viewer.full-screen-hd";
-function Gt() {
+var Kt = "reolink-viewer.full-screen-hd";
+function qt() {
 	try {
-		let e = JSON.parse(localStorage.getItem(Wt) ?? "{}");
+		let e = JSON.parse(localStorage.getItem(Kt) ?? "{}");
 		return e && typeof e == "object" ? e : {};
 	} catch {
 		return {};
 	}
 }
-function R(e) {
-	let t = Gt()[e.where];
+function L(e) {
+	let t = qt()[e.where];
 	return typeof t == "boolean" ? {
 		hd: t,
 		chosen: !0
@@ -1949,32 +1977,32 @@ function R(e) {
 		chosen: !1
 	};
 }
-function Kt(e, t) {
+function Jt(e, t) {
 	try {
-		localStorage.setItem(Wt, JSON.stringify({
-			...Gt(),
+		localStorage.setItem(Kt, JSON.stringify({
+			...qt(),
 			[e]: t
 		}));
 	} catch {}
 }
-var qt = "reolink-viewer.full-screen-keep-taps";
-function Jt() {
+var Yt = "reolink-viewer.full-screen-keep-taps";
+function Xt() {
 	try {
-		return localStorage.getItem(qt) !== "off";
+		return localStorage.getItem(Yt) !== "off";
 	} catch {
 		return !0;
 	}
 }
-function Yt(e) {
+function Zt(e) {
 	try {
-		localStorage.setItem(qt, e ? "on" : "off");
+		localStorage.setItem(Yt, e ? "on" : "off");
 	} catch {}
 }
 //#endregion
 //#region src/playback/time.ts
-var Xt = /* @__PURE__ */ new Map();
-function z(e, t) {
-	let n = `${e ?? ""}|${JSON.stringify(t)}`, r = Xt.get(n);
+var Qt = /* @__PURE__ */ new Map();
+function R(e, t) {
+	let n = `${e ?? ""}|${JSON.stringify(t)}`, r = Qt.get(n);
 	if (!r) {
 		try {
 			r = new Intl.DateTimeFormat(void 0, {
@@ -1984,12 +2012,12 @@ function z(e, t) {
 		} catch {
 			r = new Intl.DateTimeFormat(void 0, t);
 		}
-		Xt.set(n, r);
+		Qt.set(n, r);
 	}
 	return r;
 }
-function Zt(e, t) {
-	return z(t, {
+function $t(e, t) {
+	return R(t, {
 		day: "numeric",
 		month: "short",
 		year: "numeric",
@@ -1998,24 +2026,24 @@ function Zt(e, t) {
 		hourCycle: "h23"
 	}).format(e);
 }
-function B(e, t, n = !1) {
-	return z(t, {
+function z(e, t, n = !1) {
+	return R(t, {
 		hour: "2-digit",
 		minute: "2-digit",
 		...n ? { second: "2-digit" } : {},
 		hourCycle: "h23"
 	}).format(e);
 }
-function Qt(e, t) {
-	let n = z(t, {
+function en(e, t) {
+	let n = R(t, {
 		year: "numeric",
 		month: "2-digit",
 		day: "2-digit"
 	}).formatToParts(e), r = (e) => n.find((t) => t.type === e)?.value ?? "";
 	return `${r("year")}-${r("month")}-${r("day")}`;
 }
-function V(e, t) {
-	let n = z(t, {
+function B(e, t) {
+	let n = R(t, {
 		year: "numeric",
 		month: "2-digit",
 		day: "2-digit",
@@ -2026,26 +2054,26 @@ function V(e, t) {
 	}).formatToParts(e), r = (e) => Number(n.find((t) => t.type === e)?.value ?? 0);
 	return Date.UTC(r("year"), r("month") - 1, r("day"), r("hour"), r("minute"), r("second")) - Math.floor(e / 1e3) * 1e3;
 }
-function $t(e, t) {
+function tn(e, t) {
 	let [n, r, i] = e.split("-").map(Number), a = (e, n, r) => {
 		let i = Date.UTC(e, n - 1, r);
-		return i - V(i - V(i, t), t);
+		return i - B(i - B(i, t), t);
 	}, o = new Date(Date.UTC(n, r - 1, i + 1));
 	return [a(n, r, i), a(o.getUTCFullYear(), o.getUTCMonth() + 1, o.getUTCDate())];
 }
-function en(e) {
+function nn(e) {
 	try {
 		let t = new Intl.Locale(e ?? navigator.language), n = t.getWeekInfo?.() ?? t.weekInfo;
 		if (n) return n.firstDay % 7;
 	} catch {}
 	return +!/^en-(US|CA)|^ja|^he/.test(e ?? navigator.language);
 }
-var H = 1.25, tn = 2.5, nn = "--rv-zoom-transform", rn = "button, a[href], input, select, textarea, [role='button'], [role='slider']", an = 300, on = 30, U = {
+var V = 1.25, rn = 2.5, an = "--rv-zoom-transform", on = "button, a[href], input, select, textarea, [role='button'], [role='slider']", sn = 300, cn = 30, H = {
 	scale: 1,
 	x: 0,
 	y: 0
 };
-function sn(e, t) {
+function ln(e, t) {
 	if (!t || t.w <= 0 || t.h <= 0 || e.w <= 0 || e.h <= 0) return {
 		x: 0,
 		y: 0,
@@ -2060,37 +2088,37 @@ function sn(e, t) {
 		h: i
 	};
 }
-function cn(e, t, n, r, i) {
+function un(e, t, n, r, i) {
 	let a = r * t;
 	if (a <= i) return (i - a) / 2 - n * t;
 	let o = -n * t, s = i - (n + r) * t;
 	return Math.min(o, Math.max(s, e));
 }
-function W(e, t, n) {
+function U(e, t, n) {
 	let r = Math.min(8, Math.max(1, e.scale));
-	if (r <= 1.0001) return U;
-	let i = sn(t, n);
+	if (r <= 1.0001) return H;
+	let i = ln(t, n);
 	return {
 		scale: r,
-		x: cn(e.x, r, i.x, i.w, t.w) || 0,
-		y: cn(e.y, r, i.y, i.h, t.h) || 0
+		x: un(e.x, r, i.x, i.w, t.w) || 0,
+		y: un(e.y, r, i.y, i.h, t.h) || 0
 	};
 }
-function G(e, t, n, r, i, a) {
+function W(e, t, n, r, i, a) {
 	let o = Math.min(8, Math.max(1, t)), s = (n - e.x) / e.scale, c = (r - e.y) / e.scale;
-	return W({
+	return U({
 		scale: o,
 		x: n - s * o,
 		y: r - c * o
 	}, i, a);
 }
-function ln(e) {
+function dn(e) {
 	return e.scale === 1 ? "" : `translate(${e.x.toFixed(2)}px, ${e.y.toFixed(2)}px) scale(${e.scale.toFixed(4)})`;
 }
-var un = class {
+var fn = class {
 	_host;
 	_options;
-	zoom = U;
+	zoom = H;
 	_surface;
 	_layer;
 	_resize;
@@ -2120,15 +2148,15 @@ var un = class {
 	}
 	unbind() {
 		let e = this._surface;
-		e && (e.removeEventListener("pointerdown", this._onDown), e.removeEventListener("pointermove", this._onMove), e.removeEventListener("pointerup", this._onUp), e.removeEventListener("pointercancel", this._onUp), e.removeEventListener("wheel", this._onWheel), e.removeEventListener("gesturestart", this._onGestureStart), e.removeEventListener("gesturechange", this._onGestureChange), e.removeEventListener("gestureend", this._onGestureEnd), e.removeEventListener("keydown", this._onKey), e.style.removeProperty(nn), this._resize?.disconnect(), this._resize = void 0, this._surface = void 0, this._pointers.clear(), this._pinch = void 0, this._pan = void 0, this._gestureFrom = void 0);
+		e && (e.removeEventListener("pointerdown", this._onDown), e.removeEventListener("pointermove", this._onMove), e.removeEventListener("pointerup", this._onUp), e.removeEventListener("pointercancel", this._onUp), e.removeEventListener("wheel", this._onWheel), e.removeEventListener("gesturestart", this._onGestureStart), e.removeEventListener("gesturechange", this._onGestureChange), e.removeEventListener("gestureend", this._onGestureEnd), e.removeEventListener("keydown", this._onKey), e.style.removeProperty(an), this._resize?.disconnect(), this._resize = void 0, this._surface = void 0, this._pointers.clear(), this._pinch = void 0, this._pan = void 0, this._gestureFrom = void 0);
 	}
 	reset() {
 		let e = this.zoomed;
-		this._set(U), e && this._options.onReset?.();
+		this._set(H), e && this._options.onReset?.();
 	}
 	step(e) {
 		let t = this._box();
-		t && this._set(G(this.zoom, this.zoom.scale * e, t.w / 2, t.h / 2, t, this._options.content()));
+		t && this._set(W(this.zoom, this.zoom.scale * e, t.w / 2, t.h / 2, t, this._options.content()));
 	}
 	_box() {
 		let e = this._surface;
@@ -2148,17 +2176,17 @@ var un = class {
 		};
 	}
 	_set(e) {
-		let t = this._box(), n = t ? W(e, t, this._options.content()) : e, r = n.scale !== this.zoom.scale || n.x !== this.zoom.x || n.y !== this.zoom.y;
+		let t = this._box(), n = t ? U(e, t, this._options.content()) : e, r = n.scale !== this.zoom.scale || n.x !== this.zoom.x || n.y !== this.zoom.y;
 		this.zoom = n, this._apply(), r && this._host.requestUpdate();
 	}
 	_apply() {
-		let e = ln(this.zoom), t = this._layer;
-		t && (t.style.transformOrigin = "0 0", t.style.transform = e), this._surface?.style.setProperty(nn, e || "none");
+		let e = dn(this.zoom), t = this._layer;
+		t && (t.style.transformOrigin = "0 0", t.style.transform = e), this._surface?.style.setProperty(an, e || "none");
 	}
 	_onControl(e) {
 		for (let t of e.composedPath()) {
 			if (t === this._surface) return !1;
-			if (t instanceof Element && t.matches(rn)) return !0;
+			if (t instanceof Element && t.matches(on)) return !0;
 		}
 		return !1;
 	}
@@ -2199,7 +2227,7 @@ var un = class {
 				x: (t.x + i.x) / 2,
 				y: (t.y + i.y) / 2
 			}, s = this._pinch.zoom, c = Math.min(8, Math.max(1, s.scale * a / this._pinch.distance)), l = (this._pinch.mid.x - s.x) / s.scale, u = (this._pinch.mid.y - s.y) / s.scale;
-			this._moved = !0, this._gestured = !0, this._set(W({
+			this._moved = !0, this._gestured = !0, this._set(U({
 				scale: c,
 				x: o.x - l * c,
 				y: o.y - u * c
@@ -2229,11 +2257,11 @@ var un = class {
 			return;
 		}
 		let r = this._lastTap;
-		if (r && e.timeStamp - r.at < an && Math.hypot(t.x - r.x, t.y - r.y) < on) {
+		if (r && e.timeStamp - r.at < sn && Math.hypot(t.x - r.x, t.y - r.y) < cn) {
 			this._lastTap = void 0;
 			let n = this._box();
 			if (!n) return;
-			this._gestured = !0, this.zoomed ? this.reset() : this._set(G(this.zoom, tn, t.x, t.y, n, this._options.content())), e.preventDefault();
+			this._gestured = !0, this.zoomed ? this.reset() : this._set(W(this.zoom, rn, t.x, t.y, n, this._options.content())), e.preventDefault();
 		} else this._lastTap = {
 			at: e.timeStamp,
 			x: t.x,
@@ -2247,7 +2275,7 @@ var un = class {
 			if (e.ctrlKey || e.metaKey) {
 				if (e.preventDefault(), this._gestureFrom !== void 0) return;
 				let n = this._point(e);
-				this._set(G(this.zoom, this.zoom.scale * pn(e), n.x, n.y, t, this._options.content()));
+				this._set(W(this.zoom, this.zoom.scale * hn(e), n.x, n.y, t, this._options.content()));
 			} else this.zoomed && (this._set({
 				...this.zoom,
 				x: this.zoom.x - e.deltaX,
@@ -2268,21 +2296,21 @@ var un = class {
 			clientX: n.clientX ?? 0,
 			clientY: n.clientY ?? 0
 		});
-		this._set(G(this.zoom, t * n.scale, i.x, i.y, r, this._options.content()));
+		this._set(W(this.zoom, t * n.scale, i.x, i.y, r, this._options.content()));
 	};
 	_onGestureEnd = (e) => {
 		this._gestureFrom !== void 0 && (this._gestureFrom = void 0, e.preventDefault());
 	};
 	_onKey = (e) => {
 		if (!(!this._options.enabled() || e.altKey || e.ctrlKey || e.metaKey)) {
-			if (e.key === "+" || e.key === "=") this.step(H);
-			else if (e.key === "-" || e.key === "_") this.step(1 / H);
+			if (e.key === "+" || e.key === "=") this.step(V);
+			else if (e.key === "-" || e.key === "_") this.step(1 / V);
 			else if (e.key === "0" && this.zoomed) this.reset();
 			else return;
 			e.preventDefault(), e.stopPropagation();
 		}
 	};
-}, dn = r`
+}, pn = r`
   .zoom-pill {
     position: absolute;
     top: 8px;
@@ -2323,24 +2351,24 @@ var un = class {
     outline: 2px solid var(--rv-on-board);
     outline-offset: 2px;
   }
-`, fn = Math.log(H) * 100;
-function pn(e) {
-	if (e.deltaMode !== 0) return e.deltaY < 0 ? H : e.deltaY > 0 ? 1 / H : 1;
-	let t = Math.max(-fn, Math.min(fn, e.deltaY));
+`, mn = Math.log(V) * 100;
+function hn(e) {
+	if (e.deltaMode !== 0) return e.deltaY < 0 ? V : e.deltaY > 0 ? 1 / V : 1;
+	let t = Math.max(-mn, Math.min(mn, e.deltaY));
 	return Math.exp(-t / 100);
 }
-function mn(e) {
+function gn(e) {
 	return `${e.scale.toFixed(1)}×`;
 }
 //#endregion
 //#region src/full-screen.ts
-function hn(e, t) {
-	return document.fullscreenEnabled && typeof e.requestFullscreen == "function" ? e.requestFullscreen().then(() => t() ? "native" : (document.exitFullscreen().catch(() => void 0), "none"), () => t() && _n(e) ? "window" : "none") : Promise.resolve(_n(e) ? "window" : "none");
+function _n(e, t) {
+	return document.fullscreenEnabled && typeof e.requestFullscreen == "function" ? e.requestFullscreen().then(() => t() ? "native" : (document.exitFullscreen().catch(() => void 0), "none"), () => t() && yn(e) ? "window" : "none") : Promise.resolve(yn(e) ? "window" : "none");
 }
-function gn(e, t) {
-	t === "native" && document.fullscreenElement && document.exitFullscreen().catch(() => void 0), t === "window" && K(e);
+function vn(e, t) {
+	t === "native" && document.fullscreenElement && document.exitFullscreen().catch(() => void 0), t === "window" && G(e);
 }
-function _n(e) {
+function yn(e) {
 	if (typeof e.showPopover != "function") return !1;
 	try {
 		return e.popover = "manual", e.showPopover(), !0;
@@ -2348,7 +2376,7 @@ function _n(e) {
 		return e.removeAttribute("popover"), !1;
 	}
 }
-function K(e) {
+function G(e) {
 	try {
 		e.hidePopover();
 	} catch {}
@@ -2356,47 +2384,47 @@ function K(e) {
 }
 //#endregion
 //#region src/pip.ts
-var q = "picture-in-picture";
-function vn() {
+var K = "picture-in-picture";
+function bn() {
 	return document.pictureInPictureEnabled && typeof HTMLVideoElement.prototype.requestPictureInPicture == "function";
 }
-function yn(e = document.createElement("video")) {
-	if (vn()) return !0;
+function xn(e = document.createElement("video")) {
+	if (bn()) return !0;
 	let t = e;
-	return typeof t.webkitSupportsPresentationMode == "function" && t.webkitSupportsPresentationMode(q);
+	return typeof t.webkitSupportsPresentationMode == "function" && t.webkitSupportsPresentationMode(K);
 }
-function J(e) {
-	return e ? document.pictureInPictureElement === e || e.webkitPresentationMode === q : !1;
+function q(e) {
+	return e ? document.pictureInPictureElement === e || e.webkitPresentationMode === K : !1;
 }
-async function Y(e) {
-	if (vn()) {
+async function J(e) {
+	if (bn()) {
 		await e.requestPictureInPicture();
 		return;
 	}
 	let t = e;
 	if (typeof t.webkitSetPresentationMode != "function") throw Error("this browser has no picture-in-picture");
-	t.webkitSetPresentationMode(q);
+	t.webkitSetPresentationMode(K);
 }
-async function X(e) {
+async function Y(e) {
 	if (!e) return;
 	if (document.pictureInPictureElement === e) {
 		await document.exitPictureInPicture();
 		return;
 	}
 	let t = e;
-	t.webkitPresentationMode === q && t.webkitSetPresentationMode?.("inline");
+	t.webkitPresentationMode === K && t.webkitSetPresentationMode?.("inline");
 }
-async function bn(e, t) {
-	if (!J(e)) return !1;
+async function Sn(e, t) {
+	if (!q(e)) return !1;
 	try {
-		return await Y(t), !0;
+		return await J(t), !0;
 	} catch {
-		return await X(e).catch(() => void 0), !1;
+		return await Y(e).catch(() => void 0), !1;
 	}
 }
 //#endregion
 //#region src/components/live-controls.ts
-var xn = 5e3, Sn = [
+var Cn = 5e3, wn = [
 	"left_up",
 	"up",
 	"right_up",
@@ -2406,7 +2434,7 @@ var xn = 5e3, Sn = [
 	"left_down",
 	"down",
 	"right_down"
-], Cn = {
+], Tn = {
 	left: 0,
 	left_up: 45,
 	up: 90,
@@ -2415,7 +2443,7 @@ var xn = 5e3, Sn = [
 	right_down: 225,
 	down: 270,
 	left_down: 315
-}, wn = {
+}, En = {
 	left: "Move left",
 	right: "Move right",
 	up: "Move up",
@@ -2426,7 +2454,7 @@ var xn = 5e3, Sn = [
 	right_down: "Move right and down",
 	zoom_in: "Zoom in",
 	zoom_out: "Zoom out"
-}, Tn = class extends n {
+}, Dn = class extends n {
 	static properties = {
 		hass: { attribute: !1 },
 		controls: { attribute: !1 },
@@ -2445,7 +2473,7 @@ var xn = 5e3, Sn = [
 	}
 	press(e) {
 		let t = this.controls?.ptz?.[e];
-		!this._moving && t && this._usable(t) && (this._moving = e, this._movement = this._call("button", "press", t, wn[e].toLowerCase()));
+		!this._moving && t && this._usable(t) && (this._moving = e, this._movement = this._call("button", "press", t, En[e].toLowerCase()));
 	}
 	release() {
 		if (!this._moving) return;
@@ -2470,7 +2498,7 @@ var xn = 5e3, Sn = [
 	_showError(e) {
 		this._error = e, clearTimeout(this._errorTimer), this._errorTimer = setTimeout(() => {
 			this._error = void 0;
-		}, xn);
+		}, Cn);
 	}
 	_step(e, t, n) {
 		let r = this._state(e), i = Number(r?.state);
@@ -2561,8 +2589,8 @@ var xn = 5e3, Sn = [
 	_renderPad(n) {
 		let r = n.ptz;
 		return r?.stop ? t`<div class="pad" role="group" aria-label="Move the camera">
-      ${Sn.map((n) => n && r[n] ? this._holdButton(n, t`<svg viewBox="0 0 24 24" aria-hidden="true" style="transform: rotate(${Cn[n] ?? 0}deg)">
-              ${e`<path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`}
+      ${wn.map((n) => n && r[n] ? this._holdButton(n, t`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="transform: rotate(${Tn[n] ?? 0}deg)">
+              ${e`<path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />`}
             </svg>`) : t`<span></span>`)}
     </div>` : i;
 	}
@@ -2601,7 +2629,7 @@ var xn = 5e3, Sn = [
 		let r = this.controls?.ptz?.[e];
 		return t`<button
       class="hold ${this._moving === e ? "held" : ""}"
-      aria-label=${wn[e]}
+      aria-label=${En[e]}
       ?disabled=${!this._usable(r)}
       @pointerdown=${(t) => {
 			t.preventDefault();
@@ -2635,7 +2663,7 @@ var xn = 5e3, Sn = [
       ${n}
     </button>`;
 	}
-	static styles = [k, r`
+	static styles = [x, r`
       :host {
         position: absolute;
         inset: 0;
@@ -2728,7 +2756,7 @@ var xn = 5e3, Sn = [
       .stepper button {
         width: 32px;
         padding: 0;
-        font-size: 18px;
+        font-size: 17px;
       }
       .confirm {
         left: 50%;
@@ -2766,26 +2794,26 @@ var xn = 5e3, Sn = [
       }
     `];
 };
-customElements.get("rv-live-controls") || customElements.define("rv-live-controls", Tn);
+customElements.get("rv-live-controls") || customElements.define("rv-live-controls", Dn);
 //#endregion
 //#region src/live/talk.ts
-var En = /* @__PURE__ */ new Map();
-function Dn(e, t) {
-	let n = En.get(t);
+var On = /* @__PURE__ */ new Map();
+function kn(e, t) {
+	let n = On.get(t);
 	return n || (n = e.callWS({
 		type: "camera/capabilities",
 		entity_id: t
-	}).then((e) => e.two_way_audio === !0).catch(() => !1), En.set(t, n)), n;
+	}).then((e) => e.two_way_audio === !0).catch(() => !1), On.set(t, n)), n;
 }
-async function On(e, t) {
+async function An(e, t) {
 	let n = [], r = [...t.connections].sort((e, t) => Number(e.via !== "direct") - Number(t.via !== "direct"));
 	for (let e of r) for (let t of ["sub", "main"]) {
 		let r = e.streams[t]?.entity_id;
 		r && !n.includes(r) && n.push(r);
 	}
-	for (let t of n) if (await Dn(e, t)) return t;
+	for (let t of n) if (await kn(e, t)) return t;
 }
-function kn(e, t) {
+function jn(e, t) {
 	e.dispatchEvent(new CustomEvent("hass-more-info", {
 		detail: { entityId: t },
 		bubbles: !0,
@@ -2794,7 +2822,7 @@ function kn(e, t) {
 }
 //#endregion
 //#region src/components/talk-button.ts
-var An = class extends n {
+var Mn = class extends n {
 	static properties = {
 		hass: { attribute: !1 },
 		camera: { attribute: !1 },
@@ -2807,7 +2835,7 @@ var An = class extends n {
 	}
 	willUpdate(e) {
 		let t = this.camera, n = this.hass;
-		n && t && (e.has("camera") || e.has("hass")) && this._askedFor !== t.id && (this._askedFor = t.id, this._entityId = void 0, On(n, t).then((e) => {
+		n && t && (e.has("camera") || e.has("hass")) && this._askedFor !== t.id && (this._askedFor = t.id, this._entityId = void 0, An(n, t).then((e) => {
 			this.camera?.id === t.id && (this._entityId = e);
 		}));
 	}
@@ -2818,13 +2846,13 @@ var An = class extends n {
       aria-label=${`Talk through ${this.cameraName}`}
       title="Talk through the camera: opens Home Assistant's view of it, with Start talking"
       @click=${() => {
-			kn(this, e);
+			jn(this, e);
 		}}
     >
       ${g("mic")}<span>Talk</span>
     </button>` : i;
 	}
-	static styles = [k, r`
+	static styles = [x, r`
       :host {
         position: absolute;
         left: 50%;
@@ -2851,10 +2879,10 @@ var An = class extends n {
       }
     `];
 };
-customElements.get("rv-talk") || customElements.define("rv-talk", An);
+customElements.get("rv-talk") || customElements.define("rv-talk", Mn);
 //#endregion
 //#region src/clipboard.ts
-async function jn(e) {
+async function Nn(e) {
 	let t = navigator.clipboard;
 	try {
 		if (window.isSecureContext && t) return await t.writeText(e), !0;
@@ -2871,57 +2899,57 @@ async function jn(e) {
 }
 //#endregion
 //#region src/live/debug.ts
-var Z = (e) => `${(e / 1e3).toFixed(e < 1e4 ? 2 : 0)} s`;
-function Mn(e, t, n = Date.now()) {
+var X = (e) => `${(e / 1e3).toFixed(e < 1e4 ? 2 : 0)} s`;
+function Pn(e, t, n = Date.now()) {
 	let r = e.connection, i = [`${e.camera}${r ? ` · ${r.via === "nvr" ? "through the NVR" : "direct"} (${r.entry_title})${r.is_battery ? " · on battery" : ""}` : ""}`];
 	for (let r of e.players) {
-		if (i.push(`${r.label} (${r.stream}, ${r.warm ? "kept warm" : "cold"}): ${Nn(r.state, n)}`), r.state.kind === "playing") {
+		if (i.push(`${r.label} (${r.stream}, ${r.warm ? "kept warm" : "cold"}): ${Fn(r.state, n)}`), r.state.kind === "playing") {
 			let e = r.state.result.pair;
 			e?.local && i.push(`  path: ${e.local} <-> ${e.remote ?? "?"}${e.rttMs === void 0 ? "" : `, rtt ${e.rttMs} ms`}`);
 		}
-		i.push(`  server: ${Pn(t[r.label])}`);
+		i.push(`  server: ${In(t[r.label])}`);
 	}
 	if (e.hd && i.push(`HD choice: ${e.hd}`), e.tile?.length) {
 		i.push(`Wall tile: ${e.tile[0] ?? ""}`);
 		for (let t of e.tile.slice(1)) i.push(`  ${t}`);
 	}
-	e.webRtcFirstUntil !== void 0 && e.webRtcFirstUntil > n && i.push(`Network: it cut MSE's connections twice, so WebRTC goes first until ${Fn(e.webRtcFirstUntil)}`), e.mseFirstUntil !== void 0 && e.mseFirstUntil > n && i.push(`Network: WebRTC does not connect from here, so MSE goes first until ${In(e.mseFirstUntil)}`);
+	e.webRtcFirstUntil !== void 0 && e.webRtcFirstUntil > n && i.push(`Network: it cut MSE's connections twice, so WebRTC goes first until ${Ln(e.webRtcFirstUntil)}`), e.mseFirstUntil !== void 0 && e.mseFirstUntil > n && i.push(`Network: WebRTC does not connect from here, so MSE goes first until ${Rn(e.mseFirstUntil)}`);
 	for (let t of e.players) if (t.events.length) {
 		i.push(`Events (${t.label}):`);
-		for (let e of t.events) i.push(`  ${Fn(e.at)} ${e.text}`);
+		for (let e of t.events) i.push(`  ${Ln(e.at)} ${e.text}`);
 	}
 	return i.join("\n");
 }
-function Nn(e, t) {
+function Fn(e, t) {
 	switch (e.kind) {
 		case "idle": return "stopped";
 		case "starting": return `starting over ${e.transport}`;
-		case "waiting": return `${e.error}; next try in ${Z(Math.max(0, e.retryAt - t))}`;
+		case "waiting": return `${e.error}; next try in ${X(Math.max(0, e.retryAt - t))}`;
 		case "playing": {
 			let t = e.result, n = t.width ?? t.pair?.width, r = t.height ?? t.pair?.height, i = t.pair?.codec ?? /codecs="?([^"]+)/.exec(t.mse?.mime ?? "")?.[1];
 			return [
 				`playing over ${e.transport}`,
-				t.firstFrameMs === void 0 ? void 0 : `first frame in ${Z(t.firstFrameMs)}`,
+				t.firstFrameMs === void 0 ? void 0 : `first frame in ${X(t.firstFrameMs)}`,
 				n && r ? `${n}×${r}` : void 0,
 				i
 			].filter((e) => e !== void 0).join(" · ");
 		}
 	}
 }
-function Pn(e) {
+function In(e) {
 	if (e === void 0) return "…";
 	if (typeof e == "string") return `cannot read: ${e}`;
 	let t = [e.state ? `go2rtc ${e.state.active ? "streaming" : "idle"}, ${e.state.consumers} consumer${e.state.consumers === 1 ? "" : "s"}` : "not in go2rtc", `held ${e.holds}×`], n = e.cache;
-	return n ? (t.push(`${n.warm ? "warm feed" : "feed"} ${Z(n.age_ms)} old, ${n.viewers} viewer${n.viewers === 1 ? "" : "s"}`), n.key_frame_age_ms !== null && t.push(`key frame ${Z(n.key_frame_age_ms)} ago${n.key_interval_ms === null ? "" : `, every ${Z(n.key_interval_ms)}`}`), n.parameter_sets && t.push(`parameter sets ${n.parameter_sets}`), n.ends && t.push(`${n.ends} feed${n.ends === 1 ? "" : "s"} dropped (last: ${n.last_end ?? "?"})`)) : t.push("no MSE feed"), t.join(", ");
+	return n ? (t.push(`${n.warm ? "warm feed" : "feed"} ${X(n.age_ms)} old, ${n.viewers} viewer${n.viewers === 1 ? "" : "s"}`), n.key_frame_age_ms !== null && t.push(`key frame ${X(n.key_frame_age_ms)} ago${n.key_interval_ms === null ? "" : `, every ${X(n.key_interval_ms)}`}`), n.parameter_sets && t.push(`parameter sets ${n.parameter_sets}`), n.ends && t.push(`${n.ends} feed${n.ends === 1 ? "" : "s"} dropped (last: ${n.last_end ?? "?"})`)) : t.push("no MSE feed"), t.join(", ");
 }
-function Fn(e) {
+function Ln(e) {
 	return new Date(e).toLocaleTimeString([], {
 		hour: "2-digit",
 		minute: "2-digit",
 		second: "2-digit"
 	});
 }
-function In(e) {
+function Rn(e) {
 	return new Date(e).toLocaleString([], {
 		weekday: "short",
 		hour: "2-digit",
@@ -2930,7 +2958,7 @@ function In(e) {
 }
 //#endregion
 //#region src/components/live-debug.ts
-var Ln = 2e3, Rn = "rv-live-debug-close", zn = class extends n {
+var zn = 2e3, Bn = "rv-live-debug-close", Vn = class extends n {
 	static properties = {
 		hass: { attribute: !1 },
 		info: { attribute: !1 },
@@ -2944,7 +2972,7 @@ var Ln = 2e3, Rn = "rv-live-debug-close", zn = class extends n {
 	connectedCallback() {
 		super.connectedCallback(), this._poll(), this._timer = setInterval(() => {
 			this._poll();
-		}, Ln);
+		}, zn);
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), clearInterval(this._timer);
@@ -2954,7 +2982,7 @@ var Ln = 2e3, Rn = "rv-live-debug-close", zn = class extends n {
 		if (!e || !t || !n) return;
 		let r = async (t) => {
 			try {
-				return await De(e, {
+				return await m(e, {
 					connectionId: n.connection_id,
 					stream: t
 				});
@@ -2968,13 +2996,13 @@ var Ln = 2e3, Rn = "rv-live-debug-close", zn = class extends n {
 		this.renderRoot.querySelector(".panel")?.focus();
 	}
 	_close() {
-		this.dispatchEvent(new CustomEvent(Rn, {
+		this.dispatchEvent(new CustomEvent(Bn, {
 			bubbles: !0,
 			composed: !0
 		}));
 	}
 	render() {
-		let e = this.info, n = e ? Mn(e, this._states) : "";
+		let e = this.info, n = e ? Pn(e, this._states) : "";
 		return t`<div
       class="panel"
       role="dialog"
@@ -2988,7 +3016,7 @@ var Ln = 2e3, Rn = "rv-live-debug-close", zn = class extends n {
       <div class="actions">
         <button
           @click=${() => {
-			jn(n).then((e) => {
+			Nn(n).then((e) => {
 				this._copied = e;
 			});
 		}}
@@ -3005,7 +3033,7 @@ var Ln = 2e3, Rn = "rv-live-debug-close", zn = class extends n {
       </div>
     </div>`;
 	}
-	static styles = [k, r`
+	static styles = [x, r`
       :host {
         position: absolute;
         inset: 0;
@@ -3024,7 +3052,7 @@ var Ln = 2e3, Rn = "rv-live-debug-close", zn = class extends n {
         margin: 0;
         padding: 8px;
         overflow: auto;
-        font-size: 11px;
+        font-size: 13px;
         line-height: 1.4;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
@@ -3040,10 +3068,10 @@ var Ln = 2e3, Rn = "rv-live-debug-close", zn = class extends n {
       }
     `];
 };
-customElements.get("rv-live-debug") || customElements.define("rv-live-debug", zn);
+customElements.get("rv-live-debug") || customElements.define("rv-live-debug", Vn);
 //#endregion
 //#region src/components/live-tile.ts
-var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-state", Gn = class extends n {
+var Hn = 3e3, Un = 6e4, Wn = "rv-live-open", Gn = "rv-live-full", Kn = "rv-live-state", qn = class extends n {
 	static properties = {
 		hass: { attribute: !1 },
 		camera: { attribute: !1 },
@@ -3110,7 +3138,7 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
 		}, { rootMargin: "100px" }), this._observer.observe(this)), this.requestUpdate();
 	}
 	disconnectedCallback() {
-		super.disconnectedCallback(), document.removeEventListener("visibilitychange", this._onVisibility), document.removeEventListener("fullscreenchange", this._onFullscreenChange), document.removeEventListener("keydown", this._onKeydown), this._observer?.disconnect(), this._observer = void 0, clearTimeout(this._offscreenTimer), clearTimeout(this._tileHdTimer), X(this._pipVideo).catch(() => void 0), this._pip = void 0, this._player?.stop(), this._hdPlayer?.stop(), this.exitFull();
+		super.disconnectedCallback(), document.removeEventListener("visibilitychange", this._onVisibility), document.removeEventListener("fullscreenchange", this._onFullscreenChange), document.removeEventListener("keydown", this._onKeydown), this._observer?.disconnect(), this._observer = void 0, clearTimeout(this._offscreenTimer), clearTimeout(this._tileHdTimer), Y(this._pipVideo).catch(() => void 0), this._pip = void 0, this._player?.stop(), this._hdPlayer?.stop(), this.exitFull();
 	}
 	_video(e) {
 		return this.renderRoot.querySelector(`video.${e}`);
@@ -3119,14 +3147,14 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
 		return this._pip ? this._video(this._pip) : null;
 	}
 	_onPipChange = () => {
-		this._pip = J(this._video("sub")) ? "sub" : J(this._video("hd")) ? "hd" : void 0;
+		this._pip = q(this._video("sub")) ? "sub" : q(this._video("hd")) ? "hd" : void 0;
 	};
 	async _togglePip() {
 		try {
-			if (this._pip) await X(this._pipVideo);
+			if (this._pip) await Y(this._pipVideo);
 			else {
 				let e = this._video(this.hdShown ? "hd" : "sub");
-				e && await Y(e);
+				e && await J(e);
 			}
 		} catch {}
 	}
@@ -3137,9 +3165,9 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
 		this._native && !document.fullscreenElement && (this._native = !1, this.exitFull());
 	};
 	_onKeydown = (e) => {
-		e.key === "Escape" && this._full && !this._native && this.exitFull(), !(!this._full || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) && (e.key === "+" || e.key === "=" ? this._zoom.step(H) : e.key === "-" || e.key === "_" ? this._zoom.step(1 / H) : e.key === "0" && this._zoom.reset());
+		e.key === "Escape" && this._full && !this._native && this.exitFull(), !(!this._full || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) && (e.key === "+" || e.key === "=" ? this._zoom.step(V) : e.key === "-" || e.key === "_" ? this._zoom.step(1 / V) : e.key === "0" && this._zoom.reset());
 	};
-	_zoom = new un(this, {
+	_zoom = new fn(this, {
 		enabled: () => this._full,
 		content: () => {
 			let e = this.renderRoot.querySelector(this.hdShown ? "video.hd" : "video.sub");
@@ -3153,7 +3181,7 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
 		return this.isConnected && this._wanted && !this.suspended && this._pageVisible && this._onScreen && this.offlineSince === void 0 && this.connection?.streams[this.stream] !== void 0;
 	}
 	get offlineSince() {
-		return C(this.hass, this.connection);
+		return Xe(this.hass, this.connection);
 	}
 	get waitsForTap() {
 		return this.connection?.is_battery === !0 || this.camera?.records === !1;
@@ -3172,25 +3200,25 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
 	}
 	enterFull() {
 		if (this._full) return;
-		let e = Ut(), t = R(e);
+		let e = Gt(), t = L(e);
 		this._link = {
 			...e,
 			chosen: t.chosen
 		}, this._hdWanted = t.hd, this._full = !0, this._wanted = !0, this._goFull(), this._fullChanged();
 	}
 	_goFull() {
-		hn(this, () => this._full).then((e) => {
-			e === "native" ? this._native = !0 : e === "window" && this._full ? this._topLayer = !0 : e === "window" && K(this);
+		_n(this, () => this._full).then((e) => {
+			e === "native" ? this._native = !0 : e === "window" && this._full ? this._topLayer = !0 : e === "window" && G(this);
 		});
 	}
 	_leaveTopLayer() {
-		this._topLayer && (this._topLayer = !1, K(this));
+		this._topLayer && (this._topLayer = !1, G(this));
 	}
 	exitFull() {
 		this._full && (this._zoom.reset(), this._full = !1, this._native && document.fullscreenElement && document.exitFullscreen().catch(() => void 0), this._native = !1, this._leaveTopLayer(), this._fullChanged());
 	}
 	_fullChanged() {
-		this.dispatchEvent(new CustomEvent(Un, {
+		this.dispatchEvent(new CustomEvent(Gn, {
 			detail: {
 				cameraId: this.camera?.id,
 				full: this._full
@@ -3201,7 +3229,7 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
 	}
 	willUpdate(e) {
 		if ((e.has("connection") || e.has("stream")) && (this._player?.stop(), this._player = void 0, this._hdPlayer?.stop(), this._hdPlayer = void 0, this._hd = void 0, this._hdChoosing = void 0, this._wanted = this._full || !this.waitsForTap, this._tileHdUntil = 0, this._tileHdError = void 0), e.has("tileHd") && this.tileHd?.hd) {
-			let e = Ut(), t = R(e);
+			let e = Gt(), t = L(e);
 			this._tileLink = {
 				hd: t.hd,
 				why: t.chosen ? `${t.hd ? "HD" : "SD"}, as chosen on this device` : e.why
@@ -3216,18 +3244,18 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
 		let e = this._ensurePlayer();
 		e && (e.options.warm = this.warm ?? this.connection?.streams[this.stream]?.warm === !0, this.shouldPlay && !this.hdShown || this._pip === "sub" ? (clearTimeout(this._offscreenTimer), this._offscreenTimer = void 0, this._start(e)) : e.running && (!this._pageVisible || !this._wanted || this.suspended || this.hdShown ? e.stop() : this._offscreenTimer ??= setTimeout(() => {
 			this._offscreenTimer = void 0, this.shouldPlay || (this._pip !== "sub" && this._player?.stop(), this._pip !== "hd" && this._hdPlayer?.stop());
-		}, Bn)));
+		}, Hn)));
 	}
 	_toggleHd() {
 		this._hdWanted = !this._hdWanted, this._link = {
 			...this._link,
 			chosen: !0
-		}, Jt() && Kt(this._link.where, this._hdWanted);
+		}, Xt() && Jt(this._link.where, this._hdWanted);
 	}
 	_driveHd() {
 		if (this.playsHd) return;
 		let e = this.connection, t = this._full && this.shouldPlay, n = this._hdInTile, r = t && this._hdWanted || this._pip === "hd" || n;
-		(t || n) && e && !this._hd && this._hdChoosing !== e && (this._hdChoosing = e, ft(e).then((t) => {
+		(t || n) && e && !this._hd && this._hdChoosing !== e && (this._hdChoosing = e, xt(e).then((t) => {
 			this.connection === e && (this._hd = t);
 		}));
 		let i = this._ensureHdPlayer();
@@ -3244,7 +3272,7 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
 	_ensurePlayer() {
 		if (this._player) return this._player;
 		let e = this.renderRoot.querySelector("video.sub"), t = this.connection;
-		if (this.hass && e && t) return this._player = new Vt(this.hass, e, {
+		if (this.hass && e && t) return this._player = new Ht(this.hass, e, {
 			connectionId: t.connection_id,
 			stream: this.stream
 		}, {
@@ -3252,7 +3280,7 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
 			iceServers: []
 		}, (e) => {
 			let t = e.kind === "playing";
-			t !== (this._state.kind === "playing") && this.dispatchEvent(new CustomEvent(Wn, {
+			t !== (this._state.kind === "playing") && this.dispatchEvent(new CustomEvent(Kn, {
 				detail: {
 					cameraId: this.camera?.id ?? "",
 					live: t
@@ -3269,7 +3297,7 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
 			connectionId: n.connection_id,
 			stream: e
 		};
-		return this._hdPlayer = new Vt(this.hass, t, r, {
+		return this._hdPlayer = new Ht(this.hass, t, r, {
 			warm: n.streams[e]?.warm === !0,
 			iceServers: []
 		}, (e) => {
@@ -3285,12 +3313,12 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
 		}), this._hdPlayer;
 	}
 	_holdTileHd(e) {
-		this._full || this._pip === "hd" || (this._hdPlayer?.stop(), this._tileHdError = e, this._tileHdUntil = Date.now() + Vn, clearTimeout(this._tileHdTimer), this._tileHdTimer = setTimeout(() => {
+		this._full || this._pip === "hd" || (this._hdPlayer?.stop(), this._tileHdError = e, this._tileHdUntil = Date.now() + Un, clearTimeout(this._tileHdTimer), this._tileHdTimer = setTimeout(() => {
 			this.requestUpdate();
-		}, Vn), this.requestUpdate());
+		}, Un), this.requestUpdate());
 	}
 	_activate() {
-		this._full || (this._wanted ? this.openable && this.camera && this.dispatchEvent(new CustomEvent(Hn, {
+		this._full || (this._wanted ? this.openable && this.camera && this.dispatchEvent(new CustomEvent(Wn, {
 			detail: { cameraId: this.camera.id },
 			bubbles: !0,
 			composed: !0
@@ -3327,7 +3355,7 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
               ></video>` : i}
         </div>
         ${this._full && this._zoom.zoomed ? t`<div class="zoom-pill" role="status">
-              ${mn(this._zoom.zoom)}
+              ${gn(this._zoom.zoom)}
               <button
                 aria-label="Reset zoom"
                 @click=${(e) => {
@@ -3360,7 +3388,7 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
             .cameraName=${r}
           ></rv-live-controls>` : i}
       ${this.camera && (this._full || o) ? t`<rv-talk .hass=${this.hass} .camera=${this.camera} .cameraName=${r}></rv-talk>` : i}
-      ${(this._full || o) && (n || this.hdShown || this._pip) && yn() ? t`<button
+      ${(this._full || o) && (n || this.hdShown || this._pip) && xn() ? t`<button
             class="corner-button pip"
             aria-label=${this._pip ? "Leave picture in picture" : `${r} in picture in picture`}
             aria-pressed=${this._pip ? "true" : "false"}
@@ -3419,7 +3447,7 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
 			players: t,
 			hd: this._hd?.reason,
 			tile: this._tileDebug(),
-			webRtcFirstUntil: F.preferWebRtc() ? F.until : void 0,
+			webRtcFirstUntil: N.preferWebRtc() ? N.until : void 0,
 			mseFirstUntil: I.preferMse() ? I.until : void 0
 		};
 	}
@@ -3427,7 +3455,7 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
 		let e = this.tileHd;
 		if (!e) return;
 		let t = [e.reason];
-		return e.hd && (this._tileLink.hd || t.push(`but SD here: ${this._tileLink.why}`), this._tileHdError && Date.now() < this._tileHdUntil && t.push(`HD not given: ${this._tileHdError}; asks again at ${B(this._tileHdUntil, this.hass?.config?.time_zone, !0)}`)), t;
+		return e.hd && (this._tileLink.hd || t.push(`but SD here: ${this._tileLink.why}`), this._tileHdError && Date.now() < this._tileHdUntil && t.push(`HD not given: ${this._tileHdError}; asks again at ${z(this._tileHdUntil, this.hass?.config?.time_zone, !0)}`)), t;
 	}
 	_renderHd() {
 		if (!this._full) return i;
@@ -3438,7 +3466,7 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
         ${this.compact || this._zoom.zoomed ? i : t`<span class="small">${e ? e.reason : "Choosing the HD stream…"}</span>`}
       </div>`;
 		let n = this._hdState, r;
-		return r = this._hdWanted ? this.hdShown ? void 0 : n.kind === "waiting" ? `HD cannot play: ${ot(n.error).text}` : "HD starting…" : this._link.chosen ? "SD, as chosen on this device. Tap HD for full quality." : `Lighter SD ${this._link.why}. Tap HD for full quality.`, t`<div class="hd-status" title=${e.reason}>
+		return r = this._hdWanted ? this.hdShown ? void 0 : n.kind === "waiting" ? `HD cannot play: ${ht(n.error).text}` : "HD starting…" : this._link.chosen ? "SD, as chosen on this device. Tap HD for full quality." : `Lighter SD ${this._link.why}. Tap HD for full quality.`, t`<div class="hd-status" title=${e.reason}>
       <button
         class="hd-toggle"
         aria-pressed=${this._hdWanted ? "true" : "false"}
@@ -3455,25 +3483,25 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
 	_renderStatus(e) {
 		let n = this.offlineSince;
 		if (n !== void 0) {
-			let e = this.hass?.config?.time_zone, r = Date.now() - n < 432e5 ? B(n, e) : Zt(n, e);
-			return t`${Q("Offline", t`<i class="dot fault"></i>`)}
+			let e = this.hass?.config?.time_zone, r = Date.now() - n < 432e5 ? z(n, e) : $t(n, e);
+			return t`${Z("Offline", t`<i class="dot fault"></i>`)}
         <div class="status center offline" id="status" role="status">
           <span class="what">Offline since ${r}</span>
           <span class="small">Home Assistant cannot reach this camera. It plays again when it is back.</span>
         </div>`;
 		}
 		if (!this._wanted) {
-			if (this.connection?.is_battery) return Q("Asleep");
-			let e = this.image ? B(this.image.taken, this.hass?.config?.time_zone) : void 0;
-			return Q(e ? `Picture ${e}` : "No picture yet", g("picture"));
+			if (this.connection?.is_battery) return Z("Asleep");
+			let e = this.image ? z(this.image.taken, this.hass?.config?.time_zone) : void 0;
+			return Z(e ? `Picture ${e}` : "No picture yet", g("picture"));
 		}
-		if (!this.connection?.streams[this.stream]) return Q(`No ${this.stream} stream`);
+		if (!this.connection?.streams[this.stream]) return Z(`No ${this.stream} stream`);
 		switch (e.kind) {
-			case "playing": return this.hdShown ? Q("Live HD", t`<i class="dot"></i>`) : Q("Live", t`<i class="dot"></i>`);
-			case "starting": return Q("Starting");
+			case "playing": return this.hdShown ? Z("Live HD", t`<i class="dot"></i>`) : Z("Live", t`<i class="dot"></i>`);
+			case "starting": return Z("Starting");
 			case "waiting": {
-				let n = ot(e.error, this.connection.is_battery);
-				return t`${Q("Retrying")}
+				let n = ht(e.error, this.connection.is_battery);
+				return t`${Z("Retrying")}
           <div class="status center" id="status" role="status">
             <span class="what">${n.text}</span>
             ${n.advice ? t`<span class="small">${n.advice}</span>` : i}
@@ -3491,10 +3519,10 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
 		}
 	}
 	static styles = [
-		k,
-		Ye,
-		Je,
-		dn,
+		x,
+		it,
+		rt,
+		pn,
 		r`
       :host {
         display: block;
@@ -3695,7 +3723,7 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
         padding: 0 6px;
         background: var(--rv-on-board-red);
         color: #111418;
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 600;
         line-height: 22px;
       }
@@ -3829,13 +3857,13 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
           left: 6px;
           min-width: 22px;
           height: 22px;
-          font-size: 14px;
+          font-size: 13px;
         }
         .state {
           top: 6px;
           right: 6px;
           padding: 2px 6px;
-          font-size: 12px;
+          font-size: 13px;
         }
         .label {
           padding: 20px 44px 6px 8px;
@@ -3844,7 +3872,7 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
           font-size: 13px;
         }
         .hint {
-          font-size: 12px;
+          font-size: 13px;
         }
         .corner-button.info {
           display: none;
@@ -3855,7 +3883,7 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
           gap: 6px;
         }
         .status.center .what {
-          font-size: 14px;
+          font-size: 15px;
         }
         .status.center .small {
           display: none;
@@ -3882,13 +3910,13 @@ var Bn = 3e3, Vn = 6e4, Hn = "rv-live-open", Un = "rv-live-full", Wn = "rv-live-
     `
 	];
 };
-function Q(e, n) {
+function Z(e, n) {
 	return t`<span class="state" id="state">${n ?? i}${e}</span>`;
 }
-customElements.get("rv-live-tile") || customElements.define("rv-live-tile", Gn);
+customElements.get("rv-live-tile") || customElements.define("rv-live-tile", qn);
 //#endregion
 //#region src/fonts.ts
-var Kn = [
+var Jn = [
 	[
 		"Barlow",
 		400,
@@ -3919,18 +3947,18 @@ var Kn = [
 		"barlow-semi-condensed-600.woff2",
 		"barlow-semi-condensed-latin-ext-600.woff2"
 	]
-], qn = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD", Jn = "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF", Yn = [
+], Yn = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD", Xn = "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF", Zn = [
 	"barlow-400.woff2",
 	"barlow-500.woff2",
 	"barlow-semi-condensed-600.woff2"
-], $ = [
+], Q = [
 	"Arial",
 	"ArialMT",
 	"Helvetica",
 	"Liberation Sans",
 	"LiberationSans",
 	"Arimo"
-], Xn = [
+], $ = [
 	"Arial Bold",
 	"Arial-BoldMT",
 	"Helvetica Bold",
@@ -3938,15 +3966,15 @@ var Kn = [
 	"Liberation Sans Bold",
 	"LiberationSans-Bold",
 	"Arimo Bold"
-], Zn = [
+], Qn = [
 	"Roboto",
 	"Roboto-Regular",
 	"Roboto Regular"
-], Qn = ["Roboto Medium", "Roboto-Medium"], $n = ["Roboto Bold", "Roboto-Bold"], er = [
+], $n = ["Roboto Medium", "Roboto-Medium"], er = ["Roboto Bold", "Roboto-Bold"], tr = [
 	[
 		"Barlow Fallback",
 		400,
-		$,
+		Q,
 		95.04,
 		94.76,
 		122.01
@@ -3954,7 +3982,7 @@ var Kn = [
 	[
 		"Barlow Fallback",
 		500,
-		$,
+		Q,
 		96.06,
 		95.84,
 		125.25
@@ -3962,7 +3990,7 @@ var Kn = [
 	[
 		"Barlow Fallback",
 		600,
-		Xn,
+		$,
 		91.07,
 		96.74,
 		106.6
@@ -3970,7 +3998,7 @@ var Kn = [
 	[
 		"Barlow Semi Condensed Fallback",
 		500,
-		$,
+		Q,
 		86.55,
 		89,
 		104.74
@@ -3978,7 +4006,7 @@ var Kn = [
 	[
 		"Barlow Semi Condensed Fallback",
 		600,
-		Xn,
+		$,
 		82.35,
 		91.16,
 		91.29
@@ -3986,7 +4014,7 @@ var Kn = [
 	[
 		"Barlow Fallback Roboto",
 		400,
-		Zn,
+		Qn,
 		96.25,
 		93.77,
 		139.97
@@ -3994,7 +4022,7 @@ var Kn = [
 	[
 		"Barlow Fallback Roboto",
 		500,
-		Qn,
+		$n,
 		96.49,
 		93.78,
 		131.98
@@ -4002,7 +4030,7 @@ var Kn = [
 	[
 		"Barlow Fallback Roboto",
 		600,
-		$n,
+		er,
 		96.67,
 		93.77,
 		126
@@ -4010,7 +4038,7 @@ var Kn = [
 	[
 		"Barlow Semi Condensed Fallback Roboto",
 		500,
-		Qn,
+		$n,
 		86.94,
 		87.09,
 		110.36
@@ -4018,16 +4046,16 @@ var Kn = [
 	[
 		"Barlow Semi Condensed Fallback Roboto",
 		600,
-		$n,
+		er,
 		87.41,
 		88.37,
 		107.9
 	]
-], tr = 1, nr = .2, rr = (e) => `${(e * 100).toFixed(2)}%`;
-function ir([e, t, n, r, i, a]) {
+], nr = 1, rr = .2, ir = (e) => `${(e * 100).toFixed(2)}%`;
+function ar([e, t, n, r, i, a]) {
 	let o = n.map((e) => `local("${e}")`).join(","), s = (n, r) => {
 		let i = n / 100;
-		return `@font-face{font-family:"${e}";font-style:normal;font-weight:${String(t)};src:${o};size-adjust:${n.toFixed(2)}%;ascent-override:${rr(tr / i)};descent-override:${rr(nr / i)};line-gap-override:0%;${r ? `unicode-range:${r};` : ""}}`;
+		return `@font-face{font-family:"${e}";font-style:normal;font-weight:${String(t)};src:${o};size-adjust:${n.toFixed(2)}%;ascent-override:${ir(nr / i)};descent-override:${ir(rr / i)};line-gap-override:0%;${r ? `unicode-range:${r};` : ""}}`;
 	};
 	return [
 		s(r),
@@ -4035,22 +4063,22 @@ function ir([e, t, n, r, i, a]) {
 		s(a, "U+003A")
 	].join("\n");
 }
-var ar = "reolink-viewer-fonts", or = "reolink-viewer-font-preload";
-function sr(e, t = document) {
-	if (t.getElementById(ar)) return;
+var or = "reolink-viewer-fonts", sr = "reolink-viewer-font-preload";
+function cr(e, t = document) {
+	if (t.getElementById(or)) return;
 	let n = t.createElement("style");
-	n.id = ar;
+	n.id = or;
 	let r = (t, n, r, i) => {
 		let a = new URL(`fonts/${r}`, e).href;
 		return `@font-face{font-family:"${t}";font-style:normal;font-weight:${String(n)};font-display:swap;src:url("${a}") format("woff2");unicode-range:${i};}`;
 	};
-	n.textContent = [...Kn.flatMap(([e, t, n, i]) => [r(e, t, i, Jn), r(e, t, n, qn)]), ...er.map(ir)].join("\n"), t.head.appendChild(n);
+	n.textContent = [...Jn.flatMap(([e, t, n, i]) => [r(e, t, i, Xn), r(e, t, n, Yn)]), ...tr.map(ar)].join("\n"), t.head.appendChild(n);
 }
-function cr(e, t = document) {
-	if (!t.querySelector(`link.${or}`)) for (let n of Yn) {
+function lr(e, t = document) {
+	if (!t.querySelector(`link.${sr}`)) for (let n of Zn) {
 		let r = t.createElement("link");
-		r.className = or, r.rel = "preload", r.as = "font", r.type = "font/woff2", r.crossOrigin = "anonymous", r.href = new URL(`fonts/${n}`, e).href, t.head.appendChild(r);
+		r.className = sr, r.rel = "preload", r.as = "font", r.type = "font/woff2", r.crossOrigin = "anonymous", r.href = new URL(`fonts/${n}`, e).href, t.head.appendChild(r);
 	}
 }
 //#endregion
-export { S as $, M as A, ae as At, Ke as B, se as Bt, Kt as C, he as Ct, Nt as D, xe as Dt, Mt as E, be as Et, Ye as F, Ne as Ft, He as G, w as H, O as I, Oe as It, y as J, ze as K, k as L, m as Lt, ct as M, me as Mt, lt as N, fe as Nt, wt as O, Me as Ot, Je as P, ue as Pt, Ue as Q, qe as R, f as Rt, Jt as S, ne as St, Pt as T, ee as Tt, C as U, Ge as V, Le as W, b as X, Re as Y, x as Z, B as _, De as _t, X as a, pe as at, L as b, le as bt, yn as c, o as ct, un as d, ke as dt, Fe as et, mn as f, ye as ft, en as g, Ee as gt, $t as h, Ce as ht, Y as i, d as it, ft as j, _e as jt, A as k, oe as kt, hn as l, ie as lt, Qt as m, Se as mt, cr as n, Ie as nt, J as o, u as ot, dn as p, re as pt, Ve as q, jn as r, Pe as rt, bn as s, s as st, sr as t, g as tt, gn as u, c as ut, Zt as v, ve as vt, Yt as w, te as wt, R as x, ce as xt, V as y, ge as yt, We as z, de as zt };
+export { Ke as $, w as A, oe as At, Je as B, de as Bt, Jt as C, ne as Ct, zt as D, be as Dt, O as E, ee as Et, it as F, ue as Ft, Re as G, Ye as H, nt as I, Ne as It, We as J, Ge as K, et as L, De as Lt, _t as M, _e as Mt, vt as N, me as Nt, Nt as O, xe as Ot, rt as P, fe as Pt, v as Q, x as R, je as Rt, Xt as S, ce as St, k as T, te as Tt, Ze as U, Qe as V, se as Vt, Xe as W, Ve as X, Be as Y, _ as Z, z as _, Ee as _t, Y as a, d as at, Ut as b, ge as bt, xn as c, s as ct, fn as d, c as dt, qe as et, gn as f, Oe as ft, nn as g, Ce as gt, tn as h, Se as ht, J as i, Pe as it, xt as j, ae as jt, S as k, Me as kt, _n as l, o as lt, en as m, re as mt, lr as n, g as nt, q as o, pe as ot, pn as p, ye as pt, He as q, Nn as r, Le as rt, Sn as s, u as st, cr as t, Fe as tt, vn as u, ie as ut, $t as v, m as vt, Zt as w, he as wt, L as x, le as xt, B as y, ve as yt, tt as z, f as zt };

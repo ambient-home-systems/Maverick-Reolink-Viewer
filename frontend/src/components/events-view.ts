@@ -377,7 +377,7 @@ export class RvEvents extends LitElement {
         background: var(--rv-platform);
         color: var(--rv-on-rail);
         font-family: var(--rv-font-cond);
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 600;
         line-height: 1;
       }
@@ -392,9 +392,6 @@ export class RvEvents extends LitElement {
         .filters {
           padding-left: 12px;
           padding-right: 12px;
-        }
-        h1 {
-          font-size: 24px;
         }
         .label {
           width: auto;
