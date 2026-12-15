@@ -3,6 +3,29 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.83.0
+
+**A Live page worth opening.** Bigger pictures, what each camera last saw, and a key for
+every camera.
+
+- **The board fills itself.** No more empty places after the last camera: some cameras
+  get larger tiles so that the rows come out full, with any number of cameras. One
+  camera fills the board; on a phone, two are shown at full width. The numbers stay the
+  same.
+- **Each tile says its camera's last event today**, such as "19:40 Person", in red until
+  you have opened it. With a mouse or the keyboard, press it to play that recording.
+- **Press a camera's number** (1 to 9) to fill the screen with it. There, another number
+  or the arrow keys go to another camera, and the same number or **F** goes back. On the
+  board, **F** fills the screen with all of it.
+- **Calmer tiles.** **Live** is said for a few seconds, then only its small square stays
+  (point at the tile to read it again). **Starting** shows only when a start takes longer
+  than a second. What is not live still says so in words.
+- **Today** says how many events are new.
+- Fixed: on a computer, Playback's picture in picture, save and download buttons were
+  drawn over the timeline. They are back in the row under it.
+- Fixed: **Full screen** on the board and on the Wall did not change to **Exit full
+  screen**, and pressing it again did nothing.
+
 ## 0.82.0
 
 **Clearer type and icons.** The second half of the visual polish that began in 0.81.0.

@@ -25,6 +25,17 @@ export function enterFullScreen(el: HTMLElement, still: () => boolean): Promise<
   return Promise.resolve(fillWindow(el) ? "window" : "none");
 }
 
+/**
+ * Whether `el` itself is the browser's full screen. `document.fullscreenElement`
+ * cannot say: the panel is in shadow roots, and from the document only their
+ * outermost host is seen. An element inside `el` filling the screen (a tile on
+ * the board) is not `el`.
+ */
+export function isFullScreen(el: HTMLElement): boolean {
+  const root = el.getRootNode() as Document | ShadowRoot;
+  return root.fullscreenElement === el && !el.shadowRoot?.fullscreenElement;
+}
+
 /** Leave full screen as `how` entered it. */
 export function exitFullScreen(el: HTMLElement, how: FullHow): void {
   if (how === "native" && document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);

@@ -7,12 +7,14 @@
 // &fail=board,events,day,tiles,devices,pictures to fail the board's, the events', a
 // day's recordings', the tiles', the device list's or the pictures' requests
 // (&slow= the same names: a request that never answers);
-// &names=basic leaves out the camera with a Latin Extended name;
+// &names=basic leaves out the camera with a Latin Extended name, and
+// &only=cam-door,cam-fyr every camera but these;
 // the view is the URL hash, as in Home Assistant (none for Live, #devices,
 // #playback/cam-fyr). &dashboard=1 shows a dashboard instead, with the
 // Reolink camera card (Phase 7) and its editor.
 import "../src/reolink-viewer-panel";
 import "../src/card/index";
+import { LivePlayer, type PlayerState } from "../src/live/player";
 import { fakeHass } from "./fake-hass";
 
 // Home Assistant's default theme variables (2026), light and dark.
@@ -57,6 +59,18 @@ for (const [name, value] of Object.entries(theme)) document.documentElement.styl
 document.body.style.margin = "0";
 document.body.style.background = "var(--primary-background-color)";
 document.body.style.fontFamily = "Roboto, Noto, 'Noto Sans', sans-serif";
+
+// The board playing: a tile says so at once, over its picture (there is no
+// stream here). &slow=tiles leaves them starting, &fail=tiles failing.
+if (!["fail", "slow"].some((what) => (params.get(what) ?? "").split(",").includes("tiles"))) {
+  const start = Object.getOwnPropertyDescriptor(LivePlayer.prototype, "start")?.value as (this: LivePlayer) => void;
+  LivePlayer.prototype.start = function (this: LivePlayer) {
+    // HD has no picture here to stand in for it: it stays starting.
+    if (this.ref.stream !== "sub") start.call(this);
+    if (this.running) return;
+    (this as unknown as { _set(state: PlayerState): void })._set({ kind: "playing", transport: "MSE", result: { ok: true, steps: {} } });
+  };
+}
 
 const hass = fakeHass({
   admin: params.get("admin") !== "0",

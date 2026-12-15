@@ -18,6 +18,7 @@ const PATHS = {
   close: svg`<path d="M6 6l12 12M18 6 6 18" />`,
   info: svg`<circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" />`,
   enterFull: svg`<path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15" />`,
+  wall: svg`<rect x="3.5" y="4.5" width="10.5" height="9" rx="1" /><rect x="17" y="4.5" width="3.5" height="9" rx="1" /><rect x="3.5" y="16.5" width="4.5" height="3" rx="1" /><rect x="11" y="16.5" width="9.5" height="3" rx="1" />`,
   exitFull: svg`<path d="M9 4.5V9H4.5M15 4.5V9h4.5M19.5 15H15v4.5M4.5 15H9v4.5" />`,
   play: svg`<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />`,
   pause: svg`<rect x="7" y="5.5" width="3.5" height="13" rx="0.5" fill="currentColor" /><rect x="13.5" y="5.5" width="3.5" height="13" rx="0.5" fill="currentColor" />`,

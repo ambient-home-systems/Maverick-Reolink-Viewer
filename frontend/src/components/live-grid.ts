@@ -1,17 +1,32 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 
-import { toError } from "../api";
+import { markEventSeen, toError } from "../api";
+import { isFullScreen } from "../full-screen";
 import { icon } from "../icons";
 import { explainLoad } from "../integration";
+import { focusKeeps } from "../keys";
+import { boardLayout, type BoardLayout } from "../live/board-layout";
 import { LiveData, cameraFor, isWarm, liveConnection, offlineSince } from "../live/data";
+import { formatClock } from "../playback/time";
 import { problem } from "../problem";
 import { sharedStyles } from "../styles";
-import type { HomeAssistant, LiveCamera, LiveConnection } from "../types";
+import type { HomeAssistant, LiveCamera, LiveConnection, RecentEvent } from "../types";
+import type { RvLiveTile, TileEvent } from "./live-tile";
 import "./live-tile";
 import { rememberMode } from "../wall/remember";
 import { navigate } from "./navigation";
+import { eventLabel, pictogram } from "./timetable";
 
 const GAP = 8;
+/**
+ * What of the window's height is not the board's pictures: the band, the
+ * board's head and foot, and "Today" under it, so its events are in sight.
+ */
+const AROUND_PX = 236;
+/** The same when the board fills the screen: its own head and foot. */
+const AROUND_FULL_PX = 92;
+/** A height that changes by less is a phone browser's bar coming or going: the board keeps still. */
+const HEIGHT_STEP_PX = 120;
 
 /** A camera as the board numbers it (the timetable shows the same numbers). */
 export interface BoardCamera {
@@ -29,26 +44,36 @@ export const BOARD_EVENT = "rv-board";
  * Every camera live, on its sub stream (Reolink > Live): the live board.
  * Each tile shows the camera's last picture at once and fades into video; a
  * click opens the camera's Live tab. Tiles are numbered, and packed by the
- * camera's shape: a square doorbell runs two rows tall, a panorama two
- * columns wide. While one tile is full screen, the others stop.
-
+ * camera's shape (a square doorbell runs two rows tall, a panorama two
+ * columns wide), some of them larger so that the board has no empty place
+ * (live/board-layout.ts). Each says its camera's last event today. While one
+ * tile is full screen, the others stop.
+ *
+ * A camera's number on the keyboard fills the screen with it, and again goes
+ * back; in full screen, another number or the arrows go to another camera.
  */
 export class RvLiveGrid extends LitElement {
   static override properties = {
     hass: { attribute: false },
+    events: { attribute: false },
     _full: { state: true },
     _boardFull: { state: true },
     _width: { state: true },
+    _height: { state: true },
     _live: { state: true },
   };
 
   declare hass: HomeAssistant | undefined;
+  /** Today's events, newest first (the timetable's): each tile says its camera's last. */
+  declare events: readonly RecentEvent[];
   /** The camera full screen, if any. */
   declare _full: string | undefined;
   /** The whole board is in the browser's full screen. */
   declare _boardFull: boolean;
   /** The grid's width, which sets its columns and row height. */
   declare _width: number;
+  /** The window's height, which the board's pictures keep to. */
+  declare _height: number;
   /** The cameras playing live now. */
   declare _live: ReadonlySet<string>;
 
@@ -56,17 +81,23 @@ export class RvLiveGrid extends LitElement {
   private _resize: ResizeObserver | undefined;
   /** The cameras last announced to the page (BOARD_EVENT). */
   private _announced: LiveCamera[] | undefined;
+  /** The last layout, and what it was made for. */
+  private _layout: { key: string; layout: BoardLayout } | undefined;
 
   constructor() {
     super();
+    this.events = [];
     this._boardFull = false;
     this._width = 0;
+    this._height = window.innerHeight;
     this._live = new Set();
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
     document.addEventListener("fullscreenchange", this._onFullscreen);
+    window.addEventListener("resize", this._onResize);
+    window.addEventListener("keydown", this._onKey);
     if (typeof ResizeObserver !== "undefined") {
       this._resize = new ResizeObserver((entries) => {
         const entry = entries.at(-1);
@@ -81,16 +112,56 @@ export class RvLiveGrid extends LitElement {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     document.removeEventListener("fullscreenchange", this._onFullscreen);
+    window.removeEventListener("resize", this._onResize);
+    window.removeEventListener("keydown", this._onKey);
     this._resize?.disconnect();
     this._resize = undefined;
   }
 
   private readonly _onFullscreen = (): void => {
-    this._boardFull = document.fullscreenElement === this;
+    this._boardFull = isFullScreen(this);
   };
 
+  private readonly _onResize = (): void => {
+    if (Math.abs(window.innerHeight - this._height) >= HEIGHT_STEP_PX) this._height = window.innerHeight;
+  };
+
+  private _tiles(): RvLiveTile[] {
+    return [...this.renderRoot.querySelectorAll("rv-live-tile")];
+  }
+
+  /** The board's keys: a camera's number, the arrows while one is full screen, F. */
+  private readonly _onKey = (e: KeyboardEvent): void => {
+    if (e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || focusKeeps(e)) return;
+    const tiles = this._tiles();
+    const at = tiles.findIndex((t) => t.full);
+    const full = tiles.find((t) => t.full);
+    if (/^[1-9]$/.test(e.key)) {
+      const tile = tiles.at(Number(e.key) - 1);
+      if (!tile) return;
+      if (tile === full) tile.exitFull();
+      else this._fill(tile, full);
+    } else if (full && !full.zoomed && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      const step = e.key === "ArrowLeft" ? tiles.length - 1 : 1;
+      const tile = tiles.at((at + step) % tiles.length);
+      if (!tile || tile === full) return;
+      this._fill(tile, full);
+    } else if (e.key.toLowerCase() === "f") {
+      if (full) full.exitFull();
+      else if (document.fullscreenEnabled) this._toggleBoardFull();
+      else return;
+    } else return;
+    e.preventDefault();
+  };
+
+  /** Fill the screen with a tile, in place of the one that does. */
+  private _fill(tile: RvLiveTile, from: RvLiveTile | undefined): void {
+    from?.passFull();
+    tile.enterFull();
+  }
+
   private _toggleBoardFull(): void {
-    if (document.fullscreenElement === this) void document.exitFullscreen().catch(() => undefined);
+    if (isFullScreen(this)) void document.exitFullscreen().catch(() => undefined);
     else void this.requestFullscreen().catch(() => undefined);
   }
 
@@ -123,21 +194,23 @@ export class RvLiveGrid extends LitElement {
                 this._live,
                 cameras.filter((c) => offlineSince(this.hass, liveConnection(c)) !== undefined).length,
               )}
-            </p>`
+            </p>
+            <p class="keys">Press a camera's number to fill the screen</p>`
           : nothing}
         ${cameras?.length
           ? html`<button
               class="text with-icon wall"
+              title="Saved layouts for a screen that is always on"
               @click=${() => {
                 rememberMode("wall");
                 navigate(this, { view: "wall" });
               }}
             >
-              ${icon("enterFull")}Wall
+              ${icon("wall")}Wall
             </button>`
           : nothing}
         ${canFull && cameras?.length
-          ? html`<button class="text with-icon full" @click=${() => {
+          ? html`<button class="text with-icon full" title=${this._boardFull ? "Exit full screen (F)" : "Full screen (F)"} aria-keyshortcuts="f" @click=${() => {
               this._toggleBoardFull();
             }}>
               ${icon(this._boardFull ? "exitFull" : "enterFull")}${this._boardFull ? "Exit full screen" : "Full screen"}
@@ -169,15 +242,16 @@ export class RvLiveGrid extends LitElement {
     const data = this._data;
     const cameras = boardOrder(all);
     const shapes = cameras.map((camera) => tileShape(liveConnection(camera)));
-    const cells = shapes.reduce((n, shape) => n + (shape ? 2 : 1), 0);
-    const width = this._width;
-    const maxCols = width >= 1100 ? 5 : width >= 800 ? 4 : width >= 540 ? 3 : 2;
-    const cols = Math.max(2, Math.min(maxCols, cells));
+    const { cols, sizes, row, width } = this._layoutFor(cameras);
     const column = width ? (width - (cols - 1) * GAP) / cols : 0;
-    const row = column * (9 / 16);
+    const last = lastEvents(this.events);
     return html`<div
       class="grid"
-      style=${`--cols: ${cols}; --row: ${row ? `${row.toFixed(1)}px` : "auto"}`}
+      style=${`--cols: ${cols}; --row: ${row > 0 ? `${row.toFixed(1)}px` : "auto"}; --board-w: ${width && width < this._width ? `${width.toFixed(0)}px` : "none"}`}
+      @rv-live-event=${(e: CustomEvent<{ cameraId: string }>) => {
+        const event = last.get(e.detail.cameraId);
+        if (event) this._openEvent(event);
+      }}
       @rv-live-open=${(e: CustomEvent<{ cameraId: string }>) => {
         navigate(this, {
           view: "device",
@@ -199,9 +273,10 @@ export class RvLiveGrid extends LitElement {
       ${cameras.map(
         (camera, i) =>
           html`<rv-live-tile
-            class=${shapes[i] ?? ""}
+            class=${sizes[i] ?? ""}
             fill
-            .fit=${tileFit(liveConnection(camera), shapes[i], column)}
+            .fit=${cols === 1 ? "contain" : tileFit(liveConnection(camera), shapes[i], column)}
+            .last=${this._tileEvent(last.get(camera.id))}
             .number=${i + 1}
             .hass=${this.hass}
             .camera=${camera}
@@ -215,6 +290,35 @@ export class RvLiveGrid extends LitElement {
           ></rv-live-tile>`,
       )}
     </div>`;
+  }
+
+  /** How the board fills itself, worked out again only when its cameras or its size change. */
+  private _layoutFor(cameras: readonly LiveCamera[]): BoardLayout {
+    const connections = cameras.map((camera) => liveConnection(camera));
+    const shapes = connections.map(tileShape);
+    const plays = cameras.map((camera, i) => camera.records && connections[i]?.is_battery !== true);
+    const ratio = cameras.length === 1 ? pictureRatio(connections[0]) : undefined;
+    const height = Math.max(240, this._height - (this._boardFull ? AROUND_FULL_PX : AROUND_PX));
+    const key = JSON.stringify([shapes, plays, ratio, this._width, height]);
+    if (this._layout?.key !== key) {
+      this._layout = { key, layout: boardLayout(shapes, { width: this._width, height, gap: GAP }, plays, ratio) };
+    }
+    return this._layout.layout;
+  }
+
+  private _tileEvent(event: RecentEvent | undefined): TileEvent | undefined {
+    return event && {
+      label: eventLabel(event.types),
+      icon: pictogram(event.types),
+      time: formatClock(event.start, this.hass?.config?.time_zone),
+      isNew: event.new,
+    };
+  }
+
+  /** A tile's last event: its recording, opened as from its row in the timetable. */
+  private _openEvent(event: RecentEvent): void {
+    if (this.hass && event.new) markEventSeen(this.hass, event.camera_id, event.start).catch(() => undefined);
+    navigate(this, { view: "playback", id: event.camera_id, at: event.start });
   }
 
   static override styles = [
@@ -248,6 +352,18 @@ export class RvLiveGrid extends LitElement {
       button.wall {
         margin-left: auto;
       }
+      /* Where there is a keyboard, and room to say so. */
+      .keys {
+        display: none;
+        margin: 0;
+        color: var(--rv-on-board-muted);
+        font-size: 13px;
+      }
+      @media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+        .keys {
+          display: block;
+        }
+      }
       button.full,
       button.wall {
         color: var(--rv-on-board);
@@ -265,12 +381,23 @@ export class RvLiveGrid extends LitElement {
         grid-auto-rows: var(--row, auto);
         grid-auto-flow: dense;
         gap: ${GAP}px;
+        max-width: var(--board-w, none);
+        margin: 0 auto;
       }
       rv-live-tile.tall {
         grid-row: span 2;
       }
       rv-live-tile.wide {
         grid-column: span 2;
+      }
+      rv-live-tile.big {
+        grid-area: span 2 / span 2;
+      }
+      rv-live-tile.huge {
+        grid-area: span 3 / span 3;
+      }
+      rv-live-tile.full {
+        grid-area: span 4 / span 2;
       }
       @media (max-width: 600px) {
         :host {
@@ -289,6 +416,13 @@ export function playingCount(cameras: readonly LiveCamera[], live: ReadonlySet<s
     ? `${String(playing)} of ${String(cameras.length)} playing`
     : `${String(cameras.length)} ${cameras.length === 1 ? "camera" : "cameras"}`;
   return offline ? `${count} · ${String(offline)} offline` : count;
+}
+
+/** Each camera's last event, from a day's events newest first. */
+export function lastEvents(events: readonly RecentEvent[]): Map<string, RecentEvent> {
+  const last = new Map<string, RecentEvent>();
+  for (const event of events) if (!last.has(event.camera_id)) last.set(event.camera_id, event);
+  return last;
 }
 
 export function boardCameras(cameras: LiveCamera[]): BoardCamera[] {

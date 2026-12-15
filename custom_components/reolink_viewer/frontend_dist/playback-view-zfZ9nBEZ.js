@@ -1,19 +1,19 @@
 import { i as e, n as t, o as n, r, s as i, t as a } from "./lit-xoJTt6H1.js";
-import { F as o, R as s, ct as c, zt as l } from "./live-CGyJ2Fk7.js";
-import { Y as u, a as d, et as f, i as p, o as m, tt as h } from "./home-O2Yj8Alv.js";
-import { a as g, c as _, d as v, i as y, l as b, n as x, o as S, r as C, s as w, t as T, u as E } from "./source-CT6v4wre.js";
+import { A as o, Bt as s, D as c, lt as l } from "./live-BL_bHC4M.js";
+import { Y as u, a as d, et as f, i as p, o as m, pt as h, tt as g } from "./home-BI63FI15.js";
+import { a as _, c as v, d as y, i as b, l as x, n as S, o as C, r as w, s as T, t as E, u as D } from "./source-CT6v4wre.js";
 //#region \0rolldown/runtime.js
-var D = Object.defineProperty, O = (e, t) => {
+var O = Object.defineProperty, k = (e, t) => {
 	let n = {};
-	for (var r in e) D(n, r, {
+	for (var r in e) O(n, r, {
 		get: e[r],
 		enumerable: !0
 	});
-	return t || D(n, Symbol.toStringTag, { value: "Module" }), n;
+	return t || O(n, Symbol.toStringTag, { value: "Module" }), n;
 };
 //#endregion
 //#region src/playback/frame.ts
-function k(e) {
+function A(e) {
 	let t = 0, n = () => {
 		t = 0;
 		let n = e.getBoundingClientRect().top, r = Math.max(0, Math.round(window.innerHeight - Math.max(0, n)));
@@ -28,15 +28,15 @@ function k(e) {
 		cancelAnimationFrame(t), window.removeEventListener("scroll", r, { capture: !0 }), window.removeEventListener("resize", r);
 	};
 }
-function A(e) {
+function j(e) {
 	let t = e.currentTarget;
 	t.closest(".events")?.classList.toggle("scrolled", t.scrollTop > 0);
 }
-function j(e, t, n = 4, r = 0) {
+function M(e, t, n = 4, r = 0) {
 	let i = t.getBoundingClientRect(), a = e.getBoundingClientRect(), o = i.left - n - (e.scrollLeft > 0 ? r : 0) - a.left, s = i.right + n + r - a.right;
 	o < 0 ? e.scrollLeft += o : s > 0 && (e.scrollLeft += Math.min(s, e.scrollWidth - e.clientWidth - e.scrollLeft));
 }
-function M(e) {
+function N(e) {
 	let t = e.querySelector(".picture");
 	if (!t) return;
 	let n = t.getBoundingClientRect();
@@ -47,7 +47,7 @@ function M(e) {
 		behavior: r ? "auto" : "smooth"
 	});
 }
-function N() {
+function P() {
 	return e`<ol class="placeholder" aria-hidden="true">
     ${[
 		0,
@@ -58,10 +58,10 @@ function N() {
 	].map(() => e`<li><span class="t"></span><span class="ev"></span><span class="thumb"></span></li>`)}
   </ol>`;
 }
-function P(e, t) {
-	return [m(".page", e, t), F];
+function F(e, t) {
+	return [m(".page", e, t), I];
 }
-var F = n`
+var I = n`
       /* The page's own container (named: the transport is a container too, nearer its menu). */
       :host {
         display: block;
@@ -518,34 +518,13 @@ var F = n`
         height: 47px;
         background: var(--rv-board);
       }
-`, I = P(), L = /* @__PURE__ */ new Set([
-	"ArrowLeft",
-	"ArrowRight",
-	"ArrowUp",
-	"ArrowDown",
-	"Home",
-	"End",
-	"PageUp",
-	"PageDown",
-	"+",
-	"=",
-	"-",
-	"Enter",
-	" "
-]);
-function R(e) {
-	let t = e.composedPath();
-	return t.some((e) => e instanceof HTMLElement && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) || e.isContentEditable)) ? !0 : t.some((e) => e instanceof HTMLElement && /^(RV-TIMELINE|RV-CALENDAR)$/.test(e.tagName)) && L.has(e.key);
-}
-//#endregion
-//#region src/components/playback-view.ts
-var z = /* @__PURE__ */ O({
-	RvPlaybackView: () => H,
-	fitPicker: () => U
-}), B = {
-	playback: () => import("./playback-BZyrhYBq.js").then((e) => e.t),
-	pictures: () => import("./event-pictures-B-8qIRzI.js")
-}, V = 1e3, H = class extends t {
+`, L = F(), R = /* @__PURE__ */ k({
+	RvPlaybackView: () => V,
+	fitPicker: () => H
+}), z = {
+	playback: () => import("./playback-CucHM0sm.js").then((e) => e.t),
+	pictures: () => import("./event-pictures-B5Y9p8Wo.js")
+}, B = 1e3, V = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		cameras: { attribute: !1 },
@@ -572,7 +551,7 @@ var z = /* @__PURE__ */ O({
 		});
 	}
 	_onDigit = (e) => {
-		if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key) || R(e) || this.renderRoot.querySelector("rv-playback")?.fullScreen) return;
+		if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key) || h(e) || this.renderRoot.querySelector("rv-playback")?.fullScreen) return;
 		let t = this.pickerCameras.find((t) => t.number === Number(e.key));
 		t && (e.preventDefault(), this.choose(t.id));
 	};
@@ -585,25 +564,25 @@ var z = /* @__PURE__ */ O({
 		this._unsubRegistry = void 0, e?.then((e) => e?.()).catch(() => void 0);
 	}
 	get pickerCameras() {
-		return C(this.devices?.cameras ?? [], this.cameras);
+		return w(this.devices?.cameras ?? [], this.cameras);
 	}
 	get unknownCamera() {
 		return this.cameraId !== void 0 && this.devices !== void 0 && !this.devices.cameras.some((e) => e.id === this.cameraId);
 	}
 	shouldUpdate(e) {
-		return e.size === 1 && e.has("hass") && this._renderedStates !== void 0 ? v(this._renderedStates, this.hass?.states, this._watched) : !0;
+		return e.size === 1 && e.has("hass") && this._renderedStates !== void 0 ? y(this._renderedStates, this.hass?.states, this._watched) : !0;
 	}
 	willUpdate(e) {
 		if (this.cameraId === void 0 && this.devices) {
-			let e = T(this.pickerCameras, w());
-			e && h(this, {
+			let e = E(this.pickerCameras, T());
+			e && g(this, {
 				view: "playback",
 				id: e
 			});
 		}
 		if (e.has("cameraId") ? (this._device = void 0, this._error = void 0, this._watched = [], this.cameraId !== void 0 && this.hass && this._load()) : e.has("hass") && this.hass && this.cameraId !== void 0 && !this._device && !this._error && this._load(), e.has("hass") && this.hass && this.isConnected && !this._unsubRegistry && this._subscribeRegistry(this.hass), e.has("_device") && this._device) {
-			let e = _(this._device);
-			e && this._loadShown(e), e === "playback" && this.cameraId && S(this.cameraId);
+			let e = v(this._device);
+			e && this._loadShown(e), e === "playback" && this.cameraId && C(this.cameraId);
 		}
 	}
 	update(e) {
@@ -622,8 +601,8 @@ var z = /* @__PURE__ */ O({
 			let t = e.querySelector("[tabindex=\"0\"]");
 			t && this._focusChip(t);
 		}
-		U(e), e !== this._picker && (this._picker = e, typeof ResizeObserver < "u" && (this._fit?.disconnect(), this._fit = new ResizeObserver(() => {
-			U(e);
+		H(e), e !== this._picker && (this._picker = e, typeof ResizeObserver < "u" && (this._fit?.disconnect(), this._fit = new ResizeObserver(() => {
+			H(e);
 		}), this._fit.observe(e)), t && e.scrollWidth > e.clientWidth && (e.scrollLeft = t.offsetLeft - (e.clientWidth - t.offsetWidth) / 2));
 	}
 	_focusChip(e) {
@@ -645,23 +624,23 @@ var z = /* @__PURE__ */ O({
 		let r = ++this._loadSeq;
 		e || (this._device = void 0, this._error = void 0);
 		try {
-			let e = await c(t, n);
+			let e = await l(t, n);
 			if (r !== this._loadSeq) return;
-			this._device = e, this._error = void 0, this._watched = E(e);
+			this._device = e, this._error = void 0, this._watched = D(e);
 		} catch (e) {
 			if (r !== this._loadSeq) return;
-			this._error = l(e).message;
+			this._error = s(e).message;
 		}
 	}
 	_loadShown(e) {
-		e !== "no-recordings" && (this._loadError = void 0, B[e]().catch((e) => {
-			this._loadError = l(e).message;
+		e !== "no-recordings" && (this._loadError = void 0, z[e]().catch((e) => {
+			this._loadError = s(e).message;
 		}));
 	}
 	_subscribeRegistry(e) {
 		this._unsubRegistry = e.connection.subscribeEvents((e) => {
 			let t = e.data?.entity_id;
-			(!t || this._device?.connections.some((e) => e.entities.some((e) => e.entity_id === t))) && (clearTimeout(this._reloadTimer), this._reloadTimer = setTimeout(() => void this.reload(), V));
+			(!t || this._device?.connections.some((e) => e.entities.some((e) => e.entity_id === t))) && (clearTimeout(this._reloadTimer), this._reloadTimer = setTimeout(() => void this.reload(), B));
 		}, "entity_registry_updated").catch(() => void 0);
 	}
 	choose(e) {
@@ -687,7 +666,7 @@ var z = /* @__PURE__ */ O({
 			this._onPickerKey(e);
 		}}
       @focusin=${(e) => {
-			j(e.currentTarget, e.target);
+			M(e.currentTarget, e.target);
 		}}
     >
       ${n.map((t) => e`<button
@@ -707,22 +686,22 @@ var z = /* @__PURE__ */ O({
     </div>`;
 	}
 	_renderShown(t) {
-		let n = t.node, r = _(t);
+		let n = t.node, r = v(t);
 		if (r === "playback" && n.kind === "camera") return a(n.id, e`<rv-playback
           .hass=${this.hass}
           .deviceId=${n.id}
           .cameraName=${n.name ?? ""}
           .at=${this.at}
           .date=${this._date}
-          .offline=${y(t)}
+          .offline=${b(t)}
           .storage=${n.recordings?.storage ?? null}
-          .recorder=${g(t)}
+          .recorder=${_(t)}
           .number=${this.cameras.find((e) => e.id === n.id)?.number}
           .ratio=${this.cameras.find((e) => e.id === n.id)?.ratio}
           >${this._renderPicker("picker")}</rv-playback
         >`);
 		if (r === "no-recordings") {
-			let r = x(t, b(t, this.hass?.states)), i = this.cameras.find((e) => e.id === n.id)?.ratio ?? 16 / 9;
+			let r = S(t, x(t, this.hass?.states)), i = this.cameras.find((e) => e.id === n.id)?.ratio ?? 16 / 9;
 			return e`<div class="page full">
         <div class="board-head">${this._renderPicker()}</div>
         <div class="picture" style=${`--ratio: ${String(i)}`}>${r.board}</div>
@@ -773,7 +752,7 @@ var z = /* @__PURE__ */ O({
               <button
                 @click=${() => {
 			if (t) {
-				let e = _(t);
+				let e = v(t);
 				e && this._loadShown(e);
 			}
 		}}
@@ -784,10 +763,10 @@ var z = /* @__PURE__ */ O({
       </div>`;
 	}
 	static styles = [
-		s,
 		o,
+		c,
 		m(":host"),
-		I,
+		L,
 		n`
       /* Small text in Playback is the label size (the shared .small is 14 px). */
       .small {
@@ -975,9 +954,9 @@ var z = /* @__PURE__ */ O({
     `
 	];
 };
-function U(e) {
+function H(e) {
 	e.classList.remove("collapse"), e.classList.toggle("collapse", e.scrollWidth > e.clientWidth + 1);
 }
-customElements.get("rv-playback-view") || customElements.define("rv-playback-view", H);
+customElements.get("rv-playback-view") || customElements.define("rv-playback-view", V);
 //#endregion
-export { H as RvPlaybackView, P as a, A as c, U as fitPicker, N as i, M as l, R as n, I as o, k as r, j as s, z as t, O as u };
+export { V as RvPlaybackView, L as a, N as c, H as fitPicker, F as i, k as l, A as n, M as o, P as r, j as s, R as t };

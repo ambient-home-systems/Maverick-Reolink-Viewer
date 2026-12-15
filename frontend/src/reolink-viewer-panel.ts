@@ -30,7 +30,7 @@ import { formatClock } from "./playback/time";
 import { rememberTimelineStyle, rememberedTimelineStyle, type TimelineStyle } from "./playback/timeline-style";
 import { helpLink, problem } from "./problem";
 import { sharedStyles, themeTokens } from "./styles";
-import type { DevicesResponse, HomeAssistant } from "./types";
+import type { DevicesResponse, HomeAssistant, RecentEvent, RecentEvents } from "./types";
 import { VERSION } from "./version";
 import { loadView } from "./views";
 import { rememberedLayout, rememberedMode } from "./wall/remember";
@@ -56,6 +56,7 @@ export class ReolinkViewerPanel extends LitElement {
     narrow: { type: Boolean, reflect: true },
     _now: { state: true },
     _board: { state: true },
+    _events: { state: true },
     _devices: { state: true },
     _loadError: { state: true },
     _route: { state: true },
@@ -69,6 +70,8 @@ export class ReolinkViewerPanel extends LitElement {
   declare _now: number;
   /** The live board's cameras, numbered (the timetable shows the numbers). */
   declare _board: BoardCamera[];
+  /** Today's events, as the timetable under the board last read them. */
+  declare _events: readonly RecentEvent[];
   declare _devices: DevicesResponse | undefined;
   declare _loadError: string | undefined;
   declare _route: Route;
@@ -89,6 +92,7 @@ export class ReolinkViewerPanel extends LitElement {
     this.narrow = false;
     this._now = Date.now();
     this._board = [];
+    this._events = [];
     this._route = { view: "live" };
     this.addEventListener(NAVIGATE_EVENT, (e) => {
       this.navigate((e as CustomEvent<Route>).detail);
@@ -304,11 +308,19 @@ export class ReolinkViewerPanel extends LitElement {
         if (trouble) return html`<div class="wide-note">${note}</div>`;
         return html`<rv-live-grid
             .hass=${this.hass}
+            .events=${this._events}
             @rv-board=${(e: CustomEvent<{ cameras: BoardCamera[] }>) => {
               this._board = e.detail.cameras;
             }}
           ></rv-live-grid>
-          <rv-timetable .hass=${this.hass} .cameras=${this._board} .filters=${true}></rv-timetable>`;
+          <rv-timetable
+            .hass=${this.hass}
+            .cameras=${this._board}
+            .filters=${true}
+            @rv-timetable-feed=${(e: CustomEvent<{ feed: RecentEvents }>) => {
+              this._events = e.detail.feed.events;
+            }}
+          ></rv-timetable>`;
       case "events":
         if (trouble) return html`<div class="wide-note">${note}</div>`;
         return html`<rv-events .hass=${this.hass} .cameras=${this._board} .date=${route.date}></rv-events>`;

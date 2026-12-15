@@ -1,12 +1,12 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { R as i, ct as a, nt as o, st as s, zt as c } from "./live-CGyJ2Fk7.js";
-import { et as l } from "./home-O2Yj8Alv.js";
+import { A as i, Bt as a, ct as o, et as s, lt as c } from "./live-BL_bHC4M.js";
+import { et as l } from "./home-BI63FI15.js";
 import { n as u } from "./format-PkS7ugEv.js";
 import { d, u as f } from "./source-CT6v4wre.js";
 //#region src/components/device-page.ts
 var p = {
-	overview: () => import("./overview-ClmmSgvY.js"),
-	settings: () => import("./settings-DfurvlV3.js")
+	overview: () => import("./overview-y7jAbQp2.js"),
+	settings: () => import("./settings-DbGjlxhy.js")
 }, m = 1e3, h = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
@@ -50,7 +50,7 @@ var p = {
 	}
 	_loadTab(e) {
 		e !== "live" && (this._tabError = void 0, p[e]().catch((e) => {
-			this._tabError = c(e).message;
+			this._tabError = a(e).message;
 		}));
 	}
 	updated() {
@@ -65,12 +65,12 @@ var p = {
 		let n = ++this._loadSeq;
 		e || (this._device = void 0, this._error = void 0);
 		try {
-			let [e, r] = await Promise.all([a(t, this.deviceId), s(t)]);
+			let [e, r] = await Promise.all([c(t, this.deviceId), o(t)]);
 			if (n !== this._loadSeq) return;
 			this._catalog = r, this._device = e, this._error = void 0, this._watched = f(e);
 		} catch (e) {
 			if (n !== this._loadSeq) return;
-			this._error = c(e).message;
+			this._error = a(e).message;
 		}
 	}
 	_subscribeRegistry(e) {
@@ -89,7 +89,7 @@ var p = {
       <div class="header">
         <button class="text with-icon back" @click=${() => {
 			l(this, { view: "list" });
-		}}>${o("back")}All devices</button>
+		}}>${s("back")}All devices</button>
       </div>
       ${this._error ? e`<div class="banner error" role="alert">Could not load the device: ${this._error}</div>` : r}
       ${n ? e`<div class="title">
@@ -105,7 +105,7 @@ var p = {
 			});
 		}}
                   >
-                    ${o("recordings")}Recordings
+                    ${s("recordings")}Recordings
                   </button>` : r}
             </div>
             <div

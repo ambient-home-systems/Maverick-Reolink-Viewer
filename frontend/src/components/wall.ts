@@ -11,6 +11,7 @@ import { WALL_GAP, WALL_GRIDS, slotSize, wallFit, wallPlan, type WallPlan } from
 import { tilesInHd, type WallCell } from "../wall/hd";
 import { tablet } from "../card/tablet";
 import { rememberLayout, rememberMode, rememberedLayout } from "../wall/remember";
+import { isFullScreen } from "../full-screen";
 import { boardOrder, tileShape } from "./live-grid";
 import "./live-tile";
 import { navigate } from "./navigation";
@@ -234,7 +235,7 @@ export class RvWall extends LitElement {
   }
 
   private readonly _onFullscreen = (): void => {
-    this._wallFull = document.fullscreenElement === this;
+    this._wallFull = isFullScreen(this);
   };
 
   private _tick(): void {
@@ -363,7 +364,7 @@ export class RvWall extends LitElement {
   }
 
   private _toggleFull(): void {
-    if (document.fullscreenElement === this) void document.exitFullscreen().catch(() => undefined);
+    if (isFullScreen(this)) void document.exitFullscreen().catch(() => undefined);
     else void this.requestFullscreen().catch(() => undefined);
   }
 

@@ -1,8 +1,8 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { R as i, ht as a, nt as o } from "./live-CGyJ2Fk7.js";
-import { H as s, f as c } from "./home-O2Yj8Alv.js";
+import { A as i, et as a, gt as o } from "./live-BL_bHC4M.js";
+import { G as s, h as c } from "./home-BI63FI15.js";
 import { a as l, n as u, r as d, t as f } from "./format-PkS7ugEv.js";
-import "./device-list-DxtdDrpv.js";
+import "./device-list-DZxsZPlq.js";
 var p = (e) => `${String(e % 24).padStart(2, "0")}:00`, m = (e) => e.toLocaleString("en-US");
 function h(e) {
 	let t = s(c(e));
@@ -29,7 +29,7 @@ var _ = class extends t {
 	}
 	async _load(e, t) {
 		try {
-			let n = await a(e, t);
+			let n = await o(e, t);
 			t === this.camera && (this._profile = n);
 		} catch {}
 	}
@@ -48,12 +48,12 @@ var _ = class extends t {
     </section>`;
 	}
 	_renderKind(t, n, i) {
-		let a = h(t.kind);
+		let o = h(t.kind);
 		return e`<details class="kind" ?open=${i}>
       <summary>
-        <span class="name">${a}</span>
+        <span class="name">${o}</span>
         <span class="muted">${m(t.events)} seen${t.days >= 1 ? ` in ${String(Math.round(t.days))} days` : ""}</span>
-        ${o("chevronDown")}
+        ${a("chevronDown")}
       </summary>
       <div class="charts">
         ${this._renderHours(t)} ${this._renderDays(t)}
@@ -338,7 +338,7 @@ var b = 3e4, x = {
 			this._stamp = Date.now();
 		}}
         >
-          ${o("refresh")}Refresh
+          ${a("refresh")}Refresh
         </button>
       </figcaption>
       ${i ? e`<p class="muted small">

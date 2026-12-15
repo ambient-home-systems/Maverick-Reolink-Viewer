@@ -10,7 +10,7 @@ import { LivePlayer, pageCuts, pageWebRtc, type PlayerState } from "../live/play
 import { currentLink, fullScreenHd, keepsFullScreenTaps, rememberFullScreenHd, type Link } from "../network";
 import { formatClock, formatStamp } from "../playback/time";
 import { ZOOM_STEP as ZOOM_KEY, ZoomController, zoomLabel, zoomStyles } from "../zoom";
-import { enterFullScreen, leaveWindow } from "../full-screen";
+import { enterFullScreen, isFullScreen, leaveWindow } from "../full-screen";
 import { enterPip, exitPip, inPip, pipSupported } from "../pip";
 import { boardChromeStyles, boardNumberStyles, sharedStyles } from "../styles";
 import type { TileHd } from "../wall/hd";
@@ -34,6 +34,15 @@ export const TILE_HD_RETRY_MS = 60_000;
 export const TILE_OPEN_EVENT = "rv-live-open";
 /** Fired when a tile goes full screen or back: `{ cameraId, full }`. */
 export const TILE_FULL_EVENT = "rv-live-full";
+/** Fired when the tile's last event is pressed: `{ cameraId }`. */
+export const TILE_EVENT_EVENT = "rv-live-event";
+/** A tile's last event today: what, when, and whether this user has opened it. */
+export interface TileEvent {
+  label: string;
+  icon: IconName;
+  time: string;
+  isNew: boolean;
+}
 /** Fired (bubbling) when the tile starts or stops playing live: `{ cameraId, live }`. */
 export const TILE_STATE_EVENT = "rv-live-state";
 
@@ -93,6 +102,7 @@ export class RvLiveTile extends LitElement {
     controls: { attribute: false },
     tileHd: { attribute: false },
     detecting: { attribute: false },
+    last: { attribute: false },
     _state: { state: true },
     _onScreen: { state: true },
     _pageVisible: { state: true },
@@ -138,6 +148,8 @@ export class RvLiveTile extends LitElement {
   declare tileHd: TileHd | undefined;
   /** A Wall tile whose camera detects something now (its sensors): what, said over it. */
   declare detecting: { label: string; icon: IconName } | undefined;
+  /** On the board: the camera's last event today, under its name. */
+  declare last: TileEvent | undefined;
   declare _state: PlayerState;
   declare _onScreen: boolean;
   declare _pageVisible: boolean;
@@ -257,6 +269,11 @@ export class RvLiveTile extends LitElement {
   };
 
   private readonly _onFullscreenChange = (): void => {
+    // Full screen came back to a tile that had passed it on: it leaves too.
+    if (!this._full && isFullScreen(this)) {
+      void document.exitFullscreen().catch(() => undefined);
+      return;
+    }
     // The browser left full screen (Esc, its own button): so does the tile.
     if (this._native && !document.fullscreenElement) {
       this._native = false;
@@ -333,6 +350,11 @@ export class RvLiveTile extends LitElement {
     return this._full;
   }
 
+  /** Zoomed into its picture (full screen). */
+  get zoomed(): boolean {
+    return this._zoom.zoomed;
+  }
+
   /** Go full screen, in HD. */
   enterFull(): void {
     if (this._full) return;
@@ -357,6 +379,21 @@ export class RvLiveTile extends LitElement {
       // Left again before the window was filled.
       else if (how === "window") leaveWindow(this);
     });
+  }
+
+  /**
+   * Stop being the one full screen because another tile is about to be: the
+   * browser's full screen is left to it, not exited and entered again. This
+   * tile is then under the other in the browser's stack, and steps out of it
+   * when the other leaves (`_onFullscreenChange`).
+   */
+  passFull(): void {
+    if (!this._full) return;
+    this._zoom.reset();
+    this._full = false;
+    this._native = false;
+    this._leaveTopLayer();
+    this._fullChanged();
   }
 
   private _leaveTopLayer(): void {
@@ -644,6 +681,7 @@ export class RvLiveTile extends LitElement {
             : html`<span class="hint">
                 ${this.connection?.is_battery ? "Tap to wake it and watch" : "Tap to watch live"}
               </span>`}
+          ${this.last && !this._full ? this._renderLast(this.last, name) : nothing}
         </div>
         ${this.hdShown && this._full ? nothing : this._renderStatus(this.hdShown ? this._hdState : state)}
         ${this._renderHd()}
@@ -673,7 +711,7 @@ export class RvLiveTile extends LitElement {
       <button
         class="corner-button full"
         aria-label=${this._full ? "Exit full screen" : `${name} full screen`}
-        title=${this._full ? "Exit full screen" : "Full screen (HD)"}
+        title=${this._full ? "Exit full screen" : this.openable && this.number !== undefined && this.number < 10 ? `Full screen (${String(this.number)})` : "Full screen (HD)"}
         @click=${() => {
           if (this._full) this.exitFull();
           else this.enterFull();
@@ -682,6 +720,24 @@ export class RvLiveTile extends LitElement {
         ${icon(this._full ? "exitFull" : "enterFull")}
       </button>
     </div>`;
+  }
+
+  /** The camera's last event today, under its name: pressed, it plays that recording. */
+  private _renderLast(last: TileEvent, name: string): TemplateResult {
+    const [first = "", ...rest] = last.label.split(" · ");
+    return html`<button
+      class="last ${last.isNew ? "new" : ""}"
+      aria-label=${`${last.time} ${last.label}${last.isNew ? ", new" : ""}: play it (${name})`}
+      title="Play this recording"
+      @click=${(e: Event) => {
+        e.stopPropagation();
+        this.dispatchEvent(
+          new CustomEvent(TILE_EVENT_EVENT, { detail: { cameraId: this.camera?.id ?? "" }, bubbles: true, composed: true }),
+        );
+      }}
+    >
+      ${icon(last.icon)}<b>${last.time}</b> <span class="what">${first}${rest.length ? html`<span class="rest"> · ${rest.join(" · ")}</span>` : nothing}</span>
+    </button>`;
   }
 
   /** What this tile plays, and how: the debug panel and its corner button, for administrators. */
@@ -809,9 +865,11 @@ export class RvLiveTile extends LitElement {
     switch (state.kind) {
       case "playing":
         // A large Wall tile playing HD in place says so.
-        return this.hdShown ? stateChip("Live HD", html`<i class="dot"></i>`) : stateChip("Live", html`<i class="dot"></i>`);
+        return this.hdShown
+          ? stateChip("Live HD", html`<i class="dot"></i>`)
+          : stateChip("Live", html`<i class="dot"></i>`, "live");
       case "starting":
-        return stateChip("Starting");
+        return stateChip("Starting", undefined, "starting");
       case "waiting": {
         const why = explainLive(state.error, this.connection.is_battery);
         return html`${stateChip("Retrying")}
@@ -862,6 +920,12 @@ export class RvLiveTile extends LitElement {
       :host([fill][fit="cover"]:not([full])) video.sub,
       :host([fill][fit="cover"]:not([full])) video.hd {
         object-fit: cover;
+      }
+      /* A doorbell's square picture, in a cell a little taller: at its top, so the
+         number and the state are on it and the name is on the ink under it. */
+      :host(:is(.tall, .full)[fill][fit="contain"]:not([full])) .poster,
+      :host(:is(.tall, .full)[fill][fit="contain"]:not([full])) video {
+        object-position: top;
       }
       /* Full screen: the browser's, or filling the window (the iPhone). The
          picture and its buttons stay clear of a phone's rounded corners, notch
@@ -1015,6 +1079,62 @@ export class RvLiveTile extends LitElement {
         width: 16px;
         height: 16px;
       }
+      /* On the board, playing is how a tile should be: "Live" is said as it
+         begins, then only its mark stays (the word again under the pointer,
+         and always to a screen reader). What is not live keeps its words. */
+      :host([fill]:not([full])) .state.live {
+        gap: 0;
+        background: transparent;
+        animation: live-veil 4s;
+        transition: background 0.2s;
+      }
+      .state.live .dot {
+        outline: 1px solid var(--rv-board-veil);
+      }
+      :host([fill]:not([full])) .state.live .word {
+        max-width: 0;
+        padding-left: 0;
+        overflow: hidden;
+        opacity: 0;
+        animation: live-said 4s cubic-bezier(0.16, 1, 0.3, 1);
+        transition:
+          max-width 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+          padding-left 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+          opacity 0.2s;
+      }
+      @media (hover: hover) {
+        :host([fill]:not([full])) .frame:hover .state.live {
+          background: var(--rv-board-veil);
+        }
+        :host([fill]:not([full])) .frame:hover .state.live .word {
+          max-width: 40px;
+          padding-left: 6px;
+          opacity: 1;
+        }
+      }
+      @keyframes live-veil {
+        0%,
+        90% {
+          background: var(--rv-board-veil);
+        }
+      }
+      @keyframes live-said {
+        0%,
+        90% {
+          max-width: 40px;
+          padding-left: 6px;
+          opacity: 1;
+        }
+      }
+      /* A start is usually over before it can be read: said from a second on. */
+      :host([fill]:not([full])) .state.starting {
+        animation: starting-said 1s step-end backwards;
+      }
+      @keyframes starting-said {
+        from {
+          visibility: hidden;
+        }
+      }
       .label {
         position: absolute;
         left: 0;
@@ -1050,6 +1170,66 @@ export class RvLiveTile extends LitElement {
       .hint {
         font-size: 13px;
         color: #c9cede;
+      }
+      /* The last event: the time, then what. Red until it has been opened. */
+      .last {
+        display: flex;
+        align-items: center;
+        align-self: flex-start;
+        gap: 5px;
+        max-width: 100%;
+        min-height: 0;
+        margin: 1px 0 -2px -3px;
+        padding: 1px 4px 1px 3px;
+        border: 0;
+        border-radius: 2px;
+        background: transparent;
+        color: var(--rv-on-board);
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 20px;
+        text-align: left;
+        white-space: nowrap;
+      }
+      .last b {
+        font-family: var(--rv-font-cond);
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .last svg {
+        flex: none;
+        width: 16px;
+        height: 16px;
+      }
+      .last .what {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .last.new {
+        background: var(--rv-on-board-red);
+        color: #111418;
+        font-weight: 500;
+      }
+      /* A small tile names the first thing seen; the rest is in its row under the board. */
+      @container (max-width: 260px) {
+        .last .rest {
+          display: none;
+        }
+      }
+      /* Under a finger the tile is one target; the same event is a row under the board. */
+      @media (hover: hover) {
+        .last {
+          pointer-events: auto;
+          cursor: var(--rv-pointer, pointer);
+        }
+        .last:hover:not(:disabled) {
+          background: var(--rv-on-board);
+          color: #111418;
+        }
+      }
+      .last:focus-visible {
+        outline: 2px solid var(--rv-on-board);
+        outline-offset: 1px;
       }
       .hd-status {
         position: absolute;
@@ -1219,16 +1399,22 @@ export class RvLiveTile extends LitElement {
       }
       @media (prefers-reduced-motion: reduce) {
         video,
-        .corner-button {
+        .corner-button,
+        :host([fill]:not([full])) .state.live,
+        :host([fill]:not([full])) .state.live .word {
           transition: none;
+        }
+        :host([fill]:not([full])) .state.live,
+        :host([fill]:not([full])) .state.live .word {
+          animation-timing-function: step-end;
         }
       }
     `,
   ];
 }
 
-function stateChip(label: string, mark?: TemplateResult): TemplateResult {
-  return html`<span class="state" id="state">${mark ?? nothing}${label}</span>`;
+function stateChip(label: string, mark?: TemplateResult, kind = ""): TemplateResult {
+  return html`<span class="state ${kind}" id="state">${mark ?? nothing}<span class="word">${label}</span></span>`;
 }
 
 if (!customElements.get("rv-live-tile")) {

@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { R as i, _ as a, nt as o } from "./live-CGyJ2Fk7.js";
-import { c as s, d as c, l, s as u, u as d } from "./home-O2Yj8Alv.js";
+import { A as i, F as a, et as o } from "./live-BL_bHC4M.js";
+import { d as s, f as c, m as l, p as u, u as d } from "./home-BI63FI15.js";
 var f = class extends t {
 	static properties = {
 		events: { attribute: !1 },
@@ -37,7 +37,7 @@ var f = class extends t {
 		}));
 	}
 	_row(t) {
-		let n = this.thumbs.get(t.start), i = this.current !== void 0 && this.current >= t.start && this.current < t.end, l = u(t.types);
+		let n = this.thumbs.get(t.start), i = this.current !== void 0 && this.current >= t.start && this.current < t.end, c = d(t.types);
 		return e`<li>
       <button
         class="row ${i ? "active" : ""} ${t.new ? "new" : ""}"
@@ -52,7 +52,7 @@ var f = class extends t {
       >
         <span class="t">${a(t.start, this.timeZone)}</span>
         <span class="ev">
-          ${o(c(t.types))}<span class="label">${l}</span>
+          ${o(l(t.types))}<span class="label">${c}</span>
         </span>
         <span class="meta">
           ${i ? e`<span class="tag">${p(this.starting, this.playing, this.paused)}</span>` : r}
@@ -65,7 +65,7 @@ var f = class extends t {
     </li>`;
 	}
 	render() {
-		let t = this.now === void 0 ? r : l(this.now, this.timeZone);
+		let t = this.now === void 0 ? r : c(this.now, this.timeZone);
 		if (!this.events.length) return e`${t}${this.filtered ? e`<p class="muted empty">
             No events for the chosen kinds.
             <button class="text" @click=${() => {
@@ -85,7 +85,7 @@ var f = class extends t {
 	}
 	static styles = [
 		i,
-		d,
+		u,
 		n`
       :host {
         display: block;

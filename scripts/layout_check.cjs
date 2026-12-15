@@ -10,6 +10,8 @@
 //   the control under their own centre (nothing covers them) without scrolling;
 // - in two columns the deck's top and height are the same for every camera and
 //   every state (a notice, a failed start);
+// - the transport's actions (picture in picture, save, download) are in its row,
+//   not over the timeline;
 // - the "More" menu, open in a short window, does not grow the page.
 //
 //   cd frontend && NODE_PATH="$(npm root -g)" node ../scripts/layout_check.cjs [--shots <dir>] [--only <check>]
@@ -138,6 +140,7 @@ function measure(page) {
       events: pick("section.events"),
       play: pick(".toolbar button.play"),
       timeline: pick("rv-timeline"),
+      actions: pick(".toolbar .secondary"),
       day: pick(".day-nav .pick"),
       firstRow: pick("rv-event-list") && (() => {
         const row = window.__find("rv-event-list").shadowRoot.querySelector("button.row");
@@ -226,6 +229,7 @@ async function main() {
         if (m.scrollX > 0) fail(`${size}: scrolls sideways by ${m.scrollX}px`);
         const clash = await overlaps(page);
         if (clash.length) fail(`${size}: the deck's controls overlap: ${clash.join("; ")}`);
+        if (m.actions?.w && m.actions.y < m.timeline.y + m.timeline.h) fail(`${size}: the transport's actions are over the timeline`);
         if (NO_SCROLL.includes(size) && m.scrollY > 0) fail(`${size}: scrolls down by ${m.scrollY}px`);
         if (size.startsWith("landscape")) {
           // Two columns (640 px or wider): without scrolling. One column: scrolled to.

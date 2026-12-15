@@ -71,16 +71,26 @@ top has three tabs, **Live**, **Events** and **Devices**, and the time.
 Every camera is on the board, numbered. The numbers stay the same everywhere in the
 panel, so "3" is always the same camera. Each tile is shaped like its camera's
 picture: a square doorbell takes two rows, a wide panoramic camera takes two columns.
+Some cameras get a larger tile, so that the board has no empty places and the pictures
+are as large as they can be with today's events still in sight.
 
 A tile starts from the camera's last picture, then fades into live video, usually
 within a second or two. Top right, a word says what it is doing: **Live**,
-**Starting**, **Retrying**, **Offline** or **Asleep**. When it cannot play, it says
-why, in a sentence, and what to do.
+**Starting**, **Retrying**, **Offline** or **Asleep**. **Live** is said for a few
+seconds, then only its small white square stays; point at the tile to read it again.
+**Starting** shows when a start takes longer than a second. When a camera cannot play,
+it says why, in a sentence, and what to do.
 [Troubleshooting](troubleshooting.md#what-a-cameras-tile-says) lists every word and
 message.
 
 - **Tap a tile** to open that camera's own page, at its **Live** tab.
-- **Full screen** (top right of the board) fills the screen with the whole board.
+- **Under the name** is the camera's last event today: the time and what was seen, in
+  red if you have not opened it yet. With a mouse, press it to play that recording (on
+  a phone, tap its row under the board).
+- **Full screen** (top right of the board, or **F**) fills the screen with the whole
+  board.
+- **On a keyboard**, press a camera's number to fill the screen with it (see
+  [Keyboard on the Live tab](#keyboard-on-the-live-tab)).
 - Off screen, or when you switch to another app, the board pauses its video, and
   starts it again when you come back.
 
@@ -906,6 +916,14 @@ Everything works from the keyboard, and with a screen reader.
 - **Esc** leaves full screen and closes questions such as the siren's.
 - **The picture** (a recording, or a camera in full screen): **+** and **−** zoom into
   it, **0** goes back.
+
+### Keyboard on the Live tab
+
+| Key | What it does |
+| --- | --- |
+| **1** to **9** | Fill the screen with the camera of that number; the same number goes back |
+| **←** and **→** | With a camera full screen: the one before or after it |
+| **F** | Fill the screen with the board, and back; with a camera full screen, back to the board |
 
 ### Keyboard on the Playback tab
 

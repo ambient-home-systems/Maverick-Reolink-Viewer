@@ -2866,9 +2866,12 @@ export class RvPlayback extends LitElement {
          phone held sideways, downward. Opening it never grows the page. */
       @media (min-height: 481px) {
         @container rv-page ${TWO_COLUMNS} {
-          .toolbar .secondary {
-            top: auto;
-            bottom: calc(100% + 4px);
+          /* Only as the menu: in the row itself it would move up onto the timeline. */
+          @container transport (max-width: 640px) {
+            .toolbar .secondary {
+              top: auto;
+              bottom: calc(100% + 4px);
+            }
           }
         }
       }
