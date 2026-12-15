@@ -371,7 +371,7 @@ export class RvLiveCheck extends LitElement {
       }
       .progress {
         font-family: var(--rv-font-cond);
-        font-size: 19px;
+        font-size: 17px;
         font-weight: 600;
       }
       .stage[hidden] {

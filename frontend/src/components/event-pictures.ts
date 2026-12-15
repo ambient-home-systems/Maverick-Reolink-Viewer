@@ -600,7 +600,7 @@ export class RvEventPictures extends LitElement {
       .clock {
         margin-left: auto;
         font-family: var(--rv-font-cond);
-        font-size: 30px;
+        font-size: 28px;
         font-weight: 600;
         line-height: 1;
         font-variant-numeric: tabular-nums;
@@ -695,7 +695,7 @@ export class RvEventPictures extends LitElement {
           gap: 8px;
         }
         .clock {
-          font-size: 24px;
+          font-size: 22px;
         }
         .problem button {
           min-height: 44px;

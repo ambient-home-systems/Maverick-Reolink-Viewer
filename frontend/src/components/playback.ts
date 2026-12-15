@@ -2418,7 +2418,7 @@ export class RvPlayback extends LitElement {
       .clock {
         margin-left: auto;
         font-family: var(--rv-font-cond);
-        font-size: 30px;
+        font-size: 28px;
         font-weight: 600;
         line-height: 1;
         font-variant-numeric: tabular-nums;
@@ -2537,7 +2537,7 @@ export class RvPlayback extends LitElement {
             .toolbar .quality-cycle {
               display: grid;
               font-family: var(--rv-font-cond);
-              font-size: 16px;
+              font-size: 15px;
               font-weight: 600;
             }
           }
@@ -2699,7 +2699,7 @@ export class RvPlayback extends LitElement {
         color: var(--rv-muted);
         box-shadow: inset 0 -3px 0 transparent;
         font-family: var(--rv-font-cond);
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
@@ -2732,7 +2732,7 @@ export class RvPlayback extends LitElement {
         display: none;
         margin-left: auto;
         font-family: var(--rv-font-cond);
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 600;
       }
       .more,
@@ -2889,7 +2889,7 @@ export class RvPlayback extends LitElement {
         .quality-cycle {
           display: grid;
           font-family: var(--rv-font-cond);
-          font-size: 16px;
+          font-size: 15px;
           font-weight: 600;
         }
       }
@@ -3068,7 +3068,7 @@ export class RvPlayback extends LitElement {
           gap: 8px;
         }
         .clock {
-          font-size: 24px;
+          font-size: 22px;
         }
         .hover-thumb {
           width: 112px;

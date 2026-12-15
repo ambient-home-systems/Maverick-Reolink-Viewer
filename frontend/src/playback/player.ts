@@ -4,7 +4,7 @@ import { enterFullScreen, exitFullScreen, type FullHow } from "../full-screen";
 import { icon } from "../icons";
 import type { Explained } from "../live/explain";
 import { enterPip, exitPip, inPip, movePip } from "../pip";
-import { boardChromeStyles, boardNumberStyles } from "../styles";
+import { boardChromeStyles, boardNumberStyles, iconStyles } from "../styles";
 import { ZoomController, zoomLabel, zoomStyles } from "../zoom";
 import { MseFeeder, MseUnsupported, type FeederStats, type MseSource, type NudgeDetail } from "./mse-feeder";
 
@@ -990,6 +990,7 @@ export class RvPlayer extends LitElement {
   }
 
   static override styles = [
+    iconStyles,
     boardNumberStyles,
     boardChromeStyles,
     zoomStyles,

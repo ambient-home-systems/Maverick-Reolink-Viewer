@@ -1,9 +1,9 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { At as i, Ct as a, F as o, L as s, P as c, Rt as l, Tt as u, _ as d, g as f, m as p, tt as m, wt as h } from "./live-DR43Q0Wj.js";
-import { a as g, c as _, s as v } from "./home-aBN6H_in.js";
-import { a as y, n as b, r as x, t as S } from "./day-control-qPUdBtZg.js";
-import { t as C } from "./explain-CovCkQkj.js";
-import { a as w, c as T, i as E, l as D, r as O } from "./playback-view-D4KCoBK9.js";
+import { Et as i, F as a, P as o, R as s, Tt as c, _ as l, g as u, jt as d, m as f, nt as p, wt as m, zt as h } from "./live-CGyJ2Fk7.js";
+import { a as g, c as _, s as v } from "./home-DuE_VtjB.js";
+import { a as y, n as b, r as x, t as S } from "./day-control-AdVWwlW7.js";
+import { t as C } from "./explain-DK-5yYZm.js";
+import { a as w, c as T, i as E, l as D, r as O } from "./playback-view-ciJltre6.js";
 //#region src/components/event-pictures.ts
 var k = 5e3, A = 15, j = 5, M = 1e3, N = 10;
 function P(e) {
@@ -66,11 +66,11 @@ var I = class extends t {
 		return this.hass?.config?.time_zone;
 	}
 	get _today() {
-		return p(Date.now(), this._zone);
+		return f(Date.now(), this._zone);
 	}
 	willUpdate(e) {
 		if (this.hass && this.deviceId && (e.has("at") || e.has("deviceId") || this._date === void 0)) {
-			let e = p(this.at ?? Date.now(), this._zone);
+			let e = f(this.at ?? Date.now(), this._zone);
 			this._date = e, this._load(e, this.at);
 		}
 	}
@@ -80,13 +80,13 @@ var I = class extends t {
 		let r = ++this._loadSeq;
 		this._stop(), this._day = void 0, this._error = void 0, this._selected = void 0, this._urls = [], this._thumbs = /* @__PURE__ */ new Map(), this._thumbsAsked = /* @__PURE__ */ new Set();
 		try {
-			let i = await h(n, this.deviceId, e);
+			let i = await c(n, this.deviceId, e);
 			if (r !== this._loadSeq) return;
 			this._day = i;
 			let a = F(i.events, t);
 			a && this._open(a);
 		} catch (e) {
-			r === this._loadSeq && (this._error = l(e).message);
+			r === this._loadSeq && (this._error = h(e).message);
 		}
 	}
 	async _loadMonth(e, t) {
@@ -98,8 +98,8 @@ var I = class extends t {
 			month: t
 		}, this._monthLoading = !0;
 		try {
-			let i = await u(n, this.deviceId, e, t);
-			r === this._monthSeq && (this._monthDays = new Set(i.days));
+			let a = await i(n, this.deviceId, e, t);
+			r === this._monthSeq && (this._monthDays = new Set(a.days));
 		} catch {
 			r === this._monthSeq && (this._monthDays = /* @__PURE__ */ new Set());
 		} finally {
@@ -112,7 +112,7 @@ var I = class extends t {
 		let r = this._thumbsAsked;
 		n.forEach((e) => r.add(e));
 		try {
-			let { urls: e } = await a(t, this.deviceId, n, N);
+			let { urls: e } = await m(t, this.deviceId, n, N);
 			if (r !== this._thumbsAsked) return;
 			let i = new Map(this._thumbs);
 			e.forEach((e, t) => i.set(n[t] ?? e.time, e.url)), this._thumbs = i;
@@ -126,7 +126,7 @@ var I = class extends t {
 		let n = ++this._picturesSeq;
 		this._stop(), this._selected = e.start, this._urls = [], this._index = 0, this._picture = "loading";
 		try {
-			let { urls: r } = await a(t, this.deviceId, P(e), j);
+			let { urls: r } = await m(t, this.deviceId, P(e), j);
 			if (n !== this._picturesSeq) return;
 			this._urls = r.map((e) => e.url), this._preload(1);
 		} catch {
@@ -141,7 +141,7 @@ var I = class extends t {
 				...t,
 				new: !1
 			} : t)
-		}, i(this.hass, this.deviceId, e.start).catch(() => void 0)), this._open(e);
+		}, d(this.hass, this.deviceId, e.start).catch(() => void 0)), this._open(e);
 	}
 	_preload(e) {
 		let t = this._urls[e];
@@ -196,7 +196,7 @@ var I = class extends t {
                   .days=${this._monthDays}
                   .selected=${t}
                   .today=${this._today}
-                  .firstDay=${f(this.hass?.locale?.language)}
+                  .firstDay=${u(this.hass?.locale?.language)}
                   ?loading=${this._monthLoading}
                   @rv-month=${(e) => void this._loadMonth(e.detail.year, e.detail.month)}
                   @rv-day=${(e) => {
@@ -205,7 +205,7 @@ var I = class extends t {
                 ></rv-calendar>` : void 0
 		})}
           <span class="clock ${a ? "" : "blank"}"
-            >${a ? d(a.start + this._index * k, this._zone, !0) : "--:--:--"}</span
+            >${a ? l(a.start + this._index * k, this._zone, !0) : "--:--:--"}</span
           >
         </div>
         ${this._renderSteps(a)}
@@ -257,15 +257,15 @@ var I = class extends t {
 		}
 	}
 	_renderBoard(t, n) {
-		let i = t ? this._urls[this._index] : void 0, a = t ? this._urls.length : 0, o = t ? v(t.types) : "", s = t ? t.start + this._index * k : 0, c = this._boardMessage(t, n), l = !i || this._picture !== "shown", u = this.ratio ?? this._natural ?? 16 / 9;
+		let i = t ? this._urls[this._index] : void 0, a = t ? this._urls.length : 0, o = t ? v(t.types) : "", s = t ? t.start + this._index * k : 0, c = this._boardMessage(t, n), u = !i || this._picture !== "shown", d = this.ratio ?? this._natural ?? 16 / 9;
 		return e`<figure
-      class="frame ${l ? "bare" : ""}"
-      style=${`--ratio: ${String(u)}`}
+      class="frame ${u ? "bare" : ""}"
+      style=${`--ratio: ${String(d)}`}
       aria-label=${`${this.cameraName || "Camera"}: pictures of its events`}
     >
       ${i ? e`<img
             src=${i}
-            alt=${`${o} at ${d(s, this._zone, !0)}`}
+            alt=${`${o} at ${l(s, this._zone, !0)}`}
             class=${this._picture === "shown" ? "" : "hidden"}
             @load=${(e) => {
 			this._picture = "shown";
@@ -280,7 +280,7 @@ var I = class extends t {
       ${this.number === void 0 ? r : e`<span class="num board-num" aria-hidden="true">${this.number}</span>`}
       <span class="state ${a ? "" : "none"}" aria-live="polite">${a ? `Picture ${String(this._index + 1)} of ${String(a)}` : ""}</span>
       <figcaption class="label">
-        ${t ? e`<span class="what">${d(t.start, this._zone)} ${o} · ${_(t.end - t.start)}</span>` : r}
+        ${t ? e`<span class="what">${l(t.start, this._zone)} ${o} · ${_(t.end - t.start)}</span>` : r}
       </figcaption>
     </figure>`;
 	}
@@ -289,20 +289,20 @@ var I = class extends t {
 		return e`<div class="toolbar" role="group" aria-label="Pictures" ?inert=${!t}>
       <button class="square bare" aria-label="The picture before" title="The picture before" ?disabled=${this._index <= 0} @click=${() => {
 			this._stop(), this._show(this._index - 1);
-		}}>${m("previous")}</button>
+		}}>${p("previous")}</button>
       <button class="primary play" aria-label=${this._playing ? "Pause" : "Play the pictures"} title=${this._playing ? "Pause" : "Play the pictures"} ?disabled=${n < 2} @click=${() => {
 			this._togglePlay();
-		}}>${m(this._playing ? "pause" : "play")}</button>
+		}}>${p(this._playing ? "pause" : "play")}</button>
       <button class="square bare" aria-label="The picture after" title="The picture after" ?disabled=${this._index >= n - 1} @click=${() => {
 			this._stop(), this._show(this._index + 1);
-		}}>${m("next")}</button>
+		}}>${p("next")}</button>
     </div>`;
 	}
 	static styles = [
 		s,
 		x,
-		c,
 		o,
+		a,
 		w(),
 		n`
       /* The board: as the player's, a picture in place of the video, in the camera's shape. */
@@ -409,7 +409,7 @@ var I = class extends t {
       .clock {
         margin-left: auto;
         font-family: var(--rv-font-cond);
-        font-size: 30px;
+        font-size: 28px;
         font-weight: 600;
         line-height: 1;
         font-variant-numeric: tabular-nums;
@@ -504,7 +504,7 @@ var I = class extends t {
           gap: 8px;
         }
         .clock {
-          font-size: 24px;
+          font-size: 22px;
         }
         .problem button {
           min-height: 44px;

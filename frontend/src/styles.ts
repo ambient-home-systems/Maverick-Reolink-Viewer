@@ -14,8 +14,8 @@ const mark = (path: string, colour: string, width: number) =>
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${colour}" stroke-width="${String(width)}" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`,
     )}")`,
   );
-/** A select's arrow (icons.ts's chevronDown). */
-const arrow = (colour: string) => mark("m5.5 9.5 6.5 6.5 6.5-6.5", colour, 1.8);
+/** A select's arrow (icons.ts's chevronDown), its stroke 1.5 px at 16 px. */
+const arrow = (colour: string) => mark("m5.5 9.5 6.5 6.5 6.5-6.5", colour, 2.25);
 /** A ticked checkbox's tick (icons.ts's check, heavier at its size). */
 const tick = (colour: string) => mark("m5 12.5 4.5 4.5L19 7.5", colour, 2.8);
 
@@ -70,6 +70,11 @@ export const rvTokens = css`
     --rv-font: Barlow, "Barlow Fallback", "Barlow Fallback Roboto", system-ui, sans-serif;
     --rv-font-cond: "Barlow Semi Condensed", "Barlow Semi Condensed Fallback", "Barlow Semi Condensed Fallback Roboto", Barlow, system-ui, sans-serif;
     --rv-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    /* The type scale is 13, 15, 17, 22, 28 and 32 px (DESIGN.md, held by
+       type-scale.test.ts): words with no size of their own are 15, whatever
+       Home Assistant's page is set in. */
+    font-size: 15px;
+    line-height: normal;
     color-scheme: light;
   }
   :host([dark]) {
@@ -119,8 +124,19 @@ export const themeTokens = css`
   }
 `;
 
+/** Every drawn icon's stroke: 1.5 px on the screen, at 15 px or at 26. */
+export const iconStyles = css`
+  svg.icon {
+    stroke-width: 1.5px;
+  }
+  svg.icon > * {
+    vector-effect: non-scaling-stroke;
+  }
+`;
+
 // Shared element styles, for every view.
 export const sharedStyles = css`
+  ${iconStyles}
   :host {
     color: var(--rv-text);
     font-family: var(--rv-font);
@@ -156,11 +172,18 @@ export const sharedStyles = css`
   p {
     max-width: 72ch;
   }
+  /* Running text: open leading. Labels, rows and buttons keep the face's own. */
+  p,
+  .muted.small,
+  .banner,
+  dl.facts dd {
+    line-height: 1.45;
+  }
   .muted {
     color: var(--rv-muted);
   }
   .small {
-    font-size: 14px;
+    font-size: 13px;
   }
   .badge {
     display: inline-block;
@@ -308,6 +331,14 @@ export const sharedStyles = css`
   select:disabled {
     opacity: 0.45;
   }
+  /* A phone zooms the page into a field whose type is under 16 px. */
+  @media (pointer: coarse) {
+    input,
+    select,
+    textarea {
+      font-size: 17px;
+    }
+  }
   /* The system's own colours (Windows' contrast themes) need its own controls. */
   @media (forced-colors: active) {
     select,
@@ -446,7 +477,7 @@ export const sharedStyles = css`
     min-height: 32px;
     padding: 4px 0;
     box-sizing: border-box;
-    line-height: 1.35;
+    line-height: 1.45;
   }
   label.option input {
     flex: none;
@@ -478,7 +509,7 @@ export const sharedStyles = css`
     overflow: auto;
     background: var(--rv-ground-2);
     border-top: 2px solid var(--rv-rule-strong);
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 1.55;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -585,7 +616,7 @@ export const boardNumberStyles = css`
     background: var(--rv-on-board);
     color: var(--rv-board);
     font-family: var(--rv-font-cond);
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
     line-height: 1;
   }

@@ -246,8 +246,8 @@ export class RvLiveControls extends LitElement {
     return html`<div class="pad" role="group" aria-label="Move the camera">
       ${PAD.map((move) =>
         move && ptz[move]
-          ? this._holdButton(move, html`<svg viewBox="0 0 24 24" aria-hidden="true" style="transform: rotate(${TURN[move] ?? 0}deg)">
-              ${svg`<path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`}
+          ? this._holdButton(move, html`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="transform: rotate(${TURN[move] ?? 0}deg)">
+              ${svg`<path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />`}
             </svg>`)
           : html`<span></span>`,
       )}
@@ -435,7 +435,7 @@ export class RvLiveControls extends LitElement {
       .stepper button {
         width: 32px;
         padding: 0;
-        font-size: 18px;
+        font-size: 17px;
       }
       .confirm {
         left: 50%;

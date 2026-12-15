@@ -775,7 +775,7 @@ export class RvSettings extends LitElement {
       .category h2 {
         margin: 0 0 2px;
         font-family: var(--rv-font-cond);
-        font-size: 21px;
+        font-size: 22px;
         font-weight: 600;
       }
       .category > p {
@@ -799,7 +799,7 @@ export class RvSettings extends LitElement {
         flex-wrap: wrap;
         gap: 6px;
         align-items: center;
-        font-size: 16px;
+        font-size: 17px;
         font-weight: 500;
       }
       .control {
@@ -923,7 +923,7 @@ export class RvSettings extends LitElement {
         background: var(--rv-on-action);
       }
       .value {
-        font-size: 14px;
+        font-size: 15px;
       }
       .scrim {
         position: fixed;

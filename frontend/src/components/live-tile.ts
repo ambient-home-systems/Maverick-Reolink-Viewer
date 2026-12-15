@@ -1039,7 +1039,7 @@ export class RvLiveTile extends LitElement {
         padding: 0 6px;
         background: var(--rv-on-board-red);
         color: #111418;
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 600;
         line-height: 22px;
       }
@@ -1173,13 +1173,13 @@ export class RvLiveTile extends LitElement {
           left: 6px;
           min-width: 22px;
           height: 22px;
-          font-size: 14px;
+          font-size: 13px;
         }
         .state {
           top: 6px;
           right: 6px;
           padding: 2px 6px;
-          font-size: 12px;
+          font-size: 13px;
         }
         .label {
           padding: 20px 44px 6px 8px;
@@ -1188,7 +1188,7 @@ export class RvLiveTile extends LitElement {
           font-size: 13px;
         }
         .hint {
-          font-size: 12px;
+          font-size: 13px;
         }
         .corner-button.info {
           display: none;
@@ -1199,7 +1199,7 @@ export class RvLiveTile extends LitElement {
           gap: 6px;
         }
         .status.center .what {
-          font-size: 14px;
+          font-size: 15px;
         }
         .status.center .small {
           display: none;

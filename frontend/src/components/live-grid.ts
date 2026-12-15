@@ -236,7 +236,7 @@ export class RvLiveGrid extends LitElement {
       h1 {
         margin: 0;
         font-family: var(--rv-font-cond);
-        font-size: 22px;
+        font-size: 28px;
         font-weight: 600;
       }
       .count,

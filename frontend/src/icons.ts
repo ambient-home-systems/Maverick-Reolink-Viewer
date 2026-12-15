@@ -1,4 +1,5 @@
-// Drawn icons: one 24 × 24 grid, one stroke weight, rounded ends. Pictograms
+// Drawn icons: one 24 × 24 grid, rounded ends, and a stroke that stays 1.5 px
+// whatever the icon's size (styles.ts's iconStyles). Pictograms
 // for the camera's detections, and the controls' glyphs.
 import { html, svg, type TemplateResult } from "lit";
 
@@ -6,7 +7,7 @@ const PATHS = {
   person: svg`<circle cx="12" cy="7" r="3.2" /><path d="M5.5 20.5v-1.8a6.5 6.5 0 0 1 13 0v1.8" />`,
   visitor: svg`<path d="M6.2 16.5v-5.3a5.8 5.8 0 0 1 11.6 0v5.3l1.7 1.8H4.5z" /><path d="M10 21a2.1 2.1 0 0 0 4 0" />`,
   vehicle: svg`<path d="M3.5 16.5v-3.8l2.1-5a1.6 1.6 0 0 1 1.5-1h9.8a1.6 1.6 0 0 1 1.5 1l2.1 5v3.8z" /><path d="M3.8 12.5h16.4" /><circle cx="7.6" cy="16.6" r="1.9" /><circle cx="16.4" cy="16.6" r="1.9" />`,
-  animal: svg`<circle cx="6.6" cy="10" r="1.7" /><circle cx="10" cy="6.4" r="1.7" /><circle cx="14" cy="6.4" r="1.7" /><circle cx="17.4" cy="10" r="1.7" /><path d="M8.3 17.6c0-3.1 1.7-5.6 3.7-5.6s3.7 2.5 3.7 5.6c0 1.6-1.3 2.1-2.3 1.7a3.7 3.7 0 0 0-2.8 0c-1 .4-2.3-.1-2.3-1.7z" />`,
+  animal: svg`<circle cx="5.2" cy="11.2" r="1" fill="currentColor" /><circle cx="9.4" cy="6.2" r="1" fill="currentColor" /><circle cx="14.6" cy="6.2" r="1" fill="currentColor" /><circle cx="18.8" cy="11.2" r="1" fill="currentColor" /><path d="M7.6 17.4c0-3 2-5.6 4.4-5.6s4.4 2.6 4.4 5.6c0 1.8-1.5 2.4-2.6 2a5 5 0 0 0-3.6 0c-1.1.4-2.6-.2-2.6-2z" />`,
   package: svg`<path d="M4 7.6 12 3.6l8 4v8.8l-8 4-8-4z" /><path d="m4 7.6 8 4 8-4M12 11.6v8.8M8 5.6l8 4" />`,
   motion: svg`<path d="M3 12.5h3.6l2.3-5.6 4.2 11 2.4-5.4H21" />`,
   picture: svg`<rect x="3.5" y="5.5" width="17" height="13" rx="1.5" /><circle cx="9" cy="10" r="1.6" /><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4" />`,
@@ -45,12 +46,12 @@ export type IconName = keyof typeof PATHS;
  * a mark the type itself does not draw (Barlow is basic Latin and accents).
  */
 export function glyph(name: IconName, label: string): TemplateResult {
-  return html`<svg class="glyph" role="img" aria-label=${label} viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align: -0.125em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`;
+  return html`<svg class="glyph icon" role="img" aria-label=${label} viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align: -0.125em" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`;
 }
 
-/** An icon; the CSS sizes it (a button's is 20 px). */
+/** An icon; the CSS sizes it (a button's is 20 px), and iconStyles draws its stroke. */
 export function icon(name: IconName): TemplateResult {
-  return html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`;
+  return html`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`;
 }
 
 const canvasPaths = new Map<IconName, Path2D>();

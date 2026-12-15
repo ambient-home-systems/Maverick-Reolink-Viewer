@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { Bt as i, C as a, L as o, R as s, Rt as c, S as l, _ as u, ct as d, ht as f, n as p, ot as m, t as h, tt as g, w as _, x as v } from "./live-DR43Q0Wj.js";
-import { $ as y, K as b, Q as x, X as S, Z as C, a as w, ct as T, dt as E, ft as D, ht as O, lt as k, mt as A, n as j, nt as M, o as N, pt as P, r as F, rt as I, st as L, t as R, ut as z } from "./home-aBN6H_in.js";
+import { C as i, R as a, S as o, Vt as s, _ as c, gt as l, lt as u, n as d, nt as f, st as p, t as m, w as h, x as g, z as _, zt as v } from "./live-CGyJ2Fk7.js";
+import { $ as y, K as b, Q as x, X as S, Z as C, a as w, ct as T, dt as E, ft as D, ht as O, lt as k, mt as A, n as j, nt as M, o as N, pt as P, r as F, rt as I, st as L, t as R, ut as z } from "./home-DuE_VtjB.js";
 //#region src/reolink-viewer-panel.ts
 var B = {
 	live: "Live",
@@ -42,7 +42,7 @@ var B = {
 		});
 	}
 	connectedCallback() {
-		super.connectedCallback(), h(import.meta.url), this._route = this._start(this._fromHash()), window.addEventListener("hashchange", this._onHashChange), this._tick();
+		super.connectedCallback(), m(import.meta.url), this._route = this._start(this._fromHash()), window.addEventListener("hashchange", this._onHashChange), this._tick();
 	}
 	disconnectedCallback() {
 		super.disconnectedCallback(), window.removeEventListener("hashchange", this._onHashChange), clearTimeout(this._toastTimer), clearTimeout(this._clockTimer);
@@ -56,12 +56,12 @@ var B = {
 		if (this.toggleAttribute("dark", this.hass?.themes?.darkMode === !0), e.has("_route")) {
 			let e = this._route.view;
 			this._viewError = void 0, R(e).catch((t) => {
-				this._route.view === e && (this._viewError = c(t).message);
+				this._route.view === e && (this._viewError = v(t).message);
 			});
 		}
 	}
 	updated(e) {
-		if (e.has("hass") && this.hass && !this._devices && !this._loading && (this._load(), m(this.hass).catch(() => void 0)), e.get("_route") !== void 0 && !this.shadowRoot?.activeElement) {
+		if (e.has("hass") && this.hass && !this._devices && !this._loading && (this._load(), p(this.hass).catch(() => void 0)), e.get("_route") !== void 0 && !this.shadowRoot?.activeElement) {
 			let e = document.activeElement;
 			(!e || e === document.body) && this.shadowRoot?.querySelector("main")?.focus({ preventScroll: !0 });
 		}
@@ -102,11 +102,11 @@ var B = {
 		if (this.hass) {
 			this._loading = !0;
 			try {
-				this._devices = await d(this.hass), this._loadError = void 0, !this._board.length && !this._devices.degraded && f(this.hass).then(({ cameras: e }) => {
+				this._devices = await u(this.hass), this._loadError = void 0, !this._board.length && !this._devices.degraded && l(this.hass).then(({ cameras: e }) => {
 					this._board.length || (this._board = b(e));
-				}).catch(() => void 0), !this._warmed && !this._devices.degraded && (this._warmed = !0, i(this.hass).catch(() => void 0));
+				}).catch(() => void 0), !this._warmed && !this._devices.degraded && (this._warmed = !0, s(this.hass).catch(() => void 0));
 			} catch (e) {
-				this._loadError = c(e).message;
+				this._loadError = v(e).message;
 			} finally {
 				this._loading = !1;
 			}
@@ -115,7 +115,7 @@ var B = {
 	render() {
 		let t = this._route;
 		return t.view === "wall" ? e`<main class="wall" tabindex="-1" aria-label=${B.wall}>${this._renderView()}</main>` : e`
-      <header class="band">
+      <header class="band ${t.view === "playback" ? "playing" : ""}">
         <ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>
         <div class="title">Reolink</div>
         <nav aria-label="Reolink">
@@ -125,7 +125,7 @@ var B = {
           ${this._renderTab("Devices", { view: "list" }, t.view === "list" || t.view === "device" || t.view === "live-check")}
         </nav>
         <time class="clock" aria-label="Time">
-          ${u(this._now, this.hass?.config?.time_zone)}
+          ${c(this._now, this.hass?.config?.time_zone)}
         </time>
       </header>
       <main
@@ -137,7 +137,7 @@ var B = {
             <span>${this._toast.message}</span>
             <button class="dismiss" aria-label="Dismiss" @click=${() => {
 			this._toast = void 0;
-		}}>${g("close")}</button>
+		}}>${f("close")}</button>
           </div>` : r}
     `;
 	}
@@ -159,7 +159,7 @@ var B = {
         <button
           @click=${() => {
 			this._viewError = void 0, R(t.view).catch((e) => {
-				this._viewError = c(e).message;
+				this._viewError = v(e).message;
 			});
 		}}
         >
@@ -198,7 +198,7 @@ var B = {
 			case "list": return e`<div class="heading">
             <h1>Devices</h1>
             <button class="text with-icon" @click=${() => void this._load()} ?disabled=${this._loading}>
-              ${g("refresh")}Refresh
+              ${f("refresh")}Refresh
             </button>
           </div>
           ${this._renderBanner()}
@@ -212,7 +212,7 @@ var B = {
 		return e`<div>
       <button class="text with-icon back" @click=${() => {
 			this.navigate({ view: "list" });
-		}}>${g("back")}All devices</button>
+		}}>${f("back")}All devices</button>
     </div>`;
 	}
 	_renderBanner() {
@@ -234,7 +234,7 @@ var B = {
       <p>${t.advice}</p>
       <div class="actions">
         <button class="check" @click=${() => void this._load()} ?disabled=${this._loading}>
-          ${g("refresh")}${this._loading ? "Checking…" : "Check again"}
+          ${f("refresh")}${this._loading ? "Checking…" : "Check again"}
         </button>
         ${k(t.kind)}
       </div>
@@ -257,7 +257,7 @@ var B = {
 		}}
       >
         <span class="what"><span class="name">${t}</span><span class="muted">${n}</span></span>
-        ${g("chevron")}
+        ${f("chevron")}
       </button>
     </li>`)("Live check", "How quickly each camera's live video starts on this device. Takes a few minutes.", { view: "live-check" })}
       </ul>
@@ -273,7 +273,7 @@ var B = {
 	}
 	_renderThisDevice() {
 		let t = (t, n, r) => {
-			let i = v({
+			let a = g({
 				where: t,
 				why: ""
 			}).hd;
@@ -283,11 +283,11 @@ var B = {
           <select
             aria-label=${n}
             @change=${(e) => {
-				a(t, e.target.value === "hd"), this.requestUpdate();
+				i(t, e.target.value === "hd"), this.requestUpdate();
 			}}
           >
-            <option value="hd" ?selected=${i}>${r[0]}</option>
-            <option value="sd" ?selected=${!i}>${r[1]}</option>
+            <option value="hd" ?selected=${a}>${r[0]}</option>
+            <option value="sd" ?selected=${!a}>${r[1]}</option>
           </select></span
         >
       </label>`;
@@ -301,9 +301,9 @@ var B = {
         <label class="option">
           <input
             type="checkbox"
-            .checked=${l()}
+            .checked=${o()}
             @change=${(e) => {
-			_(e.target.checked), this.requestUpdate();
+			h(e.target.checked), this.requestUpdate();
 		}}
           />
           <span
@@ -332,7 +332,7 @@ var B = {
 		let t = (t, n, r) => e`<li>
       <a class="row" href=${E(r)} target="_blank" rel="noopener noreferrer">
         <span class="what"><span class="name">${t}</span><span class="muted">${n}</span></span>
-        ${g("external")}
+        ${f("external")}
       </a>
     </li>`;
 		return e`<section class="card">
@@ -346,8 +346,8 @@ var B = {
     </section>`;
 	}
 	static styles = [
-		s,
-		o,
+		_,
+		a,
 		N(".toast.beside"),
 		n`
       :host {
@@ -395,7 +395,7 @@ var B = {
         border-radius: 0;
         background: transparent;
         color: var(--rv-on-rail-muted);
-        font-size: 16px;
+        font-size: 15px;
         box-shadow: inset 0 -3px 0 transparent;
       }
       .tab:hover:not(:disabled) {
@@ -414,9 +414,13 @@ var B = {
         margin-left: auto;
         align-self: center;
         font-family: var(--rv-font-cond);
-        font-size: 30px;
+        font-size: 28px;
         font-weight: 600;
         line-height: 1;
+      }
+      /* On Playback the play point's clock is the one to read. */
+      .band.playing .clock {
+        font-size: 22px;
       }
       :host([narrow]) .band {
         flex-wrap: wrap;
@@ -439,7 +443,10 @@ var B = {
         font-size: 15px;
       }
       :host([narrow]) .clock {
-        font-size: 24px;
+        font-size: 22px;
+      }
+      :host([narrow]) .band.playing .clock {
+        font-size: 17px;
       }
       /* A phone held sideways: the band one row (the tabs beside the title),
          not two that would take a quarter of the window's height. */
@@ -485,7 +492,7 @@ var B = {
       .integration h2 {
         margin: 0 0 6px;
         font-family: var(--rv-font-cond);
-        font-size: 24px;
+        font-size: 22px;
         font-weight: 600;
         line-height: 1.15;
       }
@@ -609,6 +616,9 @@ var B = {
         flex-direction: column;
         gap: 2px;
       }
+      .checks .what .muted {
+        line-height: 1.45;
+      }
       .checks .name {
         font-size: 17px;
         font-weight: 600;
@@ -679,6 +689,6 @@ var B = {
     `
 	];
 };
-p(import.meta.url), h(import.meta.url), customElements.get("reolink-viewer-panel") || customElements.define("reolink-viewer-panel", H);
+d(import.meta.url), m(import.meta.url), customElements.get("reolink-viewer-panel") || customElements.define("reolink-viewer-panel", H);
 //#endregion
 export { H as ReolinkViewerPanel, R as loadView };

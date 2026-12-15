@@ -232,7 +232,7 @@ export class RvOverview extends LitElement {
         padding: 6px 0;
         border-bottom: 1px solid var(--rv-rule);
         color: var(--rv-muted);
-        font-size: 14px;
+        font-size: 13px;
       }
       .connections {
         display: grid;

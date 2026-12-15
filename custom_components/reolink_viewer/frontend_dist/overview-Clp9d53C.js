@@ -1,8 +1,8 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { L as i, mt as a, tt as o } from "./live-DR43Q0Wj.js";
-import { H as s, f as c } from "./home-aBN6H_in.js";
+import { R as i, ht as a, nt as o } from "./live-CGyJ2Fk7.js";
+import { H as s, f as c } from "./home-DuE_VtjB.js";
 import { a as l, n as u, r as d, t as f } from "./format-PkS7ugEv.js";
-import "./device-list-BNXTzSrb.js";
+import "./device-list-B4zItX1G.js";
 var p = (e) => `${String(e % 24).padStart(2, "0")}:00`, m = (e) => e.toLocaleString("en-US");
 function h(e) {
 	let t = s(c(e));
@@ -162,7 +162,7 @@ var _ = class extends t {
       .list h3 {
         margin: 0 0 6px;
         color: var(--rv-muted);
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 500;
       }
       .bars {
@@ -191,7 +191,7 @@ var _ = class extends t {
         justify-content: space-between;
         margin-top: 4px;
         color: var(--rv-muted);
-        font-size: 12px;
+        font-size: 13px;
         font-variant-numeric: tabular-nums;
       }
       .days .axis {
@@ -216,7 +216,7 @@ var _ = class extends t {
         column-gap: 10px;
         row-gap: 6px;
         align-items: center;
-        font-size: 14px;
+        font-size: 13px;
       }
       li {
         display: contents;
@@ -241,7 +241,7 @@ var _ = class extends t {
         border-radius: 0 4px 4px 0;
       }
       .badge {
-        font-size: 12px;
+        font-size: 13px;
         white-space: nowrap;
       }
       .list p {
@@ -429,7 +429,7 @@ var b = 3e4, x = {
         padding: 6px 0;
         border-bottom: 1px solid var(--rv-rule);
         color: var(--rv-muted);
-        font-size: 14px;
+        font-size: 13px;
       }
       .connections {
         display: grid;

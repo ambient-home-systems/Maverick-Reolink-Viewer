@@ -289,12 +289,15 @@ export class RvLearning extends LitElement {
         margin: 0 0 8px;
         padding-left: 20px;
       }
+      li {
+        line-height: 1.45;
+      }
       li .name {
         font-weight: 500;
       }
       h3 {
         margin: 16px 0 8px;
-        font-size: 1em;
+        font-size: 15px;
         font-weight: 500;
       }
       ol.marks {

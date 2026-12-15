@@ -237,7 +237,7 @@ export class ReolinkViewerPanel extends LitElement {
       return html`<main class="wall" tabindex="-1" aria-label=${VIEW_NAMES.wall}>${this._renderView()}</main>`;
     }
     return html`
-      <header class="band">
+      <header class="band ${route.view === "playback" ? "playing" : ""}">
         <ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>
         <div class="title">Reolink</div>
         <nav aria-label="Reolink">
@@ -578,7 +578,7 @@ export class ReolinkViewerPanel extends LitElement {
         border-radius: 0;
         background: transparent;
         color: var(--rv-on-rail-muted);
-        font-size: 16px;
+        font-size: 15px;
         box-shadow: inset 0 -3px 0 transparent;
       }
       .tab:hover:not(:disabled) {
@@ -597,9 +597,13 @@ export class ReolinkViewerPanel extends LitElement {
         margin-left: auto;
         align-self: center;
         font-family: var(--rv-font-cond);
-        font-size: 30px;
+        font-size: 28px;
         font-weight: 600;
         line-height: 1;
+      }
+      /* On Playback the play point's clock is the one to read. */
+      .band.playing .clock {
+        font-size: 22px;
       }
       :host([narrow]) .band {
         flex-wrap: wrap;
@@ -622,7 +626,10 @@ export class ReolinkViewerPanel extends LitElement {
         font-size: 15px;
       }
       :host([narrow]) .clock {
-        font-size: 24px;
+        font-size: 22px;
+      }
+      :host([narrow]) .band.playing .clock {
+        font-size: 17px;
       }
       /* A phone held sideways: the band one row (the tabs beside the title),
          not two that would take a quarter of the window's height. */
@@ -668,7 +675,7 @@ export class ReolinkViewerPanel extends LitElement {
       .integration h2 {
         margin: 0 0 6px;
         font-family: var(--rv-font-cond);
-        font-size: 24px;
+        font-size: 22px;
         font-weight: 600;
         line-height: 1.15;
       }
@@ -791,6 +798,9 @@ export class ReolinkViewerPanel extends LitElement {
         display: flex;
         flex-direction: column;
         gap: 2px;
+      }
+      .checks .what .muted {
+        line-height: 1.45;
       }
       .checks .name {
         font-size: 17px;

@@ -999,7 +999,7 @@ export class RvWall extends LitElement {
       .clock {
         margin-left: auto;
         font-family: var(--rv-font-cond);
-        font-size: 20px;
+        font-size: 22px;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
@@ -1014,7 +1014,7 @@ export class RvWall extends LitElement {
       .note {
         margin: 0;
         color: var(--rv-on-board-muted);
-        font-size: 14px;
+        font-size: 13px;
       }
       .pad {
         padding: 12px;
@@ -1121,7 +1121,7 @@ export class RvWall extends LitElement {
         display: flex;
         flex-direction: column;
         gap: 4px;
-        font-size: 14px;
+        font-size: 13px;
       }
       .editor input:not([type]) {
         min-height: 34px;
@@ -1143,7 +1143,7 @@ export class RvWall extends LitElement {
       }
       .grids legend {
         padding: 0 0 4px;
-        font-size: 14px;
+        font-size: 13px;
       }
       .grid-choice {
         display: inline-flex;
@@ -1206,7 +1206,7 @@ export class RvWall extends LitElement {
         margin: 0;
         padding: 0;
         border: none;
-        font-size: 14px;
+        font-size: 13px;
       }
       .shows legend {
         padding: 0 0 4px;

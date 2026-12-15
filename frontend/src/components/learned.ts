@@ -238,7 +238,7 @@ export class RvLearned extends LitElement {
       .list h3 {
         margin: 0 0 6px;
         color: var(--rv-muted);
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 500;
       }
       .bars {
@@ -267,7 +267,7 @@ export class RvLearned extends LitElement {
         justify-content: space-between;
         margin-top: 4px;
         color: var(--rv-muted);
-        font-size: 12px;
+        font-size: 13px;
         font-variant-numeric: tabular-nums;
       }
       .days .axis {
@@ -292,7 +292,7 @@ export class RvLearned extends LitElement {
         column-gap: 10px;
         row-gap: 6px;
         align-items: center;
-        font-size: 14px;
+        font-size: 13px;
       }
       li {
         display: contents;
@@ -317,7 +317,7 @@ export class RvLearned extends LitElement {
         border-radius: 0 4px 4px 0;
       }
       .badge {
-        font-size: 12px;
+        font-size: 13px;
         white-space: nowrap;
       }
       .list p {

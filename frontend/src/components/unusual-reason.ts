@@ -67,7 +67,7 @@ export class RvUnusualReason extends LitElement {
         column-gap: 14px;
         row-gap: 6px;
         align-items: center;
-        font-size: 14px;
+        font-size: 13px;
       }
       li {
         display: contents;

@@ -1,7 +1,7 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { L as i, g as a, lt as o, m as s, tt as c } from "./live-DR43Q0Wj.js";
-import { F as l, H as u, P as d, d as f, et as p } from "./home-aBN6H_in.js";
-import { i as m, n as h, r as g } from "./day-control-qPUdBtZg.js";
+import { R as i, g as a, m as o, nt as s, ut as c } from "./live-CGyJ2Fk7.js";
+import { F as l, H as u, P as d, d as f, et as p } from "./home-DuE_VtjB.js";
+import { i as m, n as h, r as g } from "./day-control-AdVWwlW7.js";
 //#region src/components/events-view.ts
 var _ = class extends t {
 	static properties = {
@@ -26,7 +26,7 @@ var _ = class extends t {
 		return this.hass?.config?.time_zone;
 	}
 	get _today() {
-		return s(Date.now(), this._zone);
+		return o(Date.now(), this._zone);
 	}
 	get _day() {
 		return this.date ?? this._today;
@@ -46,7 +46,7 @@ var _ = class extends t {
 			month: t
 		}, this._daysLoading = !0;
 		try {
-			let { days: i } = await o(n, e, t);
+			let { days: i } = await c(n, e, t);
 			r === this._monthSeq && (this._days = new Set(i));
 		} catch {
 			r === this._monthSeq && (this._days = /* @__PURE__ */ new Set());
@@ -123,7 +123,7 @@ var _ = class extends t {
 	_renderFilters() {
 		let t = this._feed?.events ?? [], n = new Set(t.map((e) => e.camera_id)), i = this.cameras.filter((e) => n.has(e.id) || this._cameraFilter.has(e.id)), a = [.../* @__PURE__ */ new Set([...t.flatMap((e) => d(e.types)), ...this._typeFilter])], o = this._marks?.enabled ? this._marks : void 0;
 		if (!i.length && !a.length && !o) return r;
-		let s = this._cameraFilter.size > 0 || this._typeFilter.size > 0 || this._unusualOnly;
+		let c = this._cameraFilter.size > 0 || this._typeFilter.size > 0 || this._unusualOnly;
 		return e`<div class="filters">
       ${i.length ? e`<div class="group" role="group" aria-label="Cameras">
             <span class="label">Cameras</span>
@@ -147,11 +147,11 @@ var _ = class extends t {
 			this._typeFilter = this._toggle(this._typeFilter, t);
 		}}
                 >
-                  ${c(f([t]))}${u(t)}
+                  ${s(f([t]))}${u(t)}
                 </button>`)}
           </div>` : r}
       ${o ? this._renderUnusual(o) : r}
-      ${s ? e`<button
+      ${c ? e`<button
             class="text clear"
             @click=${() => {
 			this._cameraFilter = /* @__PURE__ */ new Set(), this._typeFilter = /* @__PURE__ */ new Set(), this._unusualOnly = !1;
@@ -270,7 +270,7 @@ var _ = class extends t {
         background: var(--rv-platform);
         color: var(--rv-on-rail);
         font-family: var(--rv-font-cond);
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 600;
         line-height: 1;
       }
@@ -285,9 +285,6 @@ var _ = class extends t {
         .filters {
           padding-left: 12px;
           padding-right: 12px;
-        }
-        h1 {
-          font-size: 24px;
         }
         .label {
           width: auto;

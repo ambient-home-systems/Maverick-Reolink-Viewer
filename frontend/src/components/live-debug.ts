@@ -133,7 +133,7 @@ export class RvLiveDebug extends LitElement {
         margin: 0;
         padding: 8px;
         overflow: auto;
-        font-size: 11px;
+        font-size: 13px;
         line-height: 1.4;
         white-space: pre-wrap;
         overflow-wrap: anywhere;

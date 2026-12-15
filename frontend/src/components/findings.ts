@@ -66,12 +66,13 @@ export class RvFindings extends LitElement {
         align-items: baseline;
         padding: 10px 0;
         border-bottom: 1px solid var(--rv-rule);
-        font-size: 16px;
+        font-size: 15px;
+        line-height: 1.45;
       }
       .grade {
         justify-self: start;
         font-family: var(--rv-font-cond);
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 600;
       }
       /* What needs a look stands out: a problem in the fault colour, slow ruled in it. */
@@ -112,9 +113,6 @@ export class RvFindings extends LitElement {
           grid-template-columns: 72px minmax(0, 1fr);
           column-gap: 10px;
           font-size: 15px;
-        }
-        .headline {
-          font-size: 20px;
         }
       }
     `,
