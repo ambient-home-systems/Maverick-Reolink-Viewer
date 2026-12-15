@@ -1,5 +1,5 @@
 import { i as e, n as t, o as n, r, s as i } from "./lit-xoJTt6H1.js";
-import { At as a, B as o, Ct as s, Dt as c, H as l, L as u, Rt as d, St as ee, U as te, V as ne, _ as re, h as ie, kt as ae, m as f, tt as p, z as m } from "./live-CB-hkgoH.js";
+import { At as a, B as o, Ct as s, Dt as c, H as l, L as u, Rt as d, St as ee, U as te, V as ne, _ as re, h as ie, kt as ae, m as f, tt as p, z as m } from "./live-DR43Q0Wj.js";
 //#region src/integration.ts
 function oe(e) {
 	if (e?.degraded) return e.compat.ok ? !e.hosts.length && !e.cameras.length ? {
@@ -321,6 +321,7 @@ var D = 8, we = "rv-board", Te = class extends t {
         padding: 16px 24px 28px;
         color: var(--rv-on-board);
         background: var(--rv-board);
+        box-shadow: inset 0 -1px var(--rv-board-edge);
       }
       .head {
         display: flex;
@@ -486,6 +487,7 @@ var Oe = class extends t {
       .board {
         padding: 10px;
         background: var(--rv-board);
+        box-shadow: inset 0 0 0 1px var(--rv-board-edge);
       }
       .keep-warm {
         display: flex;
@@ -1220,6 +1222,13 @@ var X = n`
       }
       .all-events {
         gap: 2px;
+      }
+      /* The arrow's point, and the last button's words, at the page's edge. */
+      button.all-events {
+        margin-right: -5px;
+        padding-right: 0;
+      }
+      .head .all-seen:last-child {
         padding-right: 0;
       }
       .all-seen + .all-events {
@@ -1267,12 +1276,12 @@ var X = n`
       .cols,
       .row {
         display: grid;
-        grid-template-columns: 96px minmax(0, 1.3fr) minmax(0, 1fr) 80px 104px;
+        grid-template-columns: 96px minmax(0, 1.3fr) minmax(0, 1fr) 80px 96px;
         column-gap: 20px;
         align-items: center;
       }
       .cols {
-        padding: 0 8px 6px;
+        padding: 0 0 6px;
         border-bottom: 1px solid var(--rv-rule-strong);
         color: var(--rv-muted);
         font-size: 13px;
@@ -1290,8 +1299,10 @@ var X = n`
         border-bottom: 1px solid var(--rv-rule);
       }
       .row {
-        width: 100%;
-        min-height: 62px;
+        /* Its words line up with the page; its hover fill stands 8 px out. */
+        width: calc(100% + 16px);
+        margin: 0 -8px;
+        min-height: 68px;
         padding: 0 8px;
         border: none;
         border-radius: 0;
@@ -1338,7 +1349,7 @@ var X = n`
       }
       /* Why a row is unusual: a disclosure under it, in line with its event. */
       .why {
-        padding: 0 8px 10px 124px;
+        padding: 0 0 10px 116px;
       }
       .why > summary {
         display: inline-flex;
@@ -1389,8 +1400,8 @@ var X = n`
         font-size: 16px;
       }
       .thumb {
-        width: 104px;
-        height: 58px;
+        width: 96px;
+        height: 54px;
         background: var(--rv-ground-2);
         overflow: hidden;
       }
@@ -1413,10 +1424,10 @@ var X = n`
         }
       }
       .more {
-        margin-top: 10px;
+        margin: 10px 0 0 -4px;
       }
       .empty {
-        padding: 14px 8px;
+        padding: 14px 0;
       }
       .failed {
         margin: 12px 0 0;
@@ -1429,12 +1440,26 @@ var X = n`
         h2 {
           font-size: 22px;
         }
+        /* The count under the title, so the buttons keep to one line. */
+        .head {
+          flex-wrap: wrap;
+          row-gap: 0;
+        }
+        .head button {
+          white-space: nowrap;
+        }
+        .count {
+          order: 1;
+          flex-basis: 100%;
+        }
         .cols {
           display: none;
         }
         .row {
           grid-template-columns: 58px minmax(0, 1fr) 84px;
           column-gap: 12px;
+          width: calc(100% + 8px);
+          margin: 0 -4px;
           padding: 8px 4px;
           grid-template-areas: "t ev thumb" "t meta thumb";
         }
@@ -1455,7 +1480,7 @@ var X = n`
           display: none;
         }
         .why {
-          padding: 0 4px 10px 74px;
+          padding: 0 0 10px 70px;
         }
         .thumb {
           grid-area: thumb;
@@ -1579,12 +1604,12 @@ function Et(e) {
 //#endregion
 //#region src/views.ts
 var Dt = {
-	events: () => import("./events-view-JRiro10r.js"),
-	playback: () => import("./playback-view-DqSgdQZs.js").then((e) => e.t),
-	list: () => import("./device-list-mgdrkoz9.js"),
-	device: () => import("./device-page-D2stPJBZ.js"),
-	"live-check": () => import("./live-check-D_pmL-Wv.js"),
-	wall: () => import("./wall-BSYPFkKX.js")
+	events: () => import("./events-view-owohxQFf.js"),
+	playback: () => import("./playback-view-D_f1maQf.js").then((e) => e.t),
+	list: () => import("./device-list-D5nSTd-m.js"),
+	device: () => import("./device-page-D-nR-YWH.js"),
+	"live-check": () => import("./live-check-CUpE7LUI.js"),
+	wall: () => import("./wall-D0tLL-BY.js")
 }, $ = /* @__PURE__ */ new Map();
 function Ot(e) {
 	let t = Dt[e];

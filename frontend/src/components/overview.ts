@@ -103,7 +103,7 @@ export class RvOverview extends LitElement {
   private _renderSnapshot(node: CameraNode): TemplateResult {
     const url = this.snapshotUrl();
     const primary = node.primary_view === "snapshot";
-    return html`<figure class="snapshot ${primary ? "primary" : ""}">
+    return html`<figure class="snapshot">
       <div class="frame">
         ${url
           ? html`<img src=${url} alt="Latest snapshot of ${node.name ?? "the camera"}" />`
@@ -198,31 +198,31 @@ export class RvOverview extends LitElement {
       }
       .snapshot {
         margin: 0;
-        max-width: 760px;
       }
-      .snapshot.primary {
-        max-width: none;
-      }
-      /* The picture sits on the board's ink, with a margin of it. */
+      /* The picture sits on the board's ink, with the same margin of it all round. */
       .frame {
-        aspect-ratio: 16 / 9;
         display: grid;
         place-items: center;
         padding: 10px;
         box-sizing: border-box;
         background: var(--rv-board);
+        box-shadow: inset 0 0 0 1px var(--rv-board-edge);
         color: var(--rv-on-board-muted);
       }
       .frame img {
         display: block;
         width: 100%;
-        height: 100%;
-        min-height: 0;
+        aspect-ratio: 16 / 9;
         object-fit: contain;
       }
+      /* No picture yet: the message keeps the picture's shape, so nothing moves when it comes. */
       .none {
-        max-width: 40ch;
-        padding: 16px;
+        box-sizing: border-box;
+        display: grid;
+        place-content: center;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        padding: 16px max(16px, calc(50% - 20ch));
         text-align: center;
       }
       figcaption {

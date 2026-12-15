@@ -8,6 +8,7 @@ colors:
   platform-navy-dark: "#3349a8"
   recording-blue-dark: "#5a6cb4"
   board-ink: "#111418"
+  board-ink-dark: "#05070b"
   on-board: "#f4f4f1"
   on-board-muted: "#a9b0c4"
   paper: "#f4f4f1"
@@ -146,6 +147,8 @@ components:
   badge-warning:
     backgroundColor: "{colors.fault-amber}"
     textColor: "{colors.on-fault}"
+  badge-caution:
+    textColor: "{colors.fault-ink}"
   platform-chip:
     backgroundColor: "{colors.rail-blue}"
     textColor: "{colors.on-rail}"
@@ -179,7 +182,7 @@ components:
     padding: "16px 24px 28px"
   timetable-row:
     textColor: "{colors.paper-text}"
-    height: "62px"
+    height: "68px"
     padding: "0 8px"
   camera-picker:
     backgroundColor: "{colors.board-ink}"
@@ -241,17 +244,17 @@ The palette is railway signage: one deep rail blue, an ink board, paper, and thr
 - **Signal Red** (signal-red, signal-red-dark on navy): means "now" and "new" and nothing else. It is used for the red now line across the timetable and the timeline, for the times of events that have not been opened, and for the "New" tag.
 
 ### Tertiary
-- **Fault Amber** (fault-amber with on-fault text): warning and error banners, the danger button, the warning badge, the failed-search note, the error toast, and the top rule of a confirmation dialog. **Fault Ink** (fault-ink on paper; on navy it becomes fault-amber) is amber used as text: the "Slow" grade and HA's mapped `--error-color`.
+- **Fault Amber** (fault-amber with on-fault text): warning and error banners, the danger button, the warning badge, the failed-search note, the error toast, and the top rule of a confirmation dialog. **Fault Ink** (fault-ink on paper; on navy it becomes fault-amber) is amber used as text: the "Slow" grade, the "Asks first" badge and HA's mapped `--error-color`.
 
 ### Neutral
-- **Board Ink** (board-ink): the live board, the Playback board (the picker and the player), the Overview snapshot frame, the empty player and toasts. (The timeline's hover readout is not board ink: it is a paper-text box with ground text, so it turns over with the page in the dark.) Text on it is **On-Board** (on-board), with **On-Board Muted** (on-board-muted) for counts and notes.
+- **Board Ink** (board-ink): the live board, the Playback board (the picker and the player), the Overview snapshot frame, the empty player and toasts. In dark mode it deepens to **Board Ink Dark** (board-ink-dark) with a 1px on-ink hairline (`--rv-board-edge`) at its edge, so ink and navy read as two surfaces. (The timeline's hover readout is not board ink: it is a paper-text box with ground text, so it turns over with the page in the dark.) Text on it is **On-Board** (on-board), with **On-Board Muted** (on-board-muted) for counts and notes.
 - **Paper** (paper) and **Paper 2** (paper-2): the timetable ground, and the hover, report-sheet and info-banner ground on it. **Paper Text** (paper-text) is ink. **Paper Muted** (paper-muted) is used for secondary text, column labels and fact labels.
 - **Departure Navy** (departure-navy) and **Navy 2** (departure-navy-2): the same roles in dark mode, with **Navy Text** (navy-text) and **Navy Muted** (navy-muted).
 - **Rules**: hairlines (paper-rule or navy-rule, 1px) between rows, and strong rules (paper-rule-strong or navy-rule-strong, 1-2px) over sections, tables and outlined controls.
 - **On Rail** (on-rail) and **On Rail Muted** (on-rail-muted): band text, with the current tab in full and the others muted.
 
 ### Named Rules
-**The One Meaning Rule.** Red means now or new. Blue means pressable. Amber means a fault. A colour is never used for decoration or for any other meaning.
+**The One Meaning Rule.** Red means now or new. Blue means pressable. Amber means a fault; drawn rather than filled, something to know before pressing. A colour is never used for decoration or for any other meaning.
 
 **The Own Theme Rule.** The panel sets its tokens on its host, light, or dark when HA's dark mode adds the `dark` attribute. It maps HA's variables onto those tokens and never the reverse.
 
@@ -288,7 +291,7 @@ The page is a vertical stack: the band (64px, or 56px plus a 44px tab row when n
 
 The live board packs tiles by camera shape on a dense grid: a doorbell or square camera spans two rows, a panorama spans two columns, and tall cameras are placed first. Each tile has its number chip at top left, its state at top right, and its name at bottom left over a gradient.
 
-The timetable row is a five-column grid (96px time, 1.3fr event, 1fr camera, 80px length, 104px thumbnail, 20px gaps, 62px rows). Under a 640px container it folds to time, type over platform and length, and the thumbnail. Forms and facts are two-column ruled grids (12em or 10em label, then value) and collapse to one column under 600px.
+The timetable row is a five-column grid (96px time, 1.3fr event, 1fr camera, 80px length, 96px thumbnail, 20px gaps, 68px rows). Its words and thumbnails stand on the page's own edges, under the title and over the rules; only the hover fill runs 8px past them (4px in a narrow container). Under a 640px container it folds to time, type over platform and length, and the thumbnail. Forms and facts are two-column ruled grids (12em or 10em label, then value) and collapse to one column under 600px.
 
 Spacing runs on 4, 8, 14, 20 and 24px, with 40px at page ends. Breakpoints: HA's `narrow`, `600px` media, a `640px` container (timetable and the playback list), a `260px` container (small tiles), and on Playback a `600px` and a `1040px` container (phone, and the events beside the board), a `576px` container (the compact timeline), a `640px` transport container (the compact transport) and two viewport heights, `760px` (a short window) and `480px` (a phone sideways). Width breakpoints are container queries; only heights ask the viewport. In a narrow container every Playback control is at least 44 × 44.
 
@@ -324,7 +327,7 @@ Shapes are square and rectilinear. Buttons, inputs, tiles and switches use a 2px
 - **Filter chip:** square, a 1px hairline border, 34px tall, often led by a platform chip or pictogram. When pressed (`aria-pressed="true"`) it fills with ink and the text turns paper. The SD/HD segments and the playback type filters follow the same rule.
 
 ### Badges
-- **Style:** plain hairline-bordered labels (13px/500, 20px line, 0 7px). **Accent** is filled action blue. **Warning** is filled amber. Plain badges in Settings carry plain words ("Asks first", "Read only", "Turned off", "Through <NVR>", "N settings").
+- **Style:** plain hairline-bordered labels (13px/500, 20px line, 0 7px). **Accent** is filled action blue. **Warning** is filled amber. **Caution** ("Asks first") is outlined in amber with fault-ink text: nothing is wrong yet. Plain badges in Settings carry plain words ("Read only", "Turned off", "Through <NVR>", "N settings").
 
 ### Cards / Containers
 - **Corner Style:** none. A section is `border-top: 2px` strong rule with 14px top padding.
@@ -332,7 +335,11 @@ Shapes are square and rectilinear. Buttons, inputs, tiles and switches use a 2px
 - **Internal Padding:** 14px top, 4px bottom. Banners use 12px 16px.
 
 ### Inputs / Fields
-- **Style:** a 1px strong rule border, 2px radius, the page ground, 5px 8px padding. Accent and caret use action blue. Checkboxes and radios are 18px.
+- **Style:** a 1px strong rule border, 2px radius, the page ground, 5px 8px padding. Accent and caret use action blue.
+- **Select:** the same field with the drawn chevron at its right (`--rv-arrow`; `--rv-on-board-arrow` on ink), never the browser's own arrow.
+- **Checkbox and radio:** drawn, 18px, a 1px strong rule (navy-muted on navy-2 in dark mode). A checkbox is square and fills with action blue and a drawn tick; a radio is the one round control, with a thick action-blue ring. On the Wall's ink, a ticked box is paper with an ink tick.
+- **Slider:** a 2px muted track, action blue up to the knob, and a 10×20 action-blue knob with a 1px radius.
+- **Contrast themes:** under `forced-colors`, selects, checkboxes, radios and sliders go back to the system's own.
 - **Switch:** a 46×26 squared rail with an 18px muted square knob. When on, the rail fills with action blue and the knob is on-action. The knob slides 0.15s `cubic-bezier(0.16, 1, 0.3, 1)`, with no movement under reduced motion.
 - **Form grid:** a ruled two-column grid, muted 15px labels, and options as `label.option` rows (32px min, nested by 28px).
 
@@ -342,10 +349,10 @@ Shapes are square and rectilinear. Buttons, inputs, tiles and switches use a 2px
 - **Device tab strip:** muted text over a strong bottom rule. The active tab is ink with a 3px ink underline, 44px tall, and scrolls horizontally.
 
 ### Live Board (signature)
-An ink field with a condensed "Live" title, a "N of M playing" count (or "N cameras" before any plays) and a Full screen text button. Tiles are black, 2px corners, 16:9 unless packed tall or wide. The tile state label sits on 74% ink at top right and uses a fixed vocabulary (Live with a square dot, Starting, Retrying, Picture hh:mm, Asleep, Offline with an amber square, Waiting for a slot). A tile that cannot play says why over its picture on 55–70% ink: a condensed 17px line ("Offline since 06:31", "The camera did not answer."), then what to do in small text, which a small tile leaves to the camera's own view; its number, state and name stay above it. Corner buttons are 34px squares on 60% ink and show on hover where the device has hover. Video fades in over 0.3s.
+An ink field with a condensed "Live" title, a "N of M playing" count (or "N cameras" before any plays) and a Full screen text button. Tiles are board ink, so a picture that does not fill its tile leaves no bars (black only in full screen), 2px corners, 16:9 unless packed tall or wide. The tile state label sits on 74% ink at top right and uses a fixed vocabulary (Live with a square dot, Starting, Retrying, Picture hh:mm, Asleep, Offline with an amber square, Waiting for a slot). A tile that cannot play says why over its picture on 55–70% ink: a condensed 17px line ("Offline since 06:31", "The camera did not answer."), then what to do in small text, which a small tile leaves to the camera's own view; its number, state and name stay above it. Corner buttons are 34px squares on 60% ink and show on hover where the device has hover. Video fades in over 0.3s.
 
 ### Timetable (signature)
-A head with "Today", the count, "Mark all seen" and "All events". Below it: a camera filter row of filter chips, muted 13px column labels over a strong rule, then a red "hh:mm now" line (condensed 15px label, then a 2px red rule). Rows show the condensed time, the pictogram and type, the platform chip and camera, the muted length and a 104×58 thumbnail. An unseen row keeps its time in signal red with a red "New" tag until it is opened. A new row arrives with a 0.5s slide from -8px (`cubic-bezier(0.16, 1, 0.3, 1)`) and appears without moving under reduced motion. The playback event list uses the same rows (hh:mm, no seconds; thumbnails on ink, 84 wide, 104×58 from 640px) and marks the current row with an inset 3px ink bar at its left and a "Selected", "Starting" or "Playing" tag; its row hover fades over 0.15s. On today the same red "hh:mm now" rule sits above the first row.
+A head with "Today", the count, "Mark all seen" and "All events". Below it: a camera filter row of filter chips, muted 13px column labels over a strong rule, then a red "hh:mm now" line (condensed 15px label, then a 2px red rule). Rows show the condensed time, the pictogram and type, the platform chip and camera, the muted length and a 96×54 thumbnail. In a narrow container the count goes under the title, so the buttons keep to one line. An unseen row keeps its time in signal red with a red "New" tag until it is opened. A new row arrives with a 0.5s slide from -8px (`cubic-bezier(0.16, 1, 0.3, 1)`) and appears without moving under reduced motion. The playback event list uses the same rows (hh:mm, no seconds; thumbnails on ink, 84 wide, 104×58 from 640px) and marks the current row with an inset 3px ink bar at its left and a "Selected", "Starting" or "Playing" tag; its row hover fades over 0.15s. On today the same red "hh:mm now" rule sits above the first row.
 
 ### Playback Deck
 The paper under the Playback board. Every control is one height, 40px (44px in a narrow container). The day line has the day control (‹, the day as "Tue 27 Oct ▾", or "Tue 27" under 600px, ›, and Today), the zoom (bare "−", the span in condensed 13px, "+"; at 45% when it can go no further) and the 30px clock at the right. The transport row has bare Previous and Next event buttons (no border; a paper-2 fill on hover and press) around **Play**, the one filled action-blue button; then the speeds and the quality as tabs (condensed 16px/600, muted, the current one ink with a 3px ink underline); then picture in picture, Save event (the bookmark) and Download as bare icon buttons. 1px hairlines, 8px in from top and bottom, divide the groups. Backgrounds ease over 0.15s (none under reduced motion). The day button opens the calendar as a panel anchored under it (above it beside the events column): ground, a strong rule, the dialog shadow; it takes the focus, and closes on a pick, Escape or a press outside, giving the focus back to the day button. Notices (the storage warning first, then a problem) sit at the top of the deck. A problem's action and "More help" are a row of their own under its words, 8px below them: **Try again** is an outlined 40px button (a day not read reads it again; a start that failed asks for it again), a full-width 44px one under 600px with "More help" under it, flush left. Under 600px a banner's "More help" alone is also on a line of its own, flush left, 8px under the words. Before a time is chosen the clock reads "--:--:--" in the muted colour. The transport's buttons name their key in their tooltip ("Play (Space)", "Previous event (,)", "Next event (.)", and on the picture "Mute (M)" or "Unmute (M)", "Full screen (F)"; the accessible names stay "Sound off" and "Sound on"), and carry it in `aria-keyshortcuts`. The board says what the day control says: "Reading today's recordings…", "Nothing was recorded yesterday.", "Nothing was recorded on Tuesday 27 October.". The event filters scroll sideways in one column and fade over 40px at the end with more past it, and at the start once scrolled. The Events tab keeps its calendar inline.

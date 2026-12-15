@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { Bt as i, C as a, L as o, R as s, Rt as c, S as l, _ as u, ct as d, ht as f, n as p, ot as m, t as h, tt as g, w as _, x as v } from "./live-CB-hkgoH.js";
-import { $ as y, K as b, Q as x, X as S, Z as C, a as w, ct as T, dt as E, ft as D, ht as O, lt as k, mt as A, n as j, nt as M, o as N, pt as P, r as F, rt as I, st as L, t as R, ut as z } from "./home-ByCCXXSA.js";
+import { Bt as i, C as a, L as o, R as s, Rt as c, S as l, _ as u, ct as d, ht as f, n as p, ot as m, t as h, tt as g, w as _, x as v } from "./live-DR43Q0Wj.js";
+import { $ as y, K as b, Q as x, X as S, Z as C, a as w, ct as T, dt as E, ft as D, ht as O, lt as k, mt as A, n as j, nt as M, o as N, pt as P, r as F, rt as I, st as L, t as R, ut as z } from "./home-BskD_xbv.js";
 //#region src/reolink-viewer-panel.ts
 var B = {
 	live: "Live",
@@ -365,9 +365,9 @@ var B = {
       .band {
         display: flex;
         align-items: stretch;
-        gap: 24px;
         height: 64px;
-        padding: 0 20px;
+        /* The title and the clock stand over the page's own edges. */
+        padding: 0 24px;
         background: var(--rv-rail);
         color: var(--rv-on-rail);
         box-sizing: border-box;
@@ -382,6 +382,8 @@ var B = {
         font-family: var(--rv-font-cond);
         font-size: 22px;
         font-weight: 600;
+        /* Not a gap: the menu button is there, and empty, beside a docked sidebar. */
+        margin-right: 24px;
       }
       nav {
         display: flex;
@@ -419,12 +421,12 @@ var B = {
       :host([narrow]) .band {
         flex-wrap: wrap;
         height: auto;
-        gap: 0;
         padding: 0 16px 0 4px;
       }
       /* A phone: the band's 56 px; the title keeps its 22 px. */
       :host([narrow]) .title {
         height: 56px;
+        margin-right: 0;
         padding-left: 8px;
       }
       :host([narrow]) nav {
@@ -582,6 +584,8 @@ var B = {
         gap: 16px;
         width: 100%;
         min-height: 64px;
+        /* A link's box is not a button's: its padding would be outside. */
+        box-sizing: border-box;
         padding: 10px 4px;
         border: none;
         border-radius: 0;
@@ -624,9 +628,18 @@ var B = {
         gap: 2px;
         margin: 12px 0 14px;
       }
+      /* A select after its words: on a line of its own on a phone, clear of them. */
+      .option > span:has(select) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 8px;
+        min-width: 0;
+      }
       .options select {
-        margin: -4px 4px 0;
-        padding: 2px 6px;
+        max-width: 100%;
+        padding: 2px 28px 2px 8px;
+        background-position: right 6px center;
       }
       .toast {
         position: fixed;

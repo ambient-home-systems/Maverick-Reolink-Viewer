@@ -4,7 +4,7 @@ import { i as u, n as d, o as f, r as p, t as m } from "./wall-config-CRjQhRDF.j
 //#region src/card/index.ts
 var h;
 function g() {
-	return h ??= import("./camera-card-B5nLPetO.js").catch((e) => {
+	return h ??= import("./camera-card-C92sT3bG.js").catch((e) => {
 		throw h = void 0, e;
 	}), h;
 }
@@ -24,7 +24,7 @@ var _ = class extends t {
 		return a;
 	}
 	static async getConfigElement() {
-		return await import("./editor-CHctXxvP.js"), document.createElement(c);
+		return await import("./editor-PIDjZ0Hg.js"), document.createElement(c);
 	}
 	static async getStubConfig(e) {
 		try {
@@ -71,7 +71,7 @@ var _ = class extends t {
   `;
 }, v;
 function y() {
-	return v ??= import("./wall-card-DEf-xNmo.js").catch((e) => {
+	return v ??= import("./wall-card-nPlJr_1p.js").catch((e) => {
 		throw v = void 0, e;
 	}), v;
 }
@@ -91,7 +91,7 @@ var b = class extends t {
 		return u;
 	}
 	static async getConfigElement() {
-		return await import("./wall-editor-S_zrVyLQ.js"), document.createElement(p);
+		return await import("./wall-editor-DhoVOB9c.js"), document.createElement(p);
 	}
 	static getStubConfig() {
 		return {};
