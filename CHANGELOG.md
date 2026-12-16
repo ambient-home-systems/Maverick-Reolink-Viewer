@@ -3,6 +3,24 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.85.0
+
+**People before motion.** On a busy day, what matters no longer drowns in what moved.
+
+- **Motion takes one line.** Events in a row where a camera saw only movement are gathered
+  as "Motion only: 4 events"; tap it for each one. People, vehicles, animals, packages and
+  rings keep their full rows and pictures. A day of nothing but motion looks as before.
+- **A tile on the Live page says the last thing its camera recognized**, not the last
+  branch in the wind. Motion shows only when there was nothing more.
+- **Events says how many** people, vehicles and animals there were, on the buttons that
+  show only those.
+- **A camera opens on its live picture**, with what it saw today under it. Its tabs are
+  now **Live**, **Settings** and **Details**; Details is what **Overview** was.
+- Fixed: the camera's name covered the button that moves a camera down, and a shade dimmed
+  the zoom and full screen buttons.
+- Fixed: on the Wall, **Live** covered the **Siren** button. With a mouse, a tile's
+  controls now show when you point at it.
+
 ## 0.84.0
 
 **The rest of the panel catches up with Live.** A day you can see at once, settings with

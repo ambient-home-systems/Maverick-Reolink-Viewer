@@ -236,7 +236,7 @@ export class RvEvents extends LitElement {
         this._open(e.detail.event);
       }}
       @rv-chart-find=${(e: CustomEvent<{ event: RecentEvent }>) => {
-        this.renderRoot.querySelector("rv-timetable")?.find(e.detail.event);
+        this.renderRoot.querySelector("rv-timetable")?.find(e.detail.event).catch(() => undefined);
       }}
     ></rv-day-chart>`;
   }
@@ -258,6 +258,8 @@ export class RvEvents extends LitElement {
     ];
     const marks = this._marks?.enabled ? this._marks : undefined;
     if (!types.length && !marks) return nothing;
+    // How many of each, on the cameras chosen.
+    const seen = events.filter((e) => !this._cameraFilter.size || this._cameraFilter.has(e.camera_id));
     const any =
       this._cameraFilter.size > 0 ||
       this._typeFilter.size > 0 ||
@@ -275,6 +277,7 @@ export class RvEvents extends LitElement {
                   }}
                 >
                   ${icon(pictogram([t]))}${typeLabel(t)}
+                  <span class="n">${seen.filter((e) => shownTypes(e.types).includes(t)).length}</span>
                 </button>`,
             )}
           </div>`
@@ -389,6 +392,14 @@ export class RvEvents extends LitElement {
       }
       .chip.plain {
         padding: 0 12px;
+      }
+      .chip .n {
+        color: var(--rv-muted);
+        font-family: var(--rv-font-cond);
+        font-weight: 600;
+      }
+      .chip[aria-pressed="true"] .n {
+        color: inherit;
       }
       .chip[aria-pressed="true"] {
         background: var(--rv-text);

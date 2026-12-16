@@ -1,11 +1,11 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { A as i, at as a, xt as o } from "./live-BrpDV0X_.js";
-import { K as s, h as c } from "./home-nflbsay8.js";
+import { A as i, at as a, xt as o } from "./live-DI8AnHgN.js";
+import { h as s, ut as c } from "./home-B0iJhw9e.js";
 import { a as l, n as u, r as d, t as f } from "./format-PkS7ugEv.js";
-import "./device-list-CwTFDJkg.js";
+import "./device-list-CxTEFSdR.js";
 var p = (e) => `${String(e % 24).padStart(2, "0")}:00`, m = (e) => e.toLocaleString("en-US");
 function h(e) {
-	let t = s(c(e));
+	let t = c(s(e));
 	return t.charAt(0).toUpperCase() + t.slice(1);
 }
 function g(e) {
@@ -315,7 +315,7 @@ var b = 3e4, x = {
 		if (!t) return e``;
 		let n = t.node;
 		return e`
-      ${n.kind === "camera" ? this._renderSnapshot(n) : this._renderCameras()}
+      ${n.kind === "camera" ? t.degraded || n.primary_view === "snapshot" ? this._renderSnapshot(n) : r : this._renderCameras()}
       ${n.kind === "camera" ? e`<rv-learned .hass=${this.hass} .camera=${n.id}></rv-learned>` : r}
       <div class="connections">${t.connections.map((e) => this._renderConnection(e, t))}</div>
     `;

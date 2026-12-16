@@ -45,7 +45,7 @@ describe("rv-device-list", () => {
     rows.at(1)?.click();
     el.shadowRoot?.querySelector<HTMLButtonElement>("button.host")?.click();
     expect(routes).toEqual([
-      { view: "device", id: "dev-porch", tab: "overview" },
+      { view: "device", id: "dev-porch", tab: "live" },
       { view: "device", id: "dev-nvr", tab: "overview" },
     ]);
   });

@@ -71,6 +71,44 @@ export const nowRuleStyles = css`
   }
 `;
 
+/** A line of the list: an event's row, or a run of motion in one. */
+export type Line = { event: RecentEvent; quiet?: boolean } | { fold: RecentEvent[] };
+
+const motionOnly = (event: RecentEvent): boolean => shownTypes(event.types)[0] === "MOTION";
+
+/**
+ * Fold runs of two or more events that saw nothing but motion; one alone is
+ * quiet: a low line without its picture. Only on a day
+ * that also has something more: where motion is all there is, it is the news.
+ * An event marked unusual always keeps its row.
+ */
+export function foldMotion(events: readonly RecentEvent[], keeps: (event: RecentEvent) => boolean): Line[] {
+  if (events.every(motionOnly)) return events.map((event) => ({ event }));
+  const lines: Line[] = [];
+  let run: RecentEvent[] = [];
+  const close = (): void => {
+    if (run.length > 1) lines.push({ fold: run });
+    else for (const event of run) lines.push({ event, quiet: true });
+    run = [];
+  };
+  for (const event of events) {
+    if (motionOnly(event) && !keeps(event)) {
+      run.push(event);
+      continue;
+    }
+    close();
+    lines.push({ event });
+  }
+  close();
+  return lines;
+}
+
+/** A run's key is its oldest event's: newer ones join it as they come. */
+const foldKey = (events: readonly RecentEvent[]): string => {
+  const oldest = events.at(-1);
+  return oldest ? eventKey(oldest) : "";
+};
+
 /**
  * A day's events across cameras, set as a timetable: the time, what was
  * seen, the camera (its number on the board), how long. The newest is at the
@@ -78,8 +116,12 @@ export const nowRuleStyles = css`
  * Assistant user has not opened stays lit (its time in red) until they open
  * it or mark everything seen; a row opens the recording at the event.
  *
+ * Two or more events in a row that saw nothing but motion share one line
+ * ("Motion only: 4 events"), which opens to their rows, and one alone has a
+ * low line of its own: on a busy day they would hide the people and the cars.
+ *
  * Under the live board it shows today's first rows; the Events view gives it
- * a `date`, every row and its filters.
+ * a `date`, every row and its filters; a camera's page its one camera.
  */
 export class RvTimetable extends LitElement {
   static override properties = {
@@ -92,6 +134,8 @@ export class RvTimetable extends LitElement {
     typeFilter: { attribute: false },
     unusualOnly: { attribute: false },
     filters: { attribute: false },
+    single: { type: Boolean, reflect: true },
+    _opened: { state: true },
     _feed: { state: true },
     _marks: { state: true },
     _pick: { state: true },
@@ -117,6 +161,10 @@ export class RvTimetable extends LitElement {
   declare unusualOnly: boolean;
   /** Its own camera filter and a way to every event (the home view; the Events view has its own). */
   declare filters: boolean;
+  /** On one camera's page: the camera is not said again, nor are the others marked seen. */
+  declare single: boolean;
+  /** The runs of motion opened to their rows, by their key. */
+  declare _opened: ReadonlySet<string>;
   declare _feed: RecentEvents | undefined;
   /** The day's unusual marks, joined to the rows. */
   declare _marks: MarkedRows | undefined;
@@ -145,6 +193,8 @@ export class RvTimetable extends LitElement {
     this.typeFilter = new Set();
     this.unusualOnly = false;
     this.filters = false;
+    this.single = false;
+    this._opened = new Set();
     this._pick = new Set();
     this._all = false;
     this._thumbs = new Map();
@@ -200,6 +250,7 @@ export class RvTimetable extends LitElement {
       this._marks = undefined;
       this._error = undefined;
       this._all = false;
+      this._opened = new Set();
       this._newestBefore = undefined;
     }
   }
@@ -217,7 +268,8 @@ export class RvTimetable extends LitElement {
     if (
       changed.has("cameraFilter") ||
       changed.has("typeFilter") ||
-      changed.has("_pick")
+      changed.has("_pick") ||
+      changed.has("_opened")
     )
       void this._loadThumbs();
   }
@@ -289,9 +341,30 @@ export class RvTimetable extends LitElement {
     );
   }
 
-  private get _shown(): RecentEvent[] {
+  /** The list's lines: events, and runs of motion folded into one. */
+  private get _lines(): Line[] {
     const events = this._matching;
-    return this._all ? events : events.slice(0, this.limit);
+    // Asked for by kind, or for the unusual ones: every row is what was asked for.
+    if (this.typeFilter.size || this.unusualOnly) return events.map((event) => ({ event }));
+    return foldMotion(events, (e) => this._markOf(e) !== undefined);
+  }
+
+  private get _shownLines(): Line[] {
+    const lines = this._lines;
+    return this._all ? lines : lines.slice(0, this.limit);
+  }
+
+  /** The events whose pictures are on show (a closed run's and a quiet one's are not). */
+  private get _shown(): RecentEvent[] {
+    return this._shownLines.flatMap((line) =>
+      "event" in line ? (line.quiet ? [] : [line.event]) : this._opened.has(foldKey(line.fold)) ? line.fold : [],
+    );
+  }
+
+  private _toggleFold(key: string): void {
+    const opened = new Set(this._opened);
+    if (!opened.delete(key)) opened.add(key);
+    this._opened = opened;
   }
 
   /** Thumbnails of the rows on show, asked for once each, per camera. */
@@ -339,8 +412,13 @@ export class RvTimetable extends LitElement {
   }
 
   /** Bring an event's row into view, and say which it is (the day chart's line, on a phone). */
-  find(event: RecentEvent): void {
+  async find(event: RecentEvent): Promise<void> {
     const key = eventKey(event);
+    const run = this._lines.find((line) => "fold" in line && line.fold.includes(event));
+    if (run && "fold" in run && !this._opened.has(foldKey(run.fold))) {
+      this._toggleFold(foldKey(run.fold));
+      await this.updateComplete;
+    }
     const row = [...this.renderRoot.querySelectorAll<HTMLElement>("li")].find((li) => li.dataset.key === key);
     if (!row) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -392,15 +470,15 @@ export class RvTimetable extends LitElement {
         ${feed
           ? html`<p class="count">
               ${fresh ? html`<b class="fresh">${fresh} new</b> · ` : nothing}${events.length
-                ? `${String(events.length)} ${events.length === 1 ? "event" : "events"} on ${String(cameras)} ${cameras === 1 ? "camera" : "cameras"}`
-                : filtered
+                ? `${String(events.length)} ${events.length === 1 ? "event" : "events"}${this.single ? "" : ` on ${String(cameras)} ${cameras === 1 ? "camera" : "cameras"}`}`
+                : filtered && !this.single
                   ? "None match"
                   : this._isToday
                     ? "No events yet"
                     : "No events"}
             </p>`
           : nothing}
-        ${(feed?.events ?? []).some((e) => e.new)
+        ${!this.single && (feed?.events ?? []).some((e) => e.new)
           ? html`<button
               class="text all-seen"
               @click=${() => void this._allSeen()}
@@ -473,14 +551,16 @@ export class RvTimetable extends LitElement {
   ): TemplateResult {
     const events = this._matching;
     const byId = new Map(this.cameras.map((c) => [c.id, c]));
-    const hidden = events.length - this._shown.length;
+    const lines = this._shownLines;
+    const hidden = this._lines.length - lines.length;
+    const failed = this.single ? feed.failed.filter((f) => this.cameraFilter.has(f.camera_id)) : feed.failed;
     const today = this._isToday;
     const empty =
       this.unusualOnly && !this._rows.some((e) => this._markOf(e))
         ? today
           ? "Nothing unusual today."
           : "Nothing unusual on this day."
-        : feed.events.length
+        : feed.events.length && !this.single
           ? "No events match these filters."
           : today
             ? "Nothing recorded an event since midnight."
@@ -492,8 +572,10 @@ export class RvTimetable extends LitElement {
       ${today ? nowRule(this._now, zone) : nothing}
       ${events.length
         ? html`<ol class="rows">
-            ${this._shown.map((event) =>
-              this._renderRow(event, byId.get(event.camera_id), zone),
+            ${lines.map((line) =>
+              "event" in line
+                ? this._renderRow(line.event, byId.get(line.event.camera_id), zone, line.quiet)
+                : this._renderFold(line.fold, byId, zone),
             )}
           </ol>`
         : html`<p class="muted empty">${empty}</p>`}
@@ -508,20 +590,58 @@ export class RvTimetable extends LitElement {
             Show all ${events.length} events
           </button>`
         : nothing}
-      ${feed.failed.length
+      ${failed.length
         ? html`<p class="failed">
             ${failedNote(
-              feed.failed.map((f) => byId.get(f.camera_id)?.name ?? "A camera"),
+              failed.map((f) => byId.get(f.camera_id)?.name ?? "A camera"),
               today,
             )}
           </p>`
         : nothing}`;
   }
 
+  /** A run of motion: from when to when, how many, and where; its rows once opened. */
+  private _renderFold(
+    events: RecentEvent[],
+    byId: Map<string, BoardCamera>,
+    zone: string | undefined,
+  ): TemplateResult {
+    const key = foldKey(events);
+    const open = this._opened.has(key);
+    const fresh = events.filter((e) => e.new).length;
+    const first = formatClock(events.at(-1)?.start ?? 0, zone);
+    const last = formatClock(events[0]?.start ?? 0, zone);
+    const cameras = this.cameras.filter((c) => events.some((e) => e.camera_id === c.id));
+    return html`<li class="fold">
+      <button
+        class="run"
+        aria-expanded=${open ? "true" : "false"}
+        @click=${() => {
+          this._toggleFold(key);
+        }}
+      >
+        <span class="span">${first === last ? first : `${first}–${last}`}</span>
+        <span class="what">${icon("motion")}<span>Motion only</span><span class="muted">${events.length} events</span>${fresh
+          ? html`<span class="tag">${fresh} new</span>`
+          : nothing}</span>
+        ${this.single
+          ? nothing
+          : html`<span class="where" aria-label=${`On ${cameras.map((c) => c.name).join(", ")}`} role="img">${cameras.map((c) => platform(c))}</span>`}
+        ${icon("chevronDown")}
+      </button>
+      ${open
+        ? html`<ol class="rows">
+            ${events.map((event) => this._renderRow(event, byId.get(event.camera_id), zone))}
+          </ol>`
+        : nothing}
+    </li>`;
+  }
+
   private _renderRow(
     event: RecentEvent,
     camera: BoardCamera | undefined,
     zone: string | undefined,
+    quiet = false,
   ): TemplateResult {
     const label = eventLabel(event.types);
     const time = formatClock(event.start, zone);
@@ -532,14 +652,14 @@ export class RvTimetable extends LitElement {
     const mark = this._markOf(event);
     return html`<li class=${arrived ? "arrived" : ""} data-key=${eventKey(event)}>
       <button
-        class="row ${event.new ? "new" : ""}"
+        class="row ${event.new ? "new" : ""} ${quiet ? "quiet" : ""}"
         @click=${() => {
           this._open(event);
         }}
       >
         <span class="t">${time}</span>
         <span class="thumb"
-          >${thumb
+          >${thumb && !quiet
             ? html`<img src=${thumb} alt="" loading="lazy" />`
             : nothing}</span
         >
@@ -555,7 +675,7 @@ export class RvTimetable extends LitElement {
         >
         <span class="len">${formatLength(event.end - event.start)}</span>
         <span class="meta"
-          >${platform(camera)}${name} ·
+          >${this.single ? nothing : html`${platform(camera)}${name} ·`}
           ${formatLength(event.end - event.start)}</span
         >
       </button>
@@ -671,6 +791,104 @@ export class RvTimetable extends LitElement {
         color: var(--rv-muted);
         font-size: 13px;
         font-weight: 500;
+      }
+      /* One camera's own list: no column for it. */
+      :host([single]) .cols,
+      :host([single]) .row {
+        grid-template-columns: 84px 112px minmax(0, 1fr) 72px;
+      }
+      :host([single]) .cam,
+      :host([single]) .cols > :nth-child(4) {
+        display: none;
+      }
+      /* A run of motion: one low line between the events that say more. */
+      .run {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        width: calc(100% + 16px);
+        min-height: 44px;
+        margin: 0 -8px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: inherit;
+        font-size: 15px;
+        font-weight: 400;
+        text-align: left;
+      }
+      .run:hover:not(:disabled) {
+        background: var(--rv-ground-2);
+      }
+      .run:focus-visible {
+        outline-offset: -2px;
+      }
+      .row.quiet {
+        min-height: 44px;
+      }
+      .quiet .t {
+        font-size: 17px;
+      }
+      .quiet:not(.new) .t,
+      .quiet .ev svg {
+        color: var(--rv-muted);
+      }
+      .quiet .ev {
+        font-size: 15px;
+        font-weight: 400;
+      }
+      .quiet .thumb {
+        visibility: hidden;
+        height: 0;
+      }
+      .run .span {
+        flex: none;
+        width: 216px;
+        color: var(--rv-muted);
+        font-family: var(--rv-font-cond);
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .run .what,
+      .run .where {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .run .where {
+        gap: 4px;
+        margin-left: auto;
+      }
+      .run .what svg {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        color: var(--rv-muted);
+      }
+      .run > svg {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        color: var(--rv-muted);
+      }
+      :host([single]) .run > svg {
+        margin-left: auto;
+      }
+      .run[aria-expanded="true"] > svg {
+        transform: rotate(180deg);
+      }
+      .run .plat {
+        min-width: 20px;
+        height: 20px;
+        font-size: 13px;
+      }
+      .fold > .rows {
+        border-top: 1px solid var(--rv-rule);
+      }
+      .fold > .rows > li:last-child {
+        border-bottom: 0;
       }
       .right {
         text-align: right;
@@ -859,6 +1077,51 @@ export class RvTimetable extends LitElement {
           margin: 0 -4px;
           padding: 8px 4px;
           grid-template-areas: "t ev thumb" "t meta thumb";
+        }
+        :host([single]) .row {
+          grid-template-columns: 58px minmax(0, 1fr) 84px;
+        }
+        .run {
+          gap: 12px;
+          width: calc(100% + 8px);
+          margin: 0 -4px;
+          padding: 0 4px;
+        }
+        /* The times over two lines would stand taller than the line is worth: only the last. */
+        .run .span {
+          width: 58px;
+          overflow: hidden;
+          font-size: 15px;
+        }
+        .run .what {
+          gap: 8px;
+          font-size: 13px;
+          white-space: nowrap;
+        }
+        .run .what svg {
+          width: 18px;
+          height: 18px;
+        }
+        .run .where {
+          display: none;
+        }
+        /* One line here too: what, then where. */
+        .row.quiet {
+          grid-template-areas: "t ev meta";
+          grid-template-columns: 58px auto minmax(0, 1fr);
+          padding: 0 4px;
+        }
+        .quiet .thumb {
+          display: none;
+        }
+        .quiet .ev {
+          font-size: 13px;
+        }
+        .row.quiet .t {
+          font-size: 15px;
+        }
+        .run > svg {
+          margin-left: auto;
         }
         .t {
           grid-area: t;

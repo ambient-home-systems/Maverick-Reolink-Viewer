@@ -5,9 +5,10 @@ import { deviceTypeLabel } from "../format";
 import { statesChanged } from "../render-filter";
 import { icon } from "../icons";
 import { sharedStyles } from "../styles";
-import type { Catalog, DeviceResponse, DevicesResponse, HassEntities, HomeAssistant, Unsubscribe } from "../types";
+import type { Catalog, DeviceNode, DeviceResponse, DevicesResponse, HassEntities, HomeAssistant, Unsubscribe } from "../types";
 import "./live-grid";
 import type { BoardCamera } from "./live-grid";
+import "./timetable";
 import { navigate, type Tab } from "./navigation";
 import { watchedEntities } from "../playback/source";
 
@@ -28,7 +29,8 @@ interface RegistryEvent {
 }
 
 /**
- * One device with Overview and Settings tabs (and Live for cameras); a camera's
+ * One device: an NVR's Overview and Settings; a camera's Live (with what it saw
+ * today), Settings and Details (the "overview" of its address). A camera's
  * recordings are a link away, on the Playback tab.
  *
  * The panel passes a new `hass` on every state change in Home Assistant; this
@@ -64,6 +66,8 @@ export class RvDevicePage extends LitElement {
   renderCount = 0;
 
   private _watched: string[] = [];
+  /** The camera alone, for its events: one set while it is shown. */
+  private _only: ReadonlySet<string> | undefined;
   private _renderedStates: HassEntities | undefined;
   private _loadSeq = 0;
   private _unsubRegistry: Promise<Unsubscribe | undefined> | undefined;
@@ -189,6 +193,7 @@ export class RvDevicePage extends LitElement {
     this.renderCount += 1;
     const device = this._device;
     const node = device?.node;
+    const shown = device ? shownTab(this.tab, device) : undefined;
     return html`
       <div class="header">
         <button class="text with-icon back" @click=${() => {
@@ -229,14 +234,14 @@ export class RvDevicePage extends LitElement {
                   role="tab"
                   id=${`tab-${tab}`}
                   aria-controls="tab-panel"
-                  aria-selected=${this.tab === tab ? "true" : "false"}
-                  tabindex=${this.tab === tab ? "0" : "-1"}
-                  class=${this.tab === tab ? "active" : ""}
+                  aria-selected=${shown === tab ? "true" : "false"}
+                  tabindex=${shown === tab ? "0" : "-1"}
+                  class=${shown === tab ? "active" : ""}
                   @click=${() => {
                     navigate(this, { view: "device", id: this.deviceId, tab });
                   }}
                 >
-                  ${TAB_LABELS[tab]}
+                  ${tab === "overview" && node.kind === "camera" ? "Details" : TAB_LABELS[tab]}
                 </button>`,
               )}
             </div>
@@ -252,9 +257,10 @@ export class RvDevicePage extends LitElement {
                   </button>
                 </div>`
               : nothing}
-            <div class="panel" role="tabpanel" id="tab-panel" aria-labelledby=${`tab-${this.tab}`}>
+            <div class="panel" role="tabpanel" id="tab-panel" aria-labelledby=${`tab-${shown ?? this.tab}`}>
             ${shownTab(this.tab, device) === "live"
-              ? html`<rv-live-camera .hass=${this.hass} .deviceId=${node.id}></rv-live-camera>`
+              ? html`<rv-live-camera .hass=${this.hass} .deviceId=${node.id}></rv-live-camera>
+                  ${this._renderToday(node)}`
               : shownTab(this.tab, device) === "overview"
               ? html`<rv-overview
                   .hass=${this.hass}
@@ -277,9 +283,24 @@ export class RvDevicePage extends LitElement {
     `;
   }
 
+  /** What the camera saw today, under its live picture; nothing for one that records nowhere. */
+  private _renderToday(node: DeviceNode): TemplateResult | typeof nothing {
+    if (node.kind !== "camera" || node.recordings?.where === "none" || node.primary_view === "snapshot") return nothing;
+    if (this._only?.has(node.id) !== true) this._only = new Set([node.id]);
+    return html`<rv-timetable
+      single
+      .hass=${this.hass}
+      .cameras=${this.cameras}
+      .cameraFilter=${this._only}
+    ></rv-timetable>`;
+  }
+
   static override styles = [
     sharedStyles,
     css`
+      rv-timetable {
+        padding: 22px 0 0;
+      }
       :host {
         display: flex;
         flex-direction: column;
@@ -401,11 +422,8 @@ export function hasLive(device: DeviceResponse): boolean {
 }
 
 export function tabsFor(device: DeviceResponse): Tab[] {
-  return [
-    "overview",
-    ...(hasLive(device) ? (["live"] as const) : []),
-    "settings",
-  ];
+  // A camera opens on its picture; what it is made of comes last.
+  return hasLive(device) ? ["live", "settings", "overview"] : ["overview", "settings"];
 }
 
 export { watchedEntities };

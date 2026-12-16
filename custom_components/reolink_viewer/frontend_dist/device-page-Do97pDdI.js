@@ -1,12 +1,12 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { A as i, Gt as a, at as o, mt as s, pt as c } from "./live-BrpDV0X_.js";
-import { tt as l } from "./home-nflbsay8.js";
+import { A as i, Gt as a, at as o, mt as s, pt as c } from "./live-DI8AnHgN.js";
+import { C as l } from "./home-B0iJhw9e.js";
 import { n as u } from "./format-PkS7ugEv.js";
 import { d, u as f } from "./source-CT6v4wre.js";
 //#region src/components/device-page.ts
 var p = {
-	overview: () => import("./overview-BOMrhVdW.js"),
-	settings: () => import("./settings-DuzR4Oxf.js")
+	overview: () => import("./overview-BdD5AObx.js"),
+	settings: () => import("./settings-C2_uXFM4.js")
 }, m = 1e3, h = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
@@ -21,6 +21,7 @@ var p = {
 	};
 	renderCount = 0;
 	_watched = [];
+	_only;
 	_renderedStates;
 	_loadSeq = 0;
 	_unsubRegistry;
@@ -84,7 +85,7 @@ var p = {
 	}
 	render() {
 		this.renderCount += 1;
-		let t = this._device, n = t?.node;
+		let t = this._device, n = t?.node, i = t ? g(this.tab, t) : void 0;
 		return e`
       <div class="header">
         <button class="text with-icon back" @click=${() => {
@@ -120,9 +121,9 @@ var p = {
                   role="tab"
                   id=${`tab-${t}`}
                   aria-controls="tab-panel"
-                  aria-selected=${this.tab === t ? "true" : "false"}
-                  tabindex=${this.tab === t ? "0" : "-1"}
-                  class=${this.tab === t ? "active" : ""}
+                  aria-selected=${i === t ? "true" : "false"}
+                  tabindex=${i === t ? "0" : "-1"}
+                  class=${i === t ? "active" : ""}
                   @click=${() => {
 			l(this, {
 				view: "device",
@@ -131,7 +132,7 @@ var p = {
 			});
 		}}
                 >
-                  ${v[t]}
+                  ${t === "overview" && n.kind === "camera" ? "Details" : v[t]}
                 </button>`)}
             </div>
             ${this._tabError ? e`<div class="banner error" role="alert">
@@ -144,8 +145,9 @@ var p = {
                     Try again
                   </button>
                 </div>` : r}
-            <div class="panel" role="tabpanel" id="tab-panel" aria-labelledby=${`tab-${this.tab}`}>
-            ${g(this.tab, t) === "live" ? e`<rv-live-camera .hass=${this.hass} .deviceId=${n.id}></rv-live-camera>` : g(this.tab, t) === "overview" ? e`<rv-overview
+            <div class="panel" role="tabpanel" id="tab-panel" aria-labelledby=${`tab-${i ?? this.tab}`}>
+            ${g(this.tab, t) === "live" ? e`<rv-live-camera .hass=${this.hass} .deviceId=${n.id}></rv-live-camera>
+                  ${this._renderToday(n)}` : g(this.tab, t) === "overview" ? e`<rv-overview
                   .hass=${this.hass}
                   .device=${t}
                   .devices=${this.devices}
@@ -161,7 +163,18 @@ var p = {
             </div>` : this._error ? r : e`<p class="muted">Loading…</p>`}
     `;
 	}
+	_renderToday(t) {
+		return t.kind !== "camera" || t.recordings?.where === "none" || t.primary_view === "snapshot" ? r : (this._only?.has(t.id) !== !0 && (this._only = /* @__PURE__ */ new Set([t.id])), e`<rv-timetable
+      single
+      .hass=${this.hass}
+      .cameras=${this.cameras}
+      .cameraFilter=${this._only}
+    ></rv-timetable>`);
+	}
 	static styles = [i, n`
+      rv-timetable {
+        padding: 22px 0 0;
+      }
       :host {
         display: flex;
         flex-direction: column;
@@ -268,11 +281,11 @@ function y(e) {
 	return e.node.kind === "camera" && !e.degraded;
 }
 function b(e) {
-	return [
-		"overview",
-		...y(e) ? ["live"] : [],
-		"settings"
-	];
+	return y(e) ? [
+		"live",
+		"settings",
+		"overview"
+	] : ["overview", "settings"];
 }
 customElements.get("rv-device-page") || customElements.define("rv-device-page", h);
 //#endregion

@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { $ as i, A as a, Gt as o, I as s, Nt as c, R as l, at as u, it as d, nt as f, r as p, tt as m, yt as h } from "./live-BrpDV0X_.js";
-import { at as g, tt as _ } from "./home-nflbsay8.js";
+import { $ as i, A as a, Gt as o, I as s, Nt as c, R as l, at as u, it as d, nt as f, r as p, tt as m, yt as h } from "./live-DI8AnHgN.js";
+import { C as g, D as _ } from "./home-B0iJhw9e.js";
 import { n as v } from "./format-PkS7ugEv.js";
 //#region src/components/learning-check.ts
 var y = (e, t) => `${e.toLocaleString("en-US")} ${t}${e === 1 ? "" : "s"}`, b = (e) => e.replace(/_/g, " ");
@@ -141,7 +141,7 @@ var C = class extends t {
         ${typeof t == "object" && "report" in t ? e`<button
               class="text"
               @click=${async () => {
-			g(this, await p(t.report) ? "Report copied" : "Could not copy the report", "info");
+			_(this, await p(t.report) ? "Report copied" : "Could not copy the report", "info");
 		}}
             >
               Copy the report
@@ -228,7 +228,7 @@ var C = class extends t {
                     class="mark-row"
                     title="Play this recording"
                     @click=${() => {
-			_(this, {
+			g(this, {
 				view: "playback",
 				id: t.camera,
 				at: t.start
@@ -484,7 +484,7 @@ var j = class extends t {
       <div class="head">
         <h2>
           <button class="link host" @click=${() => {
-			_(this, {
+			g(this, {
 				view: "device",
 				id: t.id,
 				tab: "overview"
@@ -520,10 +520,10 @@ var j = class extends t {
       <button
         class="row"
         @click=${() => {
-			_(this, {
+			g(this, {
 				view: "device",
 				id: t.id,
-				tab: "overview"
+				tab: "live"
 			});
 		}}
       >

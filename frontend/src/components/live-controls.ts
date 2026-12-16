@@ -346,8 +346,18 @@ export class RvLiveControls extends LitElement {
       :host {
         position: absolute;
         inset: 0;
+        /* Over the shade under the camera's name. */
+        z-index: 2;
         pointer-events: none;
         color: var(--rv-on-board);
+      }
+      /* Too small a tile to aim at them: they are there in full screen. */
+      @container (max-width: 300px) {
+        .top,
+        .pad,
+        .zoom {
+          display: none !important;
+        }
       }
       .top,
       .pad,
@@ -394,7 +404,8 @@ export class RvLiveControls extends LitElement {
       }
       .pad {
         left: 8px;
-        bottom: 28px;
+        /* Clear of the name and the line under it. */
+        bottom: 56px;
         display: grid;
         grid-template-columns: repeat(3, 32px);
         grid-template-rows: repeat(3, 32px);

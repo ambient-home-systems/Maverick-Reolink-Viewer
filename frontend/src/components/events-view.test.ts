@@ -62,7 +62,7 @@ async function mount(hass: FakeHass, date?: string) {
     ...(el.shadowRoot?.querySelectorAll<HTMLButtonElement>("button") ?? []),
   ];
   const byLabel = (label: string) => buttons().find((b) => b.getAttribute("aria-label") === label);
-  const chip = (text: string) => buttons().find((b) => b.classList.contains("chip") && b.textContent.trim().endsWith(text));
+  const chip = (text: string) => buttons().find((b) => b.classList.contains("chip") && b.textContent.trim().replace(/\s+\d+$/, "").endsWith(text));
   const timetable = () => el.shadowRoot?.querySelector("rv-timetable");
   return { el, routes, byLabel, buttons, chart, chip, timetable };
 }
@@ -127,7 +127,7 @@ describe("rv-events", () => {
     // The day's cameras and kinds of event, motion as its own kind.
     await chart()?.updateComplete;
     const chips = buttons().filter((b) => b.classList.contains("chip")).map((c) => c.textContent.trim().replace(/\s+/g, " "));
-    expect(chips).toEqual(["1Doorbell", "2Front Yard", "Person", "Vehicle", "Doorbell", "Motion"]);
+    expect(chips).toEqual(["1Doorbell", "2Front Yard", "Person 2", "Vehicle 1", "Doorbell 1", "Motion 1"]);
     chip("Front Yard")?.click();
     await el.updateComplete;
     await chart()?.updateComplete;

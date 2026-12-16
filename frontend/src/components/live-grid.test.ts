@@ -58,7 +58,7 @@ vi.mock("../live/player", async () => {
   return { ...actual, LivePlayer: FakePlayer };
 });
 
-const { boardOrder, playingCount, tileFit, tileShape } = await import("./live-grid");
+const { boardOrder, lastEvents, playingCount, tileFit, tileShape } = await import("./live-grid");
 const { OFFSCREEN_GRACE_MS, TILE_HD_RETRY_MS } = await import("./live-tile");
 
 const encoding = { codec: "h264", frame_rate: 15, bit_rate: 512 };
@@ -915,6 +915,16 @@ describe("the board's keys", () => {
 describe("a tile's last event", () => {
   const event = (camera_id: string, start: number, types: string[], isNew: boolean) => ({
     camera_id, start, end: start + 30_000, types, segment: null, new: isNew,
+  });
+
+  it("is the last thing it recognized, and plain motion only when there was no more", () => {
+    const person = event("cam1", 1_000, ["MOTION", "PERSON"], false);
+    const wind = event("cam1", 2_000, ["MOTION"], true);
+    const older = event("cam1", 500, ["VEHICLE"], false);
+    const garage = [event("cam2", 2_500, ["MOTION"], false), event("cam2", 900, ["MOTION"], false)];
+    const last = lastEvents([...garage.slice(0, 1), wind, person, ...garage.slice(1), older]);
+    expect(last.get("cam1")).toBe(person);
+    expect(last.get("cam2")).toBe(garage[0]);
   });
 
   it("is the camera's latest today, lit until opened, and plays when pressed", async () => {

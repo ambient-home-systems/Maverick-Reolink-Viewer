@@ -27,7 +27,11 @@ const AI_LABELS: Record<string, string> = {
   "non-motor_vehicle": "bicycle",
 };
 
-/** Overview tab: latest snapshot, connections and device details. */
+/**
+ * An NVR's Overview, and a camera's Details: connections and device details,
+ * and what the camera has learned. Its latest snapshot only where that is the
+ * picture there is: a camera watched by snapshots, or no live video now.
+ */
 export class RvOverview extends LitElement {
   static override properties = {
     hass: { attribute: false },
@@ -94,7 +98,11 @@ export class RvOverview extends LitElement {
     if (!device) return html``;
     const node = device.node;
     return html`
-      ${node.kind === "camera" ? this._renderSnapshot(node) : this._renderCameras()}
+      ${node.kind !== "camera"
+        ? this._renderCameras()
+        : device.degraded || node.primary_view === "snapshot"
+          ? this._renderSnapshot(node)
+          : nothing}
       ${node.kind === "camera" ? html`<rv-learned .hass=${this.hass} .camera=${node.id}></rv-learned>` : nothing}
       <div class="connections">${device.connections.map((conn) => this._renderConnection(conn, device))}</div>
     `;

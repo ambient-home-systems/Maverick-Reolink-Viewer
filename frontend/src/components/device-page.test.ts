@@ -95,8 +95,9 @@ describe("rv-device-page", () => {
     vi.useRealTimers();
   });
 
-  it("loads the device and the catalog and shows the snapshot", async () => {
+  it("loads the device and the catalog and shows the snapshot while there is no live video", async () => {
     const hass = makeHass(okDevices());
+    hass.responses["reolink_viewer/device"] = { ...makeDevice(), degraded: true };
     const el = await mount(hass);
     expect(hass.sent).toContainEqual({ type: "reolink_viewer/device", device_id: "dev-cam" });
     expect(deepText(el)).toContain("Front Yard");
@@ -107,6 +108,7 @@ describe("rv-device-page", () => {
 
   it("re-renders only when one of its own entities changes", async () => {
     const hass = makeHass(okDevices());
+    hass.responses["reolink_viewer/device"] = { ...makeDevice(), degraded: true };
     const el = await mount(hass);
     const renders = el.renderCount;
 
@@ -157,28 +159,28 @@ describe("rv-device-page", () => {
     const tabs = () => [...(el.shadowRoot?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])];
     const focused = () => el.shadowRoot?.activeElement?.textContent.trim();
     // Only the open tab is a stop, and it labels its panel.
-    expect(tabs().map((t) => t.tabIndex)).toEqual([0, -1, -1]);
+    expect(tabs().map((t) => t.tabIndex)).toEqual([-1, -1, 0]);
     expect(el.shadowRoot?.querySelector('[role="tabpanel"]')?.getAttribute("aria-labelledby")).toBe("tab-overview");
     const key = (k: string) =>
       el.shadowRoot?.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
     tabs()[0]?.focus();
     key("ArrowRight");
-    expect(focused()).toBe("Live");
+    expect(focused()).toBe("Settings");
     key("End");
-    expect(focused()).toBe("Settings");
+    expect(focused()).toBe("Details");
     key("ArrowRight"); // round to the first
-    expect(focused()).toBe("Overview");
+    expect(focused()).toBe("Live");
     key("ArrowLeft");
-    expect(focused()).toBe("Settings");
+    expect(focused()).toBe("Details");
     key("Home");
-    expect(focused()).toBe("Overview");
+    expect(focused()).toBe("Live");
   });
 
   it("offers Live for cameras, and their recordings on the Playback tab", async () => {
     const hass = makeHass(okDevices());
     const el = await mount(hass);
     const tabs = () => [...(el.shadowRoot?.querySelectorAll('[role="tab"]') ?? [])].map((b) => b.textContent.trim());
-    expect(tabs()).toEqual(["Overview", "Live", "Settings"]);
+    expect(tabs()).toEqual(["Live", "Settings", "Details"]);
     // Recordings have one home: a link in the title row opens the Playback tab on this camera.
     const routes: unknown[] = [];
     el.addEventListener(NAVIGATE_EVENT, (e) => routes.push((e as CustomEvent).detail));

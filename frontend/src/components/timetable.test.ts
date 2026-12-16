@@ -4,7 +4,7 @@ import { makeHass, okDevices, type FakeHass } from "../test-fixtures";
 import type { RecentEvent, RecentEvents, UnusualEvent, UnusualMarks } from "../types";
 import type { BoardCamera } from "./live-grid";
 import type { Route } from "./navigation";
-import { FIRST_ROWS, eventLabel, formatLength, pictogram } from "./timetable";
+import { FIRST_ROWS, eventLabel, foldMotion, formatLength, pictogram } from "./timetable";
 
 const T0 = Date.UTC(2026, 9, 27, 5); // midnight in Chicago
 const at = (h: number, m: number) => T0 + (h * 60 + m) * 60_000;
@@ -70,7 +70,7 @@ describe("rv-timetable", () => {
     const events = [
       event(20, 58, "door", ["DOORBELL", "PERSON"], true, 85),
       event(19, 40, "yard", ["MOTION", "PERSON"], true),
-      ...Array.from({ length: 8 }, (_, i) => event(18 - i, 5, "yard", ["MOTION"])),
+      ...Array.from({ length: 8 }, (_, i) => event(18 - i, 5, "yard", ["VEHICLE"])),
     ];
     const hass = timetableHass(feed(events));
     const { el, rows, text, button } = await mount(hass);
@@ -98,6 +98,69 @@ describe("rv-timetable", () => {
     button("Show all 10 events")?.click();
     await el.updateComplete;
     expect(rows()).toHaveLength(10);
+  });
+
+  it("folds runs of motion between what says more, and opens them", async () => {
+    const hass = timetableHass(
+      feed([
+        event(20, 58, "door", ["MOTION"], true),
+        event(20, 40, "yard", ["MOTION"]),
+        event(20, 1, "yard", ["MOTION"]),
+        event(19, 40, "yard", ["MOTION", "PERSON"]),
+        event(18, 0, "yard", ["MOTION"]), // Alone: its own row.
+      ]),
+    );
+    const { el, rows, text } = await mount(hass);
+    const run = () => el.shadowRoot?.querySelector<HTMLButtonElement>("button.run");
+    const times = () => rows().map((r) => r.querySelector(".t")?.textContent);
+    expect(text()).toContain("5 events on 2 cameras");
+    expect(times()).toEqual(["19:40", "18:00"]);
+    expect(run()?.textContent.replace(/\s+/g, " ")).toContain("20:01–20:58 Motion only3 events1 new");
+    expect(run()?.querySelector(".where")?.getAttribute("aria-label")).toBe("On Doorbell, Front Yard");
+    // No pictures are asked for while it is closed.
+    const asked = () => sentOf(hass, "reolink_viewer/thumbnail/urls").flatMap((m) => m.times as number[]);
+    expect(asked()).not.toContain(at(20, 58));
+    run()?.click();
+    await el.updateComplete;
+    expect(run()?.getAttribute("aria-expanded")).toBe("true");
+    expect(times()).toEqual(["20:58", "20:40", "20:01", "19:40", "18:00"]);
+    expect(asked()).toContain(at(20, 58));
+    // Asked for by kind: each has its row.
+    run()?.click();
+    el.typeFilter = new Set(["MOTION"]);
+    await el.updateComplete;
+    expect(run()).toBeNull();
+    expect(times()).toEqual(["20:58", "20:40", "20:01", "18:00"]);
+  });
+
+  it("keeps every row on a day of nothing but motion, and an unusual one always", () => {
+    const motion = [event(20, 0, "yard", ["MOTION"]), event(19, 0, "yard", ["MOTION"]), event(18, 0, "yard", [])];
+    expect(foldMotion(motion, () => false)).toEqual(motion.map((e) => ({ event: e })));
+    const day = [...motion, event(17, 0, "yard", ["PERSON"])];
+    expect(foldMotion(day, () => false)).toEqual([{ fold: motion }, { event: day[3] }]);
+    // One alone between others: a low line.
+    expect(foldMotion([...day.slice(3), ...motion.slice(0, 1)], () => false)).toEqual([
+      { event: day[3] },
+      { event: motion[0], quiet: true },
+    ]);
+    expect(foldMotion(day, (e) => e === motion[1])).toEqual([
+      { event: motion[0], quiet: true },
+      { event: motion[1] },
+      { event: motion[2], quiet: true },
+      { event: day[3] },
+    ]);
+  });
+
+  it("is one camera's own list on its page", async () => {
+    const hass = timetableHass(feed([event(20, 58, "door", ["PERSON"], true), event(19, 40, "yard", ["PERSON"])]));
+    const { el, rows, text, button } = await mount(hass);
+    el.cameraFilter = new Set(["yard"]);
+    el.single = true;
+    await el.updateComplete;
+    expect(rows()).toHaveLength(1);
+    expect(text()).toContain("1 event");
+    expect(text()).not.toContain("on 1 camera");
+    expect(button("Mark all seen")).toBeUndefined(); // It would mark the other cameras' too.
   });
 
   it("opens an event's recording, and it is no longer new", async () => {

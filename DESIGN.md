@@ -243,7 +243,7 @@ The palette is railway signage: one deep rail blue, an ink board, paper, and thr
 - **Fault Amber** (fault-amber with on-fault text): warning and error banners, the danger button, the warning badge, the failed-search note, the error toast, and the top rule of a confirmation dialog. **Fault Ink** (fault-ink on paper; on navy it becomes fault-amber) is amber used as text: the "Slow" grade, the "Asks first" badge and HA's mapped `--error-color`.
 
 ### Neutral
-- **Board Ink** (board-ink): the live board, the Playback board (the picker and the player), the Overview snapshot frame, the empty player and toasts. In dark mode it deepens to **Board Ink Dark** (board-ink-dark) with a 1px on-ink hairline (`--rv-board-edge`) at its edge, so ink and navy read as two surfaces. (The timeline's hover readout is not board ink: it is a paper-text box with ground text, so it turns over with the page in the dark.) Text on it is **On-Board** (on-board), with **On-Board Muted** (on-board-muted) for counts and notes.
+- **Board Ink** (board-ink): the live board, the Playback board (the picker and the player), the Details snapshot frame, the empty player and toasts. In dark mode it deepens to **Board Ink Dark** (board-ink-dark) with a 1px on-ink hairline (`--rv-board-edge`) at its edge, so ink and navy read as two surfaces. (The timeline's hover readout is not board ink: it is a paper-text box with ground text, so it turns over with the page in the dark.) Text on it is **On-Board** (on-board), with **On-Board Muted** (on-board-muted) for counts and notes.
 - **Paper** (paper) and **Paper 2** (paper-2): the timetable ground, and the hover, report-sheet and info-banner ground on it. **Paper Text** (paper-text) is ink. **Paper Muted** (paper-muted) is used for secondary text, column labels and fact labels.
 - **Departure Navy** (departure-navy) and **Navy 2** (departure-navy-2): the same roles in dark mode, with **Navy Text** (navy-text) and **Navy Muted** (navy-muted).
 - **Rules**: hairlines (paper-rule or navy-rule, 1px) between rows, and strong rules (paper-rule-strong or navy-rule-strong, 1-2px) over sections, tables and outlined controls.
@@ -254,7 +254,7 @@ The palette is railway signage: one deep rail blue, an ink board, paper, and thr
 
 **The Own Theme Rule.** The panel sets its tokens on its host, light, or dark when HA's dark mode adds the `dark` attribute. It maps HA's variables onto those tokens and never the reverse.
 
-**The Ink Board Rule.** Video and camera pictures always sit on board ink: the Live board, the Live tab, the Overview snapshot frame, and the Playback board with its player, including when it is empty or says why there is nothing to play. Thumbnails sit on ink while they load. They never sit on paper or navy.
+**The Ink Board Rule.** Video and camera pictures always sit on board ink: the Live board, the Live tab, the Details snapshot frame, and the Playback board with its player, including when it is empty or says why there is nothing to play. Thumbnails sit on ink while they load. They never sit on paper or navy.
 
 ## Typography
 
@@ -288,7 +288,7 @@ The page is a vertical stack: the band (64px, or 56px plus a 44px tab row when n
 
 The live board packs tiles by camera shape on a dense grid: a doorbell or square camera spans two rows, a panorama spans two columns, and tall cameras are placed first. It leaves no empty cell: `live/board-layout.ts` tries 2 to 5 columns and gives some one-cell cameras a 2 × 2 tile (or one of them 3 × 3), and takes the full board with the largest pictures that fits the window's height less 236px, so "Today" stays in sight; of those alike, the one whose numbers read in order. One camera is shown whole, centred, as large as that height allows; on a phone a doorbell may take the full width (2 × 4). Cameras that wait for a tap are the last to grow. A square picture in its taller cell sits at the top, so the name is on the ink under it. Each tile has its number chip at top left, its state at top right, and its name at bottom left over a gradient.
 
-The timetable row is a five-column grid (84px time, 112px picture, 1.3fr event, 1fr camera, 72px length, 20px gaps, 76px rows). Its words and thumbnails stand on the page's own edges, under the title and over the rules; only the hover fill runs 8px past them (4px in a narrow container). Under a 640px container it folds to time, type over platform and length, and the thumbnail. Forms and facts are two-column ruled grids (12em or 10em label, then value) and collapse to one column under 600px.
+The timetable row is a five-column grid (84px time, 112px picture, 1.3fr event, 1fr camera, 72px length, 20px gaps, 76px rows). **Motion gives way:** events in a row that saw nothing but motion share one 44px line (a muted condensed 17px time range, "Motion only", the count, "N new" in red, the cameras' 20px chips, a chevron) that opens to their rows, and one alone is a 44px line with no picture. A day of nothing but motion keeps its full rows, and so does an unusual event. A live tile's last event follows the same rule. Its words and thumbnails stand on the page's own edges, under the title and over the rules; only the hover fill runs 8px past them (4px in a narrow container). Under a 640px container it folds to time, type over platform and length, and the thumbnail. Forms and facts are two-column ruled grids (12em or 10em label, then value) and collapse to one column under 600px.
 
 Spacing runs on 4, 8, 14, 20 and 24px, with 40px at page ends. Breakpoints: HA's `narrow`, `600px` media, a `640px` container (timetable and the playback list), a `260px` container (small tiles), and on Playback a `600px` and a `1040px` container (phone, and the events beside the board), a `576px` container (the compact timeline), a `640px` transport container (the compact transport) and two viewport heights, `760px` (a short window) and `480px` (a phone sideways). Width breakpoints are container queries; only heights ask the viewport. In a narrow container every Playback control is at least 44 × 44.
 
@@ -342,7 +342,7 @@ Shapes are square and rectilinear. Buttons, inputs, tiles and switches use a 2px
 
 ### Navigation
 - **Band:** a rail-blue band (64px) with the condensed 22px title, four tabs (Live, Playback, Events, Devices; 15px, on-rail-muted, then on-rail with a 3px on-rail underline when current) and the condensed clock pushed right. When narrow, the tabs wrap to a full-width 44px row of four equal tabs.
-- **Device tabs:** a camera's page has three (Overview, Live, Settings) and a **Recordings** text button with the drawn recordings icon beside its name, which opens the camera on Playback.
+- **Device tabs:** a camera's page has three (Live, Settings, Details: the picture first, what it is made of last); an NVR's has Overview and Settings. A camera's has a **Recordings** text button with the drawn recordings icon beside its name, which opens the camera on Playback.
 - **Device tab strip:** muted text over a strong bottom rule. The active tab is ink with a 3px ink underline, 44px tall, and scrolls horizontally.
 
 ### Live Board (signature)

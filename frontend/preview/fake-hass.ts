@@ -702,8 +702,34 @@ const DAY_START = Date.parse("2026-10-27T00:00:00-05:00");
 const at = (h: number, m: number, s = 0) =>
   DAY_START + ((h * 60 + m) * 60 + s) * 1000;
 
+/** ?busy=1: a day as a busy house has it, about 200 events, most of them motion and passing cars. */
+const BUSY = new URLSearchParams(location.search).get("busy") !== null;
+
+/** The same events every time: a busy street at the front, clusters as somebody walks past several cameras. */
+function busyEvents(): [number, number, number, string[], string][] {
+  let seed = 7;
+  const random = () => (seed = (seed * 16_807) % 2_147_483_647) / 2_147_483_647;
+  const out: [number, number, number, string[], string][] = [];
+  const street = ["cam-fyl", "cam-fyr", "cam-door"];
+  const home = ["cam-back", "cam-dogs", "cam-hall", "cam-garage"];
+  for (let i = 0; i < 200; i += 1) {
+    // Mostly by day, with the morning and the evening busiest.
+    const peak = [8, 12.5, 17.5][Math.floor(random() * 3)] ?? 12;
+    const hour = random() < 0.12 ? random() * 24 : peak + (random() + random() + random() - 1.5) * 5;
+    if (hour < 0 || hour >= 21.3) continue;
+    const front = random() < 0.65;
+    const camera = (front ? street : home)[Math.floor(random() * (front ? 3 : 4))] ?? "cam-door";
+    const seen = random();
+    const types = front
+      ? seen < 0.45 ? ["MOTION", "VEHICLE"] : seen < 0.65 ? ["MOTION", "PERSON"] : seen < 0.68 ? ["MOTION", "PACKAGE", "PERSON"] : ["MOTION"]
+      : seen < 0.2 ? ["MOTION", "ANIMAL"] : seen < 0.35 ? ["MOTION", "PERSON"] : ["MOTION"];
+    out.push([Math.floor(hour), Math.floor((hour % 1) * 60), 8 + Math.floor(random() * 70), types, camera]);
+  }
+  return out.sort((a, b) => a[0] * 60 + a[1] - (b[0] * 60 + b[1]));
+}
+
 // Hour, minute, length (s), the camera's VOD triggers, which camera.
-const EVENTS: [number, number, number, string[], string][] = [
+const EVENTS: [number, number, number, string[], string][] = BUSY ? busyEvents() : [
   [6, 12, 40, ["MOTION"], "cam-back"],
   [7, 48, 70, ["MOTION", "VEHICLE"], "cam-fyl"],
   [8, 3, 35, ["MOTION", "PERSON"], "cam-fyr"],
@@ -725,7 +751,7 @@ function recent(date?: string): RecentEvents {
     date && date !== "2026-10-27"
       ? Date.parse("2026-10-27") - Date.parse(date)
       : 0;
-  const events: RecentEvent[] = EVENTS.map(([h, m, len, types, camera], i) => ({
+  const events: RecentEvent[] = EVENTS.filter(([, , , , camera]) => CAMS.some((c) => c.id === camera)).map(([h, m, len, types, camera], i) => ({
     camera_id: camera,
     start: at(h, m) - offset,
     end: at(h, m) - offset + len * 1000,
@@ -1029,7 +1055,8 @@ function continuousSegments(start: number, end: number, events: TimelineEvent[])
 function day(date: string, deviceId = ""): TimelineDay {
   const offset =
     date === "2026-10-27" ? 0 : Date.parse("2026-10-27") - Date.parse(date);
-  const events: TimelineEvent[] = EVENTS.map(([h, m, len, types], i) => ({
+  // On a busy day each camera has its own events; else every camera has them all.
+  const events: TimelineEvent[] = EVENTS.filter(([, , , , camera]) => !BUSY || deviceId.startsWith(camera)).map(([h, m, len, types], i) => ({
     start: at(h, m) - offset,
     end: at(h, m) - offset + len * 1000,
     types,
