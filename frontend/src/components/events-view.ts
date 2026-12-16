@@ -7,23 +7,26 @@ import {
   type TemplateResult,
 } from "lit";
 
-import { fetchEventDays } from "../api";
+import { fetchEventDays, markEventSeen } from "../api";
 import { icon } from "../icons";
 import "../playback/calendar";
-import { dateIn, firstDayOfWeek } from "../playback/time";
+import { dateIn, dayWindow, firstDayOfWeek } from "../playback/time";
 import { shownTypes, sortTypes, typeLabel } from "../playback/timeline-math";
 import { sharedStyles } from "../styles";
-import type { HomeAssistant, RecentEvents, UnusualMarks } from "../types";
+import type { HomeAssistant, RecentEvent, RecentEvents, UnusualMarks } from "../types";
+import { markRows, rowKey, type MarkedRows } from "../unusual";
+import "./day-chart";
 import type { BoardCamera } from "./live-grid";
 import { navigate } from "./navigation";
 import { pictogram } from "./timetable";
 import "./timetable";
-import { dayControl, dayControlStyles, dayLabel } from "./day-control";
+import { dayControl, dayControlStyles } from "./day-control";
 
 /**
  * Reolink > Events: any day's events across cameras, every one, as a
  * timetable. A day picker (the day before and after, and a calendar with the
- * days that have recordings), and filters by camera and by what was seen.
+ * days that have recordings), the day at a glance (a line per camera, whose
+ * names filter the list), and filters by what was seen.
  */
 export class RvEvents extends LitElement {
   static override properties = {
@@ -60,6 +63,8 @@ export class RvEvents extends LitElement {
   /** The day's marks, as the timetable read them. */
   declare _marks: UnusualMarks | undefined;
 
+  /** The marks joined to the feed they were joined for, for the chart. */
+  private _joined: { feed: RecentEvents; marks: UnusualMarks; rows: MarkedRows } | undefined;
   private _monthSeq = 0;
 
   constructor() {
@@ -87,7 +92,10 @@ export class RvEvents extends LitElement {
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
-    if (changed.has("date")) this._feed = undefined;
+    if (changed.has("date")) {
+      this._feed = undefined;
+      this._marks = undefined;
+    }
     if ((changed.has("date") || changed.has("hass")) && this.hass) {
       const [year, month] = this._day.split("-").map(Number);
       if (
@@ -134,7 +142,6 @@ export class RvEvents extends LitElement {
   protected override render(): TemplateResult {
     const day = this._day;
     const today = day === this._today;
-    const label = dayLabel(day);
     return html`<div class="head">
         <h1>Events</h1>
         ${dayControl({
@@ -150,12 +157,12 @@ export class RvEvents extends LitElement {
         })}
       </div>
       ${this._calendar && this._month ? this._renderCalendar(day) : nothing}
-      ${this._renderFilters()}
+      ${this._renderChart(today)} ${this._renderFilters()}
       <rv-timetable
         .hass=${this.hass}
         .cameras=${this.cameras}
         .date=${this.date}
-        .heading=${today ? "Today" : label}
+        .heading=${""}
         .limit=${Number.POSITIVE_INFINITY}
         .cameraFilter=${this._cameraFilter}
         .typeFilter=${this._typeFilter}
@@ -189,13 +196,60 @@ export class RvEvents extends LitElement {
     </div>`;
   }
 
-  /** Cameras and kinds of event in the day, to show only some. */
+  /** The day's start and end. */
+  private get _window(): [number, number] {
+    return dayWindow(this._day, this._zone);
+  }
+
+  /** The day's marks joined to its events (once per read of either). */
+  private _marked(): MarkedRows | undefined {
+    const feed = this._feed;
+    const marks = this._marks;
+    if (!feed || !marks?.enabled) return undefined;
+    if (this._joined?.feed !== feed || this._joined.marks !== marks) {
+      this._joined = { feed, marks, rows: markRows(feed.events, marks.marks, ...this._window) };
+    }
+    return this._joined.rows;
+  }
+
+  /** The day at a glance: a line per camera that saw something. */
+  private _renderChart(today: boolean): TemplateResult | typeof nothing {
+    const marked = this._marked();
+    const events = [...(this._feed?.events ?? []), ...(marked?.journal ?? [])];
+    if (!events.length) return nothing;
+    const present = new Set(events.map((e) => e.camera_id));
+    const [from, to] = this._window;
+    return html`<rv-day-chart
+      .hass=${this.hass}
+      .cameras=${this.cameras.filter((c) => present.has(c.id) || this._cameraFilter.has(c.id))}
+      .events=${events}
+      .from=${from}
+      .to=${to}
+      .now=${today ? Date.now() : undefined}
+      .chosen=${this._cameraFilter}
+      .types=${this._typeFilter}
+      .only=${this._unusualOnly ? (e: RecentEvent) => marked?.marks.has(rowKey(e)) === true : undefined}
+      @rv-chart-camera=${(e: CustomEvent<{ cameraId: string }>) => {
+        this._cameraFilter = this._toggle(this._cameraFilter, e.detail.cameraId);
+      }}
+      @rv-chart-open=${(e: CustomEvent<{ event: RecentEvent }>) => {
+        this._open(e.detail.event);
+      }}
+      @rv-chart-find=${(e: CustomEvent<{ event: RecentEvent }>) => {
+        this.renderRoot.querySelector("rv-timetable")?.find(e.detail.event);
+      }}
+    ></rv-day-chart>`;
+  }
+
+  /** Open an event's recording, as its row does. */
+  private _open(event: RecentEvent): void {
+    if (this.hass && event.new) markEventSeen(this.hass, event.camera_id, event.start).catch(() => undefined);
+    navigate(this, { view: "playback", id: event.camera_id, at: event.start });
+  }
+
+  /** The kinds of event in the day, to show only some (the chart's names do the cameras). */
   private _renderFilters(): TemplateResult | typeof nothing {
     const events = this._feed?.events ?? [];
-    const present = new Set(events.map((e) => e.camera_id));
-    const cameras = this.cameras.filter(
-      (c) => present.has(c.id) || this._cameraFilter.has(c.id),
-    );
     const types = [
       ...new Set([
         ...events.flatMap((e) => shownTypes(e.types)),
@@ -203,35 +257,14 @@ export class RvEvents extends LitElement {
       ]),
     ];
     const marks = this._marks?.enabled ? this._marks : undefined;
-    if (!cameras.length && !types.length && !marks) return nothing;
+    if (!types.length && !marks) return nothing;
     const any =
       this._cameraFilter.size > 0 ||
       this._typeFilter.size > 0 ||
       this._unusualOnly;
     return html`<div class="filters">
-      ${cameras.length
-        ? html`<div class="group" role="group" aria-label="Cameras">
-            <span class="label">Cameras</span>
-            ${cameras.map(
-              (c) =>
-                html`<button
-                  class="chip"
-                  aria-pressed=${this._cameraFilter.has(c.id)
-                    ? "true"
-                    : "false"}
-                  @click=${() => {
-                    this._cameraFilter = this._toggle(this._cameraFilter, c.id);
-                  }}
-                >
-                  <span class="plat" aria-hidden="true">${c.number}</span
-                  >${c.name}
-                </button>`,
-            )}
-          </div>`
-        : nothing}
       ${types.length
         ? html`<div class="group" role="group" aria-label="What was detected">
-            <span class="label">Detected</span>
             ${sortTypes(types).map(
               (t) =>
                 html`<button
@@ -268,7 +301,6 @@ export class RvEvents extends LitElement {
       marks.built !== false &&
       Object.values(marks.cameras).some((camera) => camera.marking);
     return html`<div class="group" role="group" aria-label="Unusual events">
-      <span class="label">Marked</span>
       ${marking
         ? html`<button
             class="chip plain"
@@ -317,27 +349,26 @@ export class RvEvents extends LitElement {
           --rv-calendar-target: 44px;
         }
       }
+      rv-day-chart {
+        padding: 0 24px 16px;
+      }
+      /* One row: what was seen, then a rule, then what is unusual. */
       .filters {
         display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
-        padding: 0 24px 6px;
+        align-items: center;
+        gap: 6px 12px;
+        flex-wrap: wrap;
+        padding: 0 24px 2px;
       }
       .group {
         display: flex;
         align-items: center;
         gap: 6px;
         max-width: 100%;
-        overflow-x: auto;
-        scrollbar-width: none;
       }
-      .label {
-        flex: none;
-        width: 64px;
-        color: var(--rv-muted);
-        font-size: 13px;
-        font-weight: 500;
+      .group + .group {
+        padding-left: 12px;
+        border-left: 1px solid var(--rv-rule);
       }
       .chip {
         flex: none;
@@ -367,35 +398,26 @@ export class RvEvents extends LitElement {
       .chip[aria-pressed="true"]:hover {
         background: var(--rv-text);
       }
-      .plat {
-        min-width: 22px;
-        height: 22px;
-        padding: 0 3px;
-        box-sizing: border-box;
-        display: grid;
-        place-items: center;
-        background: var(--rv-platform);
-        color: var(--rv-on-rail);
-        font-family: var(--rv-font-cond);
-        font-size: 13px;
-        font-weight: 600;
-        line-height: 1;
-      }
-      .clear {
-        padding-left: 0;
-      }
       @media (max-width: 600px) {
         .head {
           padding: 14px 12px 10px;
         }
         .calendar,
+        rv-day-chart,
         .filters {
           padding-left: 12px;
           padding-right: 12px;
         }
-        .label {
-          width: auto;
-          margin-right: 4px;
+        /* One row that scrolls, whatever the day saw. */
+        .filters {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+        .group,
+        .clear {
+          flex: none;
+          max-width: none;
         }
       }
     `,

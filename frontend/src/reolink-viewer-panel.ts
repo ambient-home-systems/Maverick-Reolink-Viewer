@@ -23,6 +23,7 @@ import {
 import { loadFonts, preloadFonts } from "./fonts";
 import { helpUrl, type HelpTopic } from "./help";
 import { icon } from "./icons";
+import { followHaLink } from "./ha-link";
 import { explainLoad, integrationProblem, versionProblem, type IntegrationProblem } from "./integration";
 import { fullScreenHd, keepsFullScreenTaps, rememberFullScreenHd, setKeepsFullScreenTaps, type Where } from "./network";
 import { TWO_COLUMNS, layoutVars } from "./playback/layout";
@@ -110,15 +111,22 @@ export class ReolinkViewerPanel extends LitElement {
     loadFonts(import.meta.url);
     this._route = this._start(this._fromHash());
     window.addEventListener("hashchange", this._onHashChange);
+    document.addEventListener("visibilitychange", this._onVisibility);
     this._tick();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     window.removeEventListener("hashchange", this._onHashChange);
+    document.removeEventListener("visibilitychange", this._onVisibility);
     clearTimeout(this._toastTimer);
     clearTimeout(this._clockTimer);
   }
+
+  /** Back from adding or fixing a device in another tab: look again, unasked. */
+  private readonly _onVisibility = (): void => {
+    if (document.visibilityState !== "hidden" && !this._loading && this._devices?.degraded) void this._load();
+  };
 
   /** The clock moves on at the start of each minute. */
   private _tick(): void {
@@ -360,10 +368,10 @@ export class ReolinkViewerPanel extends LitElement {
           ${this._renderBanner()}
           ${this._loadError
             ? nothing
-            : html`<rv-device-list .devices=${this._devices} .cameras=${this._board}></rv-device-list>`}
-          ${this._renderDiagnostics()}
+            : html`<rv-device-list .hass=${this.hass} .devices=${this._devices} .cameras=${this._board}></rv-device-list>`}
+          ${this._renderThisDevice()}
           ${this._devices && !this._devices.degraded ? html`<rv-learning .hass=${this.hass}></rv-learning>` : nothing}
-          ${this._renderThisDevice()} ${this._renderHelp()}`;
+          ${this._renderHelp()} ${this._renderDiagnostics()}`;
     }
   }
 
@@ -399,11 +407,15 @@ export class ReolinkViewerPanel extends LitElement {
   /** Why Reolink Viewer cannot reach the cameras, what still works, and what to do. */
   private _renderIntegration(trouble: IntegrationProblem): TemplateResult {
     const fault = trouble.kind !== "none";
-    return html`<section class="integration ${fault ? "fault" : ""}" role=${fault ? "alert" : "status"}>
+    const page = this.hass?.user?.is_admin ? trouble.page : undefined;
+    return html`<section class="integration ${fault ? "fault" : "first"}" role=${fault ? "alert" : "status"}>
       <h2>${trouble.title}</h2>
       <p class="what">${trouble.text}</p>
       <p>${trouble.advice}</p>
       <div class="actions">
+        ${page
+          ? html`<a class="go" href=${page.path} @click=${followHaLink}>${page.label}</a>`
+          : nothing}
         <button class="check" @click=${() => void this._load()} ?disabled=${this._loading}>
           ${icon("refresh")}${this._loading ? "Checking…" : "Check again"}
         </button>
@@ -415,6 +427,11 @@ export class ReolinkViewerPanel extends LitElement {
             <span class="technical">${trouble.technical}</span>
           </details>`
         : nothing}
+      ${fault
+        ? nothing
+        : html`<div class="places" aria-hidden="true">
+            ${[1, 2, 3, 4].map((n) => html`<span><b>${n}</b></span>`)}
+          </div>`}
     </section>`;
   }
 
@@ -672,7 +689,7 @@ export class ReolinkViewerPanel extends LitElement {
         max-width: 760px;
         padding: 24px;
       }
-      :host([narrow]) .wide-note {
+      :host([narrow]) .wide-note:not(:has(> .first)) {
         padding: 14px 16px;
       }
       /* Reolink Viewer cannot reach the cameras: why, what still works, what to do. */
@@ -683,6 +700,90 @@ export class ReolinkViewerPanel extends LitElement {
       .integration.fault {
         background: var(--rv-fault);
         color: var(--rv-on-fault);
+      }
+      /* Nothing set up yet: the board as it will be, its places empty, edge to edge. */
+      .wide-note:has(> .first) {
+        max-width: none;
+        padding: 0;
+      }
+      .integration.first {
+        padding: 28px 24px;
+        background: var(--rv-board);
+        box-shadow: inset 0 0 0 1px var(--rv-board-edge);
+        color: var(--rv-on-board-muted);
+      }
+      .integration.first h2 {
+        color: var(--rv-on-board);
+        font-size: 28px;
+      }
+      .integration.first .what {
+        color: var(--rv-on-board);
+        font-weight: 500;
+      }
+      .integration.first .check {
+        border-color: var(--rv-board-rule);
+        color: var(--rv-on-board);
+      }
+      .integration.first .check:hover:not(:disabled) {
+        background: var(--rv-board-rule);
+      }
+      .integration.first .help-link {
+        color: var(--rv-on-board);
+      }
+      .integration.first :focus-visible {
+        outline-color: var(--rv-on-board);
+      }
+      .places {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 28px;
+      }
+      .places span {
+        aspect-ratio: 16 / 9;
+        box-shadow: inset 0 0 0 1px var(--rv-board-rule);
+      }
+      .places b {
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        margin: 8px;
+        background: var(--rv-board-rule);
+        color: var(--rv-on-board-muted);
+        font-family: var(--rv-font-cond);
+        font-size: 15px;
+        font-weight: 600;
+      }
+      @media (max-width: 600px) {
+        .integration.first {
+          padding: 20px 12px;
+        }
+        .places {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      /* The one thing to do: a page of Home Assistant's, so a link, drawn as the primary button. */
+      .integration .go {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 6px 14px;
+        box-sizing: border-box;
+        border-radius: 2px;
+        background: var(--rv-action);
+        color: var(--rv-on-action);
+        font-weight: 500;
+        text-decoration: none;
+      }
+      @media (hover: hover) {
+        .integration .go:hover {
+          filter: brightness(1.1);
+        }
+      }
+      .integration.fault .go {
+        background: var(--rv-on-fault);
+        color: var(--rv-fault);
       }
       .integration h2 {
         margin: 0 0 6px;

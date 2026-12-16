@@ -3,6 +3,28 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.84.0
+
+**The rest of the panel catches up with Live.** A day you can see at once, settings with
+the picture beside them, and a first start that takes you where you need to go.
+
+- **Events shows the whole day at a glance:** a line for each camera, with a mark at each
+  event. People, vehicles and animals stand tall, motion alone stays low, and what you have
+  not opened is red. Point at a mark to see its picture, and press it to play. A camera's
+  name shows only that camera. On a phone, all cameras share one line: tap it to go to that
+  time in the list.
+- **Larger pictures beside the times**, here and under the board. An unusual event says why
+  in its own row ("Seen twice in 3 weeks").
+- **See what a setting does as you change it.** The camera plays live beside its settings,
+  and on a phone over its image settings. A list of the groups takes you to each one, and
+  the fuller explanation is behind the **(i)** by a setting's name.
+- **Devices shows your cameras' pictures**, then what you use most. **Learning what is
+  normal** starts with the latest unusual events, and each one plays.
+- **No cameras yet?** **Add Reolink devices** opens the right page of Home Assistant. When
+  the Reolink integration is not running, a button opens that too. Come back to the page
+  and it looks again by itself.
+- Fixed: on a phone, the **Keep warm** checkbox was squeezed.
+
 ## 0.83.0
 
 **A Live page worth opening.** Bigger pictures, what each camera last saw, and a key for

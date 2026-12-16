@@ -340,12 +340,20 @@ describe("reolink-viewer-panel", () => {
     expect(note()?.querySelector("a.help-link")?.getAttribute("href")).toMatch(
       /#the-reolink-integration-is-not-running$/,
     );
+    expect(note()?.querySelector("a.go")?.getAttribute("href")).toBe("/config/integrations/integration/reolink");
     document.body.innerHTML = "";
 
     el = await mount(makeHass({ ...okDevices([], []), degraded: true }));
     expect(note()?.querySelector("h2")?.textContent).toBe("No Reolink devices yet");
     expect(note()?.classList.contains("fault")).toBe(false);
     expect(note()?.querySelector("a.help-link")?.getAttribute("href")).toMatch(/#no-reolink-devices-yet$/);
+    // The next step, one press away; only an administrator can take it.
+    expect(note()?.querySelector("a.go")?.getAttribute("href")).toBe(
+      "/config/integrations/dashboard/add?domain=reolink",
+    );
+    el.hass = makeHass({ ...okDevices([], []), degraded: true }, false);
+    await el.updateComplete;
+    expect(note()?.querySelector("a.go")).toBeNull();
     // The device list says it there, without the note.
     window.history.replaceState(null, "", "/#devices");
     window.dispatchEvent(new HashChangeEvent("hashchange"));

@@ -1,12 +1,12 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { A as i, Bt as a, ct as o, et as s, lt as c } from "./live-BL_bHC4M.js";
-import { et as l } from "./home-BI63FI15.js";
+import { A as i, Gt as a, at as o, mt as s, pt as c } from "./live-BrpDV0X_.js";
+import { tt as l } from "./home-nflbsay8.js";
 import { n as u } from "./format-PkS7ugEv.js";
 import { d, u as f } from "./source-CT6v4wre.js";
 //#region src/components/device-page.ts
 var p = {
-	overview: () => import("./overview-y7jAbQp2.js"),
-	settings: () => import("./settings-DbGjlxhy.js")
+	overview: () => import("./overview-BOMrhVdW.js"),
+	settings: () => import("./settings-DuzR4Oxf.js")
 }, m = 1e3, h = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
@@ -65,7 +65,7 @@ var p = {
 		let n = ++this._loadSeq;
 		e || (this._device = void 0, this._error = void 0);
 		try {
-			let [e, r] = await Promise.all([c(t, this.deviceId), o(t)]);
+			let [e, r] = await Promise.all([s(t, this.deviceId), c(t)]);
 			if (n !== this._loadSeq) return;
 			this._catalog = r, this._device = e, this._error = void 0, this._watched = f(e);
 		} catch (e) {
@@ -89,7 +89,7 @@ var p = {
       <div class="header">
         <button class="text with-icon back" @click=${() => {
 			l(this, { view: "list" });
-		}}>${s("back")}All devices</button>
+		}}>${o("back")}All devices</button>
       </div>
       ${this._error ? e`<div class="banner error" role="alert">Could not load the device: ${this._error}</div>` : r}
       ${n ? e`<div class="title">
@@ -105,7 +105,7 @@ var p = {
 			});
 		}}
                   >
-                    ${s("recordings")}Recordings
+                    ${o("recordings")}Recordings
                   </button>` : r}
             </div>
             <div
@@ -154,6 +154,7 @@ var p = {
                   .hass=${this.hass}
                   .device=${t}
                   .catalog=${this._catalog}
+                  .live=${y(t)}
                   .cameras=${this.devices?.cameras ?? []}
                   @rv-entity-enabled=${() => void this.reload()}
                 ></rv-settings>`}

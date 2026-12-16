@@ -1,9 +1,11 @@
-import { LitElement, css, html, nothing, type TemplateResult } from "lit";
+import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 
 import { deviceTypeLabel } from "../format";
 import { icon } from "../icons";
+import { ADD_REOLINK, followHaLink } from "../ha-link";
+import { LiveData } from "../live/data";
 import { sharedStyles } from "../styles";
-import type { CameraNode, DevicesResponse, HostNode } from "../types";
+import type { CameraNode, DevicesResponse, HomeAssistant, HostNode } from "../types";
 import "./learning";
 import type { BoardCamera } from "./live-grid";
 import { navigate } from "./navigation";
@@ -11,15 +13,18 @@ import { navigate } from "./navigation";
 /**
  * The devices, as ruled tables: each NVR or Home Hub with its cameras (by
  * channel), then the cameras added directly. A camera carries its number on
- * the live board; a row opens the camera.
+ * the live board and its last picture (the board's own: taken again every 30 s
+ * while shown, a battery camera's never); a row opens the camera.
  */
 export class RvDeviceList extends LitElement {
   static override properties = {
+    hass: { attribute: false },
     devices: { attribute: false },
     cameras: { attribute: false },
     hostId: { attribute: false },
   };
 
+  declare hass: HomeAssistant | undefined;
   declare devices: DevicesResponse | undefined;
   /** The board's cameras, numbered. */
   declare cameras: BoardCamera[];
@@ -29,6 +34,18 @@ export class RvDeviceList extends LitElement {
   constructor() {
     super();
     this.cameras = [];
+  }
+
+  private readonly _live = new LiveData(this);
+
+  /** A new hass alone changes nothing here. */
+  protected override shouldUpdate(changed: PropertyValues<this>): boolean {
+    return changed.size !== 1 || !changed.has("hass") || changed.get("hass") === undefined;
+  }
+
+  protected override willUpdate(): void {
+    // Degraded, there are no pictures to ask Reolink Viewer for.
+    if (this.devices && !this.devices.degraded) this._live.hass = this.hass;
   }
 
   protected override render(): TemplateResult {
@@ -41,6 +58,9 @@ export class RvDeviceList extends LitElement {
           Set up your cameras, NVRs or Home Hubs in the Reolink integration first; they appear
           here once loaded.
         </p>
+        ${this.hass?.user?.is_admin
+          ? html`<p><a href=${ADD_REOLINK} @click=${followHaLink}>Add Reolink devices</a></p>`
+          : nothing}
       </section>`;
     }
     const byId = new Map(devices.cameras.map((c) => [c.id, c]));
@@ -88,7 +108,7 @@ export class RvDeviceList extends LitElement {
 
   private _renderTable(rows: TemplateResult[]): TemplateResult {
     return html`<div class="cols" aria-hidden="true">
-        <span></span><span>Camera</span><span>Channel</span><span class="model">Model</span><span>State</span><span></span>
+        <span></span><span></span><span>Camera</span><span>Channel</span><span class="model">Model</span><span>State</span><span></span>
       </div>
       <ul class="devices">
         ${rows}
@@ -99,6 +119,7 @@ export class RvDeviceList extends LitElement {
     const channel = host ? camera.connections.find((c) => c.host_id === host.id)?.channel : undefined;
     const alsoDirect = host !== undefined && camera.connections.some((c) => c.via === "direct");
     const number = this.cameras.find((c) => c.id === camera.id)?.number;
+    const picture = camera.id in this._live.images ? this._live.images[camera.id].url : undefined;
     const flags = [
       alsoDirect ? "Also added directly" : undefined,
       camera.primary_view === "snapshot" ? "Snapshots only" : undefined,
@@ -111,6 +132,7 @@ export class RvDeviceList extends LitElement {
         }}
       >
         <span class="plat-cell">${number !== undefined ? html`<span class="plat" aria-hidden="true">${number}</span>` : nothing}</span>
+        <span class="picture">${picture ? html`<img src=${picture} alt="" loading="lazy" />` : nothing}</span>
         <span class="name">${camera.name ?? "Camera"}</span>
         <span class="ch muted">${channel !== undefined && channel !== null ? `Ch ${String(channel + 1)}` : "Direct"}</span>
         <span class="model muted">${camera.model ?? ""}</span>
@@ -151,7 +173,7 @@ export class RvDeviceList extends LitElement {
       .cols,
       .row {
         display: grid;
-        grid-template-columns: 34px minmax(0, 2fr) 72px minmax(0, 1.2fr) minmax(0, 1.6fr) 20px;
+        grid-template-columns: 34px 96px minmax(0, 2fr) 72px minmax(0, 1.2fr) minmax(0, 1.6fr) 20px;
         column-gap: 14px;
         align-items: center;
       }
@@ -172,7 +194,7 @@ export class RvDeviceList extends LitElement {
       }
       .row {
         width: 100%;
-        min-height: 52px;
+        min-height: 68px;
         padding: 6px 4px;
         border: none;
         border-radius: 0;
@@ -183,6 +205,18 @@ export class RvDeviceList extends LitElement {
       }
       .row:focus-visible {
         outline-offset: -2px;
+      }
+      .picture {
+        display: block;
+        width: 96px;
+        height: 54px;
+        background: var(--rv-board);
+      }
+      .picture img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
       }
       .plat {
         width: max-content;
@@ -232,20 +266,40 @@ export class RvDeviceList extends LitElement {
           display: none;
         }
         .row {
-          grid-template-columns: 30px minmax(0, 1fr) auto 18px;
+          grid-template-columns: 80px minmax(0, 1fr) auto 18px;
+          column-gap: 12px;
         }
         .model {
           display: none;
         }
+        /* The number on the picture's corner, as on the board. */
         .plat-cell {
+          grid-column: 1;
           grid-row: 1 / span 2;
+          align-self: start;
+          z-index: 1;
+        }
+        .plat {
+          min-width: 22px;
+          height: 22px;
+          font-size: 13px;
+        }
+        .picture {
+          grid-column: 1;
+          grid-row: 1 / span 2;
+          width: 80px;
+          height: 45px;
         }
         .name {
           grid-column: 2;
+          align-self: end;
+          line-height: 1.2;
+          white-space: normal;
           grid-row: 1;
         }
         .ch {
           grid-column: 2;
+          align-self: start;
           grid-row: 2;
           font-size: 13px;
         }

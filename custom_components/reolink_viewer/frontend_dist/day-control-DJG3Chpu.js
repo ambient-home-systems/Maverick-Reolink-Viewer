@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { A as i, et as a } from "./live-BL_bHC4M.js";
-import { O as o, S as s, k as c } from "./home-BI63FI15.js";
+import { A as i, at as a } from "./live-BrpDV0X_.js";
+import { A as o, C as s, k as c } from "./home-nflbsay8.js";
 //#region src/playback/calendar.ts
 var l = [
 	0,
@@ -69,7 +69,7 @@ var l = [
 		}, c ? this._move(c) : this._focus = Math.min(a.getUTCDate(), i);
 	}
 	get _shown() {
-		return o(this.year, this.month, 1).slice(0, 7);
+		return c(this.year, this.month, 1).slice(0, 7);
 	}
 	willUpdate(e) {
 		(e.has("month") || e.has("year")) && (this._focus = this._focusAfter?.month === this._shown ? this._focusAfter.day : void 0);
@@ -89,7 +89,7 @@ var l = [
 		})), i = l.map((e) => (e + this.firstDay) % 7).map((e) => new Date(Date.UTC(2023, 0, 1 + e)).toLocaleDateString(void 0, {
 			weekday: "long",
 			timeZone: "UTC"
-		})), u = this._stop(new Date(Date.UTC(this.year, this.month, 0)).getUTCDate()), [d, f] = s(this.year, this.month, 1), p = this.today !== void 0 && o(d, f, 1) > this.today;
+		})), u = this._stop(new Date(Date.UTC(this.year, this.month, 0)).getUTCDate()), [d, f] = s(this.year, this.month, 1), p = this.today !== void 0 && c(d, f, 1) > this.today;
 		return e`<div class="head">
         <button class="step" aria-label="Previous month" title="Previous month" @click=${() => {
 			this._move(-1);
@@ -103,10 +103,10 @@ var l = [
         <div class="week" role="row">
           ${n.map((t, n) => e`<span class="dow" role="columnheader" aria-label=${i[n] ?? t}>${t}</span>`)}
         </div>
-        ${c(this.year, this.month, this.firstDay).map((t) => e`<div class="week" role="row">
+        ${o(this.year, this.month, this.firstDay).map((t) => e`<div class="week" role="row">
             ${t.map((t) => {
 			if (t === null) return e`<span role="gridcell"></span>`;
-			let n = o(this.year, this.month, t), i = this.today !== void 0 && n > this.today, a = this.days.has(t), s = new Date(Date.UTC(this.year, this.month - 1, t)).toLocaleDateString(void 0, {
+			let n = c(this.year, this.month, t), i = this.today !== void 0 && n > this.today, a = this.days.has(t), o = new Date(Date.UTC(this.year, this.month - 1, t)).toLocaleDateString(void 0, {
 				weekday: "long",
 				month: "long",
 				day: "numeric",
@@ -120,7 +120,7 @@ var l = [
                 ?disabled=${i}
                 aria-selected=${n === this.selected ? "true" : "false"}
                 aria-current=${n === this.today ? "date" : r}
-                aria-label="${s}${a ? ", has recordings" : ""}"
+                aria-label="${o}${a ? ", has recordings" : ""}"
                 @click=${() => {
 				this._focus = t, this._emit("rv-day", { date: n });
 			}}
@@ -494,4 +494,4 @@ function A(e, t) {
 	return e === t ? "Today" : e === C(t, -1) ? "Yesterday" : E(e);
 }
 //#endregion
-export { A as a, E as i, f as n, S as r, p as t };
+export { A as i, f as n, S as r, p as t };

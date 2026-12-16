@@ -32,6 +32,11 @@ import { PendingWrites, SETTLE_TIMEOUT_MS, type WriteValue } from "../writes";
 import "./copy-settings";
 import { toast } from "./navigation";
 
+/** From this width, the picture and the groups stand beside the settings. */
+const WIDE_PX = 860;
+/** The group a camera's picture is tuned in: on a phone, the picture stays over it. */
+const PICTURE_GROUP = "image";
+
 // HA's UpdateEntityFeature.INSTALL.
 const UPDATE_INSTALL = 1;
 
@@ -54,6 +59,8 @@ export class RvSettings extends LitElement {
     device: { attribute: false },
     catalog: { attribute: false },
     cameras: { attribute: false },
+    live: { attribute: false },
+    _wide: { state: true },
     _connection: { state: true },
     _copying: { state: true },
     _search: { state: true },
@@ -70,6 +77,10 @@ export class RvSettings extends LitElement {
   declare catalog: Catalog | undefined;
   /** Every camera, for "Copy to…". */
   declare cameras: readonly CameraNode[];
+  /** The camera can be watched live: its picture stays beside its settings. */
+  declare live: boolean;
+  /** Room for the picture and the list of groups beside the settings. */
+  declare _wide: boolean;
   declare _connection: number | undefined;
   declare _copying: boolean;
   declare _search: string;
@@ -87,6 +98,7 @@ export class RvSettings extends LitElement {
   renderMs: number | undefined;
 
   private readonly _created = performance.now();
+  private _resize: ResizeObserver | undefined;
   private _settleTimer: ReturnType<typeof setTimeout> | undefined;
   /** The connection device whose factory values were asked for last. */
   private _factoryFor: string | undefined;
@@ -95,6 +107,8 @@ export class RvSettings extends LitElement {
     super();
     this._search = "";
     this.cameras = [];
+    this.live = false;
+    this._wide = false;
     this._copying = false;
     this._showDisabled = false;
     this._onlyChanged = false;
@@ -102,8 +116,18 @@ export class RvSettings extends LitElement {
     this._enabling = new Set();
   }
 
+  override connectedCallback(): void {
+    super.connectedCallback();
+    if (typeof ResizeObserver === "undefined") return;
+    this._resize = new ResizeObserver((entries) => {
+      this._wide = (entries.at(-1)?.contentRect.width ?? 0) >= WIDE_PX;
+    });
+    this._resize.observe(this);
+  }
+
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this._resize?.disconnect();
     clearTimeout(this._settleTimer);
     this._confirm?.resolve(false);
     this._confirm = undefined;
@@ -198,7 +222,7 @@ export class RvSettings extends LitElement {
               this._showDisabled = (e.target as HTMLInputElement).checked;
             }}
           />
-          Show disabled entities (${disabled})
+          Show turned-off settings (${disabled})
         </label>
         ${changed || this._onlyChanged
           ? html`<label class="small">
@@ -230,11 +254,14 @@ export class RvSettings extends LitElement {
               : "An administrator can enable them."}
           </p>`
         : nothing}
+      <div class="body ${this._wide ? "wide" : ""}">
+        <div class="groups">
       ${categories.length
         ? categories.map(
-            (category) => html`<section class="category">
+            (category) => html`<section class="category" id=${`group-${category.id}`} tabindex="-1">
               <h2>${category.title}</h2>
               <p class="muted small">${category.description}</p>
+              ${!this._wide && category.id === PICTURE_GROUP ? this._renderPicture() : nothing}
               <ul class="rows">
                 ${(rows.get(category.id) ?? []).map((row) => this._renderRow(row))}
               </ul>
@@ -245,6 +272,22 @@ export class RvSettings extends LitElement {
               ? "No setting differs from factory."
               : `No settings match “${this._search}”.`}
           </p>`}
+        </div>
+        ${this._wide
+          ? html`<aside>
+              ${this._renderPicture()}
+              ${categories.length > 1
+                ? html`<nav aria-label="Groups of settings">
+                    ${categories.map(
+                      (category) => html`<button class="text" @click=${() => {
+                        this._goTo(category.id);
+                      }}>${category.title}<span class="n" aria-hidden="true">${rows.get(category.id)?.length ?? 0}</span></button>`,
+                    )}
+                  </nav>`
+                : nothing}
+            </aside>`
+          : nothing}
+      </div>
       ${this._renderConfirm()}
       ${this._copying && this.device.node.kind === "camera"
         ? html`<rv-copy-settings
@@ -261,6 +304,22 @@ export class RvSettings extends LitElement {
           ></rv-copy-settings>`
         : nothing}
     `;
+  }
+
+  /** The camera live, to see what a change does to its picture. */
+  private _renderPicture(): TemplateResult | typeof nothing {
+    const node = this.device?.node;
+    if (!this.live || node?.kind !== "camera") return nothing;
+    return html`<div class="picture"><rv-live-camera .hass=${this.hass} .deviceId=${node.id} .bare=${true}></rv-live-camera></div>`;
+  }
+
+  /** Bring a group to the top, and the keyboard with it. */
+  private _goTo(id: string): void {
+    const group = this.renderRoot.querySelector<HTMLElement>(`#group-${id}`);
+    if (!group) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    group.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
+    group.focus({ preventScroll: true });
   }
 
   /** A camera, with another camera to copy its settings to. */
@@ -299,7 +358,17 @@ export class RvSettings extends LitElement {
     return html`<li class="row" data-entity-id=${entity.entity_id}>
       <div class="info">
         <div class="label">
-          ${label}
+          <span class="name">${label}${entry
+            ? html`<button
+                class="about"
+                title="About this setting"
+                aria-label=${`About this setting: ${label}`}
+                aria-expanded=${open ? "true" : "false"}
+                @click=${() => {
+                  this._setOpen(entity.entity_id, !open);
+                }}
+              >${icon("info")}</button>`
+            : nothing}</span>
           ${entity.sub_device ? html`<span class="badge">${entity.sub_device}</span>` : nothing}
           ${entity.disabled_by !== null ? html`<span class="badge">Turned off</span>` : nothing}
           ${entity.hidden_by !== null ? html`<span class="badge">Hidden</span>` : nothing}
@@ -314,18 +383,7 @@ export class RvSettings extends LitElement {
         ${this._renderFactory(entity, label)}
       </div>
       <div class="control">${this._renderControl(entity, label)}</div>
-      ${entry
-        ? html`<details
-            class="about"
-            .open=${open}
-            @toggle=${(e: Event) => {
-              this._setOpen(entity.entity_id, (e.target as HTMLDetailsElement).open);
-            }}
-          >
-            <summary class="small" aria-label=${`About this setting: ${label}`}>About this setting${icon("chevronDown")}</summary>
-            ${open ? this._renderAbout(entry) : nothing}
-          </details>`
-        : nothing}
+      ${entry && open ? this._renderAbout(entry) : nothing}
     </li>`;
   }
 
@@ -815,20 +873,88 @@ export class RvSettings extends LitElement {
       .factory button {
         min-height: 28px;
       }
+      .label .name {
+        display: inline-flex;
+        align-items: center;
+      }
+      /* What a setting does, in full: an (i) by its name. */
       .about {
-        grid-column: 1 / -1;
-      }
-      .about summary {
-        min-height: 28px;
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 28px;
+        min-height: 0;
+        margin: -4px 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
         color: var(--rv-muted);
-        font-weight: 400;
       }
-      .about[open] summary {
-        color: var(--rv-text);
+      .about svg {
+        width: 17px;
+        height: 17px;
       }
-      @media (hover: hover) {
-        .about summary:hover {
-          color: var(--rv-text);
+      .about[aria-expanded="true"] {
+        color: var(--rv-action);
+      }
+      .about-body {
+        grid-column: 1 / -1;
+        max-width: 72ch;
+        margin: 4px 0 6px;
+        padding-left: 14px;
+        border-left: 3px solid var(--rv-rule);
+      }
+      /* The picture and the groups stay in sight while the settings scroll. */
+      .body.wide {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        column-gap: 32px;
+        align-items: start;
+      }
+      aside {
+        position: sticky;
+        top: 14px;
+        margin-top: 16px;
+      }
+      nav {
+        display: flex;
+        flex-direction: column;
+        margin-top: 12px;
+      }
+      nav button {
+        justify-content: space-between;
+        display: flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 0 4px;
+        border-bottom: 1px solid var(--rv-rule);
+        border-radius: 0;
+        text-align: left;
+      }
+      nav .n {
+        color: var(--rv-muted);
+        font-family: var(--rv-font-cond);
+        font-weight: 600;
+      }
+      .groups > :first-child {
+        margin-top: 16px;
+      }
+      .category:focus {
+        outline: none;
+      }
+      /* On a phone the picture stays over the settings that change it. */
+      .category .picture {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        max-width: 420px;
+        margin: 10px 0 0;
+      }
+      /* Too short for both: the picture scrolls away. */
+      @media (max-height: 600px) {
+        .category .picture,
+        aside {
+          position: static;
         }
       }
       .about-body p {
