@@ -3,6 +3,29 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.86.0
+
+**Playback says which camera, and what matters.** The same care Events got, where you
+watch what happened.
+
+- **Every camera by name.** The row above the recording shows names, in two lines when one
+  is too short; on a phone, swipe it sideways. It used to show bare numbers as soon as the
+  names did not fit. A short window still does.
+- **Motion gives way here too.** In the day's list, events with only movement share one
+  line, "Motion only: 4 events"; tap it for each one. On the timeline they are low grey
+  marks under the black ones for people, vehicles and animals. A day opens on the last
+  event that saw something.
+- **An empty day is no dead end.** "Nothing was recorded today." now has a button to the
+  last day before it with recordings.
+- **The picture's corner is clear.** The camera's number no longer covers the date and
+  time your camera writes there. In full screen it is still shown.
+- Fixed: when cameras did not answer, the message ran into the camera's name on small
+  tiles, most of all on a phone. The corner of the tile says it: **Retrying** or
+  **Offline**.
+- Fixed: on a phone, "Full screen" broke over two lines when a camera was offline.
+- Settings no longer offers "Show turned-off settings (0)", and an NVR's settings use the
+  whole width.
+
 ## 0.85.0
 
 **People before motion.** On a busy day, what matters no longer drowns in what moved.

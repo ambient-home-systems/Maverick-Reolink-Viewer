@@ -301,6 +301,39 @@ export function shownTypes(types: readonly string[]): string[] {
   return sortTypes(specific.length ? specific : types.length ? types : ["MOTION"]);
 }
 
+/** A line of a list of events: an event's row, or a run of motion in one. */
+export type FoldedLine<T> = { event: T; quiet?: boolean } | { fold: T[] };
+
+/**
+ * Fold runs of two or more events that saw nothing but motion; one alone is
+ * quiet: a low line without its picture. Only on a day that also has
+ * something more: where motion is all there is, it is the news. An event that
+ * `keeps` (one marked unusual) always has its row.
+ */
+export function foldMotion<T extends Pick<TimelineEvent, "types">>(
+  events: readonly T[],
+  keeps: (event: T) => boolean = () => false,
+): FoldedLine<T>[] {
+  if (events.every(motionOnly)) return events.map((event) => ({ event }));
+  const lines: FoldedLine<T>[] = [];
+  let run: T[] = [];
+  const close = (): void => {
+    if (run.length > 1) lines.push({ fold: run });
+    else for (const event of run) lines.push({ event, quiet: true });
+    run = [];
+  };
+  for (const event of events) {
+    if (motionOnly(event) && !keeps(event)) {
+      run.push(event);
+      continue;
+    }
+    close();
+    lines.push({ event });
+  }
+  close();
+  return lines;
+}
+
 /** The types the day's events show (`shownTypes`), in display order. */
 export function presentTypes(events: readonly { types: readonly string[] }[]): string[] {
   return sortTypes(new Set(events.flatMap((e) => shownTypes(e.types))));

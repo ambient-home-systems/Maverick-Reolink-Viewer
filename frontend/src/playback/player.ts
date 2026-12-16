@@ -92,6 +92,7 @@ export class RvPlayer extends LitElement {
     rate: { type: Number },
     note: { attribute: false },
     message: { attribute: false },
+    action: { attribute: false },
     cameraName: { attribute: false },
     number: { attribute: false },
     poster: { attribute: false },
@@ -118,6 +119,8 @@ export class RvPlayer extends LitElement {
    * recorded, a start that failed): over the board, as a tile says it.
    */
   declare message: Explained | undefined;
+  /** What to do about the message: a button under it. */
+  declare action: { label: string; go: () => void } | undefined;
   declare _active: 0 | 1;
   declare _paused: boolean;
   declare _waiting: boolean;
@@ -916,6 +919,8 @@ export class RvPlayer extends LitElement {
         ? html`<span class="what">${this.message.text}</span>${this.message.advice
             ? html`<span class="small">${this.message.advice}</span>`
             : nothing}`
+        : nothing}${this.message && this.action
+        ? html`<button @click=${this.action.go}>${this.action.label}</button>`
         : nothing}</div>
       ${idle && !this.message
         ? poster
@@ -936,7 +941,7 @@ export class RvPlayer extends LitElement {
           : html`<p class="empty">Pick an event or a time on the timeline to play it.</p>`
         : nothing}
       <div class="chrome">
-        ${this.number !== undefined ? html`<span class="num board-num" aria-hidden="true">${this.number}</span>` : nothing}
+        ${this._full && this.number !== undefined ? html`<span class="num board-num" aria-hidden="true">${this.number}</span>` : nothing}
         <span class="state ${state ? "" : "none"}" role="status">${state ?? ""}</span>
         <div class="label"></div>
         ${this._full
@@ -1302,6 +1307,25 @@ export class RvPlayer extends LitElement {
       .message,
       .note {
         text-wrap: balance;
+      }
+      .message button {
+        align-self: center;
+        min-height: 44px;
+        margin-top: 8px;
+        padding: 0 20px;
+        border: 1px solid var(--rv-on-board);
+        border-radius: 2px;
+        background: transparent;
+        color: var(--rv-on-board);
+        font: 500 15px var(--rv-font);
+        pointer-events: auto;
+        cursor: var(--rv-pointer, pointer);
+      }
+      .message button:hover:not(:disabled) {
+        background: rgba(244, 244, 241, 0.12);
+      }
+      .message button:focus-visible {
+        outline-color: var(--rv-on-board);
       }
       .message .small,
       .note .small {

@@ -432,7 +432,9 @@ busy.
 
 The recorder kept nothing from that day: the camera was off or offline, its SD card or
 the NVR's disk was full or not ready, or recording was turned off in the Reolink app.
-The event list says **No events on this day.**
+The event list says **No events on this day.** The button under the message (**Show
+yesterday**, or a date) opens the last day before it with recordings, if there is one
+in that month or the month before.
 
 > **No events for the chosen kinds.**
 

@@ -290,11 +290,11 @@ async function main() {
       console.log("the picker's and the filters' chips (a finger's size, scrolled whole into view with their ring):");
       for (const size of ["phone-390", "phone-360", "phone-320", "tablet-820x1180"]) {
         const page = await open(browser, origin, size, "#playback/cam-fyr");
-        // Every camera not chosen: 44 × 44 on a phone.
+        // Every camera not chosen: at least 44 × 44 on a phone (its number and name).
         const small = await page.evaluate(() =>
           [...window.__find(".picker").querySelectorAll('[role="radio"]:not([aria-checked="true"])')].map((b) => `${Math.round(b.getBoundingClientRect().width)}×${Math.round(b.getBoundingClientRect().height)}`),
         );
-        if (size.startsWith("phone") && small.some((s) => s !== "44×44")) fail(`${size}: picker chips ${[...new Set(small)].join(", ")}, not 44×44`);
+        if (size.startsWith("phone") && small.some((s) => s.split("×").some((n) => Number(n) < 44))) fail(`${size}: picker chips ${[...new Set(small)].join(", ")}, under 44 px`);
         /** Focus each with the arrows (or Tab): its ring (4 px round it) inside the scroller's box and the window. */
         const walk = async (row, first, key) => {
           await page.evaluate((sel) => window.__find(sel).focus(), first);

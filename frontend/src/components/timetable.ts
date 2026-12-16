@@ -18,7 +18,7 @@ import {
 import { icon, type IconName } from "../icons";
 import { explainLoad } from "../integration";
 import { dateIn, dayWindow, formatClock } from "../playback/time";
-import { primaryType, shownTypes, typeLabel } from "../playback/timeline-math";
+import { foldMotion, primaryType, shownTypes, typeLabel, type FoldedLine } from "../playback/timeline-math";
 import { problem } from "../problem";
 import { sharedStyles } from "../styles";
 import type {
@@ -72,36 +72,7 @@ export const nowRuleStyles = css`
 `;
 
 /** A line of the list: an event's row, or a run of motion in one. */
-export type Line = { event: RecentEvent; quiet?: boolean } | { fold: RecentEvent[] };
-
-const motionOnly = (event: RecentEvent): boolean => shownTypes(event.types)[0] === "MOTION";
-
-/**
- * Fold runs of two or more events that saw nothing but motion; one alone is
- * quiet: a low line without its picture. Only on a day
- * that also has something more: where motion is all there is, it is the news.
- * An event marked unusual always keeps its row.
- */
-export function foldMotion(events: readonly RecentEvent[], keeps: (event: RecentEvent) => boolean): Line[] {
-  if (events.every(motionOnly)) return events.map((event) => ({ event }));
-  const lines: Line[] = [];
-  let run: RecentEvent[] = [];
-  const close = (): void => {
-    if (run.length > 1) lines.push({ fold: run });
-    else for (const event of run) lines.push({ event, quiet: true });
-    run = [];
-  };
-  for (const event of events) {
-    if (motionOnly(event) && !keeps(event)) {
-      run.push(event);
-      continue;
-    }
-    close();
-    lines.push({ event });
-  }
-  close();
-  return lines;
-}
+export type Line = FoldedLine<RecentEvent>;
 
 /** A run's key is its oldest event's: newer ones join it as they come. */
 const foldKey = (events: readonly RecentEvent[]): string => {

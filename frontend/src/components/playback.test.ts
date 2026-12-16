@@ -22,7 +22,6 @@ import {
   describeCache,
   describeScrub,
   doorbellNote,
-  fadeCut,
   videoCodec,
   type RvPlayback,
 } from "./playback";
@@ -856,6 +855,14 @@ describe("rv-playback", () => {
     // Nothing to centre on: the strip shows the whole day.
     const day = makeDay({ segments: [], events: [] });
     expect(el.renderRoot.querySelector("rv-timeline")?.view).toEqual({ start: day.start, span: day.end - day.start });
+    // Not a dead end: the last day before it with recordings, a press away.
+    const player = el.renderRoot.querySelector("rv-player");
+    await flush();
+    await player?.updateComplete;
+    const go = player?.renderRoot.querySelector<HTMLButtonElement>(".message button");
+    expect(go?.textContent).toBe("Show yesterday");
+    go?.click();
+    expect(el._date).toBe("2026-10-16");
   });
 
   it("shows a recent copy of today at once, then refreshes it", async () => {
@@ -1769,27 +1776,5 @@ describe("labels", () => {
   it("say speeds as a person reads them", () => {
     expect(rateLabel(0.5)).toBe("0.5×");
     expect(rateLabel(1)).toBe("1×");
-  });
-});
-
-describe("fadeCut", () => {
-  it("fades a sideways row while some of it is past its end", () => {
-    const row = document.createElement("div");
-    let left = 0;
-    Object.defineProperty(row, "scrollLeft", { get: () => left });
-    Object.defineProperty(row, "clientWidth", { get: () => 300 });
-    Object.defineProperty(row, "scrollWidth", { get: () => 500 });
-    fadeCut(row);
-    expect(row.classList.contains("cut")).toBe(true);
-    expect(row.classList.contains("cut-start")).toBe(false);
-    // Part way: faded at both ends.
-    left = 100;
-    fadeCut(row);
-    expect([row.classList.contains("cut-start"), row.classList.contains("cut")]).toEqual([true, true]);
-    // Scrolled to its end: nothing past it, its start faded.
-    left = 200;
-    fadeCut(row);
-    expect(row.classList.contains("cut")).toBe(false);
-    expect(row.classList.contains("cut-start")).toBe(true);
   });
 });

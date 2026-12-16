@@ -195,6 +195,11 @@ export class RvLearned extends LitElement {
         display: block;
         container-type: inline-size;
       }
+      /* First under the tabs: their rule is its rule. */
+      :host(:first-child) .card {
+        border-top: none;
+        padding-top: 4px;
+      }
       :host([hidden]) {
         display: none;
       }

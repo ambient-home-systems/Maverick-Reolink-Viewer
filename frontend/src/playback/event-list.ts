@@ -5,6 +5,7 @@ import { icon } from "../icons";
 import { sharedStyles } from "../styles";
 import type { TimelineEvent } from "../types";
 import { formatClock } from "./time";
+import { foldMotion, type FoldedLine } from "./timeline-math";
 
 /** Show this many events at first; more on request. */
 export const PAGE = 60;
@@ -30,6 +31,7 @@ export class RvEventList extends LitElement {
     now: { attribute: false },
     filtered: { attribute: false },
     _shown: { state: true },
+    _opened: { state: true },
   };
 
   declare events: TimelineEvent[];
@@ -48,6 +50,8 @@ export class RvEventList extends LitElement {
   /** The filters hide some of the day's events. */
   declare filtered: boolean;
   declare _shown: number;
+  /** The runs of motion opened, by the start of their oldest event. */
+  declare _opened: ReadonlySet<number>;
 
   constructor() {
     super();
@@ -58,11 +62,25 @@ export class RvEventList extends LitElement {
     this.starting = false;
     this.filtered = false;
     this._shown = PAGE;
+    this._opened = new Set();
   }
 
-  /** The events on show, newest first. */
+  /** The list's lines, newest first: events, and runs of motion folded into one (as the Timetable's). */
+  private get _lines(): FoldedLine<TimelineEvent>[] {
+    return foldMotion([...this.events].reverse());
+  }
+
+  /** The events whose pictures are on show (a closed run's and a quiet one's are not). */
   get visible(): TimelineEvent[] {
-    return [...this.events].reverse().slice(0, this._shown);
+    return this._lines
+      .slice(0, this._shown)
+      .flatMap((line) =>
+        "event" in line ? (line.quiet ? [] : [line.event]) : this._opened.has(foldKey(line.fold)) ? line.fold : [],
+      );
+  }
+
+  private _isActive(event: TimelineEvent): boolean {
+    return this.current !== undefined && this.current >= event.start && this.current < event.end;
   }
 
   /** The start of the event at `current`, if one is (the row marked). */
@@ -90,13 +108,44 @@ export class RvEventList extends LitElement {
     }
   }
 
-  private _row(event: TimelineEvent): TemplateResult {
+  /** A run of motion: from when to when, and how many; its rows once opened. */
+  private _fold(events: TimelineEvent[]): TemplateResult {
+    const key = foldKey(events);
+    const open = this._opened.has(key);
+    const first = formatClock(key, this.timeZone);
+    const last = formatClock(events[0]?.start ?? key, this.timeZone);
+    const fresh = events.filter((e) => e.new).length;
+    // The playhead in a closed run: the run is marked, and says what its row would.
+    const active = !open && events.some((e) => this._isActive(e));
+    return html`<li class="fold">
+      <button
+        class="run ${active ? "active" : ""}"
+        aria-expanded=${open ? "true" : "false"}
+        @click=${() => {
+          const opened = new Set(this._opened);
+          if (!opened.delete(key)) opened.add(key);
+          this._opened = opened;
+        }}
+      >
+        <span class="span">${first === last ? first : `${first}–${last}`}</span>
+        ${icon("motion")}
+        <span class="what"><span>Motion only</span>
+        <span class="muted">${events.length} events</span>
+        ${active ? html`<span class="tag">${rowState(this.starting, this.playing, this.paused)}</span>` : nothing}
+        ${fresh ? html`<span class="new-tag">${fresh} new</span>` : nothing}</span>
+        ${icon("chevronDown")}
+      </button>
+      ${open ? html`<ol>${events.map((e) => this._row(e))}</ol>` : nothing}
+    </li>`;
+  }
+
+  private _row(event: TimelineEvent, quiet = false): TemplateResult {
     const thumb = this.thumbs.get(event.start);
-    const active = this.current !== undefined && this.current >= event.start && this.current < event.end;
+    const active = this._isActive(event);
     const label = eventLabel(event.types);
     return html`<li>
       <button
-        class="row ${active ? "active" : ""} ${event.new ? "new" : ""}"
+        class="row ${active ? "active" : ""} ${event.new ? "new" : ""} ${quiet ? "quiet" : ""}"
         aria-current=${active ? "true" : "false"}
         @click=${() => {
           this.dispatchEvent(new CustomEvent("rv-pick", { detail: { event }, bubbles: true, composed: true }));
@@ -114,7 +163,9 @@ export class RvEventList extends LitElement {
             ? html`<span title="Recorded in the hour repeated when clocks went back">time ±1 h</span>`
             : nothing}
         </span>
-        <span class="thumb">${thumb ? html`<img src=${thumb} alt="" loading="lazy" decoding="async" />` : nothing}</span>
+        ${quiet
+          ? nothing
+          : html`<span class="thumb">${thumb ? html`<img src=${thumb} alt="" loading="lazy" decoding="async" />` : nothing}</span>`}
       </button>
     </li>`;
   }
@@ -131,9 +182,10 @@ export class RvEventList extends LitElement {
           </p>`
         : html`<p class="muted empty">No events on this day.</p>`}`;
     }
-    const rest = this.events.length - this._shown;
+    const lines = this._lines;
+    const rest = lines.length - this._shown;
     return html`${rule}<ol>
-        ${this.visible.map((e) => this._row(e))}
+        ${lines.slice(0, this._shown).map((line) => ("event" in line ? this._row(line.event, line.quiet) : this._fold(line.fold)))}
       </ol>
       ${rest > 0
         ? html`<button class="text more" @click=${() => {
@@ -261,6 +313,87 @@ export class RvEventList extends LitElement {
         height: 100%;
         object-fit: cover;
       }
+      /* Nothing but motion, one alone: a low line, without its picture. */
+      .row.quiet {
+        grid-template-columns: 60px minmax(0, 1fr) auto;
+        grid-template-areas: "t ev meta";
+        min-height: 44px;
+        padding-block: 4px;
+      }
+      .quiet .t {
+        font-size: 17px;
+      }
+      .quiet:not(.new) .t,
+      .quiet .ev svg {
+        color: var(--rv-muted);
+      }
+      .quiet .ev {
+        font-weight: 400;
+      }
+      /* A run of them: one line, which opens to their rows. */
+      .run {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 44px;
+        padding: 4px 8px 4px 14px;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        color: inherit;
+        font-size: 15px;
+        font-weight: 400;
+        text-align: left;
+        white-space: nowrap;
+      }
+      .run.active {
+        box-shadow: inset 3px 0 0 var(--rv-text);
+      }
+      @media (hover: hover) {
+        .run:hover:not(:disabled) {
+          background: var(--rv-ground-2);
+        }
+      }
+      .run:focus-visible {
+        outline-offset: -2px;
+      }
+      .run .span {
+        margin-right: 6px;
+        color: var(--rv-muted);
+        font-family: var(--rv-font-cond);
+        font-size: 17px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .run svg {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        color: var(--rv-muted);
+      }
+      /* Short of room, what it says goes to a second line; the arrow keeps its place. */
+      .run .what {
+        flex: 1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 8px;
+        min-width: 0;
+      }
+      .run[aria-expanded="true"] svg:last-child {
+        transform: rotate(180deg);
+      }
+      .run .muted,
+      .run .tag {
+        font-size: 13px;
+      }
+      .fold > ol {
+        border-top: 1px solid var(--rv-rule);
+      }
+      .fold li:last-child {
+        border-bottom: none;
+      }
       .more {
         margin-top: 8px;
         padding-left: 0;
@@ -280,6 +413,9 @@ export class RvEventList extends LitElement {
         }
         .t {
           font-size: 32px;
+        }
+        .row.quiet {
+          grid-template-columns: 84px minmax(0, 1fr) auto;
         }
         .ev {
           font-size: 17px;
@@ -303,6 +439,9 @@ export class RvEventList extends LitElement {
     `,
   ];
 }
+
+/** A run's key is its oldest event's start: newer ones join it as they come. */
+const foldKey = (events: readonly TimelineEvent[]): number => events.at(-1)?.start ?? 0;
 
 /** What the open row says: "Starting", "Playing", "Paused", else "Selected" (nothing loaded). */
 export function rowState(starting: boolean, playing: boolean, paused: boolean): string {

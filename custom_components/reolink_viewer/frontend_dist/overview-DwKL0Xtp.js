@@ -1,11 +1,11 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { A as i, at as a, xt as o } from "./live-DI8AnHgN.js";
-import { h as s, ut as c } from "./home-B0iJhw9e.js";
+import { A as i, at as a, xt as o } from "./live-CMDFXq7D.js";
+import { dt as s, h as c } from "./home-Bt7ZCgs6.js";
 import { a as l, n as u, r as d, t as f } from "./format-PkS7ugEv.js";
-import "./device-list-CxTEFSdR.js";
+import "./device-list-DVbGG48m.js";
 var p = (e) => `${String(e % 24).padStart(2, "0")}:00`, m = (e) => e.toLocaleString("en-US");
 function h(e) {
-	let t = c(s(e));
+	let t = s(c(e));
 	return t.charAt(0).toUpperCase() + t.slice(1);
 }
 function g(e) {
@@ -118,6 +118,11 @@ var _ = class extends t {
       :host {
         display: block;
         container-type: inline-size;
+      }
+      /* First under the tabs: their rule is its rule. */
+      :host(:first-child) .card {
+        border-top: none;
+        padding-top: 4px;
       }
       :host([hidden]) {
         display: none;
@@ -383,6 +388,12 @@ var b = 3e4, x = {
         display: flex;
         flex-direction: column;
         gap: 28px;
+      }
+      /* First under the tabs: their rule is its rule. */
+      .card:first-child:not(.connections > *),
+      .connections:first-child > .card:first-child {
+        border-top: none;
+        padding-top: 4px;
       }
       .header {
         display: flex;

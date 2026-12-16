@@ -134,7 +134,8 @@ describe("rv-player", () => {
     expect(el.renderRoot.querySelector(".empty")).toBeNull();
     el.renderRoot.querySelector<HTMLButtonElement>(".big-play")?.click();
     expect(requests).toHaveLength(1);
-    expect(el.renderRoot.querySelector(".board-num")?.textContent).toBe("2");
+    // Nor its number: the picker over the picture says it, and a camera writes its date in that corner.
+    expect(el.renderRoot.querySelector(".board-num")).toBeNull();
     // The name is the page's (under the picker), not the picture's.
     expect(el.renderRoot.querySelector(".name")).toBeNull();
     // A start on its way (the page fetches the recording): "Starting" at once, the picture kept.
@@ -167,6 +168,7 @@ describe("rv-player", () => {
     // Full screen: the rail at the foot, with the page's controls and the camera's name.
     expect(el.renderRoot.querySelector('.rail slot[name="rail"]')).not.toBeNull();
     expect(el.renderRoot.querySelector(".rail .name")?.textContent).toBe("Front Yard");
+    expect(el.renderRoot.querySelector(".board-num")?.textContent).toBe("2");
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     await el.updateComplete;
     expect(el.full).toBe(false);
@@ -546,6 +548,34 @@ describe("rv-event-list", () => {
     const all = collect(el, "rv-show-all");
     el.renderRoot.querySelector<HTMLButtonElement>(".empty button")?.click();
     expect(all).toHaveLength(1);
+  });
+
+  it("folds a run of motion into one line, opens it, and marks it while the playhead is in it", async () => {
+    const el: RvEventList = await mount("rv-event-list");
+    const needed = collect(el, "rv-thumbs-needed") as { times: number[] }[];
+    const of = (i: number, ...types: string[]): TimelineEvent => ({
+      start: T0 + i * MINUTE, end: T0 + i * MINUTE + 20_000, types, segment: null, ambiguous: false, new: i === 2,
+    });
+    el.events = [of(0, "PERSON"), of(1, "MOTION"), of(2, "MOTION"), of(3, "VEHICLE"), of(4, "MOTION")];
+    el.timeZone = "UTC";
+    await el.updateComplete;
+    const run = () => el.renderRoot.querySelector<HTMLButtonElement>("button.run");
+    expect(run()?.textContent).toContain("2 events");
+    expect(run()?.textContent).toContain("1 new");
+    expect(run()?.getAttribute("aria-expanded")).toBe("false");
+    // One alone: a low line, without a picture. Pictures are asked for the rows on show only.
+    expect(el.renderRoot.querySelectorAll("button.row")).toHaveLength(3);
+    expect(el.renderRoot.querySelector(".row.quiet .thumb")).toBeNull();
+    expect(needed.at(-1)?.times).toEqual([T0 + 3 * MINUTE, T0]);
+    el.current = T0 + MINUTE + 5_000;
+    await el.updateComplete;
+    expect(run()?.classList.contains("active")).toBe(true);
+    expect(run()?.textContent).toContain("Selected");
+    run()?.click();
+    await el.updateComplete;
+    expect(run()?.classList.contains("active")).toBe(false);
+    expect(el.renderRoot.querySelector(".fold .row.active")).not.toBeNull();
+    expect(needed.at(-1)?.times).toHaveLength(4);
   });
 
   it("marks what this user has not opened, and rules the time now over today's rows", async () => {

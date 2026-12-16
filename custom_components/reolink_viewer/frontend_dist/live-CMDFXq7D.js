@@ -4091,6 +4091,15 @@ var qn = 3e3, Jn = 6e4, Yn = "rv-live-open", Xn = "rv-live-full", Zn = "rv-live-
         .status.center button {
           display: none;
         }
+        /* Nor for the words: they would run into the camera's name. Its corner says
+           "Retrying" or "Offline"; what is said aloud stays. */
+        .status.center .what {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
       }
       @media (prefers-reduced-motion: reduce) {
         video,

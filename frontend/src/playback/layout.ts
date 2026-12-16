@@ -23,6 +23,8 @@ export const HEAD_PX = 56;
 export const SHORT_HEAD_PX = 50;
 /** On a phone: 8, 44, 8. */
 export const PHONE_HEAD_PX = 60;
+/** The picker's second row, when the names need one (a chip and the gap over it): `--picker-row`, set by its page. */
+export const PICKER_ROW_PX = 42;
 /** The deck: 14 + day line 40 + 8 + strip 96 + 8 + transport 40 + 20. */
 export const DECK_PX = 226;
 /** Short: 8 + compact strip 88 + 8 + transport 40 + 14. */
@@ -67,7 +69,7 @@ export function layoutVars(selector: string, deck = DECK_PX, shortDeck = SHORT_D
   const fixed = px(BAND_PX + PICTURE_FOOT_PX);
   return css`
     ${at} {
-      --head: ${px(HEAD_PX)};
+      --head: calc(${px(HEAD_PX)} + var(--picker-row, 0px));
       --deck: ${px(deck)};
       --cap: max(200px, calc(100vh - ${fixed} - var(--head) - var(--deck)));
       --col: clamp(${px(EVENTS_MIN_PX)}, calc(100cqw - var(--cap) * 16 / 9 - 48px), ${px(EVENTS_MAX_PX)});

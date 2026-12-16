@@ -1,5 +1,5 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { A as i } from "./live-DI8AnHgN.js";
+import { A as i } from "./live-CMDFXq7D.js";
 //#region src/plain.ts
 var a = {
 	good: "Good",

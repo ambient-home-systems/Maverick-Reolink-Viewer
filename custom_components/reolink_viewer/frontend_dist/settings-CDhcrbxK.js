@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { A as i, Gt as a, _t as o, at as s, dt as c, it as l, mt as u } from "./live-DI8AnHgN.js";
-import { D as d } from "./home-B0iJhw9e.js";
+import { A as i, Gt as a, _t as o, at as s, dt as c, it as l, mt as u } from "./live-CMDFXq7D.js";
+import { D as d } from "./home-Bt7ZCgs6.js";
 import { i as f, t as p } from "./format-PkS7ugEv.js";
 //#region src/catalog.ts
 var m = {
@@ -721,7 +721,7 @@ var G = 860, K = "image", q = 1, J = class extends t {
 	render() {
 		let t = this.connection;
 		if (!this.device || !t) return e`<p class="muted">No settings.</p>`;
-		let n = this._rows(t), i = t.entities.filter((e) => e.disabled_by !== null).length, a = t.entities.filter((e) => this._changedFrom(e) !== void 0).length, o = g(this.catalog).filter((e) => n.has(e.id));
+		let n = this._rows(t), i = t.entities.filter((e) => e.disabled_by !== null).length, a = t.entities.filter((e) => this._changedFrom(e) !== void 0).length, o = g(this.catalog).filter((e) => n.has(e.id)), s = this._renderPicture(), c = this._wide && (s !== r || o.length > 1);
 		return e`
       <div class="toolbar">
         <input
@@ -734,7 +734,7 @@ var G = 860, K = "image", q = 1, J = class extends t {
 			this._search = e.target.value;
 		}}
         />
-        <label class="small">
+        ${i || this._showDisabled ? e`<label class="small">
           <input
             type="checkbox"
             .checked=${this._showDisabled}
@@ -743,7 +743,7 @@ var G = 860, K = "image", q = 1, J = class extends t {
 		}}
           />
           Show turned-off settings (${i})
-        </label>
+        </label>` : r}
         ${a || this._onlyChanged ? e`<label class="small">
               <input
                 type="checkbox"
@@ -764,12 +764,12 @@ var G = 860, K = "image", q = 1, J = class extends t {
             Home Assistant creates some Reolink entities disabled.
             ${this.hass?.user?.is_admin ? "Enabling one makes Home Assistant reload the Reolink integration entry for this device after about 30 seconds; its entities are briefly unavailable and the new one appears then." : "An administrator can enable them."}
           </p>` : r}
-      <div class="body ${this._wide ? "wide" : ""}">
+      <div class="body ${c ? "wide" : ""}">
         <div class="groups">
       ${o.length ? o.map((t) => e`<section class="category" id=${`group-${t.id}`} tabindex="-1">
               <h2>${t.title}</h2>
               <p class="muted small">${t.description}</p>
-              ${!this._wide && t.id === K ? this._renderPicture() : r}
+              ${!c && t.id === K ? s : r}
               <ul class="rows">
                 ${(n.get(t.id) ?? []).map((e) => this._renderRow(e))}
               </ul>
@@ -777,8 +777,8 @@ var G = 860, K = "image", q = 1, J = class extends t {
             ${this._onlyChanged && !this._search ? "No setting differs from factory." : `No settings match “${this._search}”.`}
           </p>`}
         </div>
-        ${this._wide ? e`<aside>
-              ${this._renderPicture()}
+        ${c ? e`<aside>
+              ${s}
               ${o.length > 1 ? e`<nav aria-label="Groups of settings">
                     ${o.map((t) => e`<button class="text" @click=${() => {
 			this._goTo(t.id);

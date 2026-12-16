@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r, s as i, t as a } from "./lit-xoJTt6H1.js";
-import { A as o, D as s, Gt as c, mt as l } from "./live-DI8AnHgN.js";
-import { C as u, a as d, i as f, mt as p, o as m, v as h, w as g } from "./home-B0iJhw9e.js";
+import { A as o, D as s, Gt as c, mt as l } from "./live-CMDFXq7D.js";
+import { C as u, a as d, ht as f, i as p, o as m, v as h, w as g } from "./home-Bt7ZCgs6.js";
 import { a as _, c as v, d as y, i as b, l as x, n as S, o as C, r as w, s as T, t as E, u as D } from "./source-CT6v4wre.js";
 //#region \0rolldown/runtime.js
 var O = Object.defineProperty, k = (e, t) => {
@@ -29,14 +29,17 @@ function A(e) {
 	};
 }
 function j(e) {
+	e.classList.toggle("cut", e.scrollLeft + e.clientWidth < e.scrollWidth - 1), e.classList.toggle("cut-start", e.scrollLeft > 1);
+}
+function M(e) {
 	let t = e.currentTarget;
 	t.closest(".events")?.classList.toggle("scrolled", t.scrollTop > 0);
 }
-function M(e, t, n = 4, r = 0) {
+function N(e, t, n = 4, r = 0) {
 	let i = t.getBoundingClientRect(), a = e.getBoundingClientRect(), o = i.left - n - (e.scrollLeft > 0 ? r : 0) - a.left, s = i.right + n + r - a.right;
 	o < 0 ? e.scrollLeft += o : s > 0 && (e.scrollLeft += Math.min(s, e.scrollWidth - e.clientWidth - e.scrollLeft));
 }
-function N(e) {
+function P(e) {
 	let t = e.querySelector(".picture");
 	if (!t) return;
 	let n = t.getBoundingClientRect();
@@ -47,7 +50,7 @@ function N(e) {
 		behavior: r ? "auto" : "smooth"
 	});
 }
-function P() {
+function F() {
 	return e`<ol class="placeholder" aria-hidden="true">
     ${[
 		0,
@@ -58,10 +61,10 @@ function P() {
 	].map(() => e`<li><span class="t"></span><span class="ev"></span><span class="thumb"></span></li>`)}
   </ol>`;
 }
-function F(e, t) {
-	return [m(".page", e, t), I];
+function I(e, t) {
+	return [m(".page", e, t), L];
 }
-var I = n`
+var L = n`
       /* The page's own container (named: the transport is a container too, nearer its menu). */
       :host {
         display: block;
@@ -316,7 +319,7 @@ var I = n`
          the top while the deck and the events scroll under it, so an event
          picked in the list plays in view; at most 40% of the window high,
          50% from 600 px wide (a tablet upright, a small window). */
-      @container ${f} {
+      @container ${p} {
         .page {
           --cap: 40vh;
         }
@@ -336,18 +339,18 @@ var I = n`
           box-shadow: none;
         }
       }
-      @container (min-width: 600px) and ${f} {
+      @container (min-width: 600px) and ${p} {
         .page {
           --cap: 50vh;
         }
       }
       @supports (height: 100svh) {
-        @container ${f} {
+        @container ${p} {
           .page {
             --cap: 40svh;
           }
         }
-        @container (min-width: 600px) and ${f} {
+        @container (min-width: 600px) and ${p} {
           .page {
             --cap: 50svh;
           }
@@ -518,13 +521,13 @@ var I = n`
         height: 47px;
         background: var(--rv-board);
       }
-`, L = F(), R = /* @__PURE__ */ k({
-	RvPlaybackView: () => V,
-	fitPicker: () => H
-}), z = {
-	playback: () => import("./playback-CRI-FZtG.js").then((e) => e.t),
-	pictures: () => import("./event-pictures-D2oJqWS0.js")
-}, B = 1e3, V = class extends t {
+`, R = I(), z = /* @__PURE__ */ k({
+	RvPlaybackView: () => H,
+	fitPicker: () => U
+}), B = {
+	playback: () => import("./playback-CfcvN35V.js").then((e) => e.t),
+	pictures: () => import("./event-pictures-CvAkjD8u.js")
+}, V = 1e3, H = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		cameras: { attribute: !1 },
@@ -551,7 +554,7 @@ var I = n`
 		});
 	}
 	_onDigit = (e) => {
-		if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key) || p(e) || this.renderRoot.querySelector("rv-playback")?.fullScreen) return;
+		if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key) || f(e) || this.renderRoot.querySelector("rv-playback")?.fullScreen) return;
 		let t = this.pickerCameras.find((t) => t.number === Number(e.key));
 		t && (e.preventDefault(), this.choose(t.id));
 	};
@@ -601,9 +604,14 @@ var I = n`
 			let t = e.querySelector("[tabindex=\"0\"]");
 			t && this._focusChip(t);
 		}
-		H(e), e !== this._picker && (this._picker = e, typeof ResizeObserver < "u" && (this._fit?.disconnect(), this._fit = new ResizeObserver(() => {
-			H(e);
+		this._fitPicker(e), e !== this._picker && (this._picker = e, typeof ResizeObserver < "u" && (this._fit?.disconnect(), this._fit = new ResizeObserver(() => {
+			this._fitPicker(e);
 		}), this._fit.observe(e)), t && e.scrollWidth > e.clientWidth && (e.scrollLeft = t.offsetLeft - (e.clientWidth - t.offsetWidth) / 2));
+	}
+	_fitPicker(e) {
+		this.clientWidth <= 600 ? (e.classList.remove("collapse", "two"), this.style.removeProperty("--picker-row"), j(e)) : (U(e, window.innerHeight > 760, (e) => {
+			e ? this.style.setProperty("--picker-row", "42px") : this.style.removeProperty("--picker-row");
+		}), j(e));
 	}
 	_focusChip(e) {
 		e.focus({ preventScroll: !0 });
@@ -633,14 +641,14 @@ var I = n`
 		}
 	}
 	_loadShown(e) {
-		e !== "no-recordings" && (this._loadError = void 0, z[e]().catch((e) => {
+		e !== "no-recordings" && (this._loadError = void 0, B[e]().catch((e) => {
 			this._loadError = c(e).message;
 		}));
 	}
 	_subscribeRegistry(e) {
 		this._unsubRegistry = e.connection.subscribeEvents((e) => {
 			let t = e.data?.entity_id;
-			(!t || this._device?.connections.some((e) => e.entities.some((e) => e.entity_id === t))) && (clearTimeout(this._reloadTimer), this._reloadTimer = setTimeout(() => void this.reload(), B));
+			(!t || this._device?.connections.some((e) => e.entities.some((e) => e.entity_id === t))) && (clearTimeout(this._reloadTimer), this._reloadTimer = setTimeout(() => void this.reload(), V));
 		}, "entity_registry_updated").catch(() => void 0);
 	}
 	choose(e) {
@@ -666,7 +674,11 @@ var I = n`
 			this._onPickerKey(e);
 		}}
       @focusin=${(e) => {
-			M(e.currentTarget, e.target);
+			let t = e.currentTarget;
+			t.scrollWidth > t.clientWidth && N(t, e.target, 4, 40);
+		}}
+      @scroll=${(e) => {
+			j(e.currentTarget);
 		}}
     >
       ${n.map((t) => e`<button
@@ -712,7 +724,6 @@ var I = n`
           .hass=${this.hass}
           .deviceId=${n.id}
           .cameraName=${n.name ?? ""}
-          .number=${this.cameras.find((e) => e.id === n.id)?.number}
           .ratio=${this.cameras.find((e) => e.id === n.id)?.ratio}
           .at=${this.at}
           >${this._renderPicker("picker")}</rv-event-pictures
@@ -766,7 +777,7 @@ var I = n`
 		o,
 		s,
 		m(":host"),
-		L,
+		R,
 		n`
       /* Small text in Playback is the label size (the shared .small is 14 px). */
       .small {
@@ -804,7 +815,7 @@ var I = n`
       .loading {
         margin: 0;
       }
-      /* One row: the cameras not chosen are their numbers when the names do not fit (fitPicker). */
+      /* The names in one row, else in two, else the cameras not chosen are their numbers (fitPicker). */
       .picker {
         position: relative;
         display: flex;
@@ -816,8 +827,20 @@ var I = n`
         padding: 4px;
         margin: -4px;
       }
+      .picker.cut {
+        mask-image: linear-gradient(to right, var(--rv-text) calc(100% - 40px), transparent);
+      }
+      .picker.cut-start {
+        mask-image: linear-gradient(to right, transparent, var(--rv-text) 40px);
+      }
+      .picker.cut.cut-start {
+        mask-image: linear-gradient(to right, transparent, var(--rv-text) 40px, var(--rv-text) calc(100% - 40px), transparent);
+      }
       .picker::-webkit-scrollbar {
         display: none;
+      }
+      .picker.two {
+        flex-wrap: wrap;
       }
       .picker.collapse button:not(.chosen):has(.board-num) {
         width: 34px;
@@ -884,7 +907,7 @@ var I = n`
       .picker button:not(:has(.board-num)) {
         padding-left: 14px;
       }
-      /* The phone: one row that scrolls sideways; the cameras not chosen are their numbers. */
+      /* The phone: one row that scrolls sideways, each chip a finger high. */
       @container (max-width: 600px) {
         .board {
           padding: 8px 14px 14px;
@@ -895,15 +918,8 @@ var I = n`
         .picker button {
           min-height: 44px;
         }
-        /* A finger's size, collapsed or not (the collapsed rule's 34 px is the desktop's). */
-        .picker button:not(.chosen):has(.board-num),
-        .picker.collapse button:not(.chosen):has(.board-num) {
-          width: 44px;
-          padding: 0;
-          justify-content: center;
-        }
-        .picker button:not(.chosen) .board-num + .name {
-          display: none;
+        .picker button:has(.board-num) {
+          padding-left: 9px;
         }
       }
       /* A camera with nothing to play: its snapshot on the board, why over it as a tile says it. */
@@ -954,9 +970,15 @@ var I = n`
     `
 	];
 };
-function H(e) {
-	e.classList.remove("collapse"), e.classList.toggle("collapse", e.scrollWidth > e.clientWidth + 1);
+function U(e, t = !1, n = () => void 0) {
+	if (e.classList.remove("collapse", "two"), n(!1), !(e.scrollWidth <= e.clientWidth + 1)) {
+		if (t) {
+			if (n(!0), e.classList.add("two"), new Set([...e.children].map((e) => e.offsetTop)).size <= 2) return;
+			e.classList.remove("two"), n(!1);
+		}
+		e.classList.add("collapse");
+	}
 }
-customElements.get("rv-playback-view") || customElements.define("rv-playback-view", V);
+customElements.get("rv-playback-view") || customElements.define("rv-playback-view", H);
 //#endregion
-export { V as RvPlaybackView, L as a, N as c, H as fitPicker, F as i, k as l, A as n, M as o, P as r, j as s, R as t };
+export { H as RvPlaybackView, I as a, M as c, U as fitPicker, F as i, P as l, j as n, R as o, A as r, N as s, z as t, k as u };

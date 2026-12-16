@@ -195,6 +195,12 @@ export class RvOverview extends LitElement {
         flex-direction: column;
         gap: 28px;
       }
+      /* First under the tabs: their rule is its rule. */
+      .card:first-child:not(.connections > *),
+      .connections:first-child > .card:first-child {
+        border-top: none;
+        padding-top: 4px;
+      }
       .header {
         display: flex;
         align-items: baseline;

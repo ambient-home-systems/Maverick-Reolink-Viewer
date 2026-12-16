@@ -202,6 +202,9 @@ export class RvSettings extends LitElement {
     const disabled = conn.entities.filter((e) => e.disabled_by !== null).length;
     const changed = conn.entities.filter((e) => this._changedFrom(e) !== undefined).length;
     const categories = orderedCategories(this.catalog).filter((c) => rows.has(c.id));
+    const picture = this._renderPicture();
+    // A column beside the groups only where it has something in it (a recorder has no picture).
+    const wide = this._wide && (picture !== nothing || categories.length > 1);
     return html`
       <div class="toolbar">
         <input
@@ -214,7 +217,7 @@ export class RvSettings extends LitElement {
             this._search = (e.target as HTMLInputElement).value;
           }}
         />
-        <label class="small">
+        ${disabled || this._showDisabled ? html`<label class="small">
           <input
             type="checkbox"
             .checked=${this._showDisabled}
@@ -223,7 +226,7 @@ export class RvSettings extends LitElement {
             }}
           />
           Show turned-off settings (${disabled})
-        </label>
+        </label>` : nothing}
         ${changed || this._onlyChanged
           ? html`<label class="small">
               <input
@@ -254,14 +257,14 @@ export class RvSettings extends LitElement {
               : "An administrator can enable them."}
           </p>`
         : nothing}
-      <div class="body ${this._wide ? "wide" : ""}">
+      <div class="body ${wide ? "wide" : ""}">
         <div class="groups">
       ${categories.length
         ? categories.map(
             (category) => html`<section class="category" id=${`group-${category.id}`} tabindex="-1">
               <h2>${category.title}</h2>
               <p class="muted small">${category.description}</p>
-              ${!this._wide && category.id === PICTURE_GROUP ? this._renderPicture() : nothing}
+              ${!wide && category.id === PICTURE_GROUP ? picture : nothing}
               <ul class="rows">
                 ${(rows.get(category.id) ?? []).map((row) => this._renderRow(row))}
               </ul>
@@ -273,9 +276,9 @@ export class RvSettings extends LitElement {
               : `No settings match “${this._search}”.`}
           </p>`}
         </div>
-        ${this._wide
+        ${wide
           ? html`<aside>
-              ${this._renderPicture()}
+              ${picture}
               ${categories.length > 1
                 ? html`<nav aria-label="Groups of settings">
                     ${categories.map(
