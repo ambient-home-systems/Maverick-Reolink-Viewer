@@ -483,22 +483,31 @@ export class RvLiveCamera extends LitElement {
   static override properties = {
     hass: { attribute: false },
     deviceId: { attribute: false },
+    bare: { attribute: false },
     _error: { state: true },
   };
 
   declare hass: HomeAssistant | undefined;
   /** The camera's id, or the id of one of its connections. */
   declare deviceId: string;
+  /** Only the picture (beside a camera's settings): no Keep warm, no controls, and quiet when it cannot play. */
+  declare bare: boolean;
   declare _error: string | undefined;
 
   private readonly _data = new LiveData(this);
+
+  constructor() {
+    super();
+    this.bare = false;
+  }
 
   protected override willUpdate(): void {
     this._data.hass = this.hass;
   }
 
-  protected override render(): TemplateResult {
+  protected override render(): TemplateResult | typeof nothing {
     const data = this._data;
+    if (this.bare && (data.error || (data.cameras && !cameraFor(data.cameras, this.deviceId)))) return nothing;
     if (data.error) {
       return html`<div class="banner error" role="alert">
         Could not load live view: ${data.error}
@@ -523,10 +532,11 @@ export class RvLiveCamera extends LitElement {
           .image=${data.images[camera.id]}
           .iceServers=${data.iceServers}
           .warm=${isWarm(this.hass, camera)}
-          .controls=${camera.controls}
+          ?compact=${this.bare}
+          .controls=${this.bare ? undefined : camera.controls}
         ></rv-live-tile>
       </div>
-      ${this._renderKeepWarm(camera)}`;
+      ${this.bare ? nothing : this._renderKeepWarm(camera)}`;
   }
 
   /** The camera's keep-warm switch, through Home Assistant's switch actions. */
@@ -584,6 +594,9 @@ export class RvLiveCamera extends LitElement {
         display: flex;
         gap: 8px;
         align-items: flex-start;
+      }
+      .keep-warm input {
+        flex: none;
       }
       .keep-warm > span {
         display: flex;

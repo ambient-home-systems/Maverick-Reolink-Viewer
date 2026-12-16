@@ -140,7 +140,7 @@ export class RvOverview extends LitElement {
     return html`<section class="card">
       <h2>Cameras</h2>
       ${this.devices && node
-        ? html`<rv-device-list .devices=${this.devices} .cameras=${this.cameras} .hostId=${node.id}></rv-device-list>`
+        ? html`<rv-device-list .hass=${this.hass} .devices=${this.devices} .cameras=${this.cameras} .hostId=${node.id}></rv-device-list>`
         : html`<p class="muted">
             ${count} ${count === 1 ? "camera" : "cameras"} on this ${deviceTypeLabel(node?.kind ?? "nvr")}.
           </p>`}

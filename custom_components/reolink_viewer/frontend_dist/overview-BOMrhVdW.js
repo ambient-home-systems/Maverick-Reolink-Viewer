@@ -1,8 +1,8 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { A as i, et as a, gt as o } from "./live-BL_bHC4M.js";
-import { G as s, h as c } from "./home-BI63FI15.js";
+import { A as i, at as a, xt as o } from "./live-BrpDV0X_.js";
+import { K as s, h as c } from "./home-nflbsay8.js";
 import { a as l, n as u, r as d, t as f } from "./format-PkS7ugEv.js";
-import "./device-list-DZxsZPlq.js";
+import "./device-list-CwTFDJkg.js";
 var p = (e) => `${String(e % 24).padStart(2, "0")}:00`, m = (e) => e.toLocaleString("en-US");
 function h(e) {
 	let t = s(c(e));
@@ -353,7 +353,7 @@ var b = 3e4, x = {
 		let n = t?.camera_ids.length ?? 0;
 		return e`<section class="card">
       <h2>Cameras</h2>
-      ${this.devices && t ? e`<rv-device-list .devices=${this.devices} .cameras=${this.cameras} .hostId=${t.id}></rv-device-list>` : e`<p class="muted">
+      ${this.devices && t ? e`<rv-device-list .hass=${this.hass} .devices=${this.devices} .cameras=${this.cameras} .hostId=${t.id}></rv-device-list>` : e`<p class="muted">
             ${n} ${n === 1 ? "camera" : "cameras"} on this ${u(t?.kind ?? "nvr")}.
           </p>`}
     </section>`;

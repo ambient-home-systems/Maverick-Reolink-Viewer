@@ -1,6 +1,7 @@
 // When Reolink Viewer cannot work with Home Assistant's Reolink integration,
 // in plain words, and what to do. The panel shows it over
 // every view; the technical text stays under Details, for support.
+import { ADD_REOLINK, REOLINK_PAGE } from "./ha-link";
 import type { Explained } from "./live/explain";
 import type { CompatReport, DevicesResponse } from "./types";
 
@@ -14,6 +15,8 @@ export interface IntegrationProblem extends Explained {
   title: string;
   /** What the compatibility check found. */
   technical?: string;
+  /** The page of Home Assistant that settles it, for an administrator. */
+  page?: { label: string; path: string };
 }
 
 /** Why Reolink Viewer cannot reach the cameras, if it cannot. */
@@ -35,6 +38,7 @@ export function integrationProblem(devices: DevicesResponse | undefined): Integr
       title: "No Reolink devices yet",
       text: "Set up your cameras or NVR in Home Assistant's Reolink integration first.",
       advice: "Settings > Devices & services > Add integration > Reolink. They appear here once it has loaded them.",
+      page: { label: "Add Reolink devices", path: ADD_REOLINK },
     };
   }
   return {
@@ -43,6 +47,7 @@ export function integrationProblem(devices: DevicesResponse | undefined): Integr
     text: "Home Assistant's Reolink integration has not loaded your cameras or NVR, so Reolink Viewer cannot reach them.",
     advice:
       "Check it under Settings > Devices & services > Reolink: it may be waiting for a camera or NVR to come back online. Live view, recordings and events come back once it runs.",
+    page: { label: "Open the Reolink integration", path: REOLINK_PAGE },
   };
 }
 

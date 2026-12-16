@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import { makeCamera, makeDevice, makeHostNode, okDevices } from "../test-fixtures";
+import { makeCamera, makeDevice, makeHass, makeHostNode, okDevices } from "../test-fixtures";
 import "./device-list";
 import { kindLine } from "./device-page";
 import type { Route } from "./navigation";
@@ -56,6 +56,42 @@ describe("rv-device-list", () => {
     document.body.appendChild(el);
     await el.updateComplete;
     expect(el.shadowRoot?.textContent).toContain("No cameras on this NVR.");
+  });
+
+  it("shows each camera's last picture, and asks for none while the cameras cannot be reached", async () => {
+    const show = async (degraded: boolean) => {
+      const devices = { ...okDevices([], [makeCamera({ host_id: null })]), degraded };
+      const hass = makeHass(devices);
+      const asked: unknown[] = [];
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- HA's signature
+      hass.connection.subscribeMessage = <T>(callback: (message: T) => void, message: Record<string, unknown>) => {
+        asked.push(message.type);
+        callback({ images: { "dev-cam": { url: "/picture?authSig=x", taken: 1 } } } as T);
+        return Promise.resolve(() => Promise.resolve());
+      };
+      const el = document.createElement("rv-device-list");
+      el.hass = hass;
+      el.devices = devices;
+      document.body.appendChild(el);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await el.updateComplete;
+      return { asked, src: el.shadowRoot?.querySelector(".picture img")?.getAttribute("src") };
+    };
+    expect(await show(false)).toEqual({ asked: ["reolink_viewer/live/images"], src: "/picture?authSig=x" });
+    expect(await show(true)).toEqual({ asked: [], src: undefined });
+  });
+
+  it("links to adding devices when there are none, for administrators", async () => {
+    const link = async (admin: boolean) => {
+      const el = document.createElement("rv-device-list");
+      el.hass = makeHass(okDevices([], []), admin);
+      el.devices = okDevices([], []);
+      document.body.appendChild(el);
+      await el.updateComplete;
+      return el.shadowRoot?.querySelector("a")?.getAttribute("href");
+    };
+    expect(await link(true)).toBe("/config/integrations/dashboard/add?domain=reolink");
+    expect(await link(false)).toBeUndefined();
   });
 });
 

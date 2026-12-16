@@ -1,7 +1,7 @@
-import { Bt as e, Dt as t, Et as n, Nt as r, Q as i, Vt as a, f as o, st as s, xt as c } from "./live-BL_bHC4M.js";
-import { ft as l, gt as u } from "./home-BI63FI15.js";
-import { A as d, C as f, E as p, F as m, H as h, I as g, L as _, M as v, N as y, O as b, P as x, R as S, S as C, T as ee, U as w, V as T, _ as E, a as te, b as D, c as O, d as k, f as ne, g as A, h as j, i as M, j as N, k as P, l as re, n as ie, o as ae, r as oe, t as F, u as I, v as L, w as R, y as z, z as se } from "./findings--LiXB-g9.js";
-import { a as B, c as ce, i as le, n as ue, o as de, r as fe, s as pe } from "./playback-CucHM0sm.js";
+import { Et as e, Gt as t, Kt as n, Mt as r, Q as i, Rt as a, f as o, ft as s, jt as c } from "./live-BrpDV0X_.js";
+import { _t as l, pt as u } from "./home-nflbsay8.js";
+import { A as d, C as f, E as p, F as m, H as h, I as g, L as _, M as v, N as y, O as b, P as x, R as S, S as C, T as ee, U as w, V as T, _ as E, a as te, b as D, c as O, d as k, f as ne, g as A, h as j, i as M, j as N, k as P, l as re, n as ie, o as ae, r as oe, t as F, u as I, v as L, w as R, y as z, z as se } from "./findings-BzrE1R3X.js";
+import { a as B, c as ce, i as le, n as ue, o as de, r as fe, s as pe } from "./playback-BDkrzluo.js";
 //#region src/playback/mse-sample.ts
 var me = {
 	h264: {
@@ -180,15 +180,15 @@ var G = (e) => new Date(e).toLocaleTimeString(), tt = class {
 	stop() {
 		this._stopped = !0;
 	}
-	async _row(t, n) {
+	async _row(e, n) {
 		try {
 			await n();
 		} catch (n) {
 			if (n instanceof U) throw n;
-			let r = e(n).message;
-			this._log(`${t}  FAILED: ${r}`), this._plain.push({
+			let r = t(n).message;
+			this._log(`${e}  FAILED: ${r}`), this._plain.push({
 				grade: "problem",
-				text: `The check's ${t} row could not finish: ${r}.`
+				text: `The check's ${e} row could not finish: ${r}.`
 			});
 		}
 	}
@@ -199,8 +199,8 @@ var G = (e) => new Date(e).toLocaleTimeString(), tt = class {
 			for (let e of S(this.inShort(!0))) this._log(e);
 			this._log(""), this._log("Summary:");
 			for (let e of this._summary) this._log(`- ${e}`);
-		} catch (t) {
-			this._log(t instanceof U ? "Stopped." : `Check failed: ${e(t).message}`);
+		} catch (e) {
+			this._log(e instanceof U ? "Stopped." : `Check failed: ${t(e).message}`);
 		} finally {
 			this._t.player?.pause(), this.running = !1, this._log(`Done at ${(/* @__PURE__ */ new Date()).toLocaleTimeString()}.`), await this._save(!0), ut(this.id);
 		}
@@ -245,8 +245,8 @@ var G = (e) => new Date(e).toLocaleTimeString(), tt = class {
 		this._log(`Reolink Viewer playback check v${Ce} · ${this.options.setup} · ${e.cameraName} · ${(/* @__PURE__ */ new Date()).toLocaleString()}`), this._log(`Browser: ${M(navigator.userAgent)} · page ${o(location.hostname)} over ${location.protocol.replace(":", "")} · screen ${screen.width}×${screen.height} @${window.devicePixelRatio}x` + (t?.effectiveType ? ` · network ${t.effectiveType}, ${t.downlink ?? "?"} Mbit/s (browser estimate)` : ""));
 		let n = performance.getEntriesByType("navigation")[0];
 		this._log(`User agent: ${navigator.userAgent}`), this._log(`Connection: page loaded over ${n?.nextHopProtocol || "? (from the app's cache)"}; each video request line gives its own (h2/h3 share one connection; http/1.1 allows 6 at once)`), this._log(`Player: ${e.mode} · file player delivery: ${e.progressive ? "progressive" : "whole file first (WebKit)"}`), this._summary.push(`Player: ${e.mode}`);
-		let r = await e.hass.callWS({ type: "reolink_viewer/devices" }).catch(() => void 0), i = u(r, l);
-		this._log(`Reolink Viewer: this page ${l}, Home Assistant ${r ? r.version ?? "older than 0.61.1" : "not read"}` + (i ? ` · NOT THE SAME: ${i.advice ?? ""}` : "")), i && this._plain.push({
+		let r = await e.hass.callWS({ type: "reolink_viewer/devices" }).catch(() => void 0), i = l(r, u);
+		this._log(`Reolink Viewer: this page ${u}, Home Assistant ${r ? r.version ?? "older than 0.61.1" : "not read"}` + (i ? ` · NOT THE SAME: ${i.advice ?? ""}` : "")), i && this._plain.push({
 			grade: "problem",
 			text: i.text,
 			...i.advice ? { advice: i.advice } : {}
@@ -254,12 +254,12 @@ var G = (e) => new Date(e).toLocaleTimeString(), tt = class {
 	}
 	async _recordingDays() {
 		if (this._monthDays) return this._monthDays;
-		let e = this._t, n = e.monthDays;
+		let e = this._t, t = e.monthDays;
 		try {
-			let r = await t(e.hass, e.deviceId, Number(e.today.slice(0, 4)), Number(e.today.slice(5, 7)));
-			n = /* @__PURE__ */ new Set([...r.days, ...e.monthDays]);
+			let n = await r(e.hass, e.deviceId, Number(e.today.slice(0, 4)), Number(e.today.slice(5, 7)));
+			t = /* @__PURE__ */ new Set([...n.days, ...e.monthDays]);
 		} catch {}
-		return this._monthDays = n, n;
+		return this._monthDays = t, t;
 	}
 	async _loadDay(e) {
 		let t = this._t, n = t.metrics.timelineMs;
@@ -319,50 +319,50 @@ var G = (e) => new Date(e).toLocaleTimeString(), tt = class {
 		};
 	}
 	async _events() {
-		let e = this._t, t = e.day, r = t?.events_error;
-		if (t && r) {
-			let i;
+		let e = this._t, t = e.day, n = t?.events_error;
+		if (t && n) {
+			let r;
 			try {
-				i = await n(e.hass, e.deviceId, t.date);
+				r = await c(e.hass, e.deviceId, t.date);
 			} catch {
-				i = void 0;
+				r = void 0;
 			}
-			if (!i || i.events_error) {
-				let e = i?.events_error ?? r;
-				this._log(`B  skipped: today's event search failed (${r}), and again when asked once more (${e})`), this._summary.push(`Events: today's event search failed (${e})`), this._plain.push({
+			if (!r || r.events_error) {
+				let e = r?.events_error ?? n;
+				this._log(`B  skipped: today's event search failed (${n}), and again when asked once more (${e})`), this._summary.push(`Events: today's event search failed (${e})`), this._plain.push({
 					grade: "problem",
 					text: `Today's events could not be listed: the camera's event search failed (${e}), so the timeline shows no events for today.`,
 					advice: "The timeline searches again by itself; if today's events stay missing, run the check again and include the details below in a report."
 				});
 				return;
 			}
-			t = i, this._log(`B  today's event search had failed (${r}); asked once more, it found ${_(t.events.length, "event")} (server: ${Q(t.timing)})`), this._plain.push({
+			t = r, this._log(`B  today's event search had failed (${n}); asked once more, it found ${_(t.events.length, "event")} (server: ${Q(t.timing)})`), this._plain.push({
 				grade: "note",
-				text: `Today's event search failed at first (${r}); asked again, it found ${_(t.events.length, "event")}.`
+				text: `Today's event search failed at first (${n}); asked again, it found ${_(t.events.length, "event")}.`
 			});
 		}
-		let i = (t?.events ?? []).slice(-3).reverse();
-		if (!t || !i.length) {
+		let r = (t?.events ?? []).slice(-3).reverse();
+		if (!t || !r.length) {
 			this._log("B  skipped: no events today"), this._plain.push({
 				grade: "note",
 				text: "There were no events today to try opening."
 			});
 			return;
 		}
-		let a = [], o = [];
-		for (let n of i) {
-			let r = t.segments.find((e) => n.start >= e.start && n.start < e.end), i = r ? `${N(n.start - r.start)} into a ${N(r.end - r.start)} recording` : "no recording", s = await this._play(n.start);
-			s.ok && e.metrics.firstFrameMs !== void 0 && (a.push(`${g(e.metrics.firstFrameMs, 2e3)}${s.held?.complete === !1 ? " (not cached)" : ""}`), o.push(e.metrics.firstFrameMs)), this._log(`B  ${n.types.join("+")} at ${G(n.start)} (${i}): ${s.line}`), await W(300), this._log(`     ${Z(s.began, s.source)}`), this._log(`     ${s.busy}`), r && this._log(`     ${await this._fillReport()}`), await this._pause(1500);
+		let i = [], a = [];
+		for (let n of r) {
+			let r = t.segments.find((e) => n.start >= e.start && n.start < e.end), o = r ? `${N(n.start - r.start)} into a ${N(r.end - r.start)} recording` : "no recording", s = await this._play(n.start);
+			s.ok && e.metrics.firstFrameMs !== void 0 && (i.push(`${g(e.metrics.firstFrameMs, 2e3)}${s.held?.complete === !1 ? " (not cached)" : ""}`), a.push(e.metrics.firstFrameMs)), this._log(`B  ${n.types.join("+")} at ${G(n.start)} (${o}): ${s.line}`), await W(300), this._log(`     ${Z(s.began, s.source)}`), this._log(`     ${s.busy}`), r && this._log(`     ${await this._fillReport()}`), await this._pause(1500);
 		}
-		this._summary.push(`Events → first frame (sub): ${a.join(", ") || "none played"}`);
-		let s = se(o), c = o.length < i.length ? `; ${String(i.length - o.length)} of ${_(i.length, "event")} did not play` : "";
-		this._plain.push(s === void 0 ? {
+		this._summary.push(`Events → first frame (sub): ${i.join(", ") || "none played"}`);
+		let o = se(a), s = a.length < r.length ? `; ${String(r.length - a.length)} of ${_(r.length, "event")} did not play` : "";
+		this._plain.push(o === void 0 ? {
 			grade: "problem",
 			text: "Events would not play.",
 			advice: "Run the check again; if it happens again, include the details below in a report."
 		} : {
-			grade: h(s, 2e3, 4e3),
-			text: `Opening an event starts its video in ${o.length > 1 ? "about " : ""}${T(s)}${c}.`
+			grade: h(o, 2e3, 4e3),
+			text: `Opening an event starts its video in ${a.length > 1 ? "about " : ""}${T(o)}${s}.`
 		});
 	}
 	async _peek(e, t) {
@@ -380,16 +380,16 @@ var G = (e) => new Date(e).toLocaleTimeString(), tt = class {
 		}
 	}
 	async _fillReport(e, t = 90) {
-		let n = this._t.playing, r = e?.token ?? a(n?.base ?? n?.url ?? "");
-		if (!r) return "server: nothing played";
-		let i = e ? e.plain : n?.file === "plain", o = null;
+		let r = this._t.playing, i = e?.token ?? n(r?.base ?? r?.url ?? "");
+		if (!i) return "server: nothing played";
+		let a = e ? e.plain : r?.file === "plain", o = null;
 		for (let e = 0; e < t; e += 1) {
 			try {
-				o = (await s(this._t.hass, r)).cache;
+				o = (await s(this._t.hass, i)).cache;
 			} catch {
 				o = null;
 			}
-			if (!o || o.error || o.complete && (!i || o.flat !== void 0) || typeof o.stopped_ms == "number") break;
+			if (!o || o.error || o.complete && (!a || o.flat !== void 0) || typeof o.stopped_ms == "number") break;
 			await this._pause(1e3);
 		}
 		if (!o) return "server: not cached (or its URL expired)";
@@ -400,38 +400,38 @@ var G = (e) => new Date(e).toLocaleTimeString(), tt = class {
 			["ttfb_ms", "NVR first byte"],
 			["fill_ms", "download"]
 		]) typeof o[e] == "number" && c.push(`${t} ${D(o[e])}`);
-		typeof o.mbit_s == "number" && c.push(`${o.mbit_s} Mbit/s`), c.push(z(o.bytes)), typeof o.stopped_ms == "number" && c.push(`stopped at ${N(o.stopped_ms)} (the cut has the rest)`), typeof o.yields == "number" && c.push(`gave its slot to the cut ${String(o.yields)}×`), typeof o.cut_offset_ms == "number" && c.push(`cut ${o.cut_offset_ms >= 0 ? "+" : ""}${String(Math.round(o.cut_offset_ms))} ms from the copy`), o.indexed !== void 0 && c.push(`index ${J(o.indexed)}`), (i || o.flat !== void 0) && c.push(`plain MP4 ${o.flat === void 0 ? "not yet" : J(o.flat)}`), typeof o.flat_ms == "number" && c.push(`rewrite ${D(o.flat_ms)}`), typeof o.flat_moov_bytes == "number" && c.push(`moov ${z(o.flat_moov_bytes)}`), o.error && c.push(`error ${o.error}`), typeof o.cut_error == "string" && c.push(`cut not used: ${o.cut_error}`);
+		typeof o.mbit_s == "number" && c.push(`${o.mbit_s} Mbit/s`), c.push(z(o.bytes)), typeof o.stopped_ms == "number" && c.push(`stopped at ${N(o.stopped_ms)} (the cut has the rest)`), typeof o.yields == "number" && c.push(`gave its slot to the cut ${String(o.yields)}×`), typeof o.cut_offset_ms == "number" && c.push(`cut ${o.cut_offset_ms >= 0 ? "+" : ""}${String(Math.round(o.cut_offset_ms))} ms from the copy`), o.indexed !== void 0 && c.push(`index ${J(o.indexed)}`), (a || o.flat !== void 0) && c.push(`plain MP4 ${o.flat === void 0 ? "not yet" : J(o.flat)}`), typeof o.flat_ms == "number" && c.push(`rewrite ${D(o.flat_ms)}`), typeof o.flat_moov_bytes == "number" && c.push(`moov ${z(o.flat_moov_bytes)}`), o.error && c.push(`error ${o.error}`), typeof o.cut_error == "string" && c.push(`cut not used: ${o.cut_error}`);
 		let l = o.cut;
 		return `server: ${c.join(", ")}${l ? ` | ${O(l)}` : ""}`;
 	}
 	async _findLong() {
-		let e = this._t, t = e.today, r = Number(t.slice(8, 10)), i = [t, ...[...await this._recordingDays()].filter((e) => e < r).sort((e, t) => t - e).slice(0, Qe).map((e) => `${t.slice(0, 8)}${String(e).padStart(2, "0")}`)], a = 0, o;
-		for (let t of i) {
-			let r;
+		let e = this._t, t = e.today, n = Number(t.slice(8, 10)), r = [t, ...[...await this._recordingDays()].filter((e) => e < n).sort((e, t) => t - e).slice(0, Qe).map((e) => `${t.slice(0, 8)}${String(e).padStart(2, "0")}`)], i = 0, a;
+		for (let t of r) {
+			let n;
 			try {
-				r = t === e.date && e.day ? e.day : await n(e.hass, e.deviceId, t);
+				n = t === e.date && e.day ? e.day : await c(e.hass, e.deviceId, t);
 			} catch {
 				continue;
 			}
-			for (let e of L(r.segments, r.now)) {
-				if (a >= Ze) return o;
-				a += 1;
-				let n = await this._peek(t, e.id);
-				if (n && !n.cache) return {
+			for (let e of L(n.segments, n.now)) {
+				if (i >= Ze) return a;
+				i += 1;
+				let r = await this._peek(t, e.id);
+				if (r && !r.cache) return {
 					date: t,
-					day: r,
+					day: n,
 					segment: e,
 					cached: !1
 				};
-				n?.cache?.complete && !o && (o = {
+				r?.cache?.complete && !a && (a = {
 					date: t,
-					day: r,
+					day: n,
 					segment: e,
 					cached: !0
 				});
 			}
 		}
-		return o;
+		return a;
 	}
 	_sd() {
 		let e = this._t;
@@ -535,23 +535,23 @@ var G = (e) => new Date(e).toLocaleTimeString(), tt = class {
 		this._summary.push(`Rates: ${o.map((e) => `${e.rate}× ${e.focused ? e.ended ? "– (the recording ran out)" : P(e, s) ? "✓" : "✗" : "– (not in front)"}`).join(" ") || "not measured"} (smooth = ${oe})`), this._plain.push(...f(o));
 	}
 	async _rateRecording() {
-		let e = this._t, t = e.today, r = Number(t.slice(8, 10)), i = [
+		let e = this._t, t = e.today, n = Number(t.slice(8, 10)), r = [
 			e.date,
 			t,
-			...[...await this._recordingDays()].filter((e) => e < r).sort((e, t) => t - e).slice(0, Qe).map((e) => `${t.slice(0, 8)}${String(e).padStart(2, "0")}`)
+			...[...await this._recordingDays()].filter((e) => e < n).sort((e, t) => t - e).slice(0, Qe).map((e) => `${t.slice(0, 8)}${String(e).padStart(2, "0")}`)
 		].filter((e, t, n) => n.indexOf(e) === t);
-		for (let t of i) {
+		for (let t of r) {
 			this._checkStopped();
-			let r;
+			let n;
 			try {
-				r = t === e.date && e.day ? e.day : await n(e.hass, e.deviceId, t);
+				n = t === e.date && e.day ? e.day : await c(e.hass, e.deviceId, t);
 			} catch {
 				continue;
 			}
-			let i = r.segments.filter((e) => e.end - e.start >= De && r.now - e.end > 6e4).sort((e, t) => t.end - t.start - (e.end - e.start)).at(0);
-			if (i) return {
+			let r = n.segments.filter((e) => e.end - e.start >= De && n.now - e.end > 6e4).sort((e, t) => t.end - t.start - (e.end - e.start)).at(0);
+			if (r) return {
 				date: t,
-				segment: i
+				segment: r
 			};
 		}
 	}
@@ -583,28 +583,28 @@ var G = (e) => new Date(e).toLocaleTimeString(), tt = class {
 		this._log(`K  ${e.text}`), this._summary.push(`Key frames: ${e.short}`);
 	}
 	async _serverPictures() {
-		let t = this._t, n = v(t.day?.segments ?? [], Le);
+		let e = this._t, n = v(e.day?.segments ?? [], Le);
 		if (!n.length) {
 			this._log("F  skipped: no recording on this day");
 			return;
 		}
-		let a;
+		let r;
 		try {
-			let { url: e } = await r(t.hass, t.deviceId, t.date);
-			a = new pe(new WebSocket(i(e, location.href))), await a.ready();
-		} catch (t) {
-			this._log(`F  the scrub session did not open: ${e(t).message}`), this._summary.push("Pictures from the server: the session did not open");
+			let { url: t } = await a(e.hass, e.deviceId, e.date);
+			r = new pe(new WebSocket(i(t, location.href))), await r.ready();
+		} catch (e) {
+			this._log(`F  the scrub session did not open: ${t(e).message}`), this._summary.push("Pictures from the server: the session did not open");
 			return;
 		}
 		try {
-			let e = [], r = await this._askPass(a, n, e), i = await this._askPass(a, n, []), o = await this._decodePictures(e), s = e.map((e) => (e.at - e.time) / 1e3), c = s.length ? ` · each ${Math.min(...s).toFixed(1)} to ${Math.max(...s).toFixed(1)} s before its moment` : "";
-			this._log(`F  Pictures from the server (scrub, ${String(n.length)} moments over the day): first ${k(r)} · again ${k(i)}${c}${o}`);
-			let l = t.day?.segments ?? [];
-			(r.missedAt ?? []).forEach((e, t) => {
-				this._log(`   no picture at ${G(e)}, ${C(l, e)}: ${r.missed[t] ?? "?"}`);
-			}), this._summary.push(`Pictures from the server: first ${k(r)}; again ${k(i)}`);
+			let t = [], i = await this._askPass(r, n, t), a = await this._askPass(r, n, []), o = await this._decodePictures(t), s = t.map((e) => (e.at - e.time) / 1e3), c = s.length ? ` · each ${Math.min(...s).toFixed(1)} to ${Math.max(...s).toFixed(1)} s before its moment` : "";
+			this._log(`F  Pictures from the server (scrub, ${String(n.length)} moments over the day): first ${k(i)} · again ${k(a)}${c}${o}`);
+			let l = e.day?.segments ?? [];
+			(i.missedAt ?? []).forEach((e, t) => {
+				this._log(`   no picture at ${G(e)}, ${C(l, e)}: ${i.missed[t] ?? "?"}`);
+			}), this._summary.push(`Pictures from the server: first ${k(i)}; again ${k(a)}`);
 		} finally {
-			a.close();
+			r.close();
 		}
 	}
 	async _drag() {
@@ -718,18 +718,18 @@ var G = (e) => new Date(e).toLocaleTimeString(), tt = class {
 			...v ? { paintFailure: v } : {}
 		};
 	}
-	async _dragBeside(t, n, r) {
-		let i = this._t.openViewer(), a = t;
+	async _dragBeside(e, n, r) {
+		let i = this._t.openViewer(), a = e;
 		try {
 			let o;
 			try {
-				o = await i.playAt(t.start + (t.end - t.start) * .6);
-			} catch (t) {
+				o = await i.playAt(e.start + (e.end - e.start) * .6);
+			} catch (e) {
 				return {
 					startMs: void 0,
 					source: i.source,
 					recording: a,
-					why: e(t).message,
+					why: t(e).message,
 					...await this._viewerServer(i)
 				};
 			}
@@ -753,7 +753,7 @@ var G = (e) => new Date(e).toLocaleTimeString(), tt = class {
 		}
 	}
 	async _viewerServer(e) {
-		let t = a(e.url ?? "");
+		let t = n(e.url ?? "");
 		return t ? { server: await this._fillReport({
 			token: t,
 			plain: !1
@@ -895,31 +895,31 @@ var G = (e) => new Date(e).toLocaleTimeString(), tt = class {
 		let i = [...n].sort((e, t) => e - t), a = i.length ? i[Math.floor((i.length - 1) / 2)] : void 0;
 		return ` · VideoDecoder: ${String(n.length)} of ${String(t.length)} decode` + (a === void 0 ? "" : `, median ${a.toFixed(1)} ms each with its own decoder`);
 	}
-	async _keyLine(t) {
+	async _keyLine(e) {
 		let n = this._t.player, r = n?.current, i = r?.mse;
 		if (!n || !r || !i) return {
-			text: `${t} skipped: nothing playing through MSE (the file player has no fragments to read)`,
-			short: `${t} skipped`
+			text: `${e} skipped: nothing playing through MSE (the file player has no fragments to read)`,
+			short: `${e} skipped`
 		};
 		let a = Math.round(Math.max(0, (n.time ?? r.start) - r.start));
 		try {
-			let e = await i.fetch(`${i.base}/frags?at=${String(a)}&ms=${String(Fe)}&bytes=${String(Ie)}`), n = e.headers.get("X-RV-Source") ?? "file", r = await i.fetch(`${i.base}/init?source=${n}`);
-			if (!e.ok || !r.ok) return {
-				text: `${t}: the fragments did not come (HTTP ${String(e.status)}, init ${String(r.status)})`,
-				short: `${t} not read`
+			let t = await i.fetch(`${i.base}/frags?at=${String(a)}&ms=${String(Fe)}&bytes=${String(Ie)}`), n = t.headers.get("X-RV-Source") ?? "file", r = await i.fetch(`${i.base}/init?source=${n}`);
+			if (!t.ok || !r.ok) return {
+				text: `${e}: the fragments did not come (HTTP ${String(t.status)}, init ${String(r.status)})`,
+				short: `${e} not read`
 			};
 			let o = de(new Uint8Array(await r.arrayBuffer())), s = B(r.headers.get("X-RV-Mime") ?? "");
 			if (!o || !s) return {
-				text: `${t}: no video track in the init segment`,
-				short: `${t} not read`
+				text: `${e}: no video track in the init segment`,
+				short: `${e} not read`
 			};
-			let c = le(new Uint8Array(await e.arrayBuffer()), o);
+			let c = le(new Uint8Array(await t.arrayBuffer()), o);
 			if (!c.length) return {
-				text: `${t}: no key frame in ${N(Fe)} of fragments`,
-				short: `${t}: none`
+				text: `${e}: no key frame in ${N(Fe)} of fragments`,
+				short: `${e}: none`
 			};
 			this._checkStopped();
-			let l = await ue(s, o, c), u = fe(t, s, o, c, l);
+			let l = await ue(s, o, c), u = fe(e, s, o, c, l);
 			return {
 				text: `${u.text} · from the ${n}`,
 				short: u.short
@@ -927,8 +927,8 @@ var G = (e) => new Date(e).toLocaleTimeString(), tt = class {
 		} catch (n) {
 			if (n instanceof U) throw n;
 			return {
-				text: `${t}: ${e(n).message}`,
-				short: `${t} failed`
+				text: `${e}: ${t(n).message}`,
+				short: `${e} failed`
 			};
 		}
 	}
@@ -1031,7 +1031,7 @@ var G = (e) => new Date(e).toLocaleTimeString(), tt = class {
 		};
 	}
 	async _link() {
-		let t = this._t, n = t.playing, r = t.hass.fetchWithAuth?.bind(t.hass), i = n?.base, a = n?.url ?? n?.clip_url, o, s = "of the cached recording";
+		let e = this._t, n = e.playing, r = e.hass.fetchWithAuth?.bind(e.hass), i = n?.base, a = n?.url ?? n?.clip_url, o, s = "of the cached recording";
 		if (i && r ? (s = "of fragments", o = (e) => r(`${i}/frags?first=0&ms=${String(je)}&bytes=${String(ke)}`, {
 			cache: "no-store",
 			signal: e
@@ -1060,21 +1060,21 @@ var G = (e) => new Date(e).toLocaleTimeString(), tt = class {
 				grade: a >= 16 ? "good" : a >= 4 ? "fine" : "slow",
 				text: `Recordings come from Home Assistant at ${a.toFixed(0)} Mbit/s: ` + (a >= 16 ? "plenty for HD." : a >= 4 ? "enough for SD; HD may pause to load." : "SD may pause to load.")
 			});
-		} catch (t) {
-			this._log(`L  Link test failed: ${e(t).message}`);
+		} catch (e) {
+			this._log(`L  Link test failed: ${t(e).message}`);
 		} finally {
 			clearTimeout(u);
 		}
 	}
 	async _capabilities() {
-		let e = this._t, t = {};
+		let t = this._t, n = {};
 		try {
-			t = await c(e.hass, e.deviceId);
+			n = await e(t.hass, t.deviceId);
 		} catch {}
-		let n = t.sub?.codec, r = t.main?.codec, i = (e) => [["sub", n], ["main", r]].map(([t, n]) => n ? `${t} ${n} ${K(ge(e, n))}` : `${t} codec unknown (not cached yet)`).join(", "), a = ["MediaSource", "ManagedMediaSource"];
-		this._log(`MSE: ${a.map((e) => V(e) ? `${e} present (${i(e)})` : `${e} absent`).join(" · ")}`);
-		let o = [];
-		for (let e of a) {
+		let r = n.sub?.codec, i = n.main?.codec, a = (e) => [["sub", r], ["main", i]].map(([t, n]) => n ? `${t} ${n} ${K(ge(e, n))}` : `${t} codec unknown (not cached yet)`).join(", "), o = ["MediaSource", "ManagedMediaSource"];
+		this._log(`MSE: ${o.map((e) => V(e) ? `${e} present (${a(e)})` : `${e} absent`).join(" · ")}`);
+		let s = [];
+		for (let e of o) {
 			if (!V(e)) continue;
 			let t = _e(e);
 			if (!t) {
@@ -1083,13 +1083,13 @@ var G = (e) => new Date(e).toLocaleTimeString(), tt = class {
 			}
 			let n = [];
 			for (let { shape: r, label: i } of he) this._checkStopped(), n.push(`${i} ${await xe(e, t.sample, r)}`);
-			this._log(`MSE probe (${e}, ${t.name} sample): ${n.join(" · ")}`), o.push(`${e} ${n[0]?.includes("plays") ? "plays MSE-ready fragments" : "fails"}`);
+			this._log(`MSE probe (${e}, ${t.name} sample): ${n.join(" · ")}`), s.push(`${e} ${n[0]?.includes("plays") ? "plays MSE-ready fragments" : "fails"}`);
 		}
-		this._summary.push(`MSE: ${o.join(", ") || "neither MediaSource nor ManagedMediaSource"}`);
-		let s = document.createElement("video"), l = (e) => e ? `"${s.canPlayType(`video/mp4; codecs="${e}"`)}"` : "unknown";
-		this._log(`Video: canPlayType sub ${l(n)}, main ${l(r)} · getVideoPlaybackQuality ${K("getVideoPlaybackQuality" in s)} · requestVideoFrameCallback ${K("requestVideoFrameCallback" in s)} · performance.memory ${K(nt() !== void 0)}`), this._log(`HD as the tab opened: ${e.hd.reason}${this._hdPlayed ? " (played in H above)" : ""}`), t.main?.width && t.main.height && r && this._log(`HD decodingInfo for ${r} at ${t.main.width}×${t.main.height}: ${await ct(r, t.main.width, t.main.height)}`), this._hdPlayed || this._summary.push(`HD: ${e.hd.main ? "offered" : "not offered"} (${e.hd.reason})`), e.hd.main || this._plain.push({
+		this._summary.push(`MSE: ${s.join(", ") || "neither MediaSource nor ManagedMediaSource"}`);
+		let c = document.createElement("video"), l = (e) => e ? `"${c.canPlayType(`video/mp4; codecs="${e}"`)}"` : "unknown";
+		this._log(`Video: canPlayType sub ${l(r)}, main ${l(i)} · getVideoPlaybackQuality ${K("getVideoPlaybackQuality" in c)} · requestVideoFrameCallback ${K("requestVideoFrameCallback" in c)} · performance.memory ${K(nt() !== void 0)}`), this._log(`HD as the tab opened: ${t.hd.reason}${this._hdPlayed ? " (played in H above)" : ""}`), n.main?.width && n.main.height && i && this._log(`HD decodingInfo for ${i} at ${n.main.width}×${n.main.height}: ${await ct(i, n.main.width, n.main.height)}`), this._hdPlayed || this._summary.push(`HD: ${t.hd.main ? "offered" : "not offered"} (${t.hd.reason})`), t.hd.main || this._plain.push({
 			grade: "note",
-			text: `HD is not offered on this device: ${e.hd.reason}.`
+			text: `HD is not offered on this device: ${t.hd.reason}.`
 		});
 	}
 	async _soak() {
@@ -1245,24 +1245,24 @@ function Z(e, t) {
 	}), o = i.length > 10 ? ` | … ${i.length - 10} more` : "", s = r.length - i.length, c = [...new Set(i.map((e) => e.nextHopProtocol).filter(Boolean))].join("/");
 	return `requests${c ? ` (${c})` : ""}: ${i.length} sent${s ? `, ${s} cancelled before sending` : ""}: ${a.join(" | ")}${o}`;
 }
-async function ct(t, n, r) {
+async function ct(e, n, r) {
 	let i = navigator.mediaCapabilities;
 	if (!i?.decodingInfo) return "MediaCapabilities absent";
 	let a = [];
 	for (let o of ["file", "media-source"]) try {
-		let e = await i.decodingInfo({
+		let t = await i.decodingInfo({
 			type: o,
 			video: {
-				contentType: `video/mp4; codecs="${t}"`,
+				contentType: `video/mp4; codecs="${e}"`,
 				width: n,
 				height: r,
 				bitrate: 8e6,
 				framerate: 25
 			}
 		});
-		a.push(`${o}: ${e.supported ? "supported" : "not supported"}${e.supported ? `, ${e.smooth ? "smooth" : "not smooth"}, ${e.powerEfficient ? "power efficient" : "not power efficient"}` : ""}`);
-	} catch (t) {
-		a.push(`${o}: ${e(t).message}`);
+		a.push(`${o}: ${t.supported ? "supported" : "not supported"}${t.supported ? `, ${t.smooth ? "smooth" : "not smooth"}, ${t.powerEfficient ? "power efficient" : "not power efficient"}` : ""}`);
+	} catch (e) {
+		a.push(`${o}: ${t(e).message}`);
 	}
 	return a.join(" · ");
 }

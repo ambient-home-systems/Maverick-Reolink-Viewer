@@ -338,6 +338,18 @@ export class RvTimetable extends LitElement {
     navigate(this, { view: "playback", id: event.camera_id, at: event.start });
   }
 
+  /** Bring an event's row into view, and say which it is (the day chart's line, on a phone). */
+  find(event: RecentEvent): void {
+    const key = eventKey(event);
+    const row = [...this.renderRoot.querySelectorAll<HTMLElement>("li")].find((li) => li.dataset.key === key);
+    if (!row) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+    row.classList.remove("found");
+    row.getBoundingClientRect(); // Found twice running: its highlight starts again.
+    row.classList.add("found");
+  }
+
   private _markOpened(opened: RecentEvent): void {
     const feed = this._feed;
     if (!feed) return;
@@ -375,7 +387,7 @@ export class RvTimetable extends LitElement {
       this._pick.size > 0 ||
       this.unusualOnly;
     const day = this._isToday ? "today's" : "this day's";
-    return html`<div class="head">
+    return html`<div class="head ${this.heading ? "" : "untitled"}">
         ${this.heading ? html`<h2>${this.heading}</h2>` : nothing}
         ${feed
           ? html`<p class="count">
@@ -474,8 +486,8 @@ export class RvTimetable extends LitElement {
             ? "Nothing recorded an event since midnight."
             : "Nothing recorded an event on this day.";
     return html`<div class="cols" aria-hidden="true">
-        <span>Time</span><span>Event</span><span>Camera</span
-        ><span class="right">Length</span><span></span>
+        <span>Time</span><span></span><span>Event</span><span>Camera</span
+        ><span class="right">Length</span>
       </div>
       ${today ? nowRule(this._now, zone) : nothing}
       ${events.length
@@ -518,7 +530,7 @@ export class RvTimetable extends LitElement {
     const arrived =
       this._newestBefore !== undefined && event.start > this._newestBefore;
     const mark = this._markOf(event);
-    return html`<li class=${arrived ? "arrived" : ""}>
+    return html`<li class=${arrived ? "arrived" : ""} data-key=${eventKey(event)}>
       <button
         class="row ${event.new ? "new" : ""}"
         @click=${() => {
@@ -526,6 +538,11 @@ export class RvTimetable extends LitElement {
         }}
       >
         <span class="t">${time}</span>
+        <span class="thumb"
+          >${thumb
+            ? html`<img src=${thumb} alt="" loading="lazy" />`
+            : nothing}</span
+        >
         <span class="ev">
           ${icon(pictogram(event.types))}<span>${label}</span>${event.new
             ? html`<span class="tag">New</span>`
@@ -537,11 +554,6 @@ export class RvTimetable extends LitElement {
           >${platform(camera)}<span class="name">${name}</span></span
         >
         <span class="len">${formatLength(event.end - event.start)}</span>
-        <span class="thumb"
-          >${thumb
-            ? html`<img src=${thumb} alt="" loading="lazy" />`
-            : nothing}</span
-        >
         <span class="meta"
           >${platform(camera)}${name} ·
           ${formatLength(event.end - event.start)}</span
@@ -549,7 +561,7 @@ export class RvTimetable extends LitElement {
       </button>
       ${mark
         ? html`<details class="why">
-            <summary>Why it is unusual${icon("chevronDown")}</summary>
+            <summary>${whyShort(mark.reason)}${icon("chevronDown")}</summary>
             <rv-unusual-reason .mark=${mark}></rv-unusual-reason>
             ${event.journal
               ? html`<p class="muted small">
@@ -649,7 +661,7 @@ export class RvTimetable extends LitElement {
       .cols,
       .row {
         display: grid;
-        grid-template-columns: 96px minmax(0, 1.3fr) minmax(0, 1fr) 80px 96px;
+        grid-template-columns: 84px 112px minmax(0, 1.3fr) minmax(0, 1fr) 72px;
         column-gap: 20px;
         align-items: center;
       }
@@ -675,7 +687,7 @@ export class RvTimetable extends LitElement {
         /* Its words line up with the page; its hover fill stands 8 px out. */
         width: calc(100% + 16px);
         margin: 0 -8px;
-        min-height: 68px;
+        min-height: 76px;
         padding: 0 8px;
         border: none;
         border-radius: 0;
@@ -722,7 +734,8 @@ export class RvTimetable extends LitElement {
       }
       /* Why a row is unusual: a disclosure under it, in line with its event. */
       .why {
-        padding: 0 0 10px 116px;
+        margin-top: -12px;
+        padding: 0 0 8px 236px;
       }
       .why > summary {
         display: inline-flex;
@@ -773,9 +786,9 @@ export class RvTimetable extends LitElement {
         font-size: 15px;
       }
       .thumb {
-        width: 96px;
-        height: 54px;
-        background: var(--rv-ground-2);
+        width: 112px;
+        height: 63px;
+        background: var(--rv-board);
         overflow: hidden;
       }
       .thumb img {
@@ -786,6 +799,16 @@ export class RvTimetable extends LitElement {
       }
       .meta {
         display: none;
+      }
+      .found {
+        animation: found 1.6s ease-out;
+      }
+      @keyframes found {
+        0%,
+        40% {
+          background: var(--rv-ground-2);
+          box-shadow: inset 3px 0 0 var(--rv-text);
+        }
       }
       .arrived {
         animation: arrive 0.5s cubic-bezier(0.16, 1, 0.3, 1);
@@ -822,6 +845,10 @@ export class RvTimetable extends LitElement {
           order: 1;
           flex-basis: 100%;
         }
+        .untitled .count {
+          order: 0;
+          flex: 1;
+        }
         .cols {
           display: none;
         }
@@ -850,7 +877,8 @@ export class RvTimetable extends LitElement {
           display: none;
         }
         .why {
-          padding: 0 0 10px 70px;
+          margin-top: -8px;
+          padding: 0 0 8px 70px;
         }
         .thumb {
           grid-area: thumb;
@@ -888,6 +916,16 @@ export class RvTimetable extends LitElement {
 
 function failedNote(names: string[], today: boolean): string {
   return `${names.join(", ")}: ${today ? "today's" : "this day's"} recordings could not be searched, so some events may be missing.`;
+}
+
+/**
+ * Why an event is unusual, short: what its sentence says after the dash
+ * ("Person at 03:12 on Doorbell — seen twice in 3 weeks": the row above
+ * already says the rest).
+ */
+export function whyShort(reason: string): string {
+  const said = reason.split(" — ")[1]?.replace(/\.$/, "");
+  return said ? said.charAt(0).toUpperCase() + said.slice(1) : "Why it is unusual";
 }
 
 function eventKey(event: RecentEvent): string {

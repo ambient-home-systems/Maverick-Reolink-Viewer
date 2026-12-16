@@ -79,7 +79,7 @@ describe("rv-settings", () => {
     expect(row(el, "switch.ftp_upload")).toBeNull();
     const text = deepText(el);
     expect(text).toContain("Status LED summary.");
-    expect(text).toContain("Show disabled entities (1)");
+    expect(text).toContain("Show turned-off settings (1)");
     expect(text).toContain("-45 dBm");
     expect(text).toContain("Read only");
   });
@@ -213,7 +213,7 @@ describe("rv-settings", () => {
   it("confirms and presses a disruptive button", async () => {
     const hass = makeHass(okDevices());
     const el = await mount(hass);
-    row(el, "button.reboot")?.querySelector("button")?.click();
+    row(el, "button.reboot")?.querySelector<HTMLButtonElement>(".control button")?.click();
     await el.updateComplete;
     expect(deepText(el)).toContain("Restarts the camera.");
     buttonByText(el, "Continue")?.click();
@@ -244,24 +244,35 @@ describe("rv-settings", () => {
 
   it("renders the explanation only when expanded", async () => {
     const el = await mount(makeHass(okDevices()));
-    const details = row(el, "number.motion_sensitivity")?.querySelector("details");
-    if (!details) throw new Error("no details");
-    expect(details.open).toBe(false);
-    expect(details.textContent).not.toContain("What Motion sensitivity does.");
-    details.open = true;
-    details.dispatchEvent(new Event("toggle"));
+    const about = (id: string) => row(el, id)?.querySelector<HTMLButtonElement>("button.about");
+    const motion = () => row(el, "number.motion_sensitivity");
+    expect(about("number.motion_sensitivity")?.getAttribute("aria-label")).toBe("About this setting: Motion sensitivity");
+    expect(about("number.motion_sensitivity")?.getAttribute("aria-expanded")).toBe("false");
+    expect(motion()?.textContent).not.toContain("What Motion sensitivity does.");
+    about("number.motion_sensitivity")?.click();
     await el.updateComplete;
-    expect(details.textContent).toContain("What Motion sensitivity does.");
-    expect(details.textContent).toContain("unverified");
-    expect(details.querySelector("a")?.getAttribute("href")).toBe(
+    expect(about("number.motion_sensitivity")?.getAttribute("aria-expanded")).toBe("true");
+    expect(motion()?.textContent).toContain("What Motion sensitivity does.");
+    expect(motion()?.textContent).toContain("unverified");
+    expect(motion()?.querySelector("a")?.getAttribute("href")).toBe(
       "https://www.home-assistant.io/integrations/reolink/",
     );
-    const led = row(el, "light.status_led")?.querySelector("details");
-    if (!led) throw new Error("no details");
-    led.open = true;
-    led.dispatchEvent(new Event("toggle"));
+    about("light.status_led")?.click();
     await el.updateComplete;
-    expect(led.textContent).toContain("Related: Record");
+    expect(row(el, "light.status_led")?.textContent).toContain("Related: Record");
+  });
+
+  it("keeps the camera's picture and the groups beside the settings where there is room", async () => {
+    const el = await mount(makeHass(okDevices()));
+    const picture = () => root(el).querySelector<HTMLElement & { bare?: boolean }>("rv-live-camera");
+    expect(picture()).toBeNull(); // Not watched live: no picture.
+    el.live = true;
+    el._wide = true;
+    await el.updateComplete;
+    expect(picture()?.closest("aside")).not.toBeNull();
+    expect(picture()?.bare).toBe(true);
+    const groups = [...root(el).querySelectorAll("nav button")].map((b) => b.textContent.trim().replace(/\d+$/, ""));
+    expect(groups).toEqual([...root(el).querySelectorAll(".category h2")].map((h) => h.textContent));
   });
 
   it("enables a disabled entity for admins and explains the reload", async () => {
@@ -276,7 +287,7 @@ describe("rv-settings", () => {
     checkbox.dispatchEvent(new Event("change"));
     await el.updateComplete;
     expect(deepText(el)).toContain("reload the Reolink integration entry");
-    row(el, "switch.ftp_upload")?.querySelector("button")?.click();
+    row(el, "switch.ftp_upload")?.querySelector<HTMLButtonElement>(".control button")?.click();
     await flush();
     expect(hass.sent.at(-1)).toEqual({
       type: "config/entity_registry/update",
@@ -299,13 +310,13 @@ describe("rv-settings", () => {
     checkbox.checked = true;
     checkbox.dispatchEvent(new Event("change"));
     await el.updateComplete;
-    row(el, "switch.ftp_upload")?.querySelector("button")?.click();
+    row(el, "switch.ftp_upload")?.querySelector<HTMLButtonElement>(".control button")?.click();
     await flush();
     expect(toasts).toEqual(["Could not enable FTP upload: Unauthorized"]);
 
     el.hass = { ...hass, user: { is_admin: false } };
     await el.updateComplete;
-    expect(row(el, "switch.ftp_upload")?.querySelector("button")).toBeNull();
+    expect(row(el, "switch.ftp_upload")?.querySelector(".control button")).toBeNull();
     expect(row(el, "switch.ftp_upload")?.textContent).toContain("Disabled");
   });
 

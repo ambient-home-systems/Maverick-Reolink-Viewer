@@ -56,11 +56,15 @@ async function mount(hass: FakeHass, date?: string) {
   await el.updateComplete;
   const routes: Route[] = [];
   el.addEventListener("rv-navigate", (e) => routes.push((e as CustomEvent<Route>).detail));
-  const buttons = () => [...(el.shadowRoot?.querySelectorAll<HTMLButtonElement>("button") ?? [])];
+  const chart = () => el.shadowRoot?.querySelector("rv-day-chart");
+  const buttons = () => [
+    ...(chart()?.shadowRoot?.querySelectorAll<HTMLButtonElement>("button") ?? []),
+    ...(el.shadowRoot?.querySelectorAll<HTMLButtonElement>("button") ?? []),
+  ];
   const byLabel = (label: string) => buttons().find((b) => b.getAttribute("aria-label") === label);
   const chip = (text: string) => buttons().find((b) => b.classList.contains("chip") && b.textContent.trim().endsWith(text));
   const timetable = () => el.shadowRoot?.querySelector("rv-timetable");
-  return { el, routes, byLabel, chip, timetable };
+  return { el, routes, byLabel, buttons, chart, chip, timetable };
 }
 
 beforeEach(() => {
@@ -79,7 +83,8 @@ describe("rv-events", () => {
     const { el, routes, byLabel, timetable } = await mount(hass);
     expect(timetable()?.date).toBeUndefined();
     expect(timetable()?.limit).toBe(Number.POSITIVE_INFINITY);
-    expect(timetable()?.heading).toBe("Today");
+    // The day is in the day control: the list does not say it again.
+    expect(timetable()?.heading).toBe("");
     expect(byLabel("The day after")?.disabled).toBe(true);
     // The calendar's days come from every camera.
     expect(hass.sent).toContainEqual({ type: "reolink_viewer/events/days", year: 2026, month: 10 });
@@ -89,7 +94,6 @@ describe("rv-events", () => {
     el.date = "2026-10-26";
     await el.updateComplete;
     expect(timetable()?.date).toBe("2026-10-26");
-    expect(timetable()?.heading).toBe(dayLabel("2026-10-26"));
     byLabel("The day after")?.click();
     expect(routes.at(-1)).toEqual({ view: "events" });
   });
@@ -117,14 +121,16 @@ describe("rv-events", () => {
   });
 
   it("filters by camera and by what was seen", async () => {
-    const { el, chip, timetable } = await mount(eventsHass());
+    const { el, buttons, chart, chip, timetable } = await mount(eventsHass());
     await flush();
     await el.updateComplete;
     // The day's cameras and kinds of event, motion as its own kind.
-    const chips = [...(el.shadowRoot?.querySelectorAll(".chip") ?? [])].map((c) => c.textContent.trim().replace(/\s+/g, " "));
+    await chart()?.updateComplete;
+    const chips = buttons().filter((b) => b.classList.contains("chip")).map((c) => c.textContent.trim().replace(/\s+/g, " "));
     expect(chips).toEqual(["1Doorbell", "2Front Yard", "Person", "Vehicle", "Doorbell", "Motion"]);
     chip("Front Yard")?.click();
     await el.updateComplete;
+    await chart()?.updateComplete;
     expect([...(timetable()?.cameraFilter ?? [])]).toEqual(["yard"]);
     expect(chip("Front Yard")?.getAttribute("aria-pressed")).toBe("true");
     chip("Vehicle")?.click();
@@ -177,7 +183,7 @@ describe("rv-events' unusual filter", () => {
   it("shows only what is unusual, and every event again", async () => {
     const { el, chip, timetable } = await mount(eventsHass(marks(true)));
     await settle(el);
-    expect(el.shadowRoot?.querySelector('[aria-label="Unusual events"]')?.textContent).toContain("Marked");
+    expect(el.shadowRoot?.querySelector('[aria-label="Unusual events"]')).not.toBeNull();
     chip("Unusual")?.click();
     await el.updateComplete;
     expect(chip("Unusual")?.getAttribute("aria-pressed")).toBe("true");

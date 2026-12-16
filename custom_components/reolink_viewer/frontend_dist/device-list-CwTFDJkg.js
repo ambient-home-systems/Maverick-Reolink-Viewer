@@ -1,10 +1,10 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { $ as i, A as a, Bt as o, I as s, Ot as c, et as l, mt as u, r as d } from "./live-BL_bHC4M.js";
-import { et as f, it as p } from "./home-BI63FI15.js";
-import { n as m } from "./format-PkS7ugEv.js";
+import { $ as i, A as a, Gt as o, I as s, Nt as c, R as l, at as u, it as d, nt as f, r as p, tt as m, yt as h } from "./live-BrpDV0X_.js";
+import { at as g, tt as _ } from "./home-nflbsay8.js";
+import { n as v } from "./format-PkS7ugEv.js";
 //#region src/components/learning-check.ts
-var h = (e, t) => `${e.toLocaleString("en-US")} ${t}${e === 1 ? "" : "s"}`, g = (e) => e.replace(/_/g, " ");
-function _(e, t, n) {
+var y = (e, t) => `${e.toLocaleString("en-US")} ${t}${e === 1 ? "" : "s"}`, b = (e) => e.replace(/_/g, " ");
+function x(e, t, n) {
 	if (!e.enabled) return [{
 		ok: !1,
 		text: "Learning is off: turn on Learn what is normal in Reolink Viewer's options."
@@ -18,16 +18,16 @@ function _(e, t, n) {
 		let e = t.state === null || t.state === "unavailable" || t.state === "unknown";
 		a.push({
 			ok: !e && t.changes > 0,
-			text: `House-wide signal ${t.name}: ${e ? `${t.state ?? "not found"} now` : `${t.state} now`}, ${h(t.changes, "change")} learned with`
+			text: `House-wide signal ${t.name}: ${e ? `${t.state ?? "not found"} now` : `${t.state} now`}, ${y(t.changes, "change")} learned with`
 		});
 	}
 	let o = `since ${r(e.since)}`, c = e.marks;
 	if (!c.length) a.push({ text: `No mark ${o}: nothing to compare yet. Each mark from now on is compared with the event fired for it; open this again in a few days.` });
 	else {
-		let t = c.filter((e) => e.fired === 1), n = e.built_at ?? void 0, s = c.filter((e) => e.fired === 0 && (e.quiet ?? 0) > 0), l = c.filter((e) => e.fired === 0 && !(e.quiet ?? 0)), u = l.filter((e) => n === void 0 || e.start >= n), d = l.filter((e) => n !== void 0 && e.start < n), f = c.filter((e) => e.fired > 1), p = (e) => `${r(e.start)}, ${g(e.kind)} on ${(e.cameras ?? []).join(", ") || i(e.camera)}`;
+		let t = c.filter((e) => e.fired === 1), n = e.built_at ?? void 0, s = c.filter((e) => e.fired === 0 && (e.quiet ?? 0) > 0), l = c.filter((e) => e.fired === 0 && !(e.quiet ?? 0)), u = l.filter((e) => n === void 0 || e.start >= n), d = l.filter((e) => n !== void 0 && e.start < n), f = c.filter((e) => e.fired > 1), p = (e) => `${r(e.start)}, ${b(e.kind)} on ${(e.cameras ?? []).join(", ") || i(e.camera)}`;
 		a.push({
 			ok: t.length + d.length + s.length === c.length,
-			text: `${h(c.length, "mark")} ${o}: ${String(t.length)} of ${String(c.length)} fired its event once`,
+			text: `${y(c.length, "mark")} ${o}: ${String(t.length)} of ${String(c.length)} fired its event once`,
 			details: [
 				...u.map((e) => `not fired: ${p(e)}`),
 				...f.map((e) => `fired ${String(e.fired)} times: ${p(e)}`),
@@ -45,16 +45,16 @@ function _(e, t, n) {
 			});
 		}
 	}
-	let l = e.unmarked.filter((e) => !e.relearned), u = e.unmarked.filter((e) => e.relearned), d = (e) => `${r(e.start)}, ${g(e.kind)} on ${i(e.camera)}`;
+	let l = e.unmarked.filter((e) => !e.relearned), u = e.unmarked.filter((e) => e.relearned), d = (e) => `${r(e.start)}, ${b(e.kind)} on ${i(e.camera)}`;
 	if (l.length ? a.push({
 		ok: !1,
-		text: `${h(l.length, "event")} fired for no mark`,
+		text: `${y(l.length, "event")} fired for no mark`,
 		details: l.map(d)
 	}) : c.length && a.push({
 		ok: !0,
 		text: "No event fired that is not marked"
 	}), u.length && a.push({
-		text: `${h(u.length, "event")} fired before the last nightly relearn, and not marked since: the relearn judged them again with what it had learned since (expected now and then)`,
+		text: `${y(u.length, "event")} fired before the last nightly relearn, and not marked since: the relearn judged them again with what it had learned since (expected now and then)`,
 		details: u.map(d)
 	}), !e.automations.length) a.push({
 		ok: !1,
@@ -66,23 +66,23 @@ function _(e, t, n) {
 			let e = t.filter((e) => e.automations.includes(n.entity_id)).length;
 			a.push({
 				ok: n.on && e === t.length,
-				text: `Automation ${n.name} (by ${n.how})${n.on ? "" : ", turned off"}: ` + (t.length ? `ran on ${String(e)} of ${h(t.length, "event")} fired` : "no event fired yet to run on") + (n.last_triggered ? `; last ran ${r(Date.parse(n.last_triggered))}` : "")
+				text: `Automation ${n.name} (by ${n.how})${n.on ? "" : ", turned off"}: ` + (t.length ? `ran on ${String(e)} of ${y(t.length, "event")} fired` : "no event fired yet to run on") + (n.last_triggered ? `; last ran ${r(Date.parse(n.last_triggered))}` : "")
 			});
 		}
 	}
 	return a;
 }
-function v(e, t, n) {
+function S(e, t, n) {
 	let r = (e) => e === void 0 ? "·" : e ? "✓" : "✗", i = e.filter((e) => e.ok === !1).length;
 	return [
 		`Reolink Viewer learning check · ${s(t, n)}`,
-		i ? `${h(i, "thing")} to look at.` : "Everything checked is as it should be.",
+		i ? `${y(i, "thing")} to look at.` : "Everything checked is as it should be.",
 		...e.flatMap((e) => [`${r(e.ok)} ${e.text}`, ...(e.details ?? []).map((e) => `    ${e}`)])
 	].join("\n");
 }
 //#endregion
 //#region src/components/learning.ts
-var y = class extends t {
+var C = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		_state: { state: !0 },
@@ -98,7 +98,7 @@ var y = class extends t {
 	async _load(e) {
 		this._read = !0;
 		try {
-			this._state = await u(e);
+			this._state = await h(e);
 		} catch (e) {
 			this._state = { error: o(e).message };
 		}
@@ -115,10 +115,10 @@ var y = class extends t {
 		if (e) {
 			this._check = "running";
 			try {
-				let t = await c(e), n = e.config?.time_zone, r = this._state, i = _(t, n, new Map(r !== "loading" && !("error" in r) && r.enabled ? r.cameras.map((e) => [e.id, e.name]) : []));
+				let t = await c(e), n = e.config?.time_zone, r = this._state, i = x(t, n, new Map(r !== "loading" && !("error" in r) && r.enabled ? r.cameras.map((e) => [e.id, e.name]) : []));
 				this._check = {
 					lines: i,
-					report: v(i, Date.now(), n)
+					report: S(i, Date.now(), n)
 				};
 			} catch (e) {
 				this._check = { error: o(e).message };
@@ -127,7 +127,8 @@ var y = class extends t {
 	}
 	_renderCheck() {
 		let t = this._check;
-		return e`<h3>The learning check</h3>
+		return e`<details>
+      <summary>The learning check${u("chevronDown")}</summary>
       <p class="muted small">
         Compares each mark since the check began keeping its record with the event
         fired for it (once, within 2 s), and says which automations listen and
@@ -140,7 +141,7 @@ var y = class extends t {
         ${typeof t == "object" && "report" in t ? e`<button
               class="text"
               @click=${async () => {
-			p(this, await d(t.report) ? "Report copied" : "Could not copy the report", "info");
+			g(this, await p(t.report) ? "Report copied" : "Could not copy the report", "info");
 		}}
             >
               Copy the report
@@ -150,14 +151,15 @@ var y = class extends t {
       ${typeof t == "object" && "lines" in t ? e`<ul class="check">
             ${t.lines.map((t) => e`<li class=${t.ok === void 0 ? "said" : t.ok ? "pass" : "fail"}>
                   <span class="mark"
-                    >${t.ok === void 0 ? e`<span aria-label="noted" role="img">·</span>` : i(t.ok ? "check" : "close", t.ok ? "yes" : "no")}</span
+                    >${t.ok === void 0 ? e`<span aria-label="noted" role="img">·</span>` : d(t.ok ? "check" : "close", t.ok ? "yes" : "no")}</span
                   >
                   <span>${t.text}</span>
                   ${t.details?.length ? e`<ul>
                         ${t.details.map((t) => e`<li>${t}</li>`)}
                       </ul>` : r}
                 </li>`)}
-          </ul>` : r}`;
+          </ul>` : r}
+    </details>`;
 	}
 	_renderState() {
 		let t = this._state;
@@ -171,21 +173,25 @@ var y = class extends t {
         Configure), and Reolink Viewer keeps a journal of what each camera
         detects and when, so it can learn what is normal for each and, later,
         mark what is unusual. The journal stays on this Home Assistant.
-      </p>`;
-		let n = this.hass?.config?.time_zone, i = t.cameras, a = t.unusual;
-		return e`<p>
+      </p>
+      ${this.hass?.user?.is_admin ? e`<p><a href=${m} @click=${f}>Open Reolink Viewer's options</a></p>` : r}`;
+		let n = this.hass?.config?.time_zone, i = t.cameras, a = t.unusual, o = new Map(i.map((e) => [e.id, e.name]));
+		return e`${a ? this._renderUnusual(a, n) : r}
+      <details ?open=${!a}>
+        <summary>What it has learned from${u("chevronDown")}</summary>
+      <p>
         On since ${s(t.created, n)}:
-        ${b(t.detections, "detection")} from
-        ${b(i.length, "camera")} so far
-        (${E(t.bytes)}).${t.imported ? ` It started with ${b(t.imported, "change")} from Home Assistant's history.` : ""}
+        ${w(t.detections, "detection")} from
+        ${w(i.length, "camera")} so far
+        (${A(t.bytes)}).${t.imported ? ` It started with ${w(t.imported, "change")} from Home Assistant's history.` : ""}
       </p>
       ${i.length ? e`<ul>
             ${i.map((t) => e`<li>
                   <span class="name">${t.name}</span>:
                   <span class="muted"
-                    >${b(t.detections, "detection")}, since
+                    >${w(t.detections, "detection")}, since
                     ${s(t.first, n)}</span
-                  >${a?.built ? e`. ${w(a.cameras[t.id])}` : r}
+                  >${a?.built ? e`. ${O(a.cameras[t.id])}` : r}
                 </li>`)}
           </ul>` : r}
       ${t.signals?.length ? e`<p>
@@ -195,38 +201,54 @@ var y = class extends t {
                     >${r.name}</span
                   >
                   <span class="muted"
-                    >(${b(r.changes, "change")} since ${s(r.first, n)})</span
+                    >(${w(r.changes, "change")} since ${s(r.first, n)})</span
                   >`)}.
           </p>` : r}
-      ${a ? this._renderUnusual(a, n, new Map(i.map((e) => [e.id, e.name]))) : r}`;
+      </details>
+      ${a?.built ? this._renderNumbers(a, n, o) : r}`;
 	}
-	_renderUnusual(t, n, i) {
+	_renderUnusual(t, n) {
 		if (!t.built) return e`<p class="muted small">
         It is learning from the journal; what it makes of each camera shows here
         once it has (a minute or so after Home Assistant starts).
       </p>`;
-		let a = Object.values(t.cameras).some((e) => e.marking), o = t.marks / t.days;
+		let i = Object.values(t.cameras).some((e) => e.marking), a = t.marks / t.days;
 		return e`<h3>Unusual in the last ${t.days} days</h3>
-      ${a ? e`<p>
-            ${b(t.marks, "mark")}, about
-            ${o < 10 ? o.toFixed(1) : Math.round(o)} a day, of
-            ${b(t.events, "event")}, at
-            <strong>${x[t.sensitivity]}</strong>.
+      ${i ? e`<p>
+            ${w(t.marks, "mark")}, about
+            ${a < 10 ? a.toFixed(1) : Math.round(a)} a day, of
+            ${w(t.events, "event")}, at
+            <strong>${T[t.sensitivity]}</strong>.
           </p>` : e`<p class="muted">
             None yet: no camera has a week of history and 200 detections.
           </p>`}
       ${t.latest.length ? e`<ol class="marks">
             ${t.latest.map((t) => e`<li>
-                  <span class="when">${s(t.start, n)}</span>
-                  <span>${t.reason}</span>
+                  <button
+                    class="mark-row"
+                    title="Play this recording"
+                    @click=${() => {
+			_(this, {
+				view: "playback",
+				id: t.camera,
+				at: t.start
+			});
+		}}
+                  >
+                    <span class="when">${s(t.start, n)}</span>
+                    <span>${t.reason}</span>
+                    ${u("chevron")}
+                  </button>
                 </li>`)}
-          </ol>` : r}
-      <details>
-        <summary>The numbers behind it</summary>
+          </ol>` : r}`;
+	}
+	_renderNumbers(t, n, r) {
+		return t.built ? e`<details>
+        <summary>The numbers behind it${u("chevronDown")}</summary>
         <dl>
           <dt>Without the daily cap</dt>
           <dd>
-            ${b(t.uncapped, "mark")} (the cap keeps a busy property to
+            ${w(t.uncapped, "mark")} (the cap keeps a busy property to
             about its sensitivity's number a day)
           </dd>
           <dt>The line a score must pass</dt>
@@ -234,28 +256,28 @@ var y = class extends t {
             ${t.cap === null ? `the floor, ${t.floor}` : `${t.cap} (the daily cap; the floor is ${t.floor})`}
           </dd>
           <dt>Marks by kind</dt>
-          <dd>${T(t.by_kind, (e) => e.replace(/_/g, " "))}</dd>
+          <dd>${k(t.by_kind, (e) => e.replace(/_/g, " "))}</dd>
           <dt>What stood out most</dt>
-          <dd>${T(t.by_reason, (e) => C[e] ?? e)}</dd>
+          <dd>${k(t.by_reason, (e) => D[e] ?? e)}</dd>
           <dt>Each camera's own line</dt>
           <dd>
-            ${Object.entries(t.cameras).filter(([, e]) => e.line !== null).map(([e, t]) => `${i.get(e) ?? e} ${t.line}`).join(", ") || "none yet"}
+            ${Object.entries(t.cameras).filter(([, e]) => e.line !== null).map(([e, t]) => `${r.get(e) ?? e} ${t.line}`).join(", ") || "none yet"}
           </dd>
           <dt>Compared with</dt>
-          <dd>${S[t.scope]}</dd>
+          <dd>${E[t.scope]}</dd>
           <dt>Learned</dt>
           <dd>
             ${s(t.built, n)}, in ${t.built_in_s}
             s${t.computed_s === void 0 ? "" : `, ${t.computed_s} s of it computing`}
           </dd>
         </dl>
-      </details>
       <p class="muted small">
         Unusual means rare for that camera, never dangerous. Motion is learned
         from, never marked, and the same thing seen on several cameras within a
         minute is one mark. It learns again each night at 03:17, and scores what
         it has seen since against that.
-      </p>`;
+      </p>
+      </details>` : e``;
 	}
 	static styles = [a, n`
       :host {
@@ -276,9 +298,48 @@ var y = class extends t {
         font-size: 15px;
         font-weight: 500;
       }
+      /* The latest, newest first: each opens its recording. */
       ol.marks {
-        margin: 0 0 8px;
-        padding-left: 20px;
+        list-style: none;
+        margin: 10px 0 8px;
+        padding: 0;
+        border-top: 1px solid var(--rv-rule-strong);
+      }
+      .mark-row {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr) 18px;
+        align-items: center;
+        column-gap: 14px;
+        width: 100%;
+        min-height: 52px;
+        padding: 6px 4px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: inherit;
+        font-weight: 400;
+        line-height: 1.35;
+        text-align: left;
+      }
+      .mark-row:focus-visible {
+        outline-offset: -2px;
+      }
+      .mark-row svg {
+        width: 18px;
+        height: 18px;
+        color: var(--rv-muted);
+      }
+      @container panel (max-width: 600px) {
+        .mark-row {
+          grid-template-columns: minmax(0, 1fr) 18px;
+        }
+        .mark-row .when {
+          grid-column: 1;
+        }
+        .mark-row svg {
+          grid-column: 2;
+          grid-row: 1 / span 2;
+        }
       }
       .actions {
         display: flex;
@@ -316,18 +377,13 @@ var y = class extends t {
         color: var(--rv-muted);
       }
       ol.marks li {
-        margin-bottom: 4px;
+        border-bottom: 1px solid var(--rv-rule);
       }
       ol.marks .when {
         color: var(--secondary-text-color);
-        margin-right: 4px;
       }
       details {
-        margin: 8px 0;
-      }
-      summary {
-        cursor: pointer;
-        min-height: 24px;
+        margin: 4px 0;
       }
       dl {
         display: grid;
@@ -350,15 +406,15 @@ var y = class extends t {
         }
       }
     `];
-}, b = (e, t) => `${e.toLocaleString("en-US")} ${t}${e === 1 ? "" : "s"}`, x = {
+}, w = (e, t) => `${e.toLocaleString("en-US")} ${t}${e === 1 ? "" : "s"}`, T = {
 	few: "Only the strangest",
 	balanced: "Balanced",
 	many: "More, including borderline ones"
-}, S = {
+}, E = {
 	together: "All cameras together",
 	host: "Each NVR, Home Hub or camera on its own connection",
 	camera: "Each camera on its own"
-}, C = {
+}, D = {
 	kind: "what it was",
 	clock: "the time of day",
 	solar: "the light (time from sunset)",
@@ -367,27 +423,35 @@ var y = class extends t {
 	weekend: "the day of the week",
 	signal: "a house-wide signal"
 };
-function w(e) {
-	return e ? e.marking ? "Marks what is unusual" : `Learning: ${[e.needs_days ? b(e.needs_days, "more day") : "", e.needs_events ? b(e.needs_events, "more detection") : ""].filter(Boolean).join(" and ") || "almost there"}` : "Learning";
+function O(e) {
+	return e ? e.marking ? "Marks what is unusual" : `Learning: ${[e.needs_days ? w(e.needs_days, "more day") : "", e.needs_events ? w(e.needs_events, "more detection") : ""].filter(Boolean).join(" and ") || "almost there"}` : "Learning";
 }
-function T(e, t) {
+function k(e, t) {
 	let n = Object.entries(e).sort((e, t) => t[1] - e[1]);
 	return n.length ? n.map(([e, n]) => `${t(e)} ${n}`).join(", ") : "none";
 }
-function E(e) {
+function A(e) {
 	return e < 1e6 ? `${Math.max(1, Math.round(e / 1e3))} KB` : `${(e / 1e6).toFixed(1)} MB`;
 }
-customElements.get("rv-learning") || customElements.define("rv-learning", y);
+customElements.get("rv-learning") || customElements.define("rv-learning", C);
 //#endregion
 //#region src/components/device-list.ts
-var D = class extends t {
+var j = class extends t {
 	static properties = {
+		hass: { attribute: !1 },
 		devices: { attribute: !1 },
 		cameras: { attribute: !1 },
 		hostId: { attribute: !1 }
 	};
 	constructor() {
 		super(), this.cameras = [];
+	}
+	_live = new l(this);
+	shouldUpdate(e) {
+		return e.size !== 1 || !e.has("hass") || e.get("hass") === void 0;
+	}
+	willUpdate() {
+		this.devices && !this.devices.degraded && (this._live.hass = this.hass);
 	}
 	render() {
 		let t = this.devices;
@@ -398,28 +462,29 @@ var D = class extends t {
           Set up your cameras, NVRs or Home Hubs in the Reolink integration first; they appear
           here once loaded.
         </p>
+        ${this.hass?.user?.is_admin ? e`<p><a href=${i} @click=${f}>Add Reolink devices</a></p>` : r}
       </section>`;
 		let n = new Map(t.cameras.map((e) => [e.id, e]));
 		if (this.hostId !== void 0) {
 			let r = t.hosts.find((e) => e.id === this.hostId);
 			return r ? this._renderCameras(r, n) : e``;
 		}
-		let i = t.cameras.filter((e) => e.host_id === null);
+		let a = t.cameras.filter((e) => e.host_id === null);
 		return e`
       ${t.hosts.map((e) => this._renderHost(e, n))}
-      ${i.length ? e`<section class="card">
+      ${a.length ? e`<section class="card">
             <div class="head"><h2>Cameras added directly</h2></div>
-            ${this._renderTable(i.map((e) => this._renderCamera(e)))}
+            ${this._renderTable(a.map((e) => this._renderCamera(e)))}
           </section>` : r}
     `;
 	}
 	_renderHost(t, n) {
-		let r = m(t.kind);
+		let r = v(t.kind);
 		return e`<section class="card">
       <div class="head">
         <h2>
           <button class="link host" @click=${() => {
-			f(this, {
+			_(this, {
 				view: "device",
 				id: t.id,
 				tab: "overview"
@@ -439,23 +504,23 @@ var D = class extends t {
 	}
 	_renderCameras(t, n) {
 		let r = t.camera_ids.map((e) => n.get(e)).filter((e) => e !== void 0);
-		return r.length ? this._renderTable(r.map((e) => this._renderCamera(e, t))) : e`<p class="muted">No cameras on this ${m(t.kind)}.</p>`;
+		return r.length ? this._renderTable(r.map((e) => this._renderCamera(e, t))) : e`<p class="muted">No cameras on this ${v(t.kind)}.</p>`;
 	}
 	_renderTable(t) {
 		return e`<div class="cols" aria-hidden="true">
-        <span></span><span>Camera</span><span>Channel</span><span class="model">Model</span><span>State</span><span></span>
+        <span></span><span></span><span>Camera</span><span>Channel</span><span class="model">Model</span><span>State</span><span></span>
       </div>
       <ul class="devices">
         ${t}
       </ul>`;
 	}
 	_renderCamera(t, n) {
-		let i = n ? t.connections.find((e) => e.host_id === n.id)?.channel : void 0, a = n !== void 0 && t.connections.some((e) => e.via === "direct"), o = this.cameras.find((e) => e.id === t.id)?.number, s = [a ? "Also added directly" : void 0, t.primary_view === "snapshot" ? "Snapshots only" : void 0].filter((e) => e !== void 0);
+		let i = n ? t.connections.find((e) => e.host_id === n.id)?.channel : void 0, a = n !== void 0 && t.connections.some((e) => e.via === "direct"), o = this.cameras.find((e) => e.id === t.id)?.number, s = t.id in this._live.images ? this._live.images[t.id].url : void 0, c = [a ? "Also added directly" : void 0, t.primary_view === "snapshot" ? "Snapshots only" : void 0].filter((e) => e !== void 0);
 		return e`<li>
       <button
         class="row"
         @click=${() => {
-			f(this, {
+			_(this, {
 				view: "device",
 				id: t.id,
 				tab: "overview"
@@ -463,11 +528,12 @@ var D = class extends t {
 		}}
       >
         <span class="plat-cell">${o === void 0 ? r : e`<span class="plat" aria-hidden="true">${o}</span>`}</span>
+        <span class="picture">${s ? e`<img src=${s} alt="" loading="lazy" />` : r}</span>
         <span class="name">${t.name ?? "Camera"}</span>
         <span class="ch muted">${i == null ? "Direct" : `Ch ${String(i + 1)}`}</span>
         <span class="model muted">${t.model ?? ""}</span>
-        <span class="state">${O(t)}${s.length ? e`<span class="flags muted">${s.join(" · ")}</span>` : r}</span>
-        ${l("chevron")}
+        <span class="state">${M(t)}${c.length ? e`<span class="flags muted">${c.join(" · ")}</span>` : r}</span>
+        ${u("chevron")}
       </button>
     </li>`;
 	}
@@ -498,7 +564,7 @@ var D = class extends t {
       .cols,
       .row {
         display: grid;
-        grid-template-columns: 34px minmax(0, 2fr) 72px minmax(0, 1.2fr) minmax(0, 1.6fr) 20px;
+        grid-template-columns: 34px 96px minmax(0, 2fr) 72px minmax(0, 1.2fr) minmax(0, 1.6fr) 20px;
         column-gap: 14px;
         align-items: center;
       }
@@ -519,7 +585,7 @@ var D = class extends t {
       }
       .row {
         width: 100%;
-        min-height: 52px;
+        min-height: 68px;
         padding: 6px 4px;
         border: none;
         border-radius: 0;
@@ -530,6 +596,18 @@ var D = class extends t {
       }
       .row:focus-visible {
         outline-offset: -2px;
+      }
+      .picture {
+        display: block;
+        width: 96px;
+        height: 54px;
+        background: var(--rv-board);
+      }
+      .picture img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
       }
       .plat {
         width: max-content;
@@ -579,20 +657,40 @@ var D = class extends t {
           display: none;
         }
         .row {
-          grid-template-columns: 30px minmax(0, 1fr) auto 18px;
+          grid-template-columns: 80px minmax(0, 1fr) auto 18px;
+          column-gap: 12px;
         }
         .model {
           display: none;
         }
+        /* The number on the picture's corner, as on the board. */
         .plat-cell {
+          grid-column: 1;
           grid-row: 1 / span 2;
+          align-self: start;
+          z-index: 1;
+        }
+        .plat {
+          min-width: 22px;
+          height: 22px;
+          font-size: 13px;
+        }
+        .picture {
+          grid-column: 1;
+          grid-row: 1 / span 2;
+          width: 80px;
+          height: 45px;
         }
         .name {
           grid-column: 2;
+          align-self: end;
+          line-height: 1.2;
+          white-space: normal;
           grid-row: 1;
         }
         .ch {
           grid-column: 2;
+          align-self: start;
           grid-row: 2;
           font-size: 13px;
         }
@@ -608,10 +706,10 @@ var D = class extends t {
       }
     `];
 };
-function O(t) {
+function M(t) {
 	let n = t.status;
 	return n.online === !1 ? e`<span class="offline">Offline</span>` : n.sleeping ? e`<span>Asleep</span>` : n.online ? e`<span>Online</span>` : r;
 }
-customElements.get("rv-device-list") || customElements.define("rv-device-list", D);
+customElements.get("rv-device-list") || customElements.define("rv-device-list", j);
 //#endregion
-export { D as RvDeviceList };
+export { j as RvDeviceList };

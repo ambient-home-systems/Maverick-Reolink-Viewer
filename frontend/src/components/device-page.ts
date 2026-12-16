@@ -266,6 +266,7 @@ export class RvDevicePage extends LitElement {
                   .hass=${this.hass}
                   .device=${device}
                   .catalog=${this._catalog}
+                  .live=${hasLive(device)}
                   .cameras=${this.devices?.cameras ?? []}
                   @rv-entity-enabled=${() => void this.reload()}
                 ></rv-settings>`}

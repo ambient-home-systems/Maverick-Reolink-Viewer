@@ -1,12 +1,13 @@
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
-import { glyph } from "../icons";
+import { followHaLink, VIEWER_PAGE } from "../ha-link";
+import { glyph, icon } from "../icons";
 
 import { fetchJournalStatus, fetchUnusualCheck, toError } from "../api";
 import { copyText } from "../clipboard";
 import { formatStamp } from "../playback/time";
 import { sharedStyles } from "../styles";
 import { learningCheckLines, learningCheckReport, type CheckLine } from "./learning-check";
-import { toast } from "./navigation";
+import { navigate, toast } from "./navigation";
 import type {
   HomeAssistant,
   JournalStatus,
@@ -86,7 +87,8 @@ export class RvLearning extends LitElement {
 
   private _renderCheck(): TemplateResult {
     const check = this._check;
-    return html`<h3>The learning check</h3>
+    return html`<details>
+      <summary>The learning check${icon("chevronDown")}</summary>
       <p class="muted small">
         Compares each mark since the check began keeping its record with the event
         fired for it (once, within 2 s), and says which automations listen and
@@ -127,7 +129,8 @@ export class RvLearning extends LitElement {
                 </li>`,
             )}
           </ul>`
-        : nothing}`;
+        : nothing}
+    </details>`;
   }
 
   private _renderState(): TemplateResult | typeof nothing {
@@ -145,12 +148,19 @@ export class RvLearning extends LitElement {
         Configure), and Reolink Viewer keeps a journal of what each camera
         detects and when, so it can learn what is normal for each and, later,
         mark what is unusual. The journal stays on this Home Assistant.
-      </p>`;
+      </p>
+      ${this.hass?.user?.is_admin
+        ? html`<p><a href=${VIEWER_PAGE} @click=${followHaLink}>Open Reolink Viewer's options</a></p>`
+        : nothing}`;
     }
     const zone = this.hass?.config?.time_zone;
     const cameras = state.cameras;
     const unusual = state.unusual;
-    return html`<p>
+    const names = new Map(cameras.map((c) => [c.id, c.name]));
+    return html`${unusual ? this._renderUnusual(unusual, zone) : nothing}
+      <details ?open=${!unusual}>
+        <summary>What it has learned from${icon("chevronDown")}</summary>
+      <p>
         On since ${formatStamp(state.created, zone)}:
         ${count(state.detections, "detection")} from
         ${count(cameras.length, "camera")} so far
@@ -189,19 +199,13 @@ export class RvLearning extends LitElement {
             )}.
           </p>`
         : nothing}
-      ${unusual
-        ? this._renderUnusual(
-            unusual,
-            zone,
-            new Map(cameras.map((c) => [c.id, c.name])),
-          )
-        : nothing}`;
+      </details>
+      ${unusual?.built ? this._renderNumbers(unusual, zone, names) : nothing}`;
   }
 
   private _renderUnusual(
     unusual: UnusualStatus,
     zone: string | undefined,
-    names: Map<string, string>,
   ): TemplateResult {
     if (!unusual.built) {
       return html`<p class="muted small">
@@ -229,14 +233,32 @@ export class RvLearning extends LitElement {
             ${unusual.latest.map(
               (mark) =>
                 html`<li>
-                  <span class="when">${formatStamp(mark.start, zone)}</span>
-                  <span>${mark.reason}</span>
+                  <button
+                    class="mark-row"
+                    title="Play this recording"
+                    @click=${() => {
+                      navigate(this, { view: "playback", id: mark.camera, at: mark.start });
+                    }}
+                  >
+                    <span class="when">${formatStamp(mark.start, zone)}</span>
+                    <span>${mark.reason}</span>
+                    ${icon("chevron")}
+                  </button>
                 </li>`,
             )}
           </ol>`
-        : nothing}
-      <details>
-        <summary>The numbers behind it</summary>
+        : nothing}`;
+  }
+
+  /** How the line was drawn, and what "unusual" means. */
+  private _renderNumbers(
+    unusual: UnusualStatus,
+    zone: string | undefined,
+    names: Map<string, string>,
+  ): TemplateResult {
+    if (!unusual.built) return html``;
+    return html`<details>
+        <summary>The numbers behind it${icon("chevronDown")}</summary>
         <dl>
           <dt>Without the daily cap</dt>
           <dd>
@@ -270,13 +292,13 @@ export class RvLearning extends LitElement {
               : `, ${unusual.computed_s} s of it computing`}
           </dd>
         </dl>
-      </details>
       <p class="muted small">
         Unusual means rare for that camera, never dangerous. Motion is learned
         from, never marked, and the same thing seen on several cameras within a
         minute is one mark. It learns again each night at 03:17, and scores what
         it has seen since against that.
-      </p>`;
+      </p>
+      </details>`;
   }
 
   static override styles = [
@@ -300,9 +322,48 @@ export class RvLearning extends LitElement {
         font-size: 15px;
         font-weight: 500;
       }
+      /* The latest, newest first: each opens its recording. */
       ol.marks {
-        margin: 0 0 8px;
-        padding-left: 20px;
+        list-style: none;
+        margin: 10px 0 8px;
+        padding: 0;
+        border-top: 1px solid var(--rv-rule-strong);
+      }
+      .mark-row {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr) 18px;
+        align-items: center;
+        column-gap: 14px;
+        width: 100%;
+        min-height: 52px;
+        padding: 6px 4px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: inherit;
+        font-weight: 400;
+        line-height: 1.35;
+        text-align: left;
+      }
+      .mark-row:focus-visible {
+        outline-offset: -2px;
+      }
+      .mark-row svg {
+        width: 18px;
+        height: 18px;
+        color: var(--rv-muted);
+      }
+      @container panel (max-width: 600px) {
+        .mark-row {
+          grid-template-columns: minmax(0, 1fr) 18px;
+        }
+        .mark-row .when {
+          grid-column: 1;
+        }
+        .mark-row svg {
+          grid-column: 2;
+          grid-row: 1 / span 2;
+        }
       }
       .actions {
         display: flex;
@@ -340,18 +401,13 @@ export class RvLearning extends LitElement {
         color: var(--rv-muted);
       }
       ol.marks li {
-        margin-bottom: 4px;
+        border-bottom: 1px solid var(--rv-rule);
       }
       ol.marks .when {
         color: var(--secondary-text-color);
-        margin-right: 4px;
       }
       details {
-        margin: 8px 0;
-      }
-      summary {
-        cursor: pointer;
-        min-height: 24px;
+        margin: 4px 0;
       }
       dl {
         display: grid;

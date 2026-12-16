@@ -62,7 +62,7 @@ unzip it into a new folder `config/custom_components/reolink_viewer` in Home
 Assistant, restart Home Assistant, then do step 3.
 
 **Reolink** now appears in the sidebar. It opens on **Live**. The blue band at the
-top has three tabs, **Live**, **Events** and **Devices**, and the time.
+top has four tabs, **Live**, **Playback**, **Events** and **Devices**, and the time.
 
 ## Live
 
@@ -431,8 +431,14 @@ board.
 
 - **‹** and **›** go to the day before and after. The day's name opens a calendar,
   where a dot marks each day with recordings.
-- **Cameras** and **Detected** narrow the list to some cameras, or to what was seen
-  (person, vehicle, animal, doorbell, package, motion). Tap a button again to show all.
+- **The day at a glance:** a line for each camera that saw something, from midnight to
+  midnight, with a mark at each event. A person, a vehicle, an animal and the like stand
+  tall; motion alone stays low; what you have not opened is red. Point at a mark to see
+  its picture, and press it to play its recording. On a phone every camera shares one
+  line: tap it to bring the event nearest that time into view in the list.
+- A camera's name on the left (over the line on a phone) shows only that camera's events.
+  The buttons under the chart show only what was seen (person, vehicle, animal, doorbell,
+  package, motion). Press one again to show all.
 - Tap a row to play its recording.
 
 A battery doorbell that keeps its recordings on its own SD card lists its events
@@ -452,22 +458,22 @@ instead; play the recordings themselves in the Reolink app.
 
 The **Devices** tab lists your NVRs and Home Hubs with their cameras, then the
 cameras added on their own. Each row has the camera's number on the board, its
-channel, model and state. "Also added directly" marks a camera that is in Home
+last picture, channel, model and state. "Also added directly" marks a camera that is in Home
 Assistant both through its NVR and on its own: the panel shows it once. "Snapshots
 only" marks a camera that keeps no recordings.
 
 Below the list:
 
-- **Diagnostics**, for administrators: the [live check](#the-live-check), where to
-  find the [playback check](#the-playback-check), and how to
-  [download diagnostics](#diagnostics).
-- **Learning what is normal**: whether Reolink Viewer keeps a journal of what each
-  camera detects, and what it marks as unusual, [below](#learning-what-is-normal).
 - **This device**: how full screen and the Playback timeline work on the phone or
   computer you are using,
   [below](#this-device).
+- **Learning what is normal**: what Reolink Viewer marked as unusual lately, and what it
+  has learned from, [below](#learning-what-is-normal).
 - **Help**: this guide, [Troubleshooting](troubleshooting.md) and
   [Cameras and NVRs](cameras.md), for the version you have installed (it says which).
+- **Diagnostics**, for administrators: the [live check](#the-live-check), where to
+  find the [playback check](#the-playback-check), and how to
+  [download diagnostics](#diagnostics).
 
 **Refresh** reads your devices again, after you add or change one in Home Assistant.
 
@@ -493,8 +499,8 @@ presses and the rest of the Reolink integration's detection sensors) and when.
   detections are kept as they come.
 - **A year:** what is older than 12 months is deleted, each day.
 - **Small:** a few megabytes a month for a busy property.
-- **On the Devices page,** **Learning what is normal** says since when it learns, how
-  many detections it has from each camera, and whether each camera marks what is
+- **On the Devices page,** **Learning what is normal > What it has learned from** says
+  since when it learns, how many detections it has from each camera, and whether each camera marks what is
   unusual yet.
 
 #### What is unusual
@@ -526,10 +532,10 @@ follows a household that changes.
   animal...), not its motion; and only **nothing firing first**, where something
   usually does, makes an event stand out.
 - **On the timetable** (the home view and Events), a marked event has a plain
-  **Unusual** tag. **Why it is unusual**, under the row, opens its sentence and each
-  signal: what it was, and whether it made the event rarer than chance or more usual,
+  **Unusual** tag, and why under it, in short ("Seen twice in 3 weeks"). Press that for
+  the whole sentence and each signal: what it was, and whether it made the event rarer than chance or more usual,
   with a bar for how much. The row itself still opens the recording.
-- **Events > Marked: Unusual** shows only the marked events of the day. It reads
+- **Events > Unusual** shows only the marked events of the day. It reads
   **Learning…** until a camera has learned enough to mark.
 - **What it has learned**, on each camera's Overview: per kind of thing it sees, when
   (each hour of the day), on which days, for how long and what fired first. A value it
@@ -541,7 +547,8 @@ follows a household that changes.
   Home Assistant's sensors".
 - **Unusual in the last 7 days**, on the Devices page: how many were marked, about how
   many a day, and the latest, each with a sentence saying why: "Person at 03:12 on
-  Doorbell — seen twice in 3 weeks, and nothing fired first." **The numbers behind it**
+  Doorbell — seen twice in 3 weeks, and nothing fired first." Press one to play its
+  recording. **The numbers behind it**
   show how the line was drawn, and what stood out most in the marks.
 - **Sensitivity** (in the options, under **Unusual activity**): **Only the strangest** (under one a
   day), **Balanced** (the default: a few a day at most, fewer on a quiet property) or
@@ -666,7 +673,11 @@ The camera live, larger, with its [controls](#the-cameras-controls) and the
 
 Every setting the Reolink integration offers for the camera, grouped (detection,
 image, lights, streams, recording, notifications, audio, siren, system), each with a
-line saying what it does. **About this setting** opens a fuller explanation.
+line saying what it does. The **(i)** by its name opens a fuller explanation.
+
+The camera plays live beside its settings, so you see what a change does to its picture.
+On a phone, the picture is over the **Image** settings and stays there while you change
+them. On a wider screen, the list under the picture takes you to each group.
 
 - **Search settings** finds one by name.
 - Settings marked **Asks first** interrupt the camera (restart it, sound the siren,
@@ -675,7 +686,7 @@ line saying what it does. **About this setting** opens a fuller explanation.
 - A camera both on an NVR and added on its own has two sets of settings, **Through
   NVR** and **Added directly**. Both reach the same camera: a change made through
   either applies to it.
-- Administrators can tick **Show disabled entities** to see, and turn on, settings
+- Administrators can tick **Show turned-off settings** to see, and turn on, settings
   Home Assistant's Reolink integration keeps switched off.
 
 Every change goes through Home Assistant, as if made on a Home Assistant dashboard,

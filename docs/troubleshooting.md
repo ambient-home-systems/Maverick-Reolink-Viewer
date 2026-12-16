@@ -87,6 +87,9 @@ under **Settings > Devices & services > Add integration > Reolink**, with the NV
 camera's address, user name and password. An NVR brings all of its cameras with it.
 They appear in Reolink Viewer once the integration has loaded them.
 
+An administrator can press **Add Reolink devices**, which opens that step. When you come
+back to Reolink Viewer, it looks again by itself.
+
 ### Reolink Viewer is retrying setup
 
 > **Reolink Viewer cannot use its cache folder …: No space left on device.**
@@ -585,8 +588,8 @@ off stops it being tried.
 ## Settings
 
 - **A setting is missing.** Home Assistant's Reolink integration creates some
-  settings switched off (disabled). An administrator can tick **Show disabled
-  entities** on a camera's **Settings** tab and turn one on. Home Assistant then
+  settings switched off (disabled). An administrator can tick **Show turned-off
+  settings** on a camera's **Settings** tab and turn one on. Home Assistant then
   reloads the Reolink integration, which takes about half a minute.
 - **A change does not stick.** Settings change through Home Assistant's Reolink
   integration, and the panel always shows what the camera reports. If a value springs
