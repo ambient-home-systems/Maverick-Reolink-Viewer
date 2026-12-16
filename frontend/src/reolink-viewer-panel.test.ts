@@ -386,7 +386,7 @@ describe("reolink-viewer-panel", () => {
     await loadView("device");
     await flush();
     await el.updateComplete;
-    expect(window.location.hash).toBe("#device/dev-cam/overview");
+    expect(window.location.hash).toBe("#device/dev-cam/live");
     const page = el.shadowRoot?.querySelector("rv-device-page");
     expect(page?.deviceId).toBe("dev-cam");
     // The row pressed went with the list: the new view has the focus, named for it.

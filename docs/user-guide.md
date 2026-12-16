@@ -84,9 +84,10 @@ it says why, in a sentence, and what to do.
 message.
 
 - **Tap a tile** to open that camera's own page, at its **Live** tab.
-- **Under the name** is the camera's last event today: the time and what was seen, in
-  red if you have not opened it yet. With a mouse, press it to play that recording (on
-  a phone, tap its row under the board).
+- **Under the name** is the last thing the camera recognized today (a person, a vehicle,
+  an animal, a package, a ring; plain motion only if there was no more): the time and
+  what it was, in red if you have not opened it yet. With a mouse, press it to play that
+  recording (on a phone, tap its row under the board).
 - **Full screen** (top right of the board, or **F**) fills the screen with the whole
   board.
 - **On a keyboard**, press a camera's number to fill the screen with it (see
@@ -118,6 +119,8 @@ time, **Full screen** and **Board** (back to the board).
   leave those buttons off every feed of the layout (a wall tablet nobody should set
   the siren off from), and **Latest detections** to leave out the strip. The camera's
   other controls stay. **All cameras** shows them all.
+- **A camera's controls** show when you point at its tile (on a touch screen, always). A
+  tile too small for them has them in full screen.
 - **Layouts are yours:** saved on this Home Assistant for your user, so the wall
   tablet signed in as you shows the ones made on your desktop.
 - **Each device remembers** whether it shows the board or the Wall, and which layout:
@@ -257,6 +260,10 @@ animal, face, package, a doorbell press, motion), the camera's number and name, 
 long it lasted, and a picture.
 
 - **Tap a row** to play that recording on the **Playback** tab.
+- **Motion only** gathers events in a row where a camera saw movement but nothing it
+  recognized: one line says from when to when, how many and on which cameras. Tap it for
+  each event. One alone has a low line without a picture. On a day with nothing but
+  motion, every event has its full row.
 - An event you have not opened yet is marked **New**, in red. Each Home Assistant
   user has their own marks: opening an event clears it for you, not for others.
   **Mark all seen** clears them all.
@@ -437,8 +444,8 @@ board.
   its picture, and press it to play its recording. On a phone every camera shares one
   line: tap it to bring the event nearest that time into view in the list.
 - A camera's name on the left (over the line on a phone) shows only that camera's events.
-  The buttons under the chart show only what was seen (person, vehicle, animal, doorbell,
-  package, motion). Press one again to show all.
+  The buttons under the chart say how many of each kind there were, and show only those
+  (person, vehicle, animal, doorbell, package, motion). Press one again to show all.
 - Tap a row to play its recording.
 
 A battery doorbell that keeps its recordings on its own SD card lists its events
@@ -537,7 +544,7 @@ follows a household that changes.
   with a bar for how much. The row itself still opens the recording.
 - **Events > Unusual** shows only the marked events of the day. It reads
   **Learning…** until a camera has learned enough to mark.
-- **What it has learned**, on each camera's Overview: per kind of thing it sees, when
+- **What it has learned**, on each camera's **Details** tab: per kind of thing it sees, when
   (each hour of the day), on which days, for how long and what fired first. A value it
   has seen fewer times than it takes to know it says **Can stand out**. It is the way
   to spot a camera that learned something wrong: a spider on the lens every night is
@@ -649,25 +656,28 @@ How a camera plays on the phone or computer you are using. Each device keeps its
 ## A camera's page
 
 Tap a camera in the **Devices** list, or a tile on the board, to open its page. It has
-three tabs: **Overview**, **Live** and **Settings**, and a **Recordings** link beside
+three tabs: **Live**, **Settings** and **Details**, and a **Recordings** link beside
 its name that opens it on the [Playback](#playback) tab. An NVR's page lists its
 cameras and its own details and settings.
-
-### Overview
-
-The camera's latest snapshot (**Refresh** takes a new one), and its details: model,
-firmware, whether it is online, its two video streams (Reolink calls them **Clear**,
-the full resolution, and **Fluent**, the small one), its network (Wi-Fi with its
-signal strength, or Ethernet), its storage, its battery, and which AI detections it
-has. A camera both on an NVR and added on its own shows both connections side by
-side.
-
-A box warns when an SD card or hard disk is not ready to record.
 
 ### Live
 
 The camera live, larger, with its [controls](#the-cameras-controls) and the
-[Keep warm](#keep-warm) switch.
+[Keep warm](#keep-warm) switch. Under it, **Today** lists what this camera saw; tap a row
+to play it.
+
+### Details
+
+What the camera is and how it is connected: model, firmware, whether it is online, its two video streams (Reolink calls them **Clear**,
+the full resolution, and **Fluent**, the small one), its network (Wi-Fi with its
+signal strength, or Ethernet), its storage, its battery, and which AI detections it
+has. A camera both on an NVR and added on its own shows both connections side by
+side. If it has [learned what is normal](#learning-what-is-normal), that is here too.
+
+A camera that keeps no recordings also shows its latest snapshot here (**Refresh** takes
+a new one).
+
+A box warns when an SD card or hard disk is not ready to record.
 
 ### Settings
 
@@ -921,7 +931,7 @@ Everything works from the keyboard, and with a screen reader.
   **+** and **−** zoom.
 - **The calendar**: the arrow keys move by day and week, **Home** and **End** to the
   week's start and end, **Page Up** and **Page Down** by month.
-- **A camera's tabs**: **←** and **→** move between Overview, Live and Settings.
+- **A camera's tabs**: **←** and **→** move between Live, Settings and Details.
 - **The camera picker** (Playback): the arrow keys move between cameras, **Enter** or
   **Space** chooses one.
 - **Esc** leaves full screen and closes questions such as the siren's.

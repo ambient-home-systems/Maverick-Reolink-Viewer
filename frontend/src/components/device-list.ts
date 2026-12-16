@@ -128,7 +128,7 @@ export class RvDeviceList extends LitElement {
       <button
         class="row"
         @click=${() => {
-          navigate(this, { view: "device", id: camera.id, tab: "overview" });
+          navigate(this, { view: "device", id: camera.id, tab: "live" });
         }}
       >
         <span class="plat-cell">${number !== undefined ? html`<span class="plat" aria-hidden="true">${number}</span>` : nothing}</span>

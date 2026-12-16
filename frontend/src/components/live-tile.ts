@@ -1272,6 +1272,21 @@ export class RvLiveTile extends LitElement {
         position: absolute;
         right: 6px;
         bottom: 6px;
+        z-index: 2;
+      }
+      /* In a Wall tile: under the state label, and with a mouse only while it is pointed at. */
+      :host([fill]:not([full])) rv-live-controls {
+        top: 32px;
+      }
+      @media (hover: hover) {
+        :host([fill]:not([full])) rv-live-controls {
+          opacity: 0;
+          transition: opacity 0.15s;
+        }
+        :host([fill]:not([full])) .frame:hover rv-live-controls,
+        :host([fill]:not([full])) rv-live-controls:focus-within {
+          opacity: 1;
+        }
       }
       .corner-button.info {
         bottom: 44px;

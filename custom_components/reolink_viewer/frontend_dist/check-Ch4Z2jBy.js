@@ -1,7 +1,7 @@
-import { Et as e, Gt as t, Kt as n, Mt as r, Q as i, Rt as a, f as o, ft as s, jt as c } from "./live-BrpDV0X_.js";
-import { _t as l, pt as u } from "./home-nflbsay8.js";
-import { A as d, C as f, E as p, F as m, H as h, I as g, L as _, M as v, N as y, O as b, P as x, R as S, S as C, T as ee, U as w, V as T, _ as E, a as te, b as D, c as O, d as k, f as ne, g as A, h as j, i as M, j as N, k as P, l as re, n as ie, o as ae, r as oe, t as F, u as I, v as L, w as R, y as z, z as se } from "./findings-BzrE1R3X.js";
-import { a as B, c as ce, i as le, n as ue, o as de, r as fe, s as pe } from "./playback-BDkrzluo.js";
+import { Et as e, Gt as t, Kt as n, Mt as r, Q as i, Rt as a, f as o, ft as s, jt as c } from "./live-DI8AnHgN.js";
+import { F as l, _t as u } from "./home-B0iJhw9e.js";
+import { A as d, C as f, E as p, F as m, H as h, I as g, L as _, M as v, N as y, O as b, P as x, R as S, S as C, T as ee, U as w, V as T, _ as E, a as te, b as D, c as O, d as k, f as ne, g as A, h as j, i as M, j as N, k as P, l as re, n as ie, o as ae, r as oe, t as F, u as I, v as L, w as R, y as z, z as se } from "./findings-eCxFb8UP.js";
+import { a as B, c as ce, i as le, n as ue, o as de, r as fe, s as pe } from "./playback-CRI-FZtG.js";
 //#region src/playback/mse-sample.ts
 var me = {
 	h264: {
@@ -245,8 +245,8 @@ var G = (e) => new Date(e).toLocaleTimeString(), tt = class {
 		this._log(`Reolink Viewer playback check v${Ce} · ${this.options.setup} · ${e.cameraName} · ${(/* @__PURE__ */ new Date()).toLocaleString()}`), this._log(`Browser: ${M(navigator.userAgent)} · page ${o(location.hostname)} over ${location.protocol.replace(":", "")} · screen ${screen.width}×${screen.height} @${window.devicePixelRatio}x` + (t?.effectiveType ? ` · network ${t.effectiveType}, ${t.downlink ?? "?"} Mbit/s (browser estimate)` : ""));
 		let n = performance.getEntriesByType("navigation")[0];
 		this._log(`User agent: ${navigator.userAgent}`), this._log(`Connection: page loaded over ${n?.nextHopProtocol || "? (from the app's cache)"}; each video request line gives its own (h2/h3 share one connection; http/1.1 allows 6 at once)`), this._log(`Player: ${e.mode} · file player delivery: ${e.progressive ? "progressive" : "whole file first (WebKit)"}`), this._summary.push(`Player: ${e.mode}`);
-		let r = await e.hass.callWS({ type: "reolink_viewer/devices" }).catch(() => void 0), i = l(r, u);
-		this._log(`Reolink Viewer: this page ${u}, Home Assistant ${r ? r.version ?? "older than 0.61.1" : "not read"}` + (i ? ` · NOT THE SAME: ${i.advice ?? ""}` : "")), i && this._plain.push({
+		let r = await e.hass.callWS({ type: "reolink_viewer/devices" }).catch(() => void 0), i = u(r, l);
+		this._log(`Reolink Viewer: this page ${l}, Home Assistant ${r ? r.version ?? "older than 0.61.1" : "not read"}` + (i ? ` · NOT THE SAME: ${i.advice ?? ""}` : "")), i && this._plain.push({
 			grade: "problem",
 			text: i.text,
 			...i.advice ? { advice: i.advice } : {}

@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r, s as i, t as a } from "./lit-xoJTt6H1.js";
-import { A as o, D as s, Gt as c, mt as l } from "./live-BrpDV0X_.js";
-import { X as u, a as d, i as f, mt as p, nt as m, o as h, tt as g } from "./home-nflbsay8.js";
+import { A as o, D as s, Gt as c, mt as l } from "./live-DI8AnHgN.js";
+import { C as u, a as d, i as f, mt as p, o as m, v as h, w as g } from "./home-B0iJhw9e.js";
 import { a as _, c as v, d as y, i as b, l as x, n as S, o as C, r as w, s as T, t as E, u as D } from "./source-CT6v4wre.js";
 //#region \0rolldown/runtime.js
 var O = Object.defineProperty, k = (e, t) => {
@@ -59,7 +59,7 @@ function P() {
   </ol>`;
 }
 function F(e, t) {
-	return [h(".page", e, t), I];
+	return [m(".page", e, t), I];
 }
 var I = n`
       /* The page's own container (named: the transport is a container too, nearer its menu). */
@@ -522,8 +522,8 @@ var I = n`
 	RvPlaybackView: () => V,
 	fitPicker: () => H
 }), z = {
-	playback: () => import("./playback-BDkrzluo.js").then((e) => e.t),
-	pictures: () => import("./event-pictures-DI2vEacN.js")
+	playback: () => import("./playback-CRI-FZtG.js").then((e) => e.t),
+	pictures: () => import("./event-pictures-D2oJqWS0.js")
 }, B = 1e3, V = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
@@ -546,7 +546,7 @@ var I = n`
 	_fit;
 	_focusChosen = !1;
 	constructor() {
-		super(), this.cameras = [], this.addEventListener(u, (e) => {
+		super(), this.cameras = [], this.addEventListener(h, (e) => {
 			this._date = e.detail.date;
 		});
 	}
@@ -575,7 +575,7 @@ var I = n`
 	willUpdate(e) {
 		if (this.cameraId === void 0 && this.devices) {
 			let e = E(this.pickerCameras, T());
-			e && m(this, {
+			e && g(this, {
 				view: "playback",
 				id: e
 			});
@@ -644,7 +644,7 @@ var I = n`
 		}, "entity_registry_updated").catch(() => void 0);
 	}
 	choose(e) {
-		e !== this.cameraId && (this._focusChosen = !0, g(this, {
+		e !== this.cameraId && (this._focusChosen = !0, u(this, {
 			view: "playback",
 			id: e
 		}));
@@ -765,7 +765,7 @@ var I = n`
 	static styles = [
 		o,
 		s,
-		h(":host"),
+		m(":host"),
 		L,
 		n`
       /* Small text in Playback is the label size (the shared .small is 14 px). */

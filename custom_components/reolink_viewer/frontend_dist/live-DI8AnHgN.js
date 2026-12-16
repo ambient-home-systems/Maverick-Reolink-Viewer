@@ -2685,8 +2685,18 @@ var On = 5e3, kn = [
       :host {
         position: absolute;
         inset: 0;
+        /* Over the shade under the camera's name. */
+        z-index: 2;
         pointer-events: none;
         color: var(--rv-on-board);
+      }
+      /* Too small a tile to aim at them: they are there in full screen. */
+      @container (max-width: 300px) {
+        .top,
+        .pad,
+        .zoom {
+          display: none !important;
+        }
       }
       .top,
       .pad,
@@ -2733,7 +2743,8 @@ var On = 5e3, kn = [
       }
       .pad {
         left: 8px;
-        bottom: 28px;
+        /* Clear of the name and the line under it. */
+        bottom: 56px;
         display: grid;
         grid-template-columns: repeat(3, 32px);
         grid-template-rows: repeat(3, 32px);
@@ -3941,6 +3952,21 @@ var qn = 3e3, Jn = 6e4, Yn = "rv-live-open", Xn = "rv-live-full", Zn = "rv-live-
         position: absolute;
         right: 6px;
         bottom: 6px;
+        z-index: 2;
+      }
+      /* In a Wall tile: under the state label, and with a mouse only while it is pointed at. */
+      :host([fill]:not([full])) rv-live-controls {
+        top: 32px;
+      }
+      @media (hover: hover) {
+        :host([fill]:not([full])) rv-live-controls {
+          opacity: 0;
+          transition: opacity 0.15s;
+        }
+        :host([fill]:not([full])) .frame:hover rv-live-controls,
+        :host([fill]:not([full])) rv-live-controls:focus-within {
+          opacity: 1;
+        }
       }
       .corner-button.info {
         bottom: 44px;

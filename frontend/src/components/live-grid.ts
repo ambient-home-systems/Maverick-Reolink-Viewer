@@ -8,6 +8,7 @@ import { focusKeeps } from "../keys";
 import { boardLayout, type BoardLayout } from "../live/board-layout";
 import { LiveData, cameraFor, isWarm, liveConnection, offlineSince } from "../live/data";
 import { formatClock } from "../playback/time";
+import { shownTypes } from "../playback/timeline-math";
 import { problem } from "../problem";
 import { sharedStyles } from "../styles";
 import type { HomeAssistant, LiveCamera, LiveConnection, RecentEvent } from "../types";
@@ -418,10 +419,18 @@ export function playingCount(cameras: readonly LiveCamera[], live: ReadonlySet<s
   return offline ? `${count} · ${String(offline)} offline` : count;
 }
 
-/** Each camera's last event, from a day's events newest first. */
+/**
+ * Each camera's last event, from a day's events newest first: the last person,
+ * vehicle, animal, package or ring, and plain motion only if it saw no more
+ * than that (a branch in the wind must not hide the person before it).
+ */
 export function lastEvents(events: readonly RecentEvent[]): Map<string, RecentEvent> {
   const last = new Map<string, RecentEvent>();
-  for (const event of events) if (!last.has(event.camera_id)) last.set(event.camera_id, event);
+  const motion = (event: RecentEvent): boolean => shownTypes(event.types)[0] === "MOTION";
+  for (const event of events) {
+    const kept = last.get(event.camera_id);
+    if (!kept || (motion(kept) && !motion(event))) last.set(event.camera_id, event);
+  }
   return last;
 }
 
@@ -589,6 +598,12 @@ export class RvLiveCamera extends LitElement {
         padding: 10px;
         background: var(--rv-board);
         box-shadow: inset 0 0 0 1px var(--rv-board-edge);
+      }
+      /* No taller than leaves "Today", under it, in sight. */
+      .board rv-live-tile {
+        display: block;
+        max-width: max(480px, calc((100svh - 400px) * 16 / 9));
+        margin: 0 auto;
       }
       .keep-warm {
         display: flex;

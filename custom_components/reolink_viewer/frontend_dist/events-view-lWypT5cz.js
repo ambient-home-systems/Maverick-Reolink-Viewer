@@ -1,7 +1,7 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { A as i, At as a, F as o, Lt as s, M as c, N as l, P as u, at as d, gt as f } from "./live-BrpDV0X_.js";
-import { K as p, R as m, _ as h, b as g, g as _, j as v, m as y, tt as b, u as x, z as S } from "./home-nflbsay8.js";
-import { n as C, r as w } from "./day-control-DJG3Chpu.js";
+import { A as i, At as a, F as o, Lt as s, M as c, N as l, P as u, at as d, gt as f } from "./live-DI8AnHgN.js";
+import { C as p, R as m, Y as h, _ as g, g as _, m as v, nt as y, rt as b, u as x, ut as S } from "./home-B0iJhw9e.js";
+import { n as C, r as w } from "./day-control-C-GaYyQ2.js";
 //#region src/components/day-chart.ts
 var T = "rv-chart-camera", E = "rv-chart-open", D = "rv-chart-find", O = 640, k = 14, A = 120, j = 10, M = 224, N = class extends t {
 	static properties = {
@@ -41,7 +41,7 @@ var T = "rv-chart-camera", E = "rv-chart-open", D = "rv-chart-find", O = 640, k 
 		return Math.min(1, Math.max(0, (e - this.from) / (this.to - this.from)));
 	}
 	_listed(e) {
-		return (!this.chosen.size || this.chosen.has(e.camera_id)) && (!this.types.size || m(e.types).some((e) => this.types.has(e))) && (!this.only || this.only(e));
+		return (!this.chosen.size || this.chosen.has(e.camera_id)) && (!this.types.size || y(e.types).some((e) => this.types.has(e))) && (!this.only || this.only(e));
 	}
 	_nearest(e, t, n) {
 		let r = e.currentTarget.getBoundingClientRect();
@@ -84,7 +84,7 @@ var T = "rv-chart-camera", E = "rv-chart-open", D = "rv-chart-find", O = 640, k 
 	}
 	_renderHours(t) {
 		let n = this.hass?.config?.time_zone, i = [];
-		for (let e = this.from; e < this.to; e += t * g) i.push(e);
+		for (let e = this.from; e < this.to; e += t * m) i.push(e);
 		let a = this.now;
 		return e`<div class="hours" aria-hidden="true">
       ${i.filter((e) => a === void 0 || Math.abs(e - a) > t * 36e5 * .45).map((t) => e`<span style=${`left: ${P(this._share(t))}`}>${o(t, n)}</span>`)}
@@ -127,7 +127,7 @@ var T = "rv-chart-camera", E = "rv-chart-open", D = "rv-chart-find", O = 640, k 
       ${t.map((t) => {
 			let n = this._share(t.start), r = [
 				"mark",
-				v(t) ? "low" : "",
+				h(t) ? "low" : "",
 				t.new ? "new" : "",
 				this._listed(t) ? "" : "out",
 				t === this._at ? "at" : ""
@@ -401,7 +401,7 @@ var F = class extends t {
 		}
 	}
 	_go(e) {
-		this._calendar = !1, b(this, e >= this._today ? { view: "events" } : {
+		this._calendar = !1, p(this, e >= this._today ? { view: "events" } : {
 			view: "events",
 			date: e
 		});
@@ -490,7 +490,7 @@ var F = class extends t {
       .now=${t ? Date.now() : void 0}
       .chosen=${this._cameraFilter}
       .types=${this._typeFilter}
-      .only=${this._unusualOnly ? (e) => n?.marks.has(h(e)) === !0 : void 0}
+      .only=${this._unusualOnly ? (e) => n?.marks.has(g(e)) === !0 : void 0}
       @rv-chart-camera=${(e) => {
 			this._cameraFilter = this._toggle(this._cameraFilter, e.detail.cameraId);
 		}}
@@ -498,35 +498,36 @@ var F = class extends t {
 			this._open(e.detail.event);
 		}}
       @rv-chart-find=${(e) => {
-			this.renderRoot.querySelector("rv-timetable")?.find(e.detail.event);
+			this.renderRoot.querySelector("rv-timetable")?.find(e.detail.event).catch(() => void 0);
 		}}
     ></rv-day-chart>`;
 	}
 	_open(e) {
-		this.hass && e.new && s(this.hass, e.camera_id, e.start).catch(() => void 0), b(this, {
+		this.hass && e.new && s(this.hass, e.camera_id, e.start).catch(() => void 0), p(this, {
 			view: "playback",
 			id: e.camera_id,
 			at: e.start
 		});
 	}
 	_renderFilters() {
-		let t = this._feed?.events ?? [], n = [.../* @__PURE__ */ new Set([...t.flatMap((e) => m(e.types)), ...this._typeFilter])], i = this._marks?.enabled ? this._marks : void 0;
+		let t = this._feed?.events ?? [], n = [.../* @__PURE__ */ new Set([...t.flatMap((e) => y(e.types)), ...this._typeFilter])], i = this._marks?.enabled ? this._marks : void 0;
 		if (!n.length && !i) return r;
-		let a = this._cameraFilter.size > 0 || this._typeFilter.size > 0 || this._unusualOnly;
+		let a = t.filter((e) => !this._cameraFilter.size || this._cameraFilter.has(e.camera_id)), o = this._cameraFilter.size > 0 || this._typeFilter.size > 0 || this._unusualOnly;
 		return e`<div class="filters">
       ${n.length ? e`<div class="group" role="group" aria-label="What was detected">
-            ${S(n).map((t) => e`<button
+            ${b(n).map((t) => e`<button
                   class="chip"
                   aria-pressed=${this._typeFilter.has(t) ? "true" : "false"}
                   @click=${() => {
 			this._typeFilter = this._toggle(this._typeFilter, t);
 		}}
                 >
-                  ${d(y([t]))}${p(t)}
+                  ${d(v([t]))}${S(t)}
+                  <span class="n">${a.filter((e) => y(e.types).includes(t)).length}</span>
                 </button>`)}
           </div>` : r}
       ${i ? this._renderUnusual(i) : r}
-      ${a ? e`<button
+      ${o ? e`<button
             class="text clear"
             @click=${() => {
 			this._cameraFilter = /* @__PURE__ */ new Set(), this._typeFilter = /* @__PURE__ */ new Set(), this._unusualOnly = !1;
@@ -624,6 +625,14 @@ var F = class extends t {
       }
       .chip.plain {
         padding: 0 12px;
+      }
+      .chip .n {
+        color: var(--rv-muted);
+        font-family: var(--rv-font-cond);
+        font-weight: 600;
+      }
+      .chip[aria-pressed="true"] .n {
+        color: inherit;
       }
       .chip[aria-pressed="true"] {
         background: var(--rv-text);

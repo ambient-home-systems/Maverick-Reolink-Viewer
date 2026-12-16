@@ -57,6 +57,8 @@ const VIEWS = {
   "failed-start": { hash: "&fail=play#playback/cam-fyr", press: "button.row" },
   ...(HAS_RECORDING ? { "playback-playing": { hash: "#playback/cam-fyr", press: "button.row", wait: 2000 } } : {}),
   "disk-not-ready": "&disk=cam-door#device/cam-door/overview",
+  "busy-events": { hash: "&busy=1#events", press: "button.run" },
+  "camera-today": "&busy=1#device/cam-fyl/live",
   "no-devices": "&degraded=none",
   "not-running": "&degraded=stopped",
   "changed-board": "&degraded=changed",

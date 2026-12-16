@@ -1,4 +1,4 @@
-import { rt as e } from "./live-BrpDV0X_.js";
+import { rt as e } from "./live-DI8AnHgN.js";
 //#region src/card/panel.ts
 var t = "/reolink-viewer";
 function n(n) {

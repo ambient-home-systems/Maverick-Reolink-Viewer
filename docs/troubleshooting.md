@@ -222,7 +222,7 @@ NVR's) entry, and enter the new password.
 > **It could not be woken.**
 
 A battery camera did not wake up when asked. It may be out of Wi-Fi range, or low on
-battery: its **Overview** shows the battery level and Wi-Fi signal. Wait a moment and
+battery: its **Details** tab shows the battery level and Wi-Fi signal. Wait a moment and
 tap it again. A doorbell on wired power does not need waking.
 
 > **The camera did not answer.**
@@ -242,7 +242,7 @@ way of streaming works here.
 > **The camera sent no picture in time.**
 
 The camera accepted the request but sent no video in time. It may be busy (recording,
-or streaming to many viewers), or have a weak Wi-Fi signal: its **Overview** shows the
+or streaming to many viewers), or have a weak Wi-Fi signal: its **Details** tab shows the
 signal, where −50 dBm is strong and −70 dBm or lower is weak. The tile tries again by
 itself.
 
@@ -408,7 +408,7 @@ says why, and what to do. See
 
 The NVR's hard disk or the camera's SD card cannot store recordings: it is new and
 not formatted yet, or it has failed. Format it in the Reolink app (this erases what is
-on it), or replace it. The camera's **Overview** shows each disk's state, and the
+on it), or replace it. The camera's **Details** tab shows each disk's state, and the
 **Playback** tab warns above the timeline.
 
 ### Reading a day, and a day with nothing on it
@@ -583,7 +583,7 @@ off stops it being tried.
 - New events appear in the board's **Today** list within 2 minutes.
 - In the calendar, a dot marks each day with recordings.
 - A detection the camera does not offer (a camera without AI detection has motion
-  only) never appears. A camera's **Overview** lists its AI detection.
+  only) never appears. A camera's **Details** tab lists its AI detection.
 
 ## Settings
 
@@ -643,7 +643,7 @@ with:
 
 - Reolink Viewer's version (the **Help** section of the **Devices** page shows it)
   and Home Assistant's (**Settings > About**);
-- the camera or NVR model and its firmware (its **Overview**);
+- the camera or NVR model and its firmware (its **Details** tab);
 - the device and network you watched from ("iPhone app through Nabu Casa");
 - the message you saw, and the text under its **Details**;
 - for live view, the tile's **debug info** (administrators): press **Copy** and paste it;
