@@ -195,6 +195,8 @@ async def async_latest(
 ) -> dict[str, Any]:
     """Return each recording camera's newest event, newest first (the Wall's strip).
 
+    One that saw something before one of motion alone (``_camera_event``).
+
     Today's, searched as ``async_recent`` does; else, when its today has none
     (or cannot be searched), the newest it saw on a day kept here, without a
     search. A camera whose today's search fails is listed under ``failed``.
@@ -256,8 +258,13 @@ async def async_latest(
 def _camera_event(
     source: devices.PlaybackSource, day: Day, since: int, opened: set[str]
 ) -> CameraEvent:
-    """Return a day's newest event of a camera, as the browser gets it."""
-    event = max(day.events, key=lambda e: e.start)
+    """Return a day's newest event of a camera, as the browser gets it.
+
+    The newest that recognised something (a person, a vehicle): motion alone
+    only on a day with nothing more, as on the live board.
+    """
+    recognised = [e for e in day.events if any(t != "MOTION" for t in e.types)]
+    event = max(recognised or day.events, key=lambda e: e.start)
     return CameraEvent(
         camera_id=source.camera_id,
         start=event.start,

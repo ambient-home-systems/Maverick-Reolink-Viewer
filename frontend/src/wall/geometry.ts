@@ -134,12 +134,31 @@ export function slotSize(plan: WallPlan, slot: WallSlot, width: number, height: 
   };
 }
 
+/** A picture filling its cell may lose this much of its height, top and bottom together: no more. */
+export const MAX_CROP = 0.15;
+/** A picture shown whole sits at its cell's top while the ink left under it is at most this much of its height. */
+const MAX_FOOT = 0.35;
+
 /**
  * How a picture of `ratio` (width over height) is shown in a cell: filling it
- * ("cover") may crop its top and bottom, never its sides, so a picture wider
- * than the cell is shown whole ("contain").
+ * ("cover") may crop a sliver off its top and bottom (`MAX_CROP`), never its
+ * sides. A picture wider than the cell, or one that would lose more (a
+ * doorbell's square one in a wide cell: its doorstep), is shown whole
+ * ("contain").
  */
 export function wallFit(ratio: number | undefined, cell: { width: number; height: number }): "cover" | "contain" {
   if (!ratio || !cell.width || !cell.height) return "cover";
-  return ratio > (cell.width / cell.height) * 1.02 ? "contain" : "cover";
+  const shape = cell.width / cell.height;
+  return ratio > shape * 1.02 || ratio < shape * (1 - MAX_CROP) ? "contain" : "cover";
+}
+
+/**
+ * Whether a picture shown whole sits at its cell's top: the number and the
+ * state are then on it, and the name on the ink under it, none half on and
+ * half off. Not in a cell much taller than it (it would hang there).
+ */
+export function wallTop(ratio: number | undefined, cell: { width: number; height: number }): boolean {
+  if (!ratio || !cell.width || !cell.height) return false;
+  const shape = cell.width / cell.height;
+  return ratio > shape * 1.02 && ratio <= shape * (1 + MAX_FOOT);
 }

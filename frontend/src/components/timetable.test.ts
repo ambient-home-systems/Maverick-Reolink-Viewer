@@ -226,6 +226,27 @@ describe("rv-timetable on the home view", () => {
 });
 
 describe("rv-timetable on another day", () => {
+  it("finds an event past the rows on show by showing the whole day", async () => {
+    const events = Array.from({ length: 10 }, (_, i) => event(20 - i, 0, "yard", ["PERSON"]));
+    const el = document.createElement("rv-timetable");
+    el.cameras = CAMERAS;
+    el.date = "2026-10-25";
+    el.limit = 4;
+    el.hass = timetableHass(feed(events));
+    document.body.appendChild(el);
+    await flush();
+    await el.updateComplete;
+    const rows = () => el.shadowRoot?.querySelectorAll("button.row").length;
+    expect(rows()).toBe(4);
+    const last = events.at(-1);
+    if (!last) throw new Error("no events");
+    await el.find(events[0]);
+    expect(rows()).toBe(4);
+    await el.find(last);
+    expect(rows()).toBe(10);
+    expect(el.shadowRoot?.querySelector("li.found")).not.toBeNull();
+  });
+
   it("shows the day whole, without the line at now, and asks again for another day", async () => {
     const hass = timetableHass(feed(Array.from({ length: 10 }, (_, i) => event(20 - i, 0, "yard", ["MOTION"]))));
     const el = document.createElement("rv-timetable");

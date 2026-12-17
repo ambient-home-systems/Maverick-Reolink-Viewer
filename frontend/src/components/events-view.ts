@@ -22,6 +22,9 @@ import { pictogram } from "./timetable";
 import "./timetable";
 import { dayControl, dayControlStyles } from "./day-control";
 
+/** Lines of the day shown at first, newest first; the chart over them finds any event, and "Show all" the rest. */
+export const DAY_ROWS = 40;
+
 /**
  * Reolink > Events: any day's events across cameras, every one, as a
  * timetable. A day picker (the day before and after, and a calendar with the
@@ -163,7 +166,7 @@ export class RvEvents extends LitElement {
         .cameras=${this.cameras}
         .date=${this.date}
         .heading=${""}
-        .limit=${Number.POSITIVE_INFINITY}
+        .limit=${DAY_ROWS}
         .cameraFilter=${this._cameraFilter}
         .typeFilter=${this._typeFilter}
         .unusualOnly=${this._unusualOnly}

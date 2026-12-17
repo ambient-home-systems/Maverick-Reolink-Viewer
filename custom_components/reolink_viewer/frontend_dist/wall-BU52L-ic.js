@@ -1,6 +1,6 @@
 import { a as e, i as t, n, o as r, r as i } from "./lit-xoJTt6H1.js";
-import { A as a, At as o, B as s, F as c, Ft as l, Gt as u, Ht as d, I as f, Lt as p, M as m, Pt as h, R as g, V as _, at as v, bt as y, lt as b, ut as x } from "./live-CMDFXq7D.js";
-import { A as S, C, O as w, _ as T, c as E, g as D, k as O, l as ee, m as k, u as A } from "./home-Bt7ZCgs6.js";
+import { A as a, At as o, B as s, F as c, Ft as l, Gt as u, Ht as d, I as f, Lt as p, M as m, Pt as h, R as g, V as _, at as v, bt as y, lt as b, ut as x } from "./live-DA1qiyxL.js";
+import { A as S, C, O as w, _ as T, c as E, g as D, k as O, l as ee, m as k, u as A } from "./home-9abJ8cTe.js";
 import { t as j } from "./tablet-dVcWiyCf.js";
 //#region src/wall/arrange.ts
 function M(e, t) {
@@ -35,12 +35,12 @@ function re(e, t, n) {
 		});
 	}), a?.index;
 }
-var N = {
+var ie = {
 	ArrowLeft: "left",
 	ArrowRight: "right",
 	ArrowUp: "up",
 	ArrowDown: "down"
-}, P = [
+}, N = [
 	{
 		grid: "auto",
 		label: "Auto"
@@ -69,7 +69,7 @@ var N = {
 		grid: "1+7",
 		label: "1 + 7"
 	}
-], F = (e) => ({
+], P = (e) => ({
 	cols: e,
 	rows: e,
 	slots: Array.from({ length: e * e }, (t, n) => ({
@@ -78,7 +78,7 @@ var N = {
 		cols: 1,
 		rows: 1
 	}))
-}), I = (e) => {
+}), F = (e) => {
 	let t = [{
 		col: 0,
 		row: 0,
@@ -103,7 +103,7 @@ var N = {
 		slots: t
 	};
 };
-function L(e, t) {
+function I(e, t) {
 	let n = [], r = (e, t) => !n[e]?.[t], i = [], a = 0;
 	for (let o of e) {
 		let e = o === "wide" && t >= 2 ? 2 : 1, s = o === "tall" ? 2 : 1, c;
@@ -128,10 +128,10 @@ function L(e, t) {
 		rows: Math.max(1, a)
 	};
 }
-function R(e, t, n) {
+function L(e, t, n) {
 	let r = e.length ? e : [void 0], i = r.reduce((e, t) => e + (t ? 2 : 1), 0), a;
 	for (let e = 1; e <= i; e += 1) {
-		let { slots: i, rows: o } = L(r, e), s = (t - (e - 1) * 4) / e, c = (n - (o - 1) * 4) / o, l = Math.min(s, c * 16 / 9);
+		let { slots: i, rows: o } = I(r, e), s = (t - (e - 1) * 4) / e, c = (n - (o - 1) * 4) / o, l = Math.min(s, c * 16 / 9);
 		(!a || l > a.size + .5 || Math.abs(l - a.size) <= .5 && e * o < a.cols * a.rows) && (a = {
 			cols: e,
 			rows: o,
@@ -150,26 +150,33 @@ function R(e, t, n) {
 		slots: e.length ? c : []
 	};
 }
-function z(e, t, n, r) {
+function R(e, t, n, r) {
 	switch (e) {
-		case "1": return F(1);
-		case "2x2": return F(2);
-		case "3x3": return F(3);
-		case "4x4": return F(4);
-		case "1+5": return I(3);
-		case "1+7": return I(4);
-		case "auto": return R(t, n, r);
+		case "1": return P(1);
+		case "2x2": return P(2);
+		case "3x3": return P(3);
+		case "4x4": return P(4);
+		case "1+5": return F(3);
+		case "1+7": return F(4);
+		case "auto": return L(t, n, r);
 	}
 }
-function B(e, t, n, r) {
+function z(e, t, n, r) {
 	let i = (n - (e.cols - 1) * 4) / e.cols, a = (r - (e.rows - 1) * 4) / e.rows;
 	return {
 		width: i * t.cols + (t.cols - 1) * 4,
 		height: a * t.rows + (t.rows - 1) * 4
 	};
 }
+function B(e, t) {
+	if (!e || !t.width || !t.height) return "cover";
+	let n = t.width / t.height;
+	return e > n * 1.02 || e < n * .85 ? "contain" : "cover";
+}
 function V(e, t) {
-	return !e || !t.width || !t.height ? "cover" : e > t.width / t.height * 1.02 ? "contain" : "cover";
+	if (!e || !t.width || !t.height) return !1;
+	let n = t.width / t.height;
+	return e > n * 1.02 && e <= n * 1.35;
 }
 function H(e, t, n = 1) {
 	let r = e?.streams.sub?.encoding;
@@ -237,7 +244,7 @@ function W(e, t = 1) {
 }
 //#endregion
 //#region src/components/wall-strip.ts
-var G = 12e4, K = 2e4, q = 120, J = 10, Y = 60474e4, ie = "rv-strip-live", ae = class extends n {
+var G = 12e4, K = 2e4, q = 120, J = 10, ae = 60474e4, oe = "rv-strip-live", se = class extends n {
 	static properties = {
 		hass: { attribute: !1 },
 		cameras: { attribute: !1 },
@@ -294,7 +301,7 @@ var G = 12e4, K = 2e4, q = 120, J = 10, Y = 60474e4, ie = "rv-strip-live", ae = 
 	}
 	async _loadMarks(e, t, n) {
 		if (!t.events.length) return;
-		let r = t.now, i = Math.max(Math.min(...t.events.map((e) => e.start)), r - Y);
+		let r = t.now, i = Math.max(Math.min(...t.events.map((e) => e.start)), r - ae);
 		try {
 			let { marks: a } = await h(e, i, r);
 			if (n !== this._seq) return;
@@ -316,7 +323,7 @@ var G = 12e4, K = 2e4, q = 120, J = 10, Y = 60474e4, ie = "rv-strip-live", ae = 
 	}
 	_open(e) {
 		if (e.now) {
-			this.dispatchEvent(new CustomEvent(ie, {
+			this.dispatchEvent(new CustomEvent(oe, {
 				detail: { cameraId: e.camera.id },
 				bubbles: !0,
 				composed: !0
@@ -496,22 +503,22 @@ var G = 12e4, K = 2e4, q = 120, J = 10, Y = 60474e4, ie = "rv-strip-live", ae = 
       }
     `];
 };
-customElements.get("rv-wall-strip") || customElements.define("rv-wall-strip", ae);
+customElements.get("rv-wall-strip") || customElements.define("rv-wall-strip", se);
 //#endregion
 //#region src/components/wall.ts
-var X = {
+var Y = {
 	id: "",
 	name: "All cameras",
 	grid: "auto",
 	cameras: [],
 	tour_s: null
 };
-function oe(e, t) {
+function ce(e, t) {
 	if (!e.cameras.length) return E([...t]);
 	let n = new Map(t.map((e) => [e.id, e]));
 	return e.cameras.map((e) => e ? n.get(e) : void 0);
 }
-function se(e) {
+function X(e) {
 	let t = _(e)?.streams.sub?.encoding;
 	return t?.width && t.height ? t.width / t.height : void 0;
 }
@@ -561,7 +568,7 @@ var Z = 3e3, Q = class extends n {
 			name: "",
 			grid: "auto",
 			tour_s: null,
-			...ce
+			...le
 		}, this._page = 0, this._arranging = !1, this._focus = 0, this._said = "", this._size = {
 			width: 0,
 			height: 0
@@ -639,7 +646,7 @@ var Z = 3e3, Q = class extends n {
 	}
 	get _layout() {
 		let e = this._layouts ?? [], t = this.layoutId ?? (this.card ? void 0 : S());
-		return e.find((e) => e.id === t) ?? X;
+		return e.find((e) => e.id === t) ?? Y;
 	}
 	get _shown() {
 		if (this._editing) {
@@ -739,16 +746,16 @@ var Z = 3e3, Q = class extends n {
 			pages: 1,
 			page: 0,
 			shown: [r.get(this._alone)],
-			plan: z("1", [], a, o)
+			plan: R("1", [], a, o)
 		};
-		let c = t === "auto" ? Math.max(1, i.length) : z(t, [], a, o).slots.length, l = te(i.length, c), u = Math.min(this._page, l - 1), d = i.slice(u * c, (u + 1) * c).map((e) => e ? r.get(e) : void 0);
+		let c = t === "auto" ? Math.max(1, i.length) : R(t, [], a, o).slots.length, l = te(i.length, c), u = Math.min(this._page, l - 1), d = i.slice(u * c, (u + 1) * c).map((e) => e ? r.get(e) : void 0);
 		return {
 			order: i,
 			perPage: c,
 			pages: l,
 			page: u,
 			shown: d,
-			plan: z(t, s(d), a, o)
+			plan: R(t, s(d), a, o)
 		};
 	}
 	_name(e) {
@@ -792,7 +799,7 @@ var Z = 3e3, Q = class extends n {
 	}
 	_onKey(e, t) {
 		if (e.target !== e.currentTarget) return;
-		let n = this._view, r = N[e.key];
+		let n = this._view, r = ie[e.key];
 		if (r) {
 			e.preventDefault();
 			let i = re(n.plan, t, r);
@@ -934,11 +941,11 @@ var Z = 3e3, Q = class extends n {
 		let l = this._editing ? this._draft.grid : this._layout.grid, u = e.slots.map((t, i) => {
 			let o = n[i];
 			if (!o) return;
-			let s = B(e, t, r, a), c = this._alone ? "alone on the screen" : (l === "1+5" || l === "1+7") && i === 0 ? "the large slot" : void 0;
+			let s = z(e, t, r, a), c = this._alone ? "alone on the screen" : (l === "1+5" || l === "1+7") && i === 0 ? "the large slot" : void 0;
 			return {
 				camera: o,
 				...s,
-				fit: V(se(o), s),
+				fit: B(X(o), s),
 				...c ? { large: c } : {}
 			};
 		}), d = W(u, globalThis.devicePixelRatio || 1);
@@ -989,6 +996,7 @@ var Z = 3e3, Q = class extends n {
         >
           ${f ? t`<rv-live-tile
                 fill
+                class=${u[a] && V(X(f), u[a]) ? "top" : ""}
                 .fit=${u[a]?.fit ?? "cover"}
                 .tileHd=${d.get(f.id)}
                 .number=${c.get(f.id)}
@@ -1041,7 +1049,7 @@ var Z = 3e3, Q = class extends n {
       </label>
       <fieldset class="grids">
         <legend>Grid</legend>
-        ${P.map(({ grid: e, label: n }) => t`<label class="grid-choice">
+        ${N.map(({ grid: e, label: n }) => t`<label class="grid-choice">
               <input
                 type="radio"
                 name="grid"
@@ -1053,7 +1061,7 @@ var Z = 3e3, Q = class extends n {
 				grid: e
 			};
 		}}
-              />${de(e)}<span>${n}</span>
+              />${fe(e)}<span>${n}</span>
             </label>`)}
       </fieldset>
       <label class="name">
@@ -1068,12 +1076,12 @@ var Z = 3e3, Q = class extends n {
 			};
 		}}
         >
-          ${ue.map(([e, n]) => t`<option value=${String(e ?? "")} ?selected=${this._draft.tour_s === e}>${n}</option>`)}
+          ${de.map(([e, n]) => t`<option value=${String(e ?? "")} ?selected=${this._draft.tour_s === e}>${n}</option>`)}
         </select>
       </label>
       <fieldset class="shows">
         <legend>Show</legend>
-        ${le.map(([e, n]) => t`<label class="check">
+        ${ue.map(([e, n]) => t`<label class="check">
               <input
                 type="checkbox"
                 .checked=${this._draft[e]}
@@ -1087,7 +1095,7 @@ var Z = 3e3, Q = class extends n {
             </label>`)}
       </fieldset>
       <div class="actions">
-        <button type="submit">${e.id ? "Save" : "Save layout"}</button>
+        <button type="submit" class="save">${e.id ? "Save" : "Save layout"}</button>
         ${e.id ? t`<button
                 type="button"
                 @click=${() => {
@@ -1359,6 +1367,24 @@ var Z = 3e3, Q = class extends n {
       }
       .actions button:not(.text) {
         min-height: 34px;
+        border-color: var(--rv-on-board);
+        color: var(--rv-on-board);
+      }
+      /* What the form is for: filled, as the board's Play is. */
+      .actions button.save {
+        background: var(--rv-on-board);
+        color: var(--rv-board);
+      }
+      @media (hover: hover) {
+        .actions button:not(.text):not(.save):hover {
+          background: color-mix(in srgb, var(--rv-on-board) 12%, transparent);
+        }
+        .actions button.save:hover {
+          background: color-mix(in srgb, var(--rv-on-board) 88%, var(--rv-board));
+        }
+      }
+      .actions button:not(.text):focus-visible {
+        outline-color: var(--rv-on-board);
       }
       /* On the board's ink: the page's blue is too dark to read here. */
       .actions button.text {
@@ -1406,11 +1432,11 @@ var Z = 3e3, Q = class extends n {
         font-family: var(--rv-mono);
       }
     `];
-}, ce = {
+}, le = {
 	floodlight: !0,
 	siren: !0,
 	strip: !0
-}, le = [
+}, ue = [
 	["floodlight", "Floodlight buttons"],
 	["siren", "Siren buttons"],
 	["strip", "Latest detections"]
@@ -1422,7 +1448,7 @@ function $(e) {
 		strip: e.strip !== !1
 	};
 }
-var ue = [
+var de = [
 	[null, "Off"],
 	[10, "Every 10 s"],
 	[20, "Every 20 s"],
@@ -1430,8 +1456,8 @@ var ue = [
 	[60, "Every minute"],
 	[120, "Every 2 minutes"]
 ];
-function de(n) {
-	let r = z(n, Array.from({ length: 6 }, () => void 0), 160, 90), i = 32 / r.cols, a = 20 / r.rows;
+function fe(n) {
+	let r = R(n, Array.from({ length: 6 }, () => void 0), 160, 90), i = 32 / r.cols, a = 20 / r.rows;
 	return t`<svg viewBox="0 0 32 20" aria-hidden="true">
     ${r.slots.map((t) => e`<rect
           x=${(t.col * i + .5).toFixed(2)}
@@ -1443,4 +1469,4 @@ function de(n) {
 }
 customElements.get("rv-wall") || customElements.define("rv-wall", Q);
 //#endregion
-export { X as ALL_CAMERAS, Z as IDLE_CURSOR_MS, Q as RvWall, $ as shownBy, oe as wallCameras };
+export { Y as ALL_CAMERAS, Z as IDLE_CURSOR_MS, Q as RvWall, $ as shownBy, ce as wallCameras };

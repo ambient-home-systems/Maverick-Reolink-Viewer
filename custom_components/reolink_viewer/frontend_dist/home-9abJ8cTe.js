@@ -1,5 +1,5 @@
 import { i as e, n as t, o as n, r, s as i } from "./lit-xoJTt6H1.js";
-import { $ as a, A as o, At as s, B as c, F as l, Gt as u, H as d, It as f, Lt as p, M as m, N as ee, Pt as h, R as g, V as _, at as v, et as te, kt as ne, lt as re, z as y } from "./live-CMDFXq7D.js";
+import { $ as a, A as o, At as s, B as c, F as l, Gt as u, H as d, It as f, Lt as p, M as m, N as ee, Pt as h, R as g, V as _, at as v, et as te, kt as ne, lt as re, z as y } from "./live-DA1qiyxL.js";
 //#region src/integration.ts
 function ie(e) {
 	if (e?.degraded) return e.compat.ok ? !e.hosts.length && !e.cameras.length ? {
@@ -460,7 +460,7 @@ function qe(e, t, n) {
 }
 //#endregion
 //#region src/version.ts
-var Je = "0.86.0", Ye = "https://github.com/ambient-home-systems/Maverick-Reolink-Viewer", Xe = {
+var Je = "0.87.0", Ye = "https://github.com/ambient-home-systems/Maverick-Reolink-Viewer", Xe = {
 	guide: ["user-guide"],
 	troubleshooting: ["troubleshooting"],
 	cameras: ["cameras"],
@@ -935,7 +935,7 @@ var jt = n`
 	}
 	async find(e) {
 		let t = U(e), n = this._lines.find((t) => "fold" in t && t.fold.includes(e));
-		n && "fold" in n && !this._opened.has(H(n.fold)) && (this._toggleFold(H(n.fold)), await this.updateComplete);
+		n && "fold" in n && !this._opened.has(H(n.fold)) && (this._toggleFold(H(n.fold)), await this.updateComplete), !this._all && !this._shownLines.some((t) => "event" in t ? t.event === e : t.fold.includes(e)) && (this._all = !0, await this.updateComplete, this._loadThumbs());
 		let r = [...this.renderRoot.querySelectorAll("li")].find((e) => e.dataset.key === t);
 		if (!r) return;
 		let i = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2102,12 +2102,12 @@ function Xt(e) {
 //#endregion
 //#region src/views.ts
 var Zt = {
-	events: () => import("./events-view-BQmDlhfV.js"),
-	playback: () => import("./playback-view-CHNYX9hW.js").then((e) => e.t),
-	list: () => import("./device-list-DVbGG48m.js"),
-	device: () => import("./device-page-bXAegdVB.js"),
-	"live-check": () => import("./live-check-CPEj5Gw8.js"),
-	wall: () => import("./wall-wMKq2YoX.js")
+	events: () => import("./events-view-B6xevr6L.js"),
+	playback: () => import("./playback-view-DC4aFAO0.js").then((e) => e.t),
+	list: () => import("./device-list-BpTBRkGW.js"),
+	device: () => import("./device-page-DBNSTP6Z.js"),
+	"live-check": () => import("./live-check-C1K4vPcS.js"),
+	wall: () => import("./wall-BU52L-ic.js")
 }, $ = /* @__PURE__ */ new Map();
 function Qt(e) {
 	let t = Zt[e];

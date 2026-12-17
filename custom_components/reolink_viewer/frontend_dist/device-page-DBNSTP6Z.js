@@ -1,12 +1,12 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { A as i, Gt as a, at as o, mt as s, pt as c } from "./live-CMDFXq7D.js";
-import { C as l } from "./home-Bt7ZCgs6.js";
+import { A as i, Gt as a, at as o, mt as s, pt as c } from "./live-DA1qiyxL.js";
+import { C as l } from "./home-9abJ8cTe.js";
 import { n as u } from "./format-PkS7ugEv.js";
 import { d, u as f } from "./source-CT6v4wre.js";
 //#region src/components/device-page.ts
 var p = {
-	overview: () => import("./overview-DwKL0Xtp.js"),
-	settings: () => import("./settings-CDhcrbxK.js")
+	overview: () => import("./overview-cMA98Xgh.js"),
+	settings: () => import("./settings-OBD7w4oA.js")
 }, m = 1e3, h = class extends t {
 	static properties = {
 		hass: { attribute: !1 },

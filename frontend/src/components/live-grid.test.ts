@@ -581,7 +581,9 @@ describe("full screen", () => {
     fullButton(doorbell).click();
     await settle(doorbell);
     expect(players.find((p) => p.ref.connectionId === "bell")?.running).toBe(true);
-    expect(doorbell.shadowRoot?.textContent).toContain("SD only: no main stream, and there is no ext stream");
+    expect(doorbell.shadowRoot?.textContent).toContain("This camera sends no HD video here.");
+    // The streams and formats are for the badge's title and the debug view.
+    expect(doorbell.shadowRoot?.querySelector(".hd-status")?.getAttribute("title")).toBe("SD only: no main stream, and there is no ext stream");
     doorbell.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }));
     await settle(doorbell);
     expect(doorbell.full).toBe(false);
