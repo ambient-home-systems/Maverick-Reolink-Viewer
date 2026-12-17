@@ -1,5 +1,5 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { B as i, Gt as a, St as o, V as s } from "./live-DI8AnHgN.js";
+import { B as i, Gt as a, St as o, V as s } from "./live-CMDFXq7D.js";
 import { a as c, c as l, r as u } from "./config-D80frQMF.js";
 import { t as d } from "./editor-event-DOL4ACcL.js";
 //#region src/card/editor.ts

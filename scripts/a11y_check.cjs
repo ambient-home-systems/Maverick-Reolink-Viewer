@@ -40,6 +40,9 @@ const VIEWS = {
   settings: "#device/cam-fyr/settings",
   playback: "#playback/cam-fyr",
   "playback-home": "#playback",
+  // A busy day: motion folded, and one run of it open.
+  "playback-busy": "&busy=1#playback/cam-fyl",
+  "playback-motion": { hash: "&busy=1#playback/cam-fyl", press: "button.run" },
   "changed-playback": "&degraded=changed#playback/cam-fyr",
   "live-check": "#live-check",
   "no-recordings": "#playback/cam-laundry",

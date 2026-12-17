@@ -2,9 +2,10 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { makeHass, okDevices, type FakeHass } from "../test-fixtures";
 import type { RecentEvent, RecentEvents, UnusualEvent, UnusualMarks } from "../types";
+import { foldMotion } from "../playback/timeline-math";
 import type { BoardCamera } from "./live-grid";
 import type { Route } from "./navigation";
-import { FIRST_ROWS, eventLabel, foldMotion, formatLength, pictogram } from "./timetable";
+import { FIRST_ROWS, eventLabel, formatLength, pictogram } from "./timetable";
 
 const T0 = Date.UTC(2026, 9, 27, 5); // midnight in Chicago
 const at = (h: number, m: number) => T0 + (h * 60 + m) * 60_000;

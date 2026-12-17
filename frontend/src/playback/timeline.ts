@@ -11,6 +11,7 @@ import {
   bars,
   clampView,
   follow,
+  motionOnly,
   segmentAt,
   spanLabel,
   spanWords,
@@ -53,6 +54,8 @@ const RECORDING_LANE = 36;
 const EVENT_LANE = 24;
 /** An event's mark; the one under the playhead fills its lane. */
 const EVENT_MARK = 16;
+/** Nothing but motion: a low, grey mark, as on the day chart in Events. */
+const MOTION_MARK = 8;
 /** Narrowest drawn: a recording, an event. */
 const MIN_BAR_PX = 3;
 const MIN_EVENT_PX = 8;
@@ -885,7 +888,7 @@ export class RvTimeline extends LitElement {
       ctx.restore();
     }
 
-    this._drawEvents(ctx, x, width, lane.event, playhead, ink, ground);
+    this._drawEvents(ctx, x, width, lane.event, playhead, ink, ground, color("--rv-muted", "#5f6670"));
 
     if (nowShown) {
       ctx.fillStyle = color("--rv-red", "#e10600");
@@ -919,6 +922,7 @@ export class RvTimeline extends LitElement {
     playhead: number | undefined,
     ink: string,
     ground: string,
+    muted: string,
   ): void {
     const dark = isDark(ground);
     const view = this._shown;
@@ -927,12 +931,14 @@ export class RvTimeline extends LitElement {
     const draw = (event: TimelineEvent, full: boolean): void => {
       const left = x(event.start);
       const right = left + Math.max(MIN_EVENT_PX, x(event.end) - left);
-      const y = full ? top : top + (EVENT_LANE - EVENT_MARK) / 2;
-      const h = full ? EVENT_LANE : EVENT_MARK;
+      // Only motion stands low on the marks' own line, in grey: what was recognised leads.
+      const low = !full && motionOnly(event);
+      const h = full ? EVENT_LANE : low ? MOTION_MARK : EVENT_MARK;
+      const y = full ? top : top + (EVENT_LANE + EVENT_MARK) / 2 - h;
       const shownLeft = Math.max(0, left);
       const shown = Math.min(width, right) - shownLeft;
       if (shown <= 0) return;
-      const wide = shown >= PICTOGRAM_MIN_PX;
+      const wide = !low && shown >= PICTOGRAM_MIN_PX;
       if (wide && dark) {
         ctx.fillStyle = ground;
         ctx.fillRect(shownLeft, y, shown, h);
@@ -940,7 +946,7 @@ export class RvTimeline extends LitElement {
         ctx.lineWidth = 2;
         ctx.strokeRect(shownLeft + 1, y + 1, shown - 2, h - 2);
       } else {
-        ctx.fillStyle = ink;
+        ctx.fillStyle = low ? muted : ink;
         ctx.fillRect(shownLeft, y, shown, h);
       }
       if (!wide) return;
@@ -960,7 +966,9 @@ export class RvTimeline extends LitElement {
       ctx.restore();
     };
     const hovered = this._hoverEvent;
-    for (const event of this.events) {
+    // Motion first: a mark it overlaps is drawn over it.
+    const order = [...this.events.filter(motionOnly), ...this.events.filter((e) => !motionOnly(e))];
+    for (const event of order) {
       if (event.end < view.start || event.start > end) continue;
       if (active === undefined && playhead !== undefined && event.start <= playhead && playhead < event.end) {
         active = event;

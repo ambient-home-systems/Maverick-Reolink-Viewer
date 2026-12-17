@@ -277,23 +277,28 @@ long it lasted, and a picture.
 The **Playback** tab plays what your cameras recorded, from the NVR or a camera's
 own SD card. It opens on the camera you watched last.
 
-- **Pick a camera** in the row at the top, by its number and name as on the Live
-  board (where the row has no room for every name, the cameras not chosen show
-  their numbers). A camera's page has a **Recordings** link that opens it here.
+- **Pick a camera** at the top, by its number and name as on the Live board. The names
+  take a second line when they need one; on a phone, swipe the row sideways. In a
+  short window, or with more names than two lines hold, the cameras not chosen show
+  their numbers. A camera's page has a **Recordings** link that opens it here.
 - The picture takes the camera's own shape: a doorbell's is square, a panorama's
-  wide, and it does not change while it plays. The camera's number is in its
-  corner; its name is on the picture in full screen only.
+  wide, and it does not change while it plays. The camera's number and name are on
+  the picture in full screen only.
 - **Pick a day** with **‹** and **›**, or tap the day (**Today ▾**, on a phone
   **Tue 27**) to open its calendar next to the day: above it or below it, whichever
   keeps it in the window. A dot marks each day with recordings.
   It closes when you pick a day, press **Esc**, or tap anywhere else.
 - **Pick an event** in the day's list, or **click the timeline** at any time, to play
-  from there. The large clock shows the time playing. The newest event is chosen
-  when the day opens: its picture is on the board, with **▶** to play it. Events you
+  from there. The large clock shows the time playing. The newest event that saw more
+  than motion is chosen when the day opens: its picture is on the board, with **▶** to
+  play it. Events you
   have not opened yet have a red time and **New**; on today, a red line above the
   list marks the time now.
+- **Motion only** gathers events in a row where the camera saw movement but nothing it
+  recognized, as under the Live board: tap the line for each event.
 - The **timeline** shows the day's recordings as a band, and each event as a mark
-  under it. A day opens on the whole day. **−** and **+**, beside the clock (on a
+  under it: black and tall for what the camera recognized, low and grey for motion
+  alone. A day opens on the whole day. **−** and **+**, beside the clock (on a
   phone, beside the timeline), zoom from the whole day to 5 minutes, around the
   play point; **24 h** is always the whole day. Zoomed in, the play point stays in
   the middle and the timeline moves under it as the video plays; it never shows
@@ -328,8 +333,8 @@ own SD card. It opens on the camera you watched last.
 - The buttons above the list (**Person 6**, **Vehicle 3**, …) show only those
   events, with how many there were. Each camera remembers them in this browser.
 - On a camera that records all the time, most events are motion and nothing more:
-  those are hidden from its first visit on. The dashed **Motion only** button shows
-  them again, and **Hide motion only** hides them again.
+  those are hidden from its first visit on. Press **Hide motion only** to show
+  them, and again to hide them.
 - On a phone, the picture stays at the top while you scroll through the events.
   Held sideways, the picture fills the screen's height; scroll down for the
   timeline and the events.
@@ -346,7 +351,7 @@ What the picture says when there is nothing to play:
 - **Reading today's recordings…** while the day is fetched (in the day button's
   words: today, yesterday, or the date).
 - **Nothing was recorded today.** (or yesterday, or on the date) for a day with no
-  recordings.
+  recordings, with a button to the last day before it that has some.
 - An address whose camera is gone says **This camera is no longer in Home
   Assistant.** in the picture's place, with **Pick a camera above.** under it.
 - A camera with **no recordings to play** (no SD card, no NVR) shows its latest
@@ -696,8 +701,8 @@ them. On a wider screen, the list under the picture takes you to each group.
 - A camera both on an NVR and added on its own has two sets of settings, **Through
   NVR** and **Added directly**. Both reach the same camera: a change made through
   either applies to it.
-- Administrators can tick **Show turned-off settings** to see, and turn on, settings
-  Home Assistant's Reolink integration keeps switched off.
+- Where Home Assistant's Reolink integration keeps some settings switched off,
+  administrators can tick **Show turned-off settings** to see them and turn them on.
 
 Every change goes through Home Assistant, as if made on a Home Assistant dashboard,
 and the panel always shows what the camera reports back.

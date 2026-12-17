@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { followWindow, scrollIntoRow, scrolledUnder } from "./frame";
+import { fadeCut, followWindow, scrollIntoRow, scrolledUnder } from "./frame";
 
 describe("followWindow", () => {
   afterEach(() => {
@@ -86,5 +86,27 @@ describe("scrollIntoRow", () => {
     const first = row(0, 4);
     scrollIntoRow(first.el, first.chip, 4, 40);
     expect(first.left()).toBe(0);
+  });
+});
+
+describe("fadeCut", () => {
+  it("fades a sideways row while some of it is past its end", () => {
+    const row = document.createElement("div");
+    let left = 0;
+    Object.defineProperty(row, "scrollLeft", { get: () => left });
+    Object.defineProperty(row, "clientWidth", { get: () => 300 });
+    Object.defineProperty(row, "scrollWidth", { get: () => 500 });
+    fadeCut(row);
+    expect(row.classList.contains("cut")).toBe(true);
+    expect(row.classList.contains("cut-start")).toBe(false);
+    // Part way: faded at both ends.
+    left = 100;
+    fadeCut(row);
+    expect([row.classList.contains("cut-start"), row.classList.contains("cut")]).toEqual([true, true]);
+    // Scrolled to its end: nothing past it, its start faded.
+    left = 200;
+    fadeCut(row);
+    expect(row.classList.contains("cut")).toBe(false);
+    expect(row.classList.contains("cut-start")).toBe(true);
   });
 });

@@ -194,7 +194,9 @@ export class RvLiveGrid extends LitElement {
                 cameras,
                 this._live,
                 cameras.filter((c) => offlineSince(this.hass, liveConnection(c)) !== undefined).length,
-              )}
+              )
+                .split(/(?<=· )/)
+                .map((part) => html`<span>${part}</span>`)}
             </p>
             <p class="keys">Press a camera's number to fill the screen</p>`
           : nothing}
@@ -350,6 +352,16 @@ export class RvLiveGrid extends LitElement {
         color: var(--rv-on-board-muted);
         font-size: 15px;
       }
+      /* Short of room it breaks between its two counts, never inside one; the buttons never break. */
+      .count span,
+      button.full,
+      button.wall {
+        white-space: nowrap;
+      }
+      button.full,
+      button.wall {
+        flex: none;
+      }
       button.wall {
         margin-left: auto;
       }
@@ -403,6 +415,12 @@ export class RvLiveGrid extends LitElement {
       @media (max-width: 600px) {
         :host {
           padding: 12px 12px 20px;
+        }
+        .head {
+          gap: 10px;
+        }
+        .count {
+          font-size: 13px;
         }
       }
     `,

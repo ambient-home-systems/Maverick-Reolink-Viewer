@@ -30,6 +30,15 @@ export function followWindow(host: HTMLElement): () => void {
   };
 }
 
+/** How far a cut row's fade reaches in. */
+export const FADE_PX = 40;
+
+/** A row that scrolls sideways fades at its end while some of it is past there, and at its start once scrolled. */
+export function fadeCut(row: HTMLElement): void {
+  row.classList.toggle("cut", row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  row.classList.toggle("cut-start", row.scrollLeft > 1);
+}
+
 /**
  * The events column's list scrolled under its head (two columns): a strong
  * rule under the head says so. A `@scroll` listener on `.list`.

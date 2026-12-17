@@ -17,8 +17,8 @@ import {
   type PlaybackShown,
 } from "../playback/source";
 import { focusKeeps } from "../keys";
-import { playbackFrameStyles, scrollIntoRow } from "../playback/frame";
-import { layoutVars } from "../playback/layout";
+import { FADE_PX, fadeCut, playbackFrameStyles, scrollIntoRow } from "../playback/frame";
+import { PICKER_ROW_PX, SHORT_MAX_HEIGHT, layoutVars } from "../playback/layout";
 import { statesChanged } from "../render-filter";
 import { boardNumberStyles, sharedStyles } from "../styles";
 import type { DeviceResponse, DevicesResponse, HassEntities, HomeAssistant, Unsubscribe } from "../types";
@@ -194,13 +194,13 @@ export class RvPlaybackView extends LitElement {
       const stop = picker.querySelector<HTMLElement>('[tabindex="0"]');
       if (stop) this._focusChip(stop);
     }
-    fitPicker(picker);
+    this._fitPicker(picker);
     if (picker !== this._picker) {
       this._picker = picker;
       if (typeof ResizeObserver !== "undefined") {
         this._fit?.disconnect();
         this._fit = new ResizeObserver(() => {
-          fitPicker(picker);
+          this._fitPicker(picker);
         });
         this._fit.observe(picker);
       }
@@ -209,6 +209,21 @@ export class RvPlaybackView extends LitElement {
         picker.scrollLeft = chosen.offsetLeft - (picker.clientWidth - chosen.offsetWidth) / 2;
       }
     }
+  }
+
+  private _fitPicker(picker: HTMLElement): void {
+    // A phone's row scrolls sideways, its names kept; a short window has no height to give a second row.
+    if (this.clientWidth <= 600) {
+      picker.classList.remove("collapse", "two");
+      this.style.removeProperty("--picker-row");
+      fadeCut(picker);
+      return;
+    }
+    fitPicker(picker, window.innerHeight > SHORT_MAX_HEIGHT, (two) => {
+      if (two) this.style.setProperty("--picker-row", `${String(PICKER_ROW_PX)}px`);
+      else this.style.removeProperty("--picker-row");
+    });
+    fadeCut(picker);
   }
 
   /**
@@ -324,7 +339,11 @@ export class RvPlaybackView extends LitElement {
       }}
       @focusin=${(e: FocusEvent) => {
         // A chip scrolled out of the row's view comes into it, its ring whole.
-        scrollIntoRow(e.currentTarget as HTMLElement, e.target as HTMLElement);
+        const row = e.currentTarget as HTMLElement;
+        if (row.scrollWidth > row.clientWidth) scrollIntoRow(row, e.target as HTMLElement, 4, FADE_PX);
+      }}
+      @scroll=${(e: Event) => {
+        fadeCut(e.currentTarget as HTMLElement);
       }}
     >
       ${cameras.map(
@@ -386,7 +405,6 @@ export class RvPlaybackView extends LitElement {
           .hass=${this.hass}
           .deviceId=${node.id}
           .cameraName=${node.name ?? ""}
-          .number=${this.cameras.find((c) => c.id === node.id)?.number}
           .ratio=${this.cameras.find((c) => c.id === node.id)?.ratio}
           .at=${this.at}
           >${this._renderPicker("picker")}</rv-event-pictures
@@ -491,7 +509,7 @@ export class RvPlaybackView extends LitElement {
       .loading {
         margin: 0;
       }
-      /* One row: the cameras not chosen are their numbers when the names do not fit (fitPicker). */
+      /* The names in one row, else in two, else the cameras not chosen are their numbers (fitPicker). */
       .picker {
         position: relative;
         display: flex;
@@ -503,8 +521,20 @@ export class RvPlaybackView extends LitElement {
         padding: 4px;
         margin: -4px;
       }
+      .picker.cut {
+        mask-image: linear-gradient(to right, var(--rv-text) calc(100% - 40px), transparent);
+      }
+      .picker.cut-start {
+        mask-image: linear-gradient(to right, transparent, var(--rv-text) 40px);
+      }
+      .picker.cut.cut-start {
+        mask-image: linear-gradient(to right, transparent, var(--rv-text) 40px, var(--rv-text) calc(100% - 40px), transparent);
+      }
       .picker::-webkit-scrollbar {
         display: none;
+      }
+      .picker.two {
+        flex-wrap: wrap;
       }
       .picker.collapse button:not(.chosen):has(.board-num) {
         width: 34px;
@@ -571,7 +601,7 @@ export class RvPlaybackView extends LitElement {
       .picker button:not(:has(.board-num)) {
         padding-left: 14px;
       }
-      /* The phone: one row that scrolls sideways; the cameras not chosen are their numbers. */
+      /* The phone: one row that scrolls sideways, each chip a finger high. */
       @container (max-width: 600px) {
         .board {
           padding: 8px 14px 14px;
@@ -582,15 +612,8 @@ export class RvPlaybackView extends LitElement {
         .picker button {
           min-height: 44px;
         }
-        /* A finger's size, collapsed or not (the collapsed rule's 34 px is the desktop's). */
-        .picker button:not(.chosen):has(.board-num),
-        .picker.collapse button:not(.chosen):has(.board-num) {
-          width: 44px;
-          padding: 0;
-          justify-content: center;
-        }
-        .picker button:not(.chosen) .board-num + .name {
-          display: none;
+        .picker button:has(.board-num) {
+          padding-left: 9px;
         }
       }
       /* A camera with nothing to play: its snapshot on the board, why over it as a tile says it. */
@@ -643,12 +666,25 @@ export class RvPlaybackView extends LitElement {
 }
 
 /**
- * The picker is one row: when the cameras' names do not all fit, the cameras
- * not chosen are their numbers (the row scrolls sideways if even those do not).
+ * Every camera by name, in one row or (with the height for it: `tall`) two;
+ * more than that, the cameras not chosen are their numbers, in one row that
+ * scrolls sideways if even those do not fit. `second` gives the page its
+ * second row or takes it back: the picture is then smaller and the board
+ * narrower, so the two rows are counted with it given.
  */
-export function fitPicker(picker: HTMLElement): void {
-  picker.classList.remove("collapse");
-  picker.classList.toggle("collapse", picker.scrollWidth > picker.clientWidth + 1);
+export function fitPicker(picker: HTMLElement, tall = false, second: (two: boolean) => void = () => undefined): void {
+  picker.classList.remove("collapse", "two");
+  second(false);
+  if (picker.scrollWidth <= picker.clientWidth + 1) return;
+  if (tall) {
+    second(true);
+    picker.classList.add("two");
+    const rows = new Set([...picker.children].map((chip) => (chip as HTMLElement).offsetTop)).size;
+    if (rows <= 2) return;
+    picker.classList.remove("two");
+    second(false);
+  }
+  picker.classList.add("collapse");
 }
 
 if (!customElements.get("rv-playback-view")) {

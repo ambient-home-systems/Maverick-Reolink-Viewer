@@ -102,7 +102,7 @@ import type {
 } from "../types";
 import { LIVE_REPORT_PREFIX, wsUrl } from "../live/check-util";
 import { CalendarPanel, dayControl, dayControlStyles, dayTitle } from "./day-control";
-import { followWindow, placeholderRows, playbackFrameStyles, scrolledUnder, scrollIntoRow, showPicture } from "../playback/frame";
+import { FADE_PX, fadeCut, followWindow, placeholderRows, playbackFrameStyles, scrolledUnder, scrollIntoRow, showPicture } from "../playback/frame";
 import { TWO_COLUMNS } from "../playback/layout";
 import "./findings";
 import { DAY_EVENT, toast } from "./navigation";
@@ -232,6 +232,7 @@ export class RvPlayback extends LitElement {
     _hideMotion: { state: true },
     _month: { state: true },
     _monthDays: { state: true },
+    _earlier: { state: true },
     _monthLoading: { state: true },
     _stream: { state: true },
     _hd: { state: true },
@@ -297,6 +298,8 @@ export class RvPlayback extends LitElement {
   private _filtersKnown = false;
   declare _month: { year: number; month: number };
   declare _monthDays: ReadonlySet<number>;
+  /** For a day with nothing recorded: the last day before it that has recordings. */
+  declare _earlier: { for: string; date: string } | undefined;
   declare _monthLoading: boolean;
   declare _stream: Stream;
   declare _hd: StreamDecision;
@@ -578,7 +581,8 @@ export class RvPlayback extends LitElement {
       this._firstFilters(day);
       if (first || !options.keepView) {
         // The latest event shown (motion-only ones may be hidden).
-        const latest = this._events.at(-1)?.start ?? day.segments.at(-1)?.start;
+        // Of those, the last that saw something: a branch moving since is not what to open on.
+        const latest = (this._events.filter((e) => !motionOnly(e)).at(-1) ?? this._events.at(-1) ?? day.segments.at(-1))?.start;
         this._cursor = latest;
         // Either style opens on the whole day.
         this._view = clampView({ start: day.start, span: day.end - day.start }, day);
@@ -589,6 +593,7 @@ export class RvPlayback extends LitElement {
       if (!options.quiet) {
         this._metrics = { ...this._metrics, timelineMs: performance.now() - began, timelineServer: day.timing };
       }
+      if (!day.segments.length) void this._findEarlier(date);
       this._warmLongRecording(day);
       this._warmHdDay(day);
       stale = !options.quiet && day.timing.cache === "stale";
@@ -657,6 +662,30 @@ export class RvPlayback extends LitElement {
     this._eventsRetry = setTimeout(() => {
       if (this._date === day.date) void this._loadDay(day.date, { keepView: true, quiet: true });
     }, EVENTS_RETRY_MS);
+  }
+
+  /** The last day with recordings before an empty one: in its month, else in the month before. */
+  private async _findEarlier(date: string): Promise<void> {
+    const hass = this.hass;
+    if (!hass || this._earlier?.for === date) return;
+    const [year = 0, month = 0, day = 0] = date.split("-").map(Number);
+    const months = [
+      { year, month, before: day },
+      month > 1 ? { year, month: month - 1, before: 32 } : { year: year - 1, month: 12, before: 32 },
+    ];
+    for (const m of months) {
+      let days: number[];
+      try {
+        days = (await fetchTimelineDays(hass, this.deviceId, m.year, m.month)).days;
+      } catch {
+        return; // The board's message stands; the calendar still goes anywhere.
+      }
+      if (this._date !== date) return;
+      const last = Math.max(0, ...days.filter((d) => d < m.before));
+      if (!last) continue;
+      this._earlier = { for: date, date: [m.year, String(m.month).padStart(2, "0"), String(last).padStart(2, "0")].join("-") };
+      return;
+    }
   }
 
   private async _loadMonth(year: number, month: number): Promise<void> {
@@ -2347,11 +2376,25 @@ export class RvPlayback extends LitElement {
     return day.segments.length ? undefined : nothingRecorded(dayTitle(this._date, this._today));
   }
 
+  /** Where to go from a day with nothing recorded: "Show yesterday", "Show Mon, Oct 26". */
+  private _earlierAction(): { label: string; go: () => void } | undefined {
+    const earlier = this._earlier;
+    if (earlier?.for !== this._date) return undefined;
+    const title = dayTitle(earlier.date, this._today);
+    return {
+      label: `Show ${title === "Yesterday" ? "yesterday" : title}`,
+      go: () => {
+        this._goDay(earlier.date);
+      },
+    };
+  }
+
   private _renderPlayer(day: TimelineDay | undefined, reading: boolean): TemplateResult {
     return html`<rv-player
       .rate=${this._rate}
       .note=${this._note}
       .message=${this._boardMessage(day, reading)}
+      .action=${day && !day.segments.length && !this._playFailure ? this._earlierAction() : undefined}
       .cameraName=${this.cameraName}
       .number=${this.number}
       .ratio=${this.ratio}
@@ -3291,15 +3334,6 @@ function clockFace(time: string | undefined): TemplateResult {
   return html`<span class="clock ${time === undefined ? "blank" : ""}"
     >${shown.slice(0, -3)}<span class="sec">${shown.slice(-3)}</span></span
   >`;
-}
-
-/** How far a cut row's fade reaches in. */
-const FADE_PX = 40;
-
-/** A row that scrolls sideways fades at its end while some of it is past there, and at its start once scrolled. */
-export function fadeCut(row: HTMLElement): void {
-  row.classList.toggle("cut", row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
-  row.classList.toggle("cut-start", row.scrollLeft > 1);
 }
 
 /** "0.5×", "1×". */

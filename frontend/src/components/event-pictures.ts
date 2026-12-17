@@ -8,8 +8,9 @@ import "../playback/event-list";
 import { dayNotRead } from "../playback/explain";
 import { followWindow, placeholderRows, playbackFrame, scrolledUnder, showPicture } from "../playback/frame";
 import { dateIn, firstDayOfWeek, formatClock } from "../playback/time";
+import { motionOnly } from "../playback/timeline-math";
 import { TWO_COLUMNS } from "../playback/layout";
-import { boardChromeStyles, boardNumberStyles, sharedStyles } from "../styles";
+import { boardChromeStyles, sharedStyles } from "../styles";
 import type { HomeAssistant, TimelineDay, TimelineEvent } from "../types";
 import { CalendarPanel, dayControl, dayControlStyles, dayTitle } from "./day-control";
 import { eventLabel, formatLength } from "./timetable";
@@ -38,11 +39,15 @@ export function pictureTimes(event: Pick<TimelineEvent, "start" | "end">): numbe
 
 /**
  * The event to open for a time: the one it falls in, else the last that began
- * before it, else the first of the day; with no time, the newest.
+ * before it, else the first of the day; with no time, the newest that
+ * saw something (the newest of all where every one is motion).
  */
 export function eventAt(events: readonly TimelineEvent[], at: number | undefined): TimelineEvent | undefined {
   if (!events.length) return undefined;
-  if (at === undefined) return events.reduce((a, b) => (b.start > a.start ? b : a));
+  if (at === undefined) {
+    const seen = events.filter((e) => !motionOnly(e));
+    return (seen.length ? seen : events).reduce((a, b) => (b.start > a.start ? b : a));
+  }
   const within = events.find((e) => e.start <= at && at <= e.end);
   if (within) return within;
   const before = events.filter((e) => e.start <= at);
@@ -65,7 +70,6 @@ export class RvEventPictures extends LitElement {
     hass: { attribute: false },
     deviceId: { attribute: false },
     cameraName: { attribute: false },
-    number: { attribute: false },
     ratio: { attribute: false },
     at: { attribute: false },
     _natural: { state: true },
@@ -87,8 +91,6 @@ export class RvEventPictures extends LitElement {
   declare hass: HomeAssistant | undefined;
   declare deviceId: string;
   declare cameraName: string;
-  /** The camera's number on the board, as Live's. */
-  declare number: number | undefined;
   /** The camera's picture shape, as the Live board knows it (the frame takes it). */
   declare ratio: number | undefined;
   /** The first picture's shape, when the board does not know the camera's. */
@@ -422,14 +424,14 @@ export class RvEventPictures extends LitElement {
     return undefined;
   }
 
-  /** The board: the picture open on ink, the camera's number, where in the event it is, and what the event is. */
+  /** The board: the picture open on ink, where in the event it is, and what the event is. */
   private _renderBoard(open: TimelineEvent | undefined, reading: boolean): TemplateResult {
     const url = open ? this._urls[this._index] : undefined;
     const count = open ? this._urls.length : 0;
     const what = open ? eventLabel(open.types) : "";
     const at = open ? open.start + this._index * PICTURE_STEP_MS : 0;
     const message = this._boardMessage(open, reading);
-    // No picture: no shade at the foot, the number alone.
+    // No picture: no shade at the foot.
     const bare = !url || this._picture !== "shown";
     const shape = this.ratio ?? this._natural ?? 16 / 9;
     return html`<figure
@@ -457,7 +459,6 @@ export class RvEventPictures extends LitElement {
       <div class="message ${message ? "on" : ""}" role="status">${message
         ? html`<span class="what">${message.text}</span>`
         : nothing}</div>
-      ${this.number !== undefined ? html`<span class="num board-num" aria-hidden="true">${this.number}</span>` : nothing}
       <span class="state ${count ? "" : "none"}" aria-live="polite">${count
         ? `Picture ${String(this._index + 1)} of ${String(count)}`
         : ""}</span>
@@ -491,7 +492,6 @@ export class RvEventPictures extends LitElement {
     sharedStyles,
     dayControlStyles,
     boardChromeStyles,
-    boardNumberStyles,
     // The recordings' frame, to the pixel: the same board, its picture the
     // same size; its deck (the day line, the steps and the note) as tall.
     playbackFrame(),
@@ -544,12 +544,6 @@ export class RvEventPictures extends LitElement {
       /* A short message centred on the board: lines of even length. */
       .message {
         text-wrap: balance;
-      }
-      .num {
-        position: absolute;
-        top: 8px;
-        left: 8px;
-        z-index: 2;
       }
       .state {
         position: absolute;
@@ -636,7 +630,7 @@ export class RvEventPictures extends LitElement {
       .note {
         max-width: 64ch;
       }
-      /* No picture: the frame's edge, a hairline on the ink (its number is not adrift). */
+      /* No picture: the frame's edge, a hairline on the ink. */
       .frame.bare {
         box-shadow: inset 0 0 0 1px var(--rv-board-rule);
       }

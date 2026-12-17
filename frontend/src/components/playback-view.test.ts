@@ -336,4 +336,22 @@ describe("fitPicker", () => {
     fitPicker(picker);
     expect(picker.classList.contains("collapse")).toBe(false);
   });
+
+  it("gives the names a second row where the window has the height, and no third", () => {
+    const given: boolean[] = [];
+    const chips = (rows: number) => {
+      const picker = row((collapsed) => (collapsed ? 300 : 900), () => 500);
+      for (let i = 0; i < rows; i += 1) {
+        const chip = document.createElement("button");
+        Object.defineProperty(chip, "offsetTop", { get: () => i * 42 });
+        picker.append(chip);
+      }
+      fitPicker(picker, true, (two) => given.push(two));
+      return [...picker.classList];
+    };
+    expect(chips(2)).toEqual(["two"]);
+    expect(given.at(-1)).toBe(true);
+    expect(chips(3)).toEqual(["collapse"]);
+    expect(given.at(-1)).toBe(false);
+  });
 });
