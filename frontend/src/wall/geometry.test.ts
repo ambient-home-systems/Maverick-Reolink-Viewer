@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { WALL_GAP, autoPlan, pack, slotSize, wallFit, wallPlan } from "./geometry";
+import { WALL_GAP, autoPlan, pack, slotSize, wallFit, wallTop, wallPlan } from "./geometry";
 
 const four = Array.from({ length: 4 }, () => undefined);
 
@@ -49,9 +49,20 @@ describe("the Wall's grids", () => {
       width: 800 + WALL_GAP,
       height: 400 + WALL_GAP,
     });
-    // A 16:9 picture in a square cell is shown whole; a square one in a 16:9 cell fills it.
+    // A 16:9 picture in a square cell is shown whole; so is a doorbell's square one in a 16:9
+    // cell, which would lose its doorstep. A sliver off the top and bottom is let go.
     expect(wallFit(16 / 9, { width: 400, height: 400 })).toBe("contain");
-    expect(wallFit(1, { width: 640, height: 360 })).toBe("cover");
+    expect(wallFit(1, { width: 640, height: 360 })).toBe("contain");
+    expect(wallFit(4 / 3, { width: 640, height: 360 })).toBe("contain");
+    expect(wallFit(16 / 9, { width: 720, height: 370 })).toBe("cover");
     expect(wallFit(undefined, { width: 640, height: 360 })).toBe("cover");
+  });
+
+  it("puts a whole picture at its cell's top, unless the cell is much taller", () => {
+    expect(wallTop(16 / 9, { width: 355, height: 259 })).toBe(true);
+    expect(wallTop(16 / 9, { width: 170, height: 300 })).toBe(false);
+    // Bars at its sides, or filling the cell: in the middle as ever.
+    expect(wallTop(1, { width: 640, height: 360 })).toBe(false);
+    expect(wallTop(undefined, { width: 640, height: 360 })).toBe(false);
   });
 });

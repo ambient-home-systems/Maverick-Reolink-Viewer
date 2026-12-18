@@ -1,7 +1,7 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { A as i, At as a, F as o, Lt as s, M as c, N as l, P as u, at as d, gt as f } from "./live-CMDFXq7D.js";
-import { C as p, R as m, X as h, _ as g, dt as _, g as v, it as y, m as b, rt as x, u as S } from "./home-Bt7ZCgs6.js";
-import { n as C, r as w } from "./day-control-BvCJYpGg.js";
+import { A as i, At as a, F as o, Lt as s, M as c, N as l, P as u, at as d, gt as f } from "./live-DA1qiyxL.js";
+import { C as p, R as m, X as h, _ as g, dt as _, g as v, it as y, m as b, rt as x, u as S } from "./home-9abJ8cTe.js";
+import { n as C, r as w } from "./day-control-B2X4p5Jf.js";
 //#region src/components/day-chart.ts
 var T = "rv-chart-camera", E = "rv-chart-open", D = "rv-chart-find", O = 640, k = 14, A = 120, j = 10, M = 224, N = class extends t {
 	static properties = {
@@ -348,7 +348,7 @@ var T = "rv-chart-camera", E = "rv-chart-open", D = "rv-chart-find", O = 640, k 
 customElements.get("rv-day-chart") || customElements.define("rv-day-chart", N);
 //#endregion
 //#region src/components/events-view.ts
-var F = class extends t {
+var F = 40, I = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		cameras: { attribute: !1 },
@@ -433,7 +433,7 @@ var F = class extends t {
         .cameras=${this.cameras}
         .date=${this.date}
         .heading=${""}
-        .limit=${Infinity}
+        .limit=${40}
         .cameraFilter=${this._cameraFilter}
         .typeFilter=${this._typeFilter}
         .unusualOnly=${this._unusualOnly}
@@ -667,6 +667,6 @@ var F = class extends t {
     `
 	];
 };
-customElements.get("rv-events") || customElements.define("rv-events", F);
+customElements.get("rv-events") || customElements.define("rv-events", I);
 //#endregion
-export { F as RvEvents };
+export { F as DAY_ROWS, I as RvEvents };

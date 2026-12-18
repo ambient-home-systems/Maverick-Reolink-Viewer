@@ -95,6 +95,7 @@ describe("chooseHd", () => {
     expect(await chooseHd(connection({ codec: "h265", width: 7680, height: 2160 }, false), undefined)).toEqual({
       stream: null,
       reason: "SD only: the main stream's 7680×2160 is wider than 4096 pixels, and there is no ext stream",
+      note: "This camera's HD video is too large to play in a browser.",
     });
     expect((await chooseHd(connection(null), undefined)).stream).toBe("ext");
     expect((await chooseHd(connection(null, false), undefined)).reason).toBe(

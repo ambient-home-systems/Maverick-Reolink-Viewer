@@ -301,7 +301,19 @@ HD is the camera's full-resolution stream where this browser can play it smoothl
 and otherwise the camera's middle ("ext") stream. A Reolink Duo 3's 16-megapixel
 picture is larger than most browsers can play, so its HD is its 2560×720 stream. A
 battery camera added on its own has no middle stream, so where its full-resolution
-stream cannot play, full screen stays in SD.
+stream cannot play, full screen stays in SD, and says why at the top left:
+
+> **This browser cannot play this camera's HD video.**
+>
+> **This camera's HD video would stutter on this device.**
+>
+> **This camera's HD video is too large to play in a browser.**
+>
+> **This camera sends no HD video here.**
+
+For the first two, try another browser or device: Safari, for one, plays H.265, the
+format most cameras use for HD. Hold the pointer over **SD** for the exact format and
+size.
 
 ### Battery cameras and doorbells
 

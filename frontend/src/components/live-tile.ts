@@ -814,7 +814,7 @@ export class RvLiveTile extends LitElement {
         <span class="badge">SD</span>
         ${this.compact || this._zoom.zoomed
           ? nothing
-          : html`<span class="small">${hd ? hd.reason : "Choosing the HD stream…"}</span>`}
+          : html`<span class="small">${hd ? (hd.note ?? hd.reason) : "Choosing the HD stream…"}</span>`}
       </div>`;
     }
     const hdState = this._hdState;
@@ -923,8 +923,8 @@ export class RvLiveTile extends LitElement {
       }
       /* A doorbell's square picture, in a cell a little taller: at its top, so the
          number and the state are on it and the name is on the ink under it. */
-      :host(:is(.tall, .full)[fill][fit="contain"]:not([full])) .poster,
-      :host(:is(.tall, .full)[fill][fit="contain"]:not([full])) video {
+      :host(:is(.tall, .full, .top)[fill][fit="contain"]:not([full])) .poster,
+      :host(:is(.tall, .full, .top)[fill][fit="contain"]:not([full])) video {
         object-position: top;
       }
       /* Full screen: the browser's, or filling the window (the iPhone). The
@@ -1052,6 +1052,21 @@ export class RvLiveTile extends LitElement {
       :host(:not([fill])) .state {
         left: 8px;
         right: auto;
+      }
+      /* Live there is its mark alone, in the corner beside the controls: on the left
+         it would cover the date the camera writes on its picture. The word is said aloud. */
+      :host(:not([fill])) .state.live {
+        top: 12px;
+        right: 8px;
+        left: auto;
+        gap: 0;
+        background: transparent;
+      }
+      :host(:not([fill])) .state.live .word {
+        width: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
       /* Full screen says SD or HD, top left. */
       :host([full]) .state {

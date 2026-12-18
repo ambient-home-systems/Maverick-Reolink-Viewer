@@ -1299,7 +1299,10 @@ export function fakeHass(options: {
       const shown = new Set<string>();
       return {
         ...day,
-        events: day.events.filter((e) => {
+        // As the server: the newest that saw something, else the newest.
+        events: [...day.events]
+          .sort((a, b) => Number(a.types.every((t) => t === "MOTION")) - Number(b.types.every((t) => t === "MOTION")))
+          .filter((e) => {
           if (shown.has(e.camera_id)) return false;
           shown.add(e.camera_id);
           return true;

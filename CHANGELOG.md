@@ -3,6 +3,27 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.87.0
+
+**A Wall you can trust.** The whole picture, buttons you can see, and plain words.
+
+- **Fixed: the Wall's Save buttons could not be seen.** In the **Layout** menu, **Save** and
+  **Save as new** were dark on dark, unless you use the dark theme. **Save** is now the
+  bright one.
+- **The Wall shows the whole picture.** A doorbell in a large tile lost almost half of its
+  picture, the doorstep with it. A tile now fills only when that takes no more than a
+  sliver off the top and bottom; otherwise the picture is whole, with space beside it.
+- **The Wall's tiles are tidier:** the number and state sit on the picture and the name
+  under it, instead of half on each.
+- **The Wall's strip says the last thing each camera recognized**, as Live does. Motion
+  shows only when there was nothing more.
+- **Full screen says why it is not in HD in plain words**, such as "This browser cannot play
+  this camera's HD video." It used to list video formats.
+- **A busy day in Events opens on its latest 40 lines**, with **Show all** for the rest.
+  On a phone, tapping the day's line still finds any event.
+- On a camera's own page, "Live" no longer covers the date and time the camera writes on
+  its picture: a small white square beside the buttons says it.
+
 ## 0.86.0
 
 **Playback says which camera, and what matters.** The same care Events got, where you

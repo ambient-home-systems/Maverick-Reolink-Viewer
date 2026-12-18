@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeHass, okDevices, type FakeHass } from "../test-fixtures";
 import type { RecentEvent, RecentEvents, UnusualCamera, UnusualMarks } from "../types";
 import { dayLabel, shortDay } from "./day-control";
-import "./events-view";
+import { DAY_ROWS } from "./events-view";
 import type { BoardCamera } from "./live-grid";
 import { routeFromHash, routeToHash, type Route } from "./navigation";
 
@@ -82,7 +82,7 @@ describe("rv-events", () => {
     const hass = eventsHass();
     const { el, routes, byLabel, timetable } = await mount(hass);
     expect(timetable()?.date).toBeUndefined();
-    expect(timetable()?.limit).toBe(Number.POSITIVE_INFINITY);
+    expect(timetable()?.limit).toBe(DAY_ROWS);
     // The day is in the day control: the list does not say it again.
     expect(timetable()?.heading).toBe("");
     expect(byLabel("The day after")?.disabled).toBe(true);

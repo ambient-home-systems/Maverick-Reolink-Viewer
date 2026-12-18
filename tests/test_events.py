@@ -354,3 +354,17 @@ async def test_each_cameras_latest_event(
     await hass.config_entries.async_unload(viewer_entry.entry_id)
     msg = await _ws(client, {"type": "reolink_viewer/events/latest"})
     assert msg["error"]["code"] == "not_loaded"
+
+
+def test_the_strip_prefers_what_was_recognised() -> None:
+    """The newest event that saw something; motion alone only with nothing more."""
+    source = MagicMock(camera_id="cam")
+
+    def event(start: int, *types: str) -> timeline.Event:
+        return timeline.Event(start, start + 10, list(types), None)
+
+    person, branch = event(100, "MOTION", "PERSON"), event(200, "MOTION")
+    busy = MagicMock(events=[event(50, "VEHICLE"), person, branch])
+    assert events._camera_event(source, busy, 0, set()).start == person.start
+    quiet = MagicMock(events=[event(150, "MOTION"), branch])
+    assert events._camera_event(source, quiet, 0, set()).start == branch.start

@@ -7,7 +7,7 @@ import { formatClock } from "../playback/time";
 import { sharedStyles } from "../styles";
 import type { HomeAssistant, LiveCamera, LiveControls, WallGrid, WallLayout } from "../types";
 import { ARROWS, neighbour, pageCount, swapCells, wallOrder } from "../wall/arrange";
-import { WALL_GAP, WALL_GRIDS, slotSize, wallFit, wallPlan, type WallPlan } from "../wall/geometry";
+import { WALL_GAP, WALL_GRIDS, slotSize, wallFit, wallTop, wallPlan, type WallPlan } from "../wall/geometry";
 import { tilesInHd, type WallCell } from "../wall/hd";
 import { tablet } from "../card/tablet";
 import { rememberLayout, rememberMode, rememberedLayout } from "../wall/remember";
@@ -810,6 +810,7 @@ export class RvWall extends LitElement {
           ${camera
             ? html`<rv-live-tile
                 fill
+                class=${cells[i] && wallTop(pictureRatio(camera), cells[i]) ? "top" : ""}
                 .fit=${cells[i]?.fit ?? "cover"}
                 .tileHd=${hd.get(camera.id)}
                 .number=${numbers.get(camera.id)}
@@ -907,7 +908,7 @@ export class RvWall extends LitElement {
         )}
       </fieldset>
       <div class="actions">
-        <button type="submit">${layout.id ? "Save" : "Save layout"}</button>
+        <button type="submit" class="save">${layout.id ? "Save" : "Save layout"}</button>
         ${layout.id
           ? html`<button
                 type="button"
@@ -1185,6 +1186,24 @@ export class RvWall extends LitElement {
       }
       .actions button:not(.text) {
         min-height: 34px;
+        border-color: var(--rv-on-board);
+        color: var(--rv-on-board);
+      }
+      /* What the form is for: filled, as the board's Play is. */
+      .actions button.save {
+        background: var(--rv-on-board);
+        color: var(--rv-board);
+      }
+      @media (hover: hover) {
+        .actions button:not(.text):not(.save):hover {
+          background: color-mix(in srgb, var(--rv-on-board) 12%, transparent);
+        }
+        .actions button.save:hover {
+          background: color-mix(in srgb, var(--rv-on-board) 88%, var(--rv-board));
+        }
+      }
+      .actions button:not(.text):focus-visible {
+        outline-color: var(--rv-on-board);
       }
       /* On the board's ink: the page's blue is too dark to read here. */
       .actions button.text {

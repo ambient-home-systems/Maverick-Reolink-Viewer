@@ -390,6 +390,12 @@ export class RvTimetable extends LitElement {
       this._toggleFold(foldKey(run.fold));
       await this.updateComplete;
     }
+    // Past the rows on show: the whole day.
+    if (!this._all && !this._shownLines.some((line) => ("event" in line ? line.event === event : line.fold.includes(event)))) {
+      this._all = true;
+      await this.updateComplete;
+      void this._loadThumbs();
+    }
     const row = [...this.renderRoot.querySelectorAll<HTMLElement>("li")].find((li) => li.dataset.key === key);
     if (!row) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

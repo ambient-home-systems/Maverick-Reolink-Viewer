@@ -112,7 +112,9 @@ time, **Full screen** and **Board** (back to the board).
 - **Layouts:** **All cameras** packs every camera by its shape, as the board does, in
   as many columns as show each picture largest. A saved layout can be **1**, **2 × 2**,
   **3 × 3**, **4 × 4**, or one large camera with five or seven around it (**1 + 5**,
-  **1 + 7**). A camera's picture is never cropped at its sides.
+  **1 + 7**). A picture fills its tile when that takes no more than a sliver off its
+  top and bottom; otherwise it is shown whole, with space around it (a doorbell's
+  square picture in a wide tile, its doorstep in view). Its sides are never cropped.
 - The **Layout** menu names a layout and picks its grid; the screen shows it as you choose.
   **Save** keeps it; **Save as new** keeps a copy; **Delete** removes it.
 - **Show**, in the **Layout** menu: untick **Floodlight buttons** or **Siren buttons** to
@@ -167,7 +169,8 @@ The latest detections:
 - **A tile lights up** with a red frame and what its camera sees (**Person**,
   **Vehicle**…) the moment one of its detection sensors turns on in Home Assistant,
   until it turns off.
-- **The strip along the bottom** holds each camera's newest detection, newest first:
+- **The strip along the bottom** holds the last thing each camera recognized (plain
+  motion only if there was no more), newest first:
   a picture from the recording, what and when, the camera, **New** in red until you
   open it, and **Unusual** when it stood out (see
   [Learning what is normal](#learning-what-is-normal)). Today's, or the newest the
@@ -451,6 +454,7 @@ board.
 - A camera's name on the left (over the line on a phone) shows only that camera's events.
   The buttons under the chart say how many of each kind there were, and show only those
   (person, vehicle, animal, doorbell, package, motion). Press one again to show all.
+- A busy day shows its latest 40 lines; **Show all** under them brings the rest.
 - Tap a row to play its recording.
 
 A battery doorbell that keeps its recordings on its own SD card lists its events
