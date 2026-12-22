@@ -31,6 +31,8 @@ account, no passwords to enter, no cloud service.
   other cards can use a camera entity of its own, "Front Door Fast live view",
   whose picture shows at once. It sits on the camera's own device page, with the
   camera's "Keep live view warm" switch.
+  The card's options choose which of the camera's controls and overlays it shows
+  ([Card options](#card-options)).
 - **Events:** today's events from every camera under the board. The Events tab shows any
   day at a glance, a line for each camera with a mark at each event, filtered by camera
   and by what was seen (person, vehicle, animal, package, a doorbell press).
@@ -55,6 +57,48 @@ account, no passwords to enter, no cloud service.
   login.
 
 Requires Home Assistant 2026.10.1 or newer with the Reolink integration set up.
+
+## Card options
+
+The **Reolink camera** card (`custom:reolink-viewer-camera`) and the **Reolink Wall**
+card (`custom:reolink-viewer-wall`) take the same options for what shows over the
+video. Each is also in the card's editor, under **Controls** and **Overlays**. All are
+on unless you say otherwise, so a card without them is as it always was.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `controls_mode` | `auto` | When the camera's controls show: `auto` (on the camera card, in full screen; on the Wall, on each tile too), `full_screen`, `always` or `never` |
+| `show_controls` | `true` | All six controls below at once; a control's own switch, written out, wins |
+| `show_light` | `true` | The floodlight's **Light** button |
+| `show_siren` | `true` | The **Siren** button and its "Sound it" confirmation |
+| `show_talk` | `true` | The **Talk** button (Home Assistant's two-way audio) |
+| `show_presets` | `true` | The list of PTZ presets |
+| `show_ptz` | `true` | The pan and tilt pad |
+| `show_zoom` | `true` | Zoom and focus |
+| `show_hd` | `true` | The **HD** button, in full screen |
+| `show_pip` | `true` | The picture-in-picture button |
+| `show_hint` | `true` | "Tap to watch live", on a camera that waits for a tap |
+| `show_detection` | `true` | The Wall card only: what a camera detects now, its label and red border |
+
+A control that is off is not drawn at all, and the card does not read its entity or
+ask Home Assistant about Talk. A camera only ever shows the controls it has. The
+Reolink panel itself always shows everything.
+
+```yaml
+type: custom:reolink-viewer-camera
+camera: 0d1f2e3c4b5a69788796a5b4c3d2e1f0
+quality: sd
+tap_action: full_screen
+fit: contain
+show_name: false
+show_state: true
+show_light: false # no floodlight, siren or Talk:
+show_siren: false # the pan and tilt pad, presets,
+show_talk: false # and zoom and focus stay
+```
+
+More in the user guide: [A camera on a dashboard](docs/user-guide.md#a-camera-on-a-dashboard)
+and [The Wall on a dashboard](docs/user-guide.md#the-wall-on-a-dashboard).
 
 ## Install
 

@@ -1,14 +1,16 @@
 import { i as e, n as t, o as n } from "./lit-xoJTt6H1.js";
-import { k as r, t as i } from "./live-DA1qiyxL.js";
-import { E as a } from "./home-9abJ8cTe.js";
-import { n as o } from "./panel-Sx7GyM_I.js";
-import "./wall-BU52L-ic.js";
+import { k as r, t as i } from "./live-DCNJaEAH.js";
+import { E as a } from "./home-B-O3GuvV.js";
+import { l as o } from "./display-DtBOM9DL.js";
+import { n as s } from "./panel-DEOFgUJG.js";
+import "./wall-BaOXS6j3.js";
 //#region src/card/wall-card.ts
-var s = class extends t {
+var c = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		config: { attribute: !1 }
 	};
+	_display;
 	connectedCallback() {
 		super.connectedCallback(), i(import.meta.url);
 	}
@@ -20,12 +22,20 @@ var s = class extends t {
         .hass=${this.hass}
         .layoutId=${this.config?.layout}
         .showBar=${this.config?.show_bar ?? !0}
+        .display=${this._tileDisplay()}
         @rv-navigate=${(e) => {
-			e.stopPropagation(), o(a(e.detail));
+			e.stopPropagation(), s(a(e.detail));
 		}}
         ></rv-wall>
       </div>
     </ha-card>`;
+	}
+	_tileDisplay() {
+		let e = this.config;
+		if (e) return this._display?.config !== e && (this._display = {
+			config: e,
+			display: o(e)
+		}), this._display.display;
 	}
 	static styles = [r, n`
       :host {
@@ -53,6 +63,6 @@ var s = class extends t {
       }
     `];
 };
-customElements.get("rv-wall-card") || customElements.define("rv-wall-card", s);
+customElements.get("rv-wall-card") || customElements.define("rv-wall-card", c);
 //#endregion
-export { s as RvWallCard };
+export { c as RvWallCard };

@@ -35,6 +35,9 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: "lit", test: /[\\/]node_modules[\\/](lit|lit-html|lit-element|@lit[\\/][^\\/]+)[\\/]/, priority: 3 },
+            // The cards' display options: read by their settings (on every page)
+            // and by the live tile, so a file of their own, not in "live".
+            { name: "display", test: /[\\/]src[\\/]card[\\/]display\.ts$/, priority: 4 },
             // What the card's body imports, and everything that imports.
             { name: "live", test: LIVE, priority: 2 },
             // The rest of the home view, but for the panel's own module, which

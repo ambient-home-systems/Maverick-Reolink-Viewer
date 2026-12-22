@@ -79,7 +79,7 @@ jobs:
       - name: Upgrade to the newest Home Assistant
         if: matrix.ha == 'latest'
         run: pip install --upgrade pytest-homeassistant-custom-component
-      - name: Install what that release pins for the Reolink, ffmpeg, frontend, camera and stream components
+      - name: Install what that release pins for the Reolink, ffmpeg, frontend, camera, stream and Bluetooth components
         if: matrix.ha != 'pinned' && !matrix.reolink_aio
         run: pip install $(python -m scripts.ha_requirements)
       - name: Install reolink-aio ${{ matrix.reolink_aio }}

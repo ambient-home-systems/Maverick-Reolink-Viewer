@@ -242,7 +242,8 @@ export class RvLiveControls extends LitElement {
 
   private _renderPad(controls: LiveControls): TemplateResult | typeof nothing {
     const ptz = controls.ptz;
-    if (!ptz?.stop) return nothing;
+    // No move to make (a card that keeps only PTZ zoom): no pad.
+    if (!ptz?.stop || !PAD.some((move) => move && ptz[move])) return nothing;
     return html`<div class="pad" role="group" aria-label="Move the camera">
       ${PAD.map((move) =>
         move && ptz[move]

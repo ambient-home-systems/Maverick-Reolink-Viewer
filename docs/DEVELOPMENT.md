@@ -163,7 +163,8 @@ source .venv/bin/activate
 `requirements_test.txt` pins `pytest-homeassistant-custom-component` to the newest
 Home Assistant release we test against (currently 2026.10.4), plus the requirements of
 the HA components we load in tests (the Reolink integration's `reolink-aio`,
-`ha-ffmpeg`, the frontend, camera and stream packages), as that release pins them.
+`ha-ffmpeg`, the frontend, camera and stream packages) and `habluetooth`, which the
+test harness patches in every test, as that release pins them.
 
 ## Checks (all run in CI)
 
@@ -300,7 +301,7 @@ CI runs the whole test suite against:
 - **the oldest supported release** (`hacs.json`'s `homeassistant`, 2026.10.1): its
   `pytest-homeassistant-custom-component` is in the `pytest` job's matrix, and
   `scripts/ha_requirements.py` installs what that release pins for the Reolink,
-  ffmpeg, frontend, camera and stream components (reolink-aio above all);
+  ffmpeg, frontend, camera, stream and Bluetooth components (reolink-aio above all);
 - **the newest release**, every week, non-blocking: it warns before users meet a
   Home Assistant release that changed the Reolink integration;
 - **the next reolink-aio**, blocking: the version Home Assistant's `dev` branch pins

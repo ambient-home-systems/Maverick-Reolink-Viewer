@@ -1,6 +1,6 @@
 // The dashboard card's editor (Home Assistant's visual editor for
-// custom:reolink-viewer-camera): the camera, SD or HD, what a tap does, the
-// name and state, how the picture fits; and whether the camera is kept warm,
+// custom:reolink-viewer-camera): the camera, SD or HD, what a tap does, its
+// controls and overlays, how the picture fits; and whether the camera is kept warm,
 // with its switch. Fetched when the editor opens. Plain form controls in Home
 // Assistant's theme colours, so it reads like the dialog around it.
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
@@ -18,6 +18,8 @@ import {
   type CameraCardConfig,
 } from "./config";
 
+import { CARD_OVERLAYS } from "./display";
+import { displayEditorStyles, renderControls, renderOverlays } from "./editor-display";
 import { CONFIG_CHANGED } from "./editor-event";
 
 export { CONFIG_CHANGED };
@@ -130,11 +132,23 @@ export class ReolinkViewerCameraEditor extends LitElement {
       </label>
       ${camera?.visitor_entity ? this._renderRing(config) : nothing}
 
-      <fieldset>
-        <legend class="name">Over the picture</legend>
-        ${this._check("show_name", config.show_name, "The camera's name")}
-        ${this._check("show_state", config.show_state, "Its state (Live, Starting); problems always show")}
-      </fieldset>
+      ${renderControls(
+        config,
+        (change) => {
+          this._change(change);
+        },
+        // A card's tile is compact: automatic is full screen only, whatever a tap does.
+        "Automatic: in full screen",
+      )}
+      ${renderOverlays(
+        config,
+        (change) => {
+          this._change(change);
+        },
+        CARD_OVERLAYS,
+        html`${this._check("show_name", config.show_name, "The camera's name")}
+        ${this._check("show_state", config.show_state, "Its state (Live, Starting); problems always show")}`,
+      )}
 
       <fieldset>
         <legend class="name">The picture</legend>
@@ -263,92 +277,95 @@ export class ReolinkViewerCameraEditor extends LitElement {
     </label>`;
   }
 
-  static override styles = css`
-    :host {
-      display: block;
-      color: var(--primary-text-color);
-    }
-    .form {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .name {
-      font-weight: 500;
-    }
-    select {
-      min-height: 40px;
-      padding: 0 8px;
-      border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.2));
-      border-radius: 4px;
-      color: var(--primary-text-color);
-      background: var(--card-background-color, transparent);
-      font: inherit;
-    }
-    fieldset {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin: 0;
-      padding: 0;
-      border: none;
-    }
-    legend {
-      padding: 0;
-      margin-bottom: 6px;
-    }
-    .check {
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
-    }
-    .check input {
-      margin: 3px 0 0;
-      accent-color: var(--primary-color);
-    }
-    .check > span {
-      display: flex;
-      flex-direction: column;
-    }
-    .seconds {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      padding-left: 24px;
-    }
-    .seconds input {
-      width: 5em;
-      min-height: 36px;
-      padding: 0 8px;
-      border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.2));
-      border-radius: 4px;
-      color: var(--primary-text-color);
-      background: var(--card-background-color, transparent);
-      font: inherit;
-    }
-    .note {
-      margin: 0;
-      color: var(--secondary-text-color);
-      font-size: 0.9em;
-    }
-    .warm {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    /* As Home Assistant's own alerts: a light tint of its warning colour. */
-    .warning {
-      margin: 0;
-      padding: 8px 12px;
-      border-radius: 4px;
-      background: color-mix(in srgb, var(--warning-color, #ffa600) 16%, transparent);
-    }
-  `;
+  static override styles = [
+    displayEditorStyles,
+    css`
+      :host {
+        display: block;
+        color: var(--primary-text-color);
+      }
+      .form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .name {
+        font-weight: 500;
+      }
+      select {
+        min-height: 40px;
+        padding: 0 8px;
+        border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.2));
+        border-radius: 4px;
+        color: var(--primary-text-color);
+        background: var(--card-background-color, transparent);
+        font: inherit;
+      }
+      fieldset {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        border: none;
+      }
+      legend {
+        padding: 0;
+        margin-bottom: 6px;
+      }
+      .check {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+      }
+      .check input {
+        margin: 3px 0 0;
+        accent-color: var(--primary-color);
+      }
+      .check > span {
+        display: flex;
+        flex-direction: column;
+      }
+      .seconds {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding-left: 24px;
+      }
+      .seconds input {
+        width: 5em;
+        min-height: 36px;
+        padding: 0 8px;
+        border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.2));
+        border-radius: 4px;
+        color: var(--primary-text-color);
+        background: var(--card-background-color, transparent);
+        font: inherit;
+      }
+      .note {
+        margin: 0;
+        color: var(--secondary-text-color);
+        font-size: 0.9em;
+      }
+      .warm {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      /* As Home Assistant's own alerts: a light tint of its warning colour. */
+      .warning {
+        margin: 0;
+        padding: 8px 12px;
+        border-radius: 4px;
+        background: color-mix(in srgb, var(--warning-color, #ffa600) 16%, transparent);
+      }
+    `,
+  ];
 }
 
 if (!customElements.get(EDITOR_ELEMENT)) {

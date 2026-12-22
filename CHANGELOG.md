@@ -3,6 +3,26 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.88.0
+
+**Cards that show only what you want.** Choose which buttons sit on a dashboard's video.
+
+- **The Reolink camera card chooses its controls.** Under **Controls** in its editor, or
+  in YAML: when they show (`controls_mode`: automatic, only in full screen, always, or
+  never), and which of them: the floodlight, the siren, Talk, presets, pan and tilt, and
+  zoom and focus (`show_light`, `show_siren`, `show_talk`, `show_presets`, `show_ptz`,
+  `show_zoom`). `show_controls: false` turns them all off at once, and a control's own
+  switch still wins. A control you turn off is gone, not just hidden, and the card
+  stops asking Home Assistant about it.
+- **And its overlays.** Under **Overlays**, beside the name and state: the **HD** button,
+  the picture-in-picture button, and "Tap to watch live" (`show_hd`, `show_pip`,
+  `show_hint`).
+- **The Reolink Wall card takes the same options** for every tile, and one more:
+  `show_detection` hides the label and red border a tile gets while its camera
+  detects something.
+- Every option starts on, so your cards look as they did until you change them. The
+  Reolink panel itself is unchanged. See [Card options](README.md#card-options).
+
 ## 0.87.0
 
 **A Wall you can trust.** The whole picture, buttons you can see, and plain words.

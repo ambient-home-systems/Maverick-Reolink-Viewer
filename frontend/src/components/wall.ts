@@ -9,6 +9,7 @@ import type { HomeAssistant, LiveCamera, LiveControls, WallGrid, WallLayout } fr
 import { ARROWS, neighbour, pageCount, swapCells, wallOrder } from "../wall/arrange";
 import { WALL_GAP, WALL_GRIDS, slotSize, wallFit, wallTop, wallPlan, type WallPlan } from "../wall/geometry";
 import { tilesInHd, type WallCell } from "../wall/hd";
+import type { TileDisplay } from "../card/display";
 import { tablet } from "../card/tablet";
 import { rememberLayout, rememberMode, rememberedLayout } from "../wall/remember";
 import { isFullScreen } from "../full-screen";
@@ -74,6 +75,7 @@ export class RvWall extends LitElement {
     layoutId: { attribute: false },
     card: { type: Boolean, reflect: true },
     showBar: { attribute: false },
+    display: { attribute: false },
     _asleep: { state: true },
     _layouts: { state: true },
     _editing: { state: true },
@@ -100,6 +102,8 @@ export class RvWall extends LitElement {
   declare card: boolean;
   /** A card's bar: the layout's name, pages, the time and full screen. */
   declare showBar: boolean;
+  /** A card's choice of its tiles' controls and overlays (card/display.ts); the panel's: undefined, all. */
+  declare display: TileDisplay | undefined;
   /** Fully Kiosk's screen is off or its screensaver on: the tiles sleep. */
   declare _asleep: boolean;
   declare _layouts: WallLayout[] | undefined;
@@ -822,6 +826,7 @@ export class RvWall extends LitElement {
                 .warm=${isWarm(this.hass, camera)}
                 .suspended=${(this._full !== undefined && this._full !== camera.id) || this._asleep}
                 .controls=${this._controls(camera)}
+                .display=${this.display}
                 .detecting=${now ? { label: eventLabel(now.types), icon: pictogram(now.types) } : undefined}
               ></rv-live-tile>`
             : html`<div class="empty"></div>`}

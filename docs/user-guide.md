@@ -778,8 +778,17 @@ nothing to add to the dashboard's resources.
      way.
    - **Tap the card to:** go full screen, in HD (the default); open the camera in
      the Reolink panel; or nothing.
-   - **Over the picture:** the camera's name, and its state (**Live**,
-     **Starting**). A problem always shows.
+   - **Controls:** when the camera's own controls show over its picture, and which
+     of them. **Automatic** (the default) shows them in full screen only; **Always**
+     shows them on the card as well; **Never** hides them. Under **All of them**,
+     untick a control to leave it out: the **Floodlight**, the **Siren**, **Talk**, the
+     **Presets**, **Pan and tilt**, **Zoom and focus**. A control left out is not there
+     at all, and the card does not ask Home Assistant about it. A camera only ever
+     shows the controls it has.
+   - **Overlays:** the camera's name, and its state (**Live**, **Starting**); the
+     **HD** button in full screen; the picture-in-picture button; and "Tap to watch
+     live" on a camera that waits for a tap (the card still starts it when tapped).
+     A problem always shows.
    - **The picture:** fill the card, cropping the picture where the card's shape
      differs from it; or show it whole, with bars.
    - **When it rings** (a doorbell's card): go full screen for a number of seconds
@@ -803,7 +812,38 @@ show_name: true
 show_state: true
 fit: cover # or contain
 ring_full_screen: 30 # a doorbell: seconds full screen when it rings (0: not)
+controls_mode: auto # or full_screen, always, never
+show_controls: true # all six controls below at once
+show_light: true # each control's own switch wins over show_controls
+show_siren: true
+show_talk: true
+show_presets: true
+show_ptz: true
+show_zoom: true # zoom and focus
+show_hd: true # the HD button, in full screen
+show_pip: true # the picture-in-picture button
+show_hint: true # "Tap to watch live"
 ```
+
+Every option is `true` (or `auto`) unless you say otherwise, so a card without them
+is as it always was. `show_controls: false` turns all six controls off at once; a
+control's own switch, written out, still wins. A phone's card with only the pan and
+tilt pad, presets, and zoom and focus, in full screen:
+
+```yaml
+type: custom:reolink-viewer-camera
+camera: 0d1f2e3c4b5a69788796a5b4c3d2e1f0
+tap_action: full_screen
+fit: contain
+show_name: false
+show_light: false
+show_siren: false
+show_talk: false
+```
+
+`controls_mode: full_screen` and `auto` do the same on this card: its controls are
+for full screen unless you choose `always`, whatever a tap does. They differ on the
+Wall card, below.
 
 - **Every Home Assistant user** can have the card, admin or not.
 - **Like the panel's tiles,** it plays only while it is on screen and the page is
@@ -867,6 +907,23 @@ says. Its settings:
   and says so.
 - **Show the bar:** the layout's name, its pages, the time and **Full screen**, above
   the video. Untick it for the video alone.
+- **Controls** and **Overlays:** the same options as the
+  [Reolink camera](#a-camera-on-a-dashboard) card, for every tile. On the Wall,
+  **Automatic** shows each tile's controls on the tile itself (with a mouse, while it
+  is pointed at), as the panel's Wall does; **Only in full screen** keeps them for
+  full screen. A layout that leaves out the floodlight and siren buttons still does.
+  One more overlay: **What a camera detects now**, its label and red border on the
+  tile (`show_detection`; the strip still shows it).
+
+```yaml
+type: custom:reolink-viewer-wall
+layout: night
+show_bar: true
+controls_mode: full_screen # or auto, always, never
+show_controls: false
+show_ptz: true
+show_detection: true
+```
 
 The card arranges and edits nothing: do that on the panel's Wall, and the card
 follows. A tap on a detection opens its recording in the panel. In a sections view

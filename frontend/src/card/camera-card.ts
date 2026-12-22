@@ -16,6 +16,7 @@ import { chooseHd } from "../live/hd";
 import { rvTokens, sharedStyles } from "../styles";
 import type { HomeAssistant, LiveCamera, LiveConnection, LiveStreamKind } from "../types";
 import { rememberRatio, type CameraCardConfig } from "./config";
+import { tileDisplay, type TileDisplay } from "./display";
 import { PANEL_PATH, openPanel } from "./panel";
 import { tablet } from "./tablet";
 
@@ -69,6 +70,8 @@ export class RvCameraCard extends LitElement {
   /** It went full screen for a ring, and leaves it at this timer. */
   private _ringTimer: ReturnType<typeof setTimeout> | undefined;
   private _ringFull = false;
+  /** The tile's display, worked out once for each config. */
+  private _display: { config: CameraCardConfig; display: TileDisplay } | undefined;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -207,6 +210,7 @@ export class RvCameraCard extends LitElement {
       .iceServers=${this._data.iceServers}
       .warm=${stream === "sub" ? isWarm(this.hass, camera) : undefined}
       .controls=${camera.controls}
+      .display=${this._tileDisplay(config)}
       .suspended=${tablet.asleep || (fullCard !== undefined && fullCard !== this)}
       .hideName=${config?.show_name === false}
       .hideState=${config?.show_state === false}
@@ -226,6 +230,12 @@ export class RvCameraCard extends LitElement {
         }
       }}
     ></rv-live-tile>`;
+  }
+
+  private _tileDisplay(config: CameraCardConfig | undefined): TileDisplay | undefined {
+    if (!config) return undefined;
+    if (this._display?.config !== config) this._display = { config, display: tileDisplay(config) };
+    return this._display.display;
   }
 
   /** The card around what it shows: on the board's ink where there is video, its height from the picture. */

@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 
+import { FULL_DISPLAY, controlsShown, shownControls, type TileDisplay } from "../card/display";
 import { icon, type IconName } from "../icons";
 import type { LiveRef } from "../api";
 import type { DebugPlayer, TileDebug } from "../live/debug";
@@ -68,7 +69,10 @@ export const TILE_STATE_EVENT = "rv-live-state";
  *
  * A dashboard card (card/camera-card.ts) is a compact tile: its controls and
  * picture-in-picture only in full screen, as on the board; it may play an HD
- * stream itself, and full screen then shows that one larger.
+ * stream itself, and full screen then shows that one larger. A card's
+ * `display` (card/display.ts) says when its controls show, and leaves out
+ * the controls and overlays it does not want: not drawn, their entities not
+ * read. The panel gives none, and shows everything.
  *
  * A large Wall tile (`tileHd`) plays HD in place, the same
  * way: the sub stream until HD's first frame. Its HD is spare (a free stream
@@ -103,6 +107,7 @@ export class RvLiveTile extends LitElement {
     tileHd: { attribute: false },
     detecting: { attribute: false },
     last: { attribute: false },
+    display: { attribute: false },
     _state: { state: true },
     _onScreen: { state: true },
     _pageVisible: { state: true },
@@ -150,6 +155,8 @@ export class RvLiveTile extends LitElement {
   declare detecting: { label: string; icon: IconName } | undefined;
   /** On the board: the camera's last event today, under its name. */
   declare last: TileEvent | undefined;
+  /** A dashboard card's choice of controls and overlays; undefined: all of them, as the panel shows. */
+  declare display: TileDisplay | undefined;
   declare _state: PlayerState;
   declare _onScreen: boolean;
   declare _pageVisible: boolean;
@@ -300,6 +307,11 @@ export class RvLiveTile extends LitElement {
     },
   });
 
+  /** What a detection now says over the tile, unless its display leaves it out. */
+  private get _detecting(): { label: string; icon: IconName } | undefined {
+    return (this.display ?? FULL_DISPLAY).detection ? this.detecting : undefined;
+  }
+
   /** Whether the tile should be playing now. */
   get shouldPlay(): boolean {
     return (
@@ -444,7 +456,7 @@ export class RvLiveTile extends LitElement {
       this._tileLink = { hd: choice.hd, why: choice.chosen ? `${choice.hd ? "HD" : "SD"}, as chosen on this device` : link.why };
     }
     this.toggleAttribute("full", this._full);
-    this.toggleAttribute("detecting", this.detecting !== undefined);
+    this.toggleAttribute("detecting", this._detecting !== undefined);
   }
 
   protected override updated(): void {
@@ -614,6 +626,10 @@ export class RvLiveTile extends LitElement {
     const interactive = !this._full && (this.openable || !this._wanted);
     // The camera's own view, with its controls and picture-in-picture beside it.
     const own = !this.openable && !this.compact;
+    const display = this.display ?? FULL_DISPLAY;
+    const withControls = controlsShown(display.mode, this._full, own);
+    const controls = withControls ? shownControls(this.controls, display) : undefined;
+    const detecting = this._detecting;
     return html`<div class="frame">
       <div
         class="tile ${playing ? "playing" : ""} ${this.hdShown ? "hd-on" : ""} ${interactive ? "interactive" : ""}"
@@ -672,32 +688,30 @@ export class RvLiveTile extends LitElement {
           ? html`<span class="num board-num" aria-hidden="true">${this.number}</span>`
           : nothing}
         <div class="label">
-          ${this.detecting
-            ? html`<span class="detecting">${icon(this.detecting.icon)}${this.detecting.label}</span>`
-            : nothing}
+          ${detecting ? html`<span class="detecting">${icon(detecting.icon)}${detecting.label}</span>` : nothing}
           ${this.hideName ? nothing : html`<span class="name">${name}</span>`}
-          ${this._wanted
+          ${this._wanted || !display.hint
             ? nothing
             : html`<span class="hint">
                 ${this.connection?.is_battery ? "Tap to wake it and watch" : "Tap to watch live"}
               </span>`}
-          ${this.last && !this._full ? this._renderLast(this.last, name) : nothing}
+          ${this.last && display.detection && !this._full ? this._renderLast(this.last, name) : nothing}
         </div>
         ${this.hdShown && this._full ? nothing : this._renderStatus(this.hdShown ? this._hdState : state)}
-        ${this._renderHd()}
+        ${display.hd ? this._renderHd() : nothing}
       </div>
       ${this.hass?.user?.is_admin ? this._renderDebug(name) : nothing}
-      ${this.controls && (this._full || own)
+      ${controls
         ? html`<rv-live-controls
             .hass=${this.hass}
-            .controls=${this.controls}
+            .controls=${controls}
             .cameraName=${name}
           ></rv-live-controls>`
         : nothing}
-      ${this.camera && (this._full || own)
+      ${this.camera && withControls && display.talk
         ? html`<rv-talk .hass=${this.hass} .camera=${this.camera} .cameraName=${name}></rv-talk>`
         : nothing}
-      ${(this._full || own) && (playing || this.hdShown || this._pip) && pipSupported()
+      ${(this._full || own) && display.pip && (playing || this.hdShown || this._pip) && pipSupported()
         ? html`<button
             class="corner-button pip"
             aria-label=${this._pip ? "Leave picture in picture" : `${name} in picture in picture`}

@@ -1,6 +1,6 @@
 // The Wall card's editor (Home Assistant's visual editor for
-// custom:reolink-viewer-wall): which saved layout, and whether
-// the bar shows. Layouts are made on the Reolink panel's Wall and are the
+// custom:reolink-viewer-wall): which saved layout, whether
+// the bar shows, and its tiles' controls and overlays. Layouts are made on the Reolink panel's Wall and are the
 // user's own, so the card shows them to that user. Fetched when the editor
 // opens. Plain form controls in Home Assistant's theme colours, as the camera
 // card's editor.
@@ -8,6 +8,8 @@ import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 
 import { fetchWallLayouts, toError } from "../api";
 import type { HomeAssistant, WallLayout } from "../types";
+import { WALL_OVERLAYS } from "./display";
+import { displayEditorStyles, renderControls, renderOverlays } from "./editor-display";
 import { CONFIG_CHANGED } from "./editor-event";
 import { WALL_EDITOR_ELEMENT, storedWallConfig, wallCardConfig, type WallCardConfig } from "./wall-config";
 
@@ -108,55 +110,73 @@ export class ReolinkViewerWallEditor extends LitElement {
           <span class="note">The layout's name, its pages, the time and full screen, above the video.</span>
         </span>
       </label>
+      ${renderControls(
+        config,
+        (change) => {
+          this._change(change);
+        },
+        // A Wall tile is the camera's own view: automatic is always (with a mouse, on hover).
+        "Automatic: on each tile, and in full screen",
+      )}
+      ${renderOverlays(
+        config,
+        (change) => {
+          this._change(change);
+        },
+        WALL_OVERLAYS,
+      )}
     </div>`;
   }
 
-  static override styles = css`
-    :host {
-      display: block;
-      color: var(--primary-text-color);
-    }
-    .form {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .name {
-      font-weight: 500;
-    }
-    select {
-      min-height: 40px;
-      padding: 0 8px;
-      border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.2));
-      border-radius: 4px;
-      color: var(--primary-text-color);
-      background: var(--card-background-color, transparent);
-      font: inherit;
-    }
-    .check {
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
-    }
-    .check input {
-      margin: 3px 0 0;
-      accent-color: var(--primary-color);
-    }
-    .check > span {
-      display: flex;
-      flex-direction: column;
-    }
-    .note {
-      margin: 0;
-      color: var(--secondary-text-color);
-      font-size: 0.9em;
-    }
-  `;
+  static override styles = [
+    displayEditorStyles,
+    css`
+      :host {
+        display: block;
+        color: var(--primary-text-color);
+      }
+      .form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .name {
+        font-weight: 500;
+      }
+      select {
+        min-height: 40px;
+        padding: 0 8px;
+        border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.2));
+        border-radius: 4px;
+        color: var(--primary-text-color);
+        background: var(--card-background-color, transparent);
+        font: inherit;
+      }
+      .check {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+      }
+      .check input {
+        margin: 3px 0 0;
+        accent-color: var(--primary-color);
+      }
+      .check > span {
+        display: flex;
+        flex-direction: column;
+      }
+      .note {
+        margin: 0;
+        color: var(--secondary-text-color);
+        font-size: 0.9em;
+      }
+    `,
+  ];
 }
 
 if (!customElements.get(WALL_EDITOR_ELEMENT)) {

@@ -5564,6 +5564,15 @@ Phase 6's press check waits for the house to wake.
   `tap_action: full_screen|open_panel|none`, `show_name`, `show_state`,
   `fit: cover|contain`): a wrong value is Home Assistant's error card, in plain
   words. The editor writes only what differs from the defaults.
+- **What shows over the video** (0.88.0, `card/display.ts`, both cards):
+  `controls_mode: auto|full_screen|always|never`, `show_controls` and a switch
+  per control (`show_light`, `show_siren`, `show_talk`, `show_presets`,
+  `show_ptz`, `show_zoom`; given, each wins over `show_controls`), and
+  `show_hd`, `show_pip`, `show_hint` (the Wall card: `show_detection` too).
+  The tile takes them as one resolved `display`; a control left out is filtered
+  from the `controls` its bar gets (never drawn, its entity never read) and an
+  unwanted Talk is not rendered (no `camera/capabilities` call). The panel passes
+  no display: everything, as before.
 - **The editor:** plain form controls in Home Assistant's theme colours. It
   warns when the camera is not kept warm ("Not kept warm: its video starts in
   2–10 s. Keep it warm to start at once."), with the keep-warm switch beside it,
