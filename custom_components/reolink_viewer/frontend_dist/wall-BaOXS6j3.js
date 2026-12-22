@@ -1,6 +1,6 @@
 import { a as e, i as t, n, o as r, r as i } from "./lit-xoJTt6H1.js";
-import { A as a, At as o, B as s, F as c, Ft as l, Gt as u, Ht as d, I as f, Lt as p, M as m, Pt as h, R as g, V as _, at as v, bt as y, lt as b, ut as x } from "./live-DA1qiyxL.js";
-import { A as S, C, O as w, _ as T, c as E, g as D, k as O, l as ee, m as k, u as A } from "./home-9abJ8cTe.js";
+import { A as a, At as o, B as s, F as c, Ft as l, Gt as u, Ht as d, I as f, Lt as p, M as m, Pt as h, R as g, V as _, at as v, bt as y, lt as b, ut as x } from "./live-DCNJaEAH.js";
+import { A as S, C, O as w, _ as T, c as E, g as D, k as O, l as ee, m as k, u as A } from "./home-B-O3GuvV.js";
 import { t as j } from "./tablet-dVcWiyCf.js";
 //#region src/wall/arrange.ts
 function M(e, t) {
@@ -531,6 +531,7 @@ var Z = 3e3, Q = class extends n {
 			reflect: !0
 		},
 		showBar: { attribute: !1 },
+		display: { attribute: !1 },
 		_asleep: { state: !0 },
 		_layouts: { state: !0 },
 		_editing: { state: !0 },
@@ -1008,6 +1009,7 @@ var Z = 3e3, Q = class extends n {
                 .warm=${s(this.hass, f)}
                 .suspended=${this._full !== void 0 && this._full !== f.id || this._asleep}
                 .controls=${this._controls(f)}
+                .display=${this.display}
                 .detecting=${g ? {
 				label: A(g.types),
 				icon: k(g.types)

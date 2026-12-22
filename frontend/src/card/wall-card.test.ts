@@ -48,14 +48,25 @@ const CAMERAS: LiveCamera[] = ["yard", "door", "garage"].map((id) => ({
       streams: { sub: { encoding, entity_id: null, warm: false } },
     },
   ],
+  // The yard's camera has a preset and a floodlight, and a person sensor.
+  ...(id === "yard"
+    ? {
+        controls: { preset: "select.yard_preset", floodlight: "light.yard_floodlight" },
+        detection: { "binary_sensor.yard_person": "person" },
+      }
+    : {}),
 }));
 const NIGHT: WallLayout = { id: "night", name: "Night", grid: "2x2", cameras: ["garage", "yard"], tour_s: null };
 
-function fakeHass(layouts: WallLayout[] = [NIGHT]) {
+function fakeHass(layouts: WallLayout[] = [NIGHT], states: Record<string, unknown> = {}) {
   const sent: Record<string, unknown>[] = [];
   const hass = {
     user: { is_admin: false },
-    states: {},
+    states: {
+      "select.yard_preset": { state: "Gate", attributes: { options: ["Gate", "Path"] } },
+      "light.yard_floodlight": { state: "off", attributes: {} },
+      ...states,
+    },
     config: { time_zone: "UTC" },
     callService: vi.fn(() => Promise.resolve(undefined)),
     callWS: vi.fn((message: Record<string, unknown>) => {
@@ -100,15 +111,30 @@ afterEach(() => {
 
 describe("the Wall card's settings", () => {
   it("has plain defaults, keeps what differs, and says what is wrong", () => {
+    const display = {
+      controls_mode: "auto",
+      show_controls: true,
+      show_hd: true,
+      show_pip: true,
+      show_hint: true,
+      show_detection: true,
+    };
     expect(wallCardConfig({ type: "custom:reolink-viewer-wall" })).toEqual({
       type: "custom:reolink-viewer-wall",
       show_bar: true,
+      ...display,
     });
     expect(wallCardConfig({ layout: "night", show_bar: false })).toEqual({
       type: "custom:reolink-viewer-wall",
       layout: "night",
       show_bar: false,
+      ...display,
     });
+    expect(() => wallCardConfig({ controls_mode: "hover" })).toThrow(/controls_mode: one of auto, full_screen, always, never/);
+    expect(() => wallCardConfig({ show_detection: 1 })).toThrow(/show_detection: true or false/);
+    expect(
+      storedWallConfig({ type: "x" }, { controls_mode: "auto", show_controls: false, show_siren: false, show_ptz: true }),
+    ).toEqual({ type: "x", show_controls: false, show_ptz: true });
     expect(() => wallCardConfig({ layout: 3 })).toThrow(/layout: a saved layout's id/);
     expect(() => wallCardConfig({ show_bar: "no" })).toThrow(/show_bar: true or false/);
     expect(() => wallCardConfig(null)).toThrow(/needs its settings/);
@@ -185,6 +211,74 @@ describe("custom:reolink-viewer-wall", () => {
   });
 });
 
+describe("the Wall card's controls and overlays", () => {
+  async function yard(config: Record<string, unknown>, states: Record<string, unknown> = {}) {
+    const mounted = await mountCard(config, fakeHass([NIGHT], states).hass);
+    const tile = () =>
+      [...(mounted.wall?.shadowRoot?.querySelectorAll("rv-live-tile") ?? [])].find((t) => t.camera?.id === "yard");
+    const settle = async () => {
+      await flush();
+      await mounted.wall?.updateComplete;
+      await tile()?.updateComplete;
+    };
+    const bar = () => tile()?.shadowRoot?.querySelector("rv-live-controls") ?? null;
+    const talk = () => tile()?.shadowRoot?.querySelector("rv-talk") ?? null;
+    return { ...mounted, tile, settle, bar, talk };
+  }
+
+  it("shows each tile's controls, as the panel's Wall does, unless told otherwise", async () => {
+    const shown = await yard({});
+    expect(shown.tile()?.display?.mode).toBe("auto");
+    expect(shown.bar()?.controls).toEqual({ floodlight: "light.yard_floodlight", preset: "select.yard_preset" });
+    expect(shown.talk()).not.toBeNull();
+    document.body.innerHTML = "";
+
+    const none = await yard({ show_controls: false });
+    none.tile()?.enterFull();
+    await none.settle();
+    expect(none.bar()).toBeNull();
+    expect(none.talk()).toBeNull();
+    document.body.innerHTML = "";
+
+    const presets = await yard({ show_light: false });
+    expect(presets.bar()?.controls).toEqual({ preset: "select.yard_preset" });
+  });
+
+  it("shows them only in full screen with controls_mode: full_screen, on tiles a tap does not open", async () => {
+    const full = await yard({ controls_mode: "full_screen" });
+    expect(full.tile()?.openable).toBe(false);
+    expect(full.bar()).toBeNull();
+    expect(full.talk()).toBeNull();
+    full.tile()?.enterFull();
+    await full.settle();
+    expect(full.bar()).not.toBeNull();
+    expect(full.talk()).not.toBeNull();
+    full.tile()?.exitFull();
+    await full.settle();
+    expect(full.bar()).toBeNull();
+    document.body.innerHTML = "";
+
+    const never = await yard({ controls_mode: "never" });
+    never.tile()?.enterFull();
+    await never.settle();
+    expect(never.bar()).toBeNull();
+    expect(never.talk()).toBeNull();
+  });
+
+  it("leaves out what a camera detects now when asked", async () => {
+    const person = { "binary_sensor.yard_person": { state: "on", last_changed: new Date().toISOString() } };
+    const lit = await yard({}, person);
+    expect(lit.tile()?.hasAttribute("detecting")).toBe(true);
+    expect(lit.tile()?.shadowRoot?.querySelector(".detecting")?.textContent).toMatch(/person/i);
+    document.body.innerHTML = "";
+    const quiet = await yard({ show_detection: false }, person);
+    // The Wall still knows (its strip says so); the tile does not show it.
+    expect(quiet.tile()?.detecting).toBeDefined();
+    expect(quiet.tile()?.hasAttribute("detecting")).toBe(false);
+    expect(quiet.tile()?.shadowRoot?.querySelector(".detecting")).toBeNull();
+  });
+});
+
 describe("the Wall card's editor", () => {
   async function mountEditor(config: Record<string, unknown>, layouts: WallLayout[] = [NIGHT]) {
     const element = (await ReolinkViewerWallCard.getConfigElement()) as HTMLElement & {
@@ -216,6 +310,19 @@ describe("the Wall card's editor", () => {
     bar.dispatchEvent(new Event("change"));
     expect(changes.at(-1)).toEqual({ type: "custom:reolink-viewer-wall", layout: "night", show_bar: false });
     expect(element.shadowRoot?.textContent).toContain("Layouts are made on the Reolink panel's Wall");
+    // The tiles' controls and overlays, as on the camera card, and what a camera detects now.
+    const legends = [...(element.shadowRoot?.querySelectorAll("legend") ?? [])].map((l) => l.textContent.trim());
+    expect(legends).toEqual(["Controls", "Overlays"]);
+    const detection = [...(element.shadowRoot?.querySelectorAll("label.check") ?? [])]
+      .find((l) => l.textContent.includes("detects now"))
+      ?.querySelector("input");
+    detection?.click();
+    expect(changes.at(-1)).toEqual({
+      type: "custom:reolink-viewer-wall",
+      layout: "night",
+      show_bar: false,
+      show_detection: false,
+    });
   });
 
   it("keeps a layout that is not the user's, saying so, and leaves wrong settings to the YAML", async () => {

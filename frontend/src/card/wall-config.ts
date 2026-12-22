@@ -1,6 +1,7 @@
 // The Wall's dashboard card's settings (custom:reolink-viewer-wall), as
 // written in the dashboard's YAML and by its editor. Plain and
 // small: the cards' module, loaded on every Home Assistant page, imports it.
+import { WALL_OVERLAYS, displayConfig, pruneDisplay, type DisplayConfig } from "./display";
 
 export const WALL_CARD_ELEMENT = "reolink-viewer-wall";
 export const WALL_CARD_TYPE = `custom:${WALL_CARD_ELEMENT}`;
@@ -9,15 +10,19 @@ export const WALL_EDITOR_ELEMENT = "reolink-viewer-wall-editor";
 export const WALL_CARD_DOCS =
   "https://github.com/ambient-home-systems/Maverick-Reolink-Viewer/blob/main/docs/user-guide.md#the-wall-on-a-dashboard";
 
-export interface WallCardConfig {
+/** With which of its tiles' controls and overlays it shows, as the camera card (./display.ts). */
+export type WallCardConfig = DisplayConfig & {
   type: string;
   /** A saved layout's id (its address, #wall/<id>); unset: every camera. */
   layout?: string;
   /** The bar above the feeds: the layout's name, pages, the time and full screen. */
   show_bar: boolean;
-}
+};
 
-export const WALL_DEFAULTS = { show_bar: true } as const satisfies Omit<WallCardConfig, "type" | "layout">;
+export const WALL_DEFAULTS = { show_bar: true } as const satisfies Omit<
+  WallCardConfig,
+  "type" | "layout" | keyof DisplayConfig
+>;
 
 /** The card's settings from what the dashboard has; throws, in plain words, on a wrong value. */
 export function wallCardConfig(raw: unknown): WallCardConfig {
@@ -33,6 +38,7 @@ export function wallCardConfig(raw: unknown): WallCardConfig {
     type: typeof given.type === "string" ? given.type : WALL_CARD_TYPE,
     ...(layout ? { layout } : {}),
     show_bar: showBar ?? WALL_DEFAULTS.show_bar,
+    ...displayConfig(given, WALL_OVERLAYS),
   };
 }
 
@@ -41,6 +47,7 @@ export function storedWallConfig(raw: Record<string, unknown>, change: Partial<W
   const next: Record<string, unknown> = { ...raw, ...change, type: raw.type ?? WALL_CARD_TYPE };
   if (next.show_bar === WALL_DEFAULTS.show_bar) Reflect.deleteProperty(next, "show_bar");
   if (!next.layout) Reflect.deleteProperty(next, "layout");
+  pruneDisplay(next);
   return next;
 }
 

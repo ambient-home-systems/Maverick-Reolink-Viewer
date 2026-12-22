@@ -1,5 +1,5 @@
 import { i as e, n as t, o as n, r, s as i } from "./lit-xoJTt6H1.js";
-import { $ as a, A as o, At as s, B as c, F as l, Gt as u, H as d, It as f, Lt as p, M as m, N as ee, Pt as h, R as g, V as _, at as v, et as te, kt as ne, lt as re, z as y } from "./live-DA1qiyxL.js";
+import { $ as a, A as o, At as s, B as c, F as l, Gt as u, H as d, It as f, Lt as p, M as m, N as ee, Pt as h, R as g, V as _, at as v, et as te, kt as ne, lt as re, z as y } from "./live-DCNJaEAH.js";
 //#region src/integration.ts
 function ie(e) {
 	if (e?.degraded) return e.compat.ok ? !e.hosts.length && !e.cameras.length ? {
@@ -460,7 +460,7 @@ function qe(e, t, n) {
 }
 //#endregion
 //#region src/version.ts
-var Je = "0.87.0", Ye = "https://github.com/ambient-home-systems/Maverick-Reolink-Viewer", Xe = {
+var Je = "0.88.0", Ye = "https://github.com/ambient-home-systems/Maverick-Reolink-Viewer", Xe = {
 	guide: ["user-guide"],
 	troubleshooting: ["troubleshooting"],
 	cameras: ["cameras"],
@@ -2102,12 +2102,12 @@ function Xt(e) {
 //#endregion
 //#region src/views.ts
 var Zt = {
-	events: () => import("./events-view-B6xevr6L.js"),
-	playback: () => import("./playback-view-DC4aFAO0.js").then((e) => e.t),
-	list: () => import("./device-list-BpTBRkGW.js"),
-	device: () => import("./device-page-DBNSTP6Z.js"),
-	"live-check": () => import("./live-check-C1K4vPcS.js"),
-	wall: () => import("./wall-BU52L-ic.js")
+	events: () => import("./events-view-BQfVKL9U.js"),
+	playback: () => import("./playback-view-Dcyj4E9E.js").then((e) => e.t),
+	list: () => import("./device-list-3FeIApoD.js"),
+	device: () => import("./device-page-BhJOnAZO.js"),
+	"live-check": () => import("./live-check-JDwLcjyG.js"),
+	wall: () => import("./wall-BaOXS6j3.js")
 }, $ = /* @__PURE__ */ new Map();
 function Qt(e) {
 	let t = Zt[e];

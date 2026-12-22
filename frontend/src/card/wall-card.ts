@@ -12,6 +12,7 @@ import { loadFonts } from "../fonts";
 import { rvTokens } from "../styles";
 import type { HomeAssistant } from "../types";
 import { openPanel } from "./panel";
+import { tileDisplay, type TileDisplay } from "./display";
 import type { WallCardConfig } from "./wall-config";
 
 export class RvWallCard extends LitElement {
@@ -22,6 +23,8 @@ export class RvWallCard extends LitElement {
 
   declare hass: HomeAssistant | undefined;
   declare config: WallCardConfig | undefined;
+  /** Its tiles' display, worked out once for each config. */
+  private _display: { config: WallCardConfig; display: TileDisplay } | undefined;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -36,6 +39,7 @@ export class RvWallCard extends LitElement {
         .hass=${this.hass}
         .layoutId=${this.config?.layout}
         .showBar=${this.config?.show_bar ?? true}
+        .display=${this._tileDisplay()}
         @rv-navigate=${(e: CustomEvent<Route>) => {
           e.stopPropagation();
           openPanel(routeToHash(e.detail));
@@ -43,6 +47,13 @@ export class RvWallCard extends LitElement {
         ></rv-wall>
       </div>
     </ha-card>`;
+  }
+
+  private _tileDisplay(): TileDisplay | undefined {
+    const config = this.config;
+    if (!config) return undefined;
+    if (this._display?.config !== config) this._display = { config, display: tileDisplay(config) };
+    return this._display.display;
   }
 
   static override styles = [

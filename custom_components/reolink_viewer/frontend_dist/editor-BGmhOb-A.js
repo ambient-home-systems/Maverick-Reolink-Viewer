@@ -1,9 +1,10 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { B as i, Gt as a, St as o, V as s } from "./live-DA1qiyxL.js";
-import { a as c, c as l, r as u } from "./config-D80frQMF.js";
-import { t as d } from "./editor-event-DOL4ACcL.js";
+import { B as i, Gt as a, St as o, V as s } from "./live-DCNJaEAH.js";
+import { t as c } from "./display-DtBOM9DL.js";
+import { a as l, c as u, r as d } from "./config-Dtv2TJxn.js";
+import { i as f, n as p, r as m, t as h } from "./editor-event-C08q9reu.js";
 //#region src/card/editor.ts
-var f = class extends t {
+var g = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		_raw: { state: !0 },
@@ -20,7 +21,7 @@ var f = class extends t {
 	}
 	get _config() {
 		try {
-			return c(this._raw);
+			return l(this._raw);
 		} catch {
 			return;
 		}
@@ -39,7 +40,7 @@ var f = class extends t {
 		}
 	}
 	_change(e) {
-		this._raw = l(this._raw, e), this.dispatchEvent(new CustomEvent(d, {
+		this._raw = u(this._raw, e), this.dispatchEvent(new CustomEvent(h, {
 			detail: { config: this._raw },
 			bubbles: !0,
 			composed: !0
@@ -83,11 +84,13 @@ var f = class extends t {
       </label>
       ${i?.visitor_entity ? this._renderRing(t) : r}
 
-      <fieldset>
-        <legend class="name">Over the picture</legend>
-        ${this._check("show_name", t.show_name, "The camera's name")}
-        ${this._check("show_state", t.show_state, "Its state (Live, Starting); problems always show")}
-      </fieldset>
+      ${m(t, (e) => {
+			this._change(e);
+		}, "Automatic: in full screen")}
+      ${f(t, (e) => {
+			this._change(e);
+		}, c, e`${this._check("show_name", t.show_name, "The camera's name")}
+        ${this._check("show_state", t.show_state, "Its state (Live, Starting); problems always show")}`)}
 
       <fieldset>
         <legend class="name">The picture</legend>
@@ -190,92 +193,92 @@ var f = class extends t {
       <span>${r}</span>
     </label>`;
 	}
-	static styles = n`
-    :host {
-      display: block;
-      color: var(--primary-text-color);
-    }
-    .form {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .name {
-      font-weight: 500;
-    }
-    select {
-      min-height: 40px;
-      padding: 0 8px;
-      border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.2));
-      border-radius: 4px;
-      color: var(--primary-text-color);
-      background: var(--card-background-color, transparent);
-      font: inherit;
-    }
-    fieldset {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin: 0;
-      padding: 0;
-      border: none;
-    }
-    legend {
-      padding: 0;
-      margin-bottom: 6px;
-    }
-    .check {
-      display: flex;
-      gap: 8px;
-      align-items: flex-start;
-    }
-    .check input {
-      margin: 3px 0 0;
-      accent-color: var(--primary-color);
-    }
-    .check > span {
-      display: flex;
-      flex-direction: column;
-    }
-    .seconds {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      padding-left: 24px;
-    }
-    .seconds input {
-      width: 5em;
-      min-height: 36px;
-      padding: 0 8px;
-      border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.2));
-      border-radius: 4px;
-      color: var(--primary-text-color);
-      background: var(--card-background-color, transparent);
-      font: inherit;
-    }
-    .note {
-      margin: 0;
-      color: var(--secondary-text-color);
-      font-size: 0.9em;
-    }
-    .warm {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    /* As Home Assistant's own alerts: a light tint of its warning colour. */
-    .warning {
-      margin: 0;
-      padding: 8px 12px;
-      border-radius: 4px;
-      background: color-mix(in srgb, var(--warning-color, #ffa600) 16%, transparent);
-    }
-  `;
+	static styles = [p, n`
+      :host {
+        display: block;
+        color: var(--primary-text-color);
+      }
+      .form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .name {
+        font-weight: 500;
+      }
+      select {
+        min-height: 40px;
+        padding: 0 8px;
+        border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.2));
+        border-radius: 4px;
+        color: var(--primary-text-color);
+        background: var(--card-background-color, transparent);
+        font: inherit;
+      }
+      fieldset {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        border: none;
+      }
+      legend {
+        padding: 0;
+        margin-bottom: 6px;
+      }
+      .check {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+      }
+      .check input {
+        margin: 3px 0 0;
+        accent-color: var(--primary-color);
+      }
+      .check > span {
+        display: flex;
+        flex-direction: column;
+      }
+      .seconds {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding-left: 24px;
+      }
+      .seconds input {
+        width: 5em;
+        min-height: 36px;
+        padding: 0 8px;
+        border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.2));
+        border-radius: 4px;
+        color: var(--primary-text-color);
+        background: var(--card-background-color, transparent);
+        font: inherit;
+      }
+      .note {
+        margin: 0;
+        color: var(--secondary-text-color);
+        font-size: 0.9em;
+      }
+      .warm {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      /* As Home Assistant's own alerts: a light tint of its warning colour. */
+      .warning {
+        margin: 0;
+        padding: 8px 12px;
+        border-radius: 4px;
+        background: color-mix(in srgb, var(--warning-color, #ffa600) 16%, transparent);
+      }
+    `];
 };
-customElements.get("reolink-viewer-camera-editor") || customElements.define(u, f);
+customElements.get("reolink-viewer-camera-editor") || customElements.define(d, g);
 //#endregion

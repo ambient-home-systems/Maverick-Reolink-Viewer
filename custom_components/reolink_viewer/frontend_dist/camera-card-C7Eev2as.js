@@ -1,27 +1,28 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
-import { A as i, B as a, C as o, R as s, V as c, k as l, t as u, z as d } from "./live-DA1qiyxL.js";
-import { s as f } from "./config-D80frQMF.js";
-import { n as p, t as m } from "./panel-Sx7GyM_I.js";
-import { t as h } from "./tablet-dVcWiyCf.js";
+import { A as i, B as a, C as o, R as s, V as c, k as l, t as u, z as d } from "./live-DCNJaEAH.js";
+import { l as f } from "./display-DtBOM9DL.js";
+import { s as p } from "./config-Dtv2TJxn.js";
+import { n as m, t as h } from "./panel-DEOFgUJG.js";
+import { t as g } from "./tablet-dVcWiyCf.js";
 //#region src/card/camera-card.ts
-var g = /* @__PURE__ */ new Set(), _;
-function v(e) {
-	if (_ !== e) {
-		_ = e;
-		for (let e of g) e.requestUpdate();
+var _ = /* @__PURE__ */ new Set(), v;
+function y(e) {
+	if (v !== e) {
+		v = e;
+		for (let e of _) e.requestUpdate();
 	}
 }
-h.onSleep(() => {
-	for (let e of g) e.requestUpdate();
+g.onSleep(() => {
+	for (let e of _) e.requestUpdate();
 });
-function y(e) {
-	p(`#device/${encodeURIComponent(e)}/live`);
+function b(e) {
+	m(`#device/${encodeURIComponent(e)}/live`);
 }
-function b(e, t) {
+function x(e, t) {
 	let n = e?.streams[t]?.encoding ?? e?.streams.sub?.encoding, r = n?.width, i = n?.height;
 	return r && i ? r / i : void 0;
 }
-var x = class extends t {
+var S = class extends t {
 	static properties = {
 		hass: { attribute: !1 },
 		config: { attribute: !1 },
@@ -32,11 +33,12 @@ var x = class extends t {
 	_ringSeen;
 	_ringTimer;
 	_ringFull = !1;
+	_display;
 	connectedCallback() {
-		super.connectedCallback(), u(import.meta.url), g.add(this), h.listenToFully();
+		super.connectedCallback(), u(import.meta.url), _.add(this), g.listenToFully();
 	}
 	disconnectedCallback() {
-		super.disconnectedCallback(), g.delete(this), _ === this && v(void 0), clearTimeout(this._ringTimer), this._ringFull = !1, this._ringSeen = void 0;
+		super.disconnectedCallback(), _.delete(this), v === this && y(void 0), clearTimeout(this._ringTimer), this._ringFull = !1, this._ringSeen = void 0;
 	}
 	_tileElement() {
 		return this.renderRoot.querySelector("rv-live-tile");
@@ -52,7 +54,7 @@ var x = class extends t {
 		let a = this.config?.ring_full_screen ?? 0;
 		if (i || !a || n?.state !== "on") return;
 		let o = this._tileElement();
-		o && (h.wake(), o.full || (o.enterFull(), this._ringFull = !0), clearTimeout(this._ringTimer), this._ringTimer = setTimeout(() => {
+		o && (g.wake(), o.full || (o.enterFull(), this._ringFull = !0), clearTimeout(this._ringTimer), this._ringTimer = setTimeout(() => {
 			this._ringFull && this._tileElement()?.exitFull(), this._ringFull = !1;
 		}, a * 1e3));
 	}
@@ -92,8 +94,8 @@ var x = class extends t {
 		if (!n.cameras) return this._card(e`<p class="note on-board">Loading…</p>`, !0);
 		let r = d(n.cameras, t.camera);
 		if (!r) return this._card(e`<p class="note">This camera cannot be watched live. Choose another in this card's settings.</p>`);
-		let i = c(r), a = i ? this._stream(i) : "sub", o = b(i, a ?? "sub");
-		return o && f(r.id, o), this._card(a === void 0 ? e`<p class="note on-board">Loading…</p>` : this._tile(r, i, a), !0, o);
+		let i = c(r), a = i ? this._stream(i) : "sub", o = x(i, a ?? "sub");
+		return o && p(r.id, o), this._card(a === void 0 ? e`<p class="note on-board">Loading…</p>` : this._tile(r, i, a), !0, o);
 	}
 	_tile(t, n, r) {
 		let i = this.config, o = i?.tap_action ?? "full_screen", s = t.name;
@@ -109,18 +111,25 @@ var x = class extends t {
       .iceServers=${this._data.iceServers}
       .warm=${r === "sub" ? a(this.hass, t) : void 0}
       .controls=${t.controls}
-      .suspended=${h.asleep || _ !== void 0 && _ !== this}
+      .display=${this._tileDisplay(i)}
+      .suspended=${g.asleep || v !== void 0 && v !== this}
       .hideName=${i?.show_name === !1}
       .hideState=${i?.show_state === !1}
       .tapLabel=${o === "open_panel" ? `Open ${s} in Reolink` : `${s} full screen`}
       ?openable=${o !== "none"}
       @rv-live-open=${(e) => {
-			e.stopPropagation(), o === "open_panel" ? y(t.id) : e.target.enterFull();
+			e.stopPropagation(), o === "open_panel" ? b(t.id) : e.target.enterFull();
 		}}
       @rv-live-full=${(e) => {
-			e.stopPropagation(), e.detail.full ? v(this) : (this._ringFull = !1, _ === this && v(void 0));
+			e.stopPropagation(), e.detail.full ? y(this) : (this._ringFull = !1, v === this && y(void 0));
 		}}
     ></rv-live-tile>`;
+	}
+	_tileDisplay(e) {
+		if (e) return this._display?.config !== e && (this._display = {
+			config: e,
+			display: f(e)
+		}), this._display.display;
 	}
 	_card(t, n = !1, i) {
 		return e`<ha-card>
@@ -171,6 +180,6 @@ var x = class extends t {
     `
 	];
 };
-customElements.get("rv-camera-card") || customElements.define("rv-camera-card", x);
+customElements.get("rv-camera-card") || customElements.define("rv-camera-card", S);
 //#endregion
-export { m as PANEL_PATH, x as RvCameraCard, y as openInPanel, b as pictureRatio };
+export { h as PANEL_PATH, S as RvCameraCard, b as openInPanel, x as pictureRatio };

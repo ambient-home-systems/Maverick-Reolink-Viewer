@@ -1,6 +1,7 @@
 // The dashboard card's settings (custom:reolink-viewer-camera), as written in
 // the dashboard's YAML and by its editor. Plain and small: the card's own
 // module, loaded on every Home Assistant page, imports it.
+import { CARD_OVERLAYS, displayConfig, pruneDisplay, type DisplayConfig } from "./display";
 
 export const CARD_ELEMENT = "reolink-viewer-camera";
 export const CARD_TYPE = `custom:${CARD_ELEMENT}`;
@@ -16,7 +17,8 @@ export type Quality = "sd" | "hd";
 /** Fill the card, cropping the picture; or show it whole, with bars. */
 export type Fit = "cover" | "contain";
 
-export interface CameraCardConfig {
+/** With which of the tile's controls and overlays it shows (./display.ts). */
+export type CameraCardConfig = DisplayConfig & {
   type: string;
   /** The camera's id (live/cameras); unset until one is chosen. */
   camera?: string;
@@ -27,7 +29,7 @@ export interface CameraCardConfig {
   fit: Fit;
   /** A doorbell's card: when it rings, full screen for this many seconds (0: not). */
   ring_full_screen: number;
-}
+};
 
 export const DEFAULTS = {
   quality: "sd",
@@ -36,7 +38,7 @@ export const DEFAULTS = {
   show_state: true,
   fit: "cover",
   ring_full_screen: 0,
-} as const satisfies Omit<CameraCardConfig, "type" | "camera">;
+} as const satisfies Omit<CameraCardConfig, "type" | "camera" | keyof DisplayConfig>;
 
 const CHOICES = {
   quality: ["sd", "hd"],
@@ -61,6 +63,7 @@ export function cardConfig(raw: unknown): CameraCardConfig {
   }
   const config: CameraCardConfig = {
     ...DEFAULTS,
+    ...displayConfig(given, CARD_OVERLAYS),
     type: typeof given.type === "string" ? given.type : CARD_TYPE,
     ...(camera ? { camera } : {}),
   };
@@ -98,6 +101,7 @@ export function storedConfig(raw: Record<string, unknown>, change: Partial<Camer
   for (const [key, value] of Object.entries(DEFAULTS)) {
     if (next[key] === value) Reflect.deleteProperty(next, key);
   }
+  pruneDisplay(next);
   if (!next.camera) Reflect.deleteProperty(next, "camera");
   return next;
 }
