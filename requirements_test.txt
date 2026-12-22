@@ -3,6 +3,9 @@ pytest-homeassistant-custom-component==0.13.375
 # Requirements of HA's Reolink integration in that release (not installed by phacc).
 reolink-aio==0.21.18
 ha-ffmpeg==3.2.2
+# What that release's Bluetooth integration requires: phacc patches it in every test, but
+# lets pip take the newest (habluetooth 10 took out what it patches).
+habluetooth==7.1.2
 # Lint / type check
 ruff==0.17.1
 mypy==2.4.0
