@@ -3,6 +3,17 @@
 What each release of Reolink Viewer brings. A release's notes on GitHub are its
 entry here.
 
+## 0.88.1
+
+**A link that opens.** Nothing in the integration, the panel or the cards has changed.
+
+- The "Card options" link in 0.88.0's notes is now a full web address, so it does not
+  depend on where you read them.
+- Coming from 0.87.0 or older? See
+  [what 0.88.0 brought](https://github.com/ambient-home-systems/Maverick-Reolink-Viewer/releases/tag/v0.88.0): the cards choose which
+  controls and overlays they show. Its
+  [Card options](https://github.com/ambient-home-systems/Maverick-Reolink-Viewer/blob/v0.88.1/README.md#card-options) are in the README.
+
 ## 0.88.0
 
 **Cards that show only what you want.** Choose which buttons sit on a dashboard's video.
@@ -21,7 +32,8 @@ entry here.
   `show_detection` hides the label and red border a tile gets while its camera
   detects something.
 - Every option starts on, so your cards look as they did until you change them. The
-  Reolink panel itself is unchanged. See [Card options](README.md#card-options).
+  Reolink panel itself is unchanged.
+- See [Card options](https://github.com/ambient-home-systems/Maverick-Reolink-Viewer/blob/v0.88.0/README.md#card-options).
 
 ## 0.87.0
 
