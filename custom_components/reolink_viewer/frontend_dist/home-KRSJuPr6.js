@@ -460,7 +460,7 @@ function qe(e, t, n) {
 }
 //#endregion
 //#region src/version.ts
-var Je = "0.88.0", Ye = "https://github.com/ambient-home-systems/Maverick-Reolink-Viewer", Xe = {
+var Je = "0.88.1", Ye = "https://github.com/ambient-home-systems/Maverick-Reolink-Viewer", Xe = {
 	guide: ["user-guide"],
 	troubleshooting: ["troubleshooting"],
 	cameras: ["cameras"],
@@ -2102,12 +2102,12 @@ function Xt(e) {
 //#endregion
 //#region src/views.ts
 var Zt = {
-	events: () => import("./events-view-BQfVKL9U.js"),
-	playback: () => import("./playback-view-Dcyj4E9E.js").then((e) => e.t),
-	list: () => import("./device-list-3FeIApoD.js"),
-	device: () => import("./device-page-BhJOnAZO.js"),
-	"live-check": () => import("./live-check-JDwLcjyG.js"),
-	wall: () => import("./wall-BaOXS6j3.js")
+	events: () => import("./events-view-DVcQwpmQ.js"),
+	playback: () => import("./playback-view-jczt5h3x.js").then((e) => e.t),
+	list: () => import("./device-list-_CFkeB9B.js"),
+	device: () => import("./device-page-CpfbN9dh.js"),
+	"live-check": () => import("./live-check-nHR42Jdk.js"),
+	wall: () => import("./wall-DEOX5k71.js")
 }, $ = /* @__PURE__ */ new Map();
 function Qt(e) {
 	let t = Zt[e];

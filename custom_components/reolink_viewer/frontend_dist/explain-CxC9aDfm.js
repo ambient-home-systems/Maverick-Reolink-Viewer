@@ -1,6 +1,6 @@
 import { i as e, n as t, o as n, r } from "./lit-xoJTt6H1.js";
 import { A as i, F as a, at as o } from "./live-DCNJaEAH.js";
-import { K as s, d as c, f as l, m as u, p as d, u as f } from "./home-B-O3GuvV.js";
+import { K as s, d as c, f as l, m as u, p as d, u as f } from "./home-KRSJuPr6.js";
 var p = class extends t {
 	static properties = {
 		events: { attribute: !1 },
