@@ -21,7 +21,8 @@ entry here.
   `show_detection` hides the label and red border a tile gets while its camera
   detects something.
 - Every option starts on, so your cards look as they did until you change them. The
-  Reolink panel itself is unchanged. See [Card options](README.md#card-options).
+  Reolink panel itself is unchanged.
+- See [Card options](https://github.com/ambient-home-systems/Maverick-Reolink-Viewer/blob/v0.88.0/README.md#card-options).
 
 ## 0.87.0
 
